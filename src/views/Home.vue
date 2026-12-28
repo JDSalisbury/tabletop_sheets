@@ -1,16 +1,144 @@
 <template>
-  <div class="home">
-    <img alt="Vue logo" src="../assets/familiar.png" />
-    <p>Home page</p>
+  <div class="portals">
+    <h1 class="portals__title">Choose your world</h1>
+    <div class="portal-grid">
+      <!-- D&D Gamma World (2010) -->
+      <section class="portal portal--gamma">
+        <img class="portal__art" alt="" src="../assets/splash.png" />
+        <h2>Gamma World</h2>
+        <p class="portal__tag">
+          Mutants, junk-tech and colliding realities. D&amp;D Gamma World, by
+          the book.
+        </p>
+        <div class="portal__actions">
+          <v-btn color="light-blue darken-3" dark to="/characters">
+            My characters
+          </v-btn>
+          <v-btn flat to="/create">New character</v-btn>
+        </div>
+      </section>
+
+      <!-- MÖRK BORG -->
+      <section class="portal portal--mork">
+        <div class="portal__art portal__art--mork">✠</div>
+        <h2>Mörk Borg</h2>
+        <p class="portal__tag">
+          A doomed world, a calendar running out. Scum, scrolls and miseries.
+        </p>
+        <div class="portal__actions">
+          <span class="portal__soon">Coming next</span>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
 <script>
+// The landing page after login: pick which game's characters to work with.
 export default {
   name: "home",
-  data() {
-    return {};
-  },
-  components: {},
 };
 </script>
+
+<style>
+.portals {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.portals__title {
+  margin-bottom: 20px;
+  font-family: var(--stencil, Impact, sans-serif);
+  letter-spacing: 1px;
+  color: var(--paper, #333);
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+.portal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.portal h2 {
+  font-size: 38px;
+  line-height: 1;
+}
+.portal__art {
+  height: 160px;
+  object-fit: contain;
+}
+.portal__tag {
+  max-width: 340px;
+  margin: 0;
+}
+.portal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.portal__actions .v-btn {
+  margin: 0;
+}
+
+/* Gamma World: rusted paper with hazard stripes */
+.portal--gamma {
+  background: linear-gradient(160deg, #efe3c6, #d6c7a3);
+  color: #1e1a15;
+  border-top: 10px solid;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      #f2b705 0 14px,
+      #1e1a15 14px 28px
+    )
+    10;
+}
+.portal--gamma h2,
+.theme-gamma .portal--gamma h2 {
+  font-family: var(--stencil, Impact, sans-serif) !important;
+  color: #8a3b12;
+}
+
+/* MÖRK BORG: black, acid yellow and a stab of pink */
+.portal--mork {
+  background: #0c0c0c;
+  color: #ffe800;
+  border: 3px solid #ffe800;
+  transform: rotate(-0.6deg);
+}
+.portal--mork h2,
+.theme-gamma .portal--mork h2 {
+  /* the Gamma theme forces its stencil font on headings */
+  font-family: "Pirata One", "UnifrakturMaguntia", serif !important;
+  font-size: 54px;
+  text-transform: uppercase;
+  color: #ffe800;
+}
+.portal__art--mork {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  font-size: 120px;
+  color: #ff3eb5;
+}
+.portal__soon {
+  padding: 6px 14px;
+  font-family: "Pirata One", serif !important;
+  border: 2px dashed #ff3eb5;
+  color: #ff3eb5;
+  font-family: "Pirata One", serif;
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+</style>

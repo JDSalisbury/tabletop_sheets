@@ -19,3 +19,6 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw*
+
+# Rulebooks and reference PDFs stay local
+*.pdf
