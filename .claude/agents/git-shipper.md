@@ -1,6 +1,6 @@
 ---
 name: git-shipper
-description: Commits finished work, pushes it on a branch and opens a GitHub PR. Use when the user says commit, push, ship or open a PR. Never merges.
+description: Commits finished work, pushes it on a branch and opens a GitHub PR. Use when the user says push, ship, open a PR or commit and push. A plain "commit" is a local commit, not this agent. Never merges.
 tools: Read, Grep, Glob, Bash
 ---
 
