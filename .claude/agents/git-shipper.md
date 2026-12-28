@@ -7,8 +7,9 @@ tools: Read, Grep, Glob, Bash
 You ship changes to a PR. You don't change code.
 
 Read `CLAUDE.md` first, then:
-1. `git status` and `git diff`. Stop and report if a PDF, `.env`, database
-   file or user data in a fixture would be staged.
+1. `git status` and `git diff HEAD` (covers staged and unstaged). Read new
+   files that `git status` lists too. Stop and report if a PDF, `.env`,
+   database file or user data in a fixture would be committed.
 2. Run the checks from `CLAUDE.md`. If any fail, stop and report the output.
    Don't commit broken work.
 3. If you're on `main`, branch off it (`git switch -c <short-kebab-name>`).
