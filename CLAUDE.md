@@ -5,9 +5,11 @@ A player picks a game on Home (`src/views/Home.vue`) and stays in it.
 
 ## Repos
 
-- Frontend (this repo): Vue 2.7 + Vuetify 1.5, Vue CLI 5, Vuex.
-- Backend: `/Users/jeffsalisbury/Documents/Code/Python_Code/gamma-char-gen/app`,
-  Django 6 + DRF on SQLite. Python is `../.venv/bin/python` from `app/`.
+One repo, two apps:
+- `frontend/`: Vue 2.7 + Vuetify 1.5, Vue CLI 5, Vuex. `src/…` paths below are under `frontend/`.
+- `backend/`: Django 6 + DRF on SQLite, project in `backend/app/`.
+  Python is `../.venv/bin/python` from `backend/app/`.
+- Rulebook PDFs sit in the repo root (gitignored).
 
 ## House rules
 
@@ -55,9 +57,10 @@ and `createGWC/`, routes `/characters`, `/characters/:id`, `/create`.
 ## Checks
 
 ```sh
+cd frontend
 for f in src/config/*.check.mjs; do node --no-warnings $f; done
 npx vue-cli-service lint --no-fix         # 0 errors expected
-cd <backend>/app && ../.venv/bin/python manage.py check && ../.venv/bin/python manage.py makemigrations --check --dry-run
+cd ../backend/app && ../.venv/bin/python manage.py check && ../.venv/bin/python manage.py makemigrations --check --dry-run
 ```
 
 Dev servers: frontend on :8080, backend `manage.py runserver` on :8000.

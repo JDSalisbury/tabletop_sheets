@@ -1,0 +1,5 @@
+.DS_Store
+.vscode/
+
+# Rulebooks and reference PDFs stay local
+*.pdf

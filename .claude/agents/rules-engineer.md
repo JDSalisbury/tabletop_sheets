@@ -18,7 +18,7 @@ How you work:
 - Add asserts to `src/config/<game>.check.mjs` for every branch you add, then run it.
 - Data the game ships with (classes, items, tables, cards) goes in fixtures.
   Write the JSON shape and hand it to the backend-engineer, or write it to
-  `<backend>/app/core/fixtures/<game>/` if the models already exist.
+  `backend/app/core/fixtures/<game>/` if the models already exist.
 - Copyright: catalog facts and short effect lines only. Paraphrase features.
   No long prose, no flavor tables.
 
