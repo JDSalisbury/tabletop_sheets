@@ -10,6 +10,10 @@
             <v-tab to="/mork-borg/characters">Mörk Borg</v-tab>
             <v-tab to="/mork-borg/new">Create</v-tab>
           </template>
+          <template v-else-if="game === 'arc'">
+            <v-tab to="/arc/heroes">ARC</v-tab>
+            <v-tab to="/arc/new">Create</v-tab>
+          </template>
           <template v-else-if="game === 'gamma'">
             <v-tab to="/characters">Gamma World</v-tab>
             <v-tab to="/create">Create</v-tab>

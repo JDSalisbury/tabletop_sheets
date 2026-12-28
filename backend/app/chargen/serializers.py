@@ -5,6 +5,7 @@ from core.models import (
     Gear, Weapon, Campaign, CatalogItem, OmegaCard, AlphaCard,
     MorkBorgClass, MorkBorgItem, MorkBorgScroll, MorkBorgTableEntry,
     MorkBorgCharacter,
+    ArcPower, ArcItem, ArcCharacter,
 )
 
 
@@ -139,5 +140,27 @@ class MorkBorgTableEntrySerializer(serializers.ModelSerializer):
 class MorkBorgCharacterSerializer(serializers.ModelSerializer):
     class Meta:
         model = MorkBorgCharacter
+        fields = "__all__"
+        read_only_fields = ["id", "user"]
+
+
+# ARC
+
+
+class ArcPowerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ArcPower
+        fields = "__all__"
+
+
+class ArcItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ArcItem
+        fields = "__all__"
+
+
+class ArcCharacterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ArcCharacter
         fields = "__all__"
         read_only_fields = ["id", "user"]

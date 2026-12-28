@@ -1,0 +1,602 @@
+[
+  {
+    "model": "core.arcpower",
+    "pk": 1,
+    "fields": {
+      "name": "Trinket",
+      "kind": "spell",
+      "points": 1,
+      "complexity": 1,
+      "effect": "Small magic on a hand-sized item for 15 REM / 5 TIC: float, sparks, color, warmth, smell.",
+      "guts": 1,
+      "enhanced": "Lasts 30 REM / 7 TIC.",
+      "ritual": "Make a simple thing from paper, clay, music or light.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 2,
+    "fields": {
+      "name": "Trick of the Light",
+      "kind": "spell",
+      "points": 2,
+      "complexity": 1,
+      "effect": "A visual illusion up to 1 cubic height, or a sphere of light; lasts until dismissed.",
+      "guts": 3,
+      "enhanced": "Up to 3 heights.",
+      "ritual": "Convince a non-ally of a made-up fact, or expose someone's lie.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 3,
+    "fields": {
+      "name": "Soundshift",
+      "kind": "spell",
+      "points": 3,
+      "complexity": 1,
+      "effect": "An auditory illusion within 2 heights, heard up to 3 heights away.",
+      "guts": 1,
+      "enhanced": "Radius 5 heights.",
+      "ritual": "Talk with an altered pitch or rhythm for 3 REM.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 4,
+    "fields": {
+      "name": "Lifebringer",
+      "kind": "spell",
+      "points": 4,
+      "complexity": 2,
+      "effect": "You or a creature you touch gains 4 Blood and 4 Guts.",
+      "guts": 0,
+      "enhanced": "Heal 7 Blood and 7 Guts.",
+      "ritual": "Eat a handful of humanoid flesh.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 5,
+    "fields": {
+      "name": "Whisper",
+      "kind": "spell",
+      "points": 5,
+      "complexity": 1,
+      "effect": "Whisper a message of 25 words or fewer to a creature within 5 heights; they can reply.",
+      "guts": 3,
+      "enhanced": "Range 25 heights.",
+      "ritual": "Speak only in a whisper for 3 REM.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 6,
+    "fields": {
+      "name": "Bind Weapon",
+      "kind": "spell",
+      "points": 6,
+      "complexity": 2,
+      "effect": "Summon a +2 weapon that can't be destroyed or disarmed.",
+      "guts": 5,
+      "enhanced": "Summon a +5 weapon.",
+      "ritual": "Break a non-magical weapon someone gave you.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 7,
+    "fields": {
+      "name": "Unmask the Self",
+      "kind": "spell",
+      "points": 7,
+      "complexity": 2,
+      "effect": "The Guide tells you a seen creature's true name and deepest desire.",
+      "guts": 3,
+      "enhanced": "Up to 3 creatures.",
+      "ritual": "Write your name and desire on paper, then crumple it.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 8,
+    "fields": {
+      "name": "Secret Door",
+      "kind": "spell",
+      "points": 8,
+      "complexity": 2,
+      "effect": "The next door opens onto a random place you've never been.",
+      "guts": 7,
+      "enhanced": "It opens where an Omen is happening (or the Doom).",
+      "ritual": "Eat a door.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 9,
+    "fields": {
+      "name": "Burn the Past",
+      "kind": "spell",
+      "points": 9,
+      "complexity": 3,
+      "effect": "A seen creature forgets the past in-story hour.",
+      "guts": 3,
+      "enhanced": "Forget the past 3 in-story hours.",
+      "ritual": "Burn a keepsake or letter from someone you miss.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 10,
+    "fields": {
+      "name": "Master of Elements",
+      "kind": "spell",
+      "points": 10,
+      "complexity": 2,
+      "effect": "Beset 3 creatures within 2 heights of each other with an element; up to 2d6 Blood damage.",
+      "guts": 3,
+      "enhanced": "5 targets, or 3d6 damage.",
+      "ritual": "Invent a riddle or two-stanza poem about an element.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 11,
+    "fields": {
+      "name": "Little Escapologist",
+      "kind": "spell",
+      "points": 11,
+      "complexity": 1,
+      "effect": "Invisible, silent and scentless for 10 REM / 3 TIC.",
+      "guts": 3,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Introduce yourself to 10 or more strangers.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 12,
+    "fields": {
+      "name": "Pierce the Veil",
+      "kind": "spell",
+      "points": 12,
+      "complexity": 2,
+      "effect": "See a place up to an hour back and a mile away as if there.",
+      "guts": 3,
+      "enhanced": "Up to 3 hours and 3 miles.",
+      "ritual": "Keep your eyes closed for 3 REM.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 13,
+    "fields": {
+      "name": "Manic Hands",
+      "kind": "spell",
+      "points": 13,
+      "complexity": 2,
+      "effect": "Four extra arms from your face for 10 REM / 3 TIC: 2 Skill Checks per TIC; +1 TN climbing and Impose, -1 Charisma.",
+      "guts": 5,
+      "enhanced": "Six arms: 3 Skill Checks per TIC.",
+      "ritual": "Cut off all of someone else's limbs.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 14,
+    "fields": {
+      "name": "Shadowbind",
+      "kind": "spell",
+      "points": 14,
+      "complexity": 3,
+      "effect": "A seen creature's shadow holds it: attacks on it get +2 TN for 10 REM / 3 TIC.",
+      "guts": 3,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Stay in shadow for six waking in-story hours.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 15,
+    "fields": {
+      "name": "Compel",
+      "kind": "spell",
+      "points": 15,
+      "complexity": 3,
+      "effect": "A seen creature is compelled to a 1d6 behavior for 10 REM / 3 TIC.",
+      "guts": 5,
+      "enhanced": "Pick the behavior instead of rolling.",
+      "ritual": "Always agree when asked, for 30 REM.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 16,
+    "fields": {
+      "name": "Windstep",
+      "kind": "spell",
+      "points": 16,
+      "complexity": 2,
+      "effect": "Teleport to a visible spot within 10 heights, with anyone touching you.",
+      "guts": 3,
+      "enhanced": "Within 25 heights, even unseen if you can picture it.",
+      "ritual": "Jump over a newborn.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 17,
+    "fields": {
+      "name": "Blackout",
+      "kind": "spell",
+      "points": 17,
+      "complexity": 3,
+      "effect": "Creatures you see in a 2-height sphere fall into magic-only-wakeable sleep for 15 REM / 5 TIC.",
+      "guts": 5,
+      "enhanced": "Lasts 30 REM / 10 TIC.",
+      "ritual": "Sleep a whole in-story day.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 18,
+    "fields": {
+      "name": "Spirit Pact",
+      "kind": "spell",
+      "points": 18,
+      "complexity": 3,
+      "effect": "Summon a spirit servant: Approaches 2, 2 ranks in 3 random Skills, Blood & Guts 6.",
+      "guts": 7,
+      "enhanced": "You choose its Skills.",
+      "ritual": "Tattoo or mark a visible spot with a spirit's name.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 19,
+    "fields": {
+      "name": "From Dust to Dust",
+      "kind": "spell",
+      "points": 21,
+      "complexity": 4,
+      "effect": "",
+      "guts": 7,
+      "enhanced": "With 5 handfuls of dust, make an exact copy of anything seen in the past day; it crumbles after an hour.",
+      "ritual": "Coat yourself in the ashes of someone you loved.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 20,
+    "fields": {
+      "name": "True Miracle",
+      "kind": "spell",
+      "points": 24,
+      "complexity": 4,
+      "effect": "",
+      "guts": 7,
+      "enhanced": "State a wish; the Guide grants its wording, not its intent.",
+      "ritual": "Bury teeth or nails of 7 rare creatures under a full moon in 7 places of blood or tears.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 21,
+    "fields": {
+      "name": "Only Ones Who Know",
+      "kind": "technique",
+      "points": 1,
+      "complexity": 1,
+      "effect": "Everyone within 5 heights knows about your next Skill Check, or no one does.",
+      "guts": 3,
+      "enhanced": "Covers 3 Skill Checks.",
+      "ritual": "Write a recap of the past in-story day with a simple drawing.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 22,
+    "fields": {
+      "name": "Uncanny Alarm",
+      "kind": "technique",
+      "points": 2,
+      "complexity": 1,
+      "effect": "Describe an action; the Guide tells you its likely consequences.",
+      "guts": 0,
+      "enhanced": "The Guide tells you an action that would help.",
+      "ritual": "Get a non-ally to take genuinely useful life advice.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 23,
+    "fields": {
+      "name": "Weave through Water",
+      "kind": "technique",
+      "points": 3,
+      "complexity": 1,
+      "effect": "Walk on water or breathe underwater for 10 REM / 3 TIC.",
+      "guts": 0,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Wash someone in a river or lake.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 24,
+    "fields": {
+      "name": "Memory Seed",
+      "kind": "technique",
+      "points": 4,
+      "complexity": 2,
+      "effect": "Plant a false but vivid memory in a creature you see.",
+      "guts": 3,
+      "enhanced": "Three targets.",
+      "ritual": "Forget a memory that matters to you, for good.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 25,
+    "fields": {
+      "name": "Flowmotion",
+      "kind": "technique",
+      "points": 5,
+      "complexity": 2,
+      "effect": "For 10 REM / 3 TIC: move twice as far, -1 TN to stop you, +1 TN Acrobatics and Coordination, act first in Conflict.",
+      "guts": 3,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Don't move for 1 REM.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 26,
+    "fields": {
+      "name": "Saving Grace",
+      "kind": "technique",
+      "points": 6,
+      "complexity": 2,
+      "effect": "Checks, Spells and Techniques aimed at a seen ally target you instead for 15 REM / 5 TIC.",
+      "guts": 3,
+      "enhanced": "All allies.",
+      "ritual": "Witness a creature's death.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 27,
+    "fields": {
+      "name": "Inspiration",
+      "kind": "technique",
+      "points": 7,
+      "complexity": 2,
+      "effect": "A creature you see gets +2 TN on its next Skill Check.",
+      "guts": 3,
+      "enhanced": "Three targets.",
+      "ritual": "Give someone at the table an uplifting message.",
+      "as_player": true
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 28,
+    "fields": {
+      "name": "Bind Magic",
+      "kind": "technique",
+      "points": 8,
+      "complexity": 3,
+      "effect": "A seen creature can't perform Spells or Techniques for 10 REM / 3 TIC.",
+      "guts": 3,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Burn a page of someone else's Spell or Technique book.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 29,
+    "fields": {
+      "name": "Stonewall",
+      "kind": "technique",
+      "points": 9,
+      "complexity": 2,
+      "effect": "Reduce all damage to you by 1 for 15 REM / 5 TIC.",
+      "guts": 0,
+      "enhanced": "Reduce damage by 2.",
+      "ritual": "Start a bare-knuckle brawl with unsuspecting strangers.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 30,
+    "fields": {
+      "name": "Heartpiercer",
+      "kind": "technique",
+      "points": 10,
+      "complexity": 2,
+      "effect": "Ignore enemies' defense bonuses for 10 REM / 3 TIC.",
+      "guts": 3,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Carry no weapon and wear no armor for an in-story day.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 31,
+    "fields": {
+      "name": "Deadly Focus",
+      "kind": "technique",
+      "points": 11,
+      "complexity": 3,
+      "effect": "Double your damage for 10 REM / 3 TIC.",
+      "guts": 5,
+      "enhanced": "Triple damage, or last 15 REM / 5 TIC.",
+      "ritual": "Lose half or more of your Blood or Guts in one hit.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 32,
+    "fields": {
+      "name": "Redo",
+      "kind": "technique",
+      "points": 12,
+      "complexity": 3,
+      "effect": "Reroll the last roll, whoever made it.",
+      "guts": 3,
+      "enhanced": "Shift the reroll's TN by 1 either way.",
+      "ritual": "Fail a crucial Skill Check on purpose.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 33,
+    "fields": {
+      "name": "Turn the Tide",
+      "kind": "technique",
+      "points": 13,
+      "complexity": 3,
+      "effect": "Your Skill Checks have Opportunity for 10 REM / 3 TIC; fail-with-opportunity becomes pure success.",
+      "guts": 3,
+      "enhanced": "Lasts 15 REM / 5 TIC.",
+      "ritual": "Keep a difficult promise.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 34,
+    "fields": {
+      "name": "Dispel",
+      "kind": "technique",
+      "points": 14,
+      "complexity": 3,
+      "effect": "Undo the last Spell or Technique performed.",
+      "guts": 0,
+      "enhanced": "",
+      "ritual": "Keep a magical artifact close for an in-story day (not the same one twice).",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 35,
+    "fields": {
+      "name": "Interdiction",
+      "kind": "technique",
+      "points": 15,
+      "complexity": 3,
+      "effect": "A seen creature within 2 heights can't use one Approach for 15 REM / 5 TIC.",
+      "guts": 7,
+      "enhanced": "Two Approaches.",
+      "ritual": "Use only your lowest Approach for 30 REM.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 36,
+    "fields": {
+      "name": "Fluorescent Transcendence",
+      "kind": "technique",
+      "points": 16,
+      "complexity": 3,
+      "effect": "For 3 REM / 3 TIC, your and allies' Spells & Techniques are enhanced for free.",
+      "guts": 5,
+      "enhanced": "Lasts 10 REM / 3 TIC.",
+      "ritual": "Dance with a corpse.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 37,
+    "fields": {
+      "name": "Netherwave",
+      "kind": "technique",
+      "points": 17,
+      "complexity": 3,
+      "effect": "Enemies within 2 heights take 8 Blood and 8 Guts, ignoring defense, and are knocked back 1 height.",
+      "guts": 5,
+      "enhanced": "12 damage.",
+      "ritual": "Land a non-magical killing blow.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 38,
+    "fields": {
+      "name": "Become One",
+      "kind": "technique",
+      "points": 18,
+      "complexity": 3,
+      "effect": "",
+      "guts": 3,
+      "enhanced": "Gain an instance of each Spell & Technique of a creature you see.",
+      "ritual": "Sleep in a wooden box with a dead crow and a mirror, then bury it.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 39,
+    "fields": {
+      "name": "Defy the Fates",
+      "kind": "technique",
+      "points": 21,
+      "complexity": 4,
+      "effect": "",
+      "guts": 7,
+      "enhanced": "Rewind up to an in-story hour; you and allies keep stats, gear and memories.",
+      "ritual": "Roll 2d6 and lower your Approaches and Skills by that total.",
+      "as_player": false
+    }
+  },
+  {
+    "model": "core.arcpower",
+    "pk": 40,
+    "fields": {
+      "name": "Doompause",
+      "kind": "technique",
+      "points": 24,
+      "complexity": 4,
+      "effect": "",
+      "guts": 7,
+      "enhanced": "The next time the Doomsday Clock would advance, it doesn't.",
+      "ritual": "Watch an ally die.",
+      "as_player": false
+    }
+  }
+]

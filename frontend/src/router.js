@@ -62,6 +62,23 @@ const router = new Router({
       name: "mork-sheet",
       component: () => import("./views/mork/MorkSheet.vue"),
     },
+    // ARC
+    { path: "/arc", redirect: "/arc/heroes" },
+    {
+      path: "/arc/heroes",
+      name: "arc",
+      component: () => import("./views/arc/ArcList.vue"),
+    },
+    {
+      path: "/arc/new",
+      name: "arc-new",
+      component: () => import("./views/arc/ArcCreate.vue"),
+    },
+    {
+      path: "/arc/heroes/:id",
+      name: "arc-sheet",
+      component: () => import("./views/arc/ArcSheet.vue"),
+    },
     {
       path: "/about",
       name: "about",

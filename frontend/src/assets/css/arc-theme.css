@@ -1,0 +1,271 @@
+/* ARC: deep slate-teal night, ochre-gold rings, a pale-yellow fill and an
+   ember glow, after the book's pages and cover. */
+html.theme-arc-page,
+html.theme-arc-page body {
+  background: radial-gradient(
+      ellipse at 85% -10%,
+      rgba(239, 106, 50, 0.16),
+      transparent 45%
+    ),
+    #172725;
+  background-attachment: fixed;
+}
+:root {
+  --arc-page: #172725;
+  --arc-box: #223733;
+  --arc-ink: #f1ece0;
+  --arc-gold: #d1aa3a;
+  --arc-pale: #f0dc8a;
+  --arc-pale-ink: #1a2422; /* text on the pale fill */
+  --arc-teal: #6cc0b4;
+  --arc-ember: #ef6a32;
+  --arc-line: #3f5a55;
+  --arc-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --arc-body: "EB Garamond", Garamond, Georgia, serif;
+  --arc-label: "Josefin Sans", "Futura", "Avenir", sans-serif;
+}
+.theme-arc {
+  color: var(--arc-ink) !important;
+  font-family: var(--arc-body) !important;
+  font-size: 17px;
+  min-height: 100vh;
+}
+.theme-arc h1,
+.theme-arc h2,
+.theme-arc h3 {
+  font-family: var(--arc-display);
+  font-weight: 400;
+  color: var(--arc-ink);
+}
+.theme-arc h4 {
+  font-family: var(--arc-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--arc-gold);
+}
+.theme-arc .caption {
+  color: inherit;
+  opacity: 0.75;
+  font-family: var(--arc-body) !important;
+  font-size: 14px !important;
+}
+.theme-arc a {
+  color: var(--arc-teal);
+}
+
+/* nav: slate bar with a gold rule */
+.theme-arc .v-parallax {
+  background: #10201e;
+}
+.theme-arc .v-parallax__image-container {
+  opacity: 0.18;
+  filter: grayscale(1) sepia(0.6) hue-rotate(120deg);
+}
+.theme-arc #nav .v-toolbar,
+.theme-arc #nav .v-tabs__bar {
+  background: #10201e !important;
+}
+.theme-arc #nav .v-toolbar {
+  border-bottom: 1px solid var(--arc-gold) !important;
+}
+.theme-arc #nav .v-tabs__item {
+  font-family: var(--arc-label) !important;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--arc-ink) !important;
+}
+.theme-arc #nav .v-tabs__item--active {
+  color: var(--arc-pale) !important;
+}
+.theme-arc #nav .v-tabs__slider {
+  background: var(--arc-ember) !important;
+}
+
+/* Vuetify bits on slate */
+.theme-arc .v-btn {
+  font-family: var(--arc-label);
+  letter-spacing: 2px;
+  border-radius: 2px;
+}
+.theme-arc .v-btn--flat:not(.v-btn--disabled) {
+  color: var(--arc-ink) !important;
+}
+.theme-arc .v-input input,
+.theme-arc .v-input textarea,
+.theme-arc .v-select__selection,
+.theme-arc .v-label {
+  color: var(--arc-ink) !important;
+}
+.theme-arc .v-input__slot:before {
+  border-color: var(--arc-line) !important;
+}
+.theme-arc .v-input__icon .v-icon {
+  color: var(--arc-ink) !important;
+}
+.theme-arc .v-menu__content .v-list {
+  background: var(--arc-box);
+}
+.theme-arc .v-menu__content .v-list__tile {
+  color: var(--arc-ink);
+}
+.theme-arc .v-card,
+.theme-arc .v-tabs__bar,
+.theme-arc .v-table,
+.theme-arc .v-stepper,
+.theme-arc .v-expansion-panel__container {
+  background: var(--arc-box) !important;
+  color: var(--arc-ink) !important;
+}
+.theme-arc .theme-toggle {
+  font-family: var(--arc-label);
+  letter-spacing: 1px;
+  background: var(--arc-box);
+  color: var(--arc-pale);
+  border: 1px solid var(--arc-gold);
+}
+
+/* Gamma World's black d20 placeholder on slate */
+.theme-arc .char-card img[alt="altpic"] {
+  filter: invert(0.85) sepia(0.4);
+}
+
+/* ARC's own pieces, used in every look */
+.arc-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 60px;
+  text-align: left;
+  color: var(--arc-ink);
+}
+.arc-page h1 {
+  font-family: var(--arc-display);
+  font-size: 60px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--arc-ink);
+}
+.arc-page h4 {
+  font-family: var(--arc-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--arc-gold);
+}
+.arc-panel {
+  padding: 14px 16px;
+  border: 1px solid var(--arc-line);
+  background: var(--arc-box);
+  color: var(--arc-ink);
+}
+.arc-btn.v-btn {
+  background: var(--arc-gold) !important;
+  color: var(--arc-pale-ink) !important;
+  font-weight: 700;
+}
+.arc-btn--ember.v-btn {
+  background: var(--arc-ember) !important;
+  color: #fff !important;
+}
+.arc-ghost.v-btn {
+  color: var(--arc-teal) !important;
+}
+/* a plain number box */
+.arc-num {
+  width: 3.2em;
+  padding: 2px 4px;
+  border: 1px solid var(--arc-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--arc-ink);
+  font: inherit;
+  text-align: center;
+}
+.arc-page select {
+  padding: 3px 6px;
+  border: 1px solid var(--arc-line);
+  border-radius: 2px;
+  background: var(--arc-box);
+  color: var(--arc-ink);
+  font: inherit;
+}
+/* the sheet's gold ring for an Approach score */
+.arc-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border: 2px solid var(--arc-gold);
+  border-radius: 50%;
+  font-family: var(--arc-display);
+  font-size: 40px;
+  color: var(--arc-ink);
+}
+/* skill-rank and bond pips */
+.arc-pip {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 2px;
+  padding: 0;
+  border: 1.5px solid var(--arc-gold);
+  border-radius: 50%;
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.arc-pip.on {
+  background: var(--arc-pale);
+}
+.arc-roll .roll-result {
+  border-left-color: var(--arc-gold);
+}
+.arc-roll .roll-result.success,
+.arc-roll .roll-result.flawless {
+  border-left-color: var(--arc-teal);
+}
+.arc-roll .roll-result.fail,
+.arc-roll .roll-result.harm {
+  border-left-color: var(--arc-ember);
+}
+
+/* ARC pages in the other looks */
+.theme-gamma {
+  --arc-box: var(--paper);
+  --arc-ink: var(--ink);
+  --arc-gold: #8a6510;
+  --arc-pale: #e9cf6a;
+  --arc-teal: #2c6b63;
+  --arc-ember: var(--rust-light);
+  --arc-line: #a8987a;
+}
+.theme-gamma .arc-page {
+  margin-top: 16px;
+  background: var(--paper-dark);
+  border: 3px solid var(--scrap);
+}
+.theme-clean {
+  --arc-box: #fff;
+  --arc-ink: #222;
+  --arc-gold: #8a6510;
+  --arc-pale: #f1db7c;
+  --arc-teal: #23756b;
+  --arc-ember: #c4481a;
+  --arc-line: #c9c9c9;
+}
+.theme-mork {
+  --arc-box: #111;
+  --arc-ink: var(--mb-bone);
+  --arc-gold: var(--mb-yellow);
+  --arc-pale: var(--mb-yellow);
+  --arc-pale-ink: #000;
+  --arc-teal: var(--mb-pink);
+  --arc-ember: var(--mb-pink);
+  --arc-line: #333;
+  --arc-display: var(--mb-black);
+  --arc-body: var(--mb-type);
+  --arc-label: var(--mb-type);
+}

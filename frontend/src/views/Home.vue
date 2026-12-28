@@ -32,6 +32,22 @@
           </v-btn>
         </div>
       </section>
+
+      <!-- ARC: Doom Tabletop RPG -->
+      <section class="portal portal--arc">
+        <div class="portal__art portal__art--arc" aria-hidden="true">
+          <span class="portal__moon"></span>
+        </div>
+        <h2>ARC</h2>
+        <p class="portal__tag">
+          Heroes against a ticking Doomsday Clock. Approaches, skills, spells
+          and bonds.
+        </p>
+        <div class="portal__actions">
+          <v-btn class="portal__arc-btn" to="/arc">My heroes</v-btn>
+          <v-btn flat class="portal__arc-flat" to="/arc/new">New hero</v-btn>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -75,6 +91,7 @@ export default {
   line-height: 1;
 }
 .portal__art {
+  max-width: 100%;
   height: 160px;
   object-fit: contain;
 }
@@ -140,5 +157,49 @@ export default {
 }
 .portal__mork-flat {
   color: #ff3eb5 !important;
+}
+
+/* ARC: slate-teal night, a pale moon in a gold ring, an ember glow */
+.portal--arc {
+  background: radial-gradient(
+      circle at 80% 10%,
+      rgba(239, 106, 50, 0.35),
+      transparent 40%
+    ),
+    linear-gradient(170deg, #223a36, #10201e);
+  color: #f1ece0;
+  border: 1px solid #d1aa3a;
+}
+.portal--arc h2,
+.theme-gamma .portal--arc h2,
+.theme-mork .portal--arc h2 {
+  font-family: "Bodoni Moda", "Didot", serif !important;
+  font-size: 60px;
+  font-weight: 400;
+  letter-spacing: 6px;
+  color: #f1ece0;
+}
+.portal__art--arc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+}
+.portal__moon {
+  width: 110px;
+  height: 110px;
+  border: 2px solid #d1aa3a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fbf4e2, #e2d5b5 60%, #c9b98f);
+  box-shadow: 0 0 0 10px rgba(209, 170, 58, 0.15),
+    0 0 40px rgba(241, 236, 224, 0.25);
+}
+.portal__arc-btn {
+  background: #d1aa3a !important;
+  color: #1a2422 !important;
+  font-weight: 700;
+}
+.portal__arc-flat {
+  color: #6cc0b4 !important;
 }
 </style>

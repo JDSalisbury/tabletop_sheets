@@ -1,0 +1,665 @@
+[
+  {
+    "model": "core.arcitem",
+    "pk": 1,
+    "fields": {
+      "list_no": 1,
+      "points": 1,
+      "name": "A scowling face",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "damage",
+          "bonus": 0
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 2,
+    "fields": {
+      "list_no": 1,
+      "points": 2,
+      "name": "Pitchfork",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 0
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 3,
+    "fields": {
+      "list_no": 1,
+      "points": 3,
+      "name": "Memories of hardship",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "defense",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 4,
+    "fields": {
+      "list_no": 1,
+      "points": 4,
+      "name": "Iron briefs",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "defense",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 5,
+    "fields": {
+      "list_no": 1,
+      "points": 5,
+      "name": "Booming voice",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 6,
+    "fields": {
+      "list_no": 1,
+      "points": 6,
+      "name": "Well-rounded education",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "damage",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 7,
+    "fields": {
+      "list_no": 1,
+      "points": 7,
+      "name": "8 darts",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 8,
+    "fields": {
+      "list_no": 1,
+      "points": 8,
+      "name": "Dagger and a toga",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 1
+        },
+        {
+          "track": "blood",
+          "kind": "defense",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 9,
+    "fields": {
+      "list_no": 1,
+      "points": 9,
+      "name": "Confidence and personal growth",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "damage",
+          "bonus": 1
+        },
+        {
+          "track": "guts",
+          "kind": "defense",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 10,
+    "fields": {
+      "list_no": 1,
+      "points": 10,
+      "name": "Studded leather armor and stoicism",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "defense",
+          "bonus": 1
+        },
+        {
+          "track": "guts",
+          "kind": "defense",
+          "bonus": 1
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 11,
+    "fields": {
+      "list_no": 1,
+      "points": 11,
+      "name": "Devastating vocabulary",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "damage",
+          "bonus": 2
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 12,
+    "fields": {
+      "list_no": 1,
+      "points": 12,
+      "name": "Critical thinking",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "defense",
+          "bonus": 2
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 13,
+    "fields": {
+      "list_no": 1,
+      "points": 13,
+      "name": "Sturdy sword",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 2
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 14,
+    "fields": {
+      "list_no": 1,
+      "points": 14,
+      "name": "Crossbow",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 2
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 15,
+    "fields": {
+      "list_no": 1,
+      "points": 15,
+      "name": "Plate armor",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "defense",
+          "bonus": 2
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 16,
+    "fields": {
+      "list_no": 1,
+      "points": 16,
+      "name": "Heartwarming letter from a dear friend",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "defense",
+          "bonus": 3
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 17,
+    "fields": {
+      "list_no": 1,
+      "points": 17,
+      "name": "Superior standards",
+      "bonuses": [
+        {
+          "track": "guts",
+          "kind": "damage",
+          "bonus": 3
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 18,
+    "fields": {
+      "list_no": 1,
+      "points": 18,
+      "name": "Flaming sword",
+      "bonuses": [
+        {
+          "track": "blood",
+          "kind": "damage",
+          "bonus": 3
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 19,
+    "fields": {
+      "list_no": 2,
+      "points": 1,
+      "name": "3 days' rations",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 20,
+    "fields": {
+      "list_no": 2,
+      "points": 2,
+      "name": "Artisan's tools and playing cards",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 21,
+    "fields": {
+      "list_no": 2,
+      "points": 3,
+      "name": "Crowbar and lantern",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 22,
+    "fields": {
+      "list_no": 2,
+      "points": 4,
+      "name": "10-height rope, a rolled-up carpet and a bucket",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 23,
+    "fields": {
+      "list_no": 2,
+      "points": 5,
+      "name": "Bedroll and local map",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 24,
+    "fields": {
+      "list_no": 2,
+      "points": 6,
+      "name": "Large backpack and a blank book",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 25,
+    "fields": {
+      "list_no": 2,
+      "points": 7,
+      "name": "Thieves' tools, disguise kit and manacles",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 26,
+    "fields": {
+      "list_no": 2,
+      "points": 8,
+      "name": "Mirror and fine clothes",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 27,
+    "fields": {
+      "list_no": 2,
+      "points": 9,
+      "name": "Traps and animal bait",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 28,
+    "fields": {
+      "list_no": 2,
+      "points": 10,
+      "name": "Board games and a gallon of beer",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 29,
+    "fields": {
+      "list_no": 2,
+      "points": 11,
+      "name": "Fishing pole, kindling and beeswax",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 30,
+    "fields": {
+      "list_no": 2,
+      "points": 12,
+      "name": "Two-person tent and a shovel",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 31,
+    "fields": {
+      "list_no": 2,
+      "points": 13,
+      "name": "Live hen (lays an egg a day)",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 32,
+    "fields": {
+      "list_no": 2,
+      "points": 14,
+      "name": "Alchemist's tools and a dose of a rare drug",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 33,
+    "fields": {
+      "list_no": 2,
+      "points": 15,
+      "name": "Complete encyclopedia set",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 34,
+    "fields": {
+      "list_no": 2,
+      "points": 16,
+      "name": "Spyglass and magic reagents",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 35,
+    "fields": {
+      "list_no": 2,
+      "points": 17,
+      "name": "Coded letters, a signet ring and noble clothes",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 36,
+    "fields": {
+      "list_no": 2,
+      "points": 18,
+      "name": "Never-tiring horse and riding gear",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 37,
+    "fields": {
+      "list_no": 3,
+      "points": 1,
+      "name": "Seashell horn good-luck charm",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 38,
+    "fields": {
+      "list_no": 3,
+      "points": 2,
+      "name": "Bottom half of a dead donkey",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 39,
+    "fields": {
+      "list_no": 3,
+      "points": 3,
+      "name": "Shrunken monkey heads",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 40,
+    "fields": {
+      "list_no": 3,
+      "points": 4,
+      "name": "Songbird in a cage",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 41,
+    "fields": {
+      "list_no": 3,
+      "points": 5,
+      "name": "Pouch of human teeth",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 42,
+    "fields": {
+      "list_no": 3,
+      "points": 6,
+      "name": "Hat that keeps your head dry",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 43,
+    "fields": {
+      "list_no": 3,
+      "points": 7,
+      "name": "Unidentifiable, unbreakable ring",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 44,
+    "fields": {
+      "list_no": 3,
+      "points": 8,
+      "name": "Heavy crown with an oppressive aura",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 45,
+    "fields": {
+      "list_no": 3,
+      "points": 9,
+      "name": "Skin and scales of a giant serpent",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 46,
+    "fields": {
+      "list_no": 3,
+      "points": 10,
+      "name": "Always-glowing silk dress",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 47,
+    "fields": {
+      "list_no": 3,
+      "points": 11,
+      "name": "A local tyrant's pet turtle",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 48,
+    "fields": {
+      "list_no": 3,
+      "points": 12,
+      "name": "Mirror with shadowy beings in every reflection",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 49,
+    "fields": {
+      "list_no": 3,
+      "points": 13,
+      "name": "Glasses granting darkvision",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 50,
+    "fields": {
+      "list_no": 3,
+      "points": 14,
+      "name": "Vial of a divine being's blood",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 51,
+    "fields": {
+      "list_no": 3,
+      "points": 15,
+      "name": "Seeds that sprout 6-height stalks at once",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 52,
+    "fields": {
+      "list_no": 3,
+      "points": 16,
+      "name": "Potion of Brawn (+2 Blood Damage and Defense for a real-time hour)",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 53,
+    "fields": {
+      "list_no": 3,
+      "points": 17,
+      "name": "Regenerating troll flesh (edible, awful)",
+      "bonuses": []
+    }
+  },
+  {
+    "model": "core.arcitem",
+    "pk": 54,
+    "fields": {
+      "list_no": 3,
+      "points": 18,
+      "name": "Telepathic yak",
+      "bonuses": []
+    }
+  }
+]
