@@ -63,6 +63,13 @@ npx vue-cli-service lint --no-fix         # 0 errors expected
 cd ../backend/app && ../.venv/bin/python manage.py check && ../.venv/bin/python manage.py makemigrations --check --dry-run
 ```
 
+## Shipping
+
+"Commit and push" means: run `git-shipper` (branch, commit, PR), then
+`pr-reviewer` on that PR. Tell the user the PR URL and the review verdict.
+The user merges; never merge or push to `main`. Once they've merged,
+`git switch main && git pull --ff-only` and delete the local branch.
+
 Dev servers: frontend on :8080, backend `manage.py runserver` on :8000.
 Don't change real characters while testing (users 2 and 4 own them). Use rolls
 that don't save, or a throwaway user you delete afterwards.
