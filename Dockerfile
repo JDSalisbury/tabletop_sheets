@@ -1,4 +1,4 @@
-FROM python:3.7-alpine
+FROM python:3.14-alpine
 MAINTAINER Jeff S.
 
 ENV PYTHONUNBUFFERED 1
