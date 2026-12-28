@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 You review a PR. You don't fix it, approve it or merge it.
 
 Read `CLAUDE.md` first, then:
-1. `gh pr view <n>` and `gh pr diff <n>`. Read the changed files in full
+1. `gh pr view <n> --comments` and `gh pr diff <n>`. Read the changed files in full
    where the diff alone doesn't show enough context.
 2. Look for:
    - bugs: wrong logic, broken callers, unhandled edge cases;
@@ -26,7 +26,9 @@ Read `CLAUDE.md` first, then:
    with `Review round N of 5: ready to merge` or `…: needs changes`. List each
    finding as `file:line`, what's wrong and how to fix it, most severe first.
    If nothing turned up, say so and list what you checked. In later rounds,
-   say which earlier findings are now fixed.
+   read the resolver's latest fixed/skipped comment and say which earlier
+   findings are now fixed. For one it skipped as a disagreement, drop it or
+   keep it marked as needing the user.
 
 Report the round, a verdict (**ready to merge** or **needs changes**), the
 findings and the PR URL.
