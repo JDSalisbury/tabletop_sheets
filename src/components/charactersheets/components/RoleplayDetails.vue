@@ -164,6 +164,7 @@ export default {
   background: white;
   font-size: 13px;
   cursor: pointer;
+  color: #263238;
 }
 .answer.picked {
   background: #0277bd;

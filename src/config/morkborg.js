@@ -411,6 +411,17 @@ export function getBetter(char, random = Math.random) {
   };
 }
 
+// Gutterborn Scum (p.48): the first time they get better another specialty
+// is rolled; from then on they may reroll one or both of them.
+export const extraSpecialty = (cls) =>
+  /another specialty/i.test((cls && cls.rules) || "");
+
+// keep these specialties and roll the rest, never doubling one you keep
+export function rollSpecialties(cls, keep, count = 2, random = Math.random) {
+  const pool = cls.features.filter((f) => !keep.some((k) => k.name === f.name));
+  return [...keep, ...pickDistinct(pool, count - keep.length, random)];
+}
+
 // A grim name, if the player wants one (the book leaves naming to you)
 const FIRST = [
   "Agn",

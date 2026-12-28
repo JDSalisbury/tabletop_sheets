@@ -264,6 +264,7 @@ export default {
   border: 1px solid #e3e8ec;
   border-radius: 6px;
   background: #fafbfc;
+  color: #263238;
 }
 .weapon-form h4 {
   color: #0277bd;

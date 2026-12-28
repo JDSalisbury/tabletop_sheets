@@ -280,14 +280,17 @@ export default {
   border-radius: 6px;
   background: #f1f8e9;
   border-left: 4px solid #558b2f;
+  color: #263238;
 }
 .roller__result.crit {
   background: #fff8e1;
   border-color: #ff8f00;
+  color: #263238;
 }
 .roller__result.fumble {
   background: #f3e5f5;
   border-color: #6a1b9a;
+  color: #263238;
 }
 .roller__attack {
   display: flex;

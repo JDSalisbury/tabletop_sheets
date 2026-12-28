@@ -66,6 +66,7 @@ const actions = {
   async deleteMbCharacter({ commit, rootGetters }, id) {
     await axios.delete(`${API}/character/${id}/`, auth(rootGetters));
     commit("removeMbCharacter", id);
+    localStorage.removeItem(`mb-log-${id}`);
   },
 };
 

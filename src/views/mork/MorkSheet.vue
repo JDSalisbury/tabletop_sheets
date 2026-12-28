@@ -43,6 +43,7 @@
                 </select>
               </label>
             </div>
+            <RollResult :entry="latest.abilities" />
             <div v-for="a in abilities" :key="a" class="ability-row">
               <input
                 type="number"
@@ -64,6 +65,7 @@
 
           <section class="mb-panel">
             <h3>Hit points</h3>
+            <RollResult :entry="latest.hp" />
             <div class="hp-row">
               <input
                 type="number"
@@ -144,6 +146,7 @@
                 Rest 6h: regain {{ omensDie }}
               </button>
             </div>
+            <RollResult :entry="latest.omens" />
             <div class="omen-uses">
               <button
                 v-for="u in omenUses"
@@ -169,6 +172,42 @@
               "
             />
           </section>
+
+          <!-- Mörk Borg's leveling up (p.33) -->
+          <section class="mb-panel">
+            <h3>Getting better <span class="lvl-hint">(lvl up)</span></h3>
+            <RollResult :entry="latest.better" />
+            <p class="caption">
+              When the GM says so: after a scenario, a mighty foe or bringing
+              treasure home. Rolls for more HP, shifts every ability up or down,
+              and searches the debris (p.33).
+            </p>
+            <button type="button" class="roll-btn hot" @click="better">
+              Get better
+            </button>
+            <div v-if="scumReroll" class="row-btns">
+              <span class="caption">Scum may reroll specialties (p.48):</span>
+              <button
+                v-for="f in c.features"
+                :key="f.name"
+                type="button"
+                class="roll-btn"
+                @click="rerollSpecialty(f.name)"
+              >
+                Reroll {{ f.name }}
+              </button>
+              <button type="button" class="roll-btn" @click="rerollSpecialty()">
+                Reroll both
+              </button>
+              <button
+                type="button"
+                class="roll-btn"
+                @click="scumReroll = false"
+              >
+                Keep them
+              </button>
+            </div>
+          </section>
         </div>
 
         <!-- RIGHT: combat, powers, gear, the rest -->
@@ -185,6 +224,7 @@
                 </button>
               </div>
             </div>
+            <RollResult :entry="latest.violence" />
             <div v-for="(w, i) in c.weapons" :key="i" class="weapon-row">
               <div>
                 <b>{{ w.name }}</b> {{ w.damage }}
@@ -298,6 +338,7 @@
                 Morning: Presence+d4
               </button>
             </div>
+            <RollResult :entry="latest.powers" />
             <p v-if="powerBlock" class="warn">{{ powerBlock }}</p>
             <div v-for="(s, i) in c.scrolls" :key="i" class="weapon-row">
               <div>
@@ -413,24 +454,39 @@
               <li><b>Broken body:</b> {{ c.traits.body }}</li>
               <li><b>Bad habit:</b> {{ c.traits.habit }}</li>
               <li><b>Troubling tale:</b> {{ c.traits.tale }}</li>
+              <li v-if="c.description" class="saved-line">
+                <b>Description:</b> {{ c.description }}
+              </li>
+              <li v-if="c.notes" class="saved-line">
+                <b>Notes:</b> {{ c.notes }}
+              </li>
             </ul>
             <v-textarea
-              :value="c.description"
+              v-model="draft.description"
               label="Description (lost an eye? write it here)"
               rows="2"
               auto-grow
-              @change="(description) => save({ description })"
+              hide-details
             ></v-textarea>
             <v-textarea
-              :value="c.notes"
+              v-model="draft.notes"
               label="Notes"
               rows="2"
               auto-grow
-              @change="(notes) => save({ notes })"
+              hide-details
             ></v-textarea>
-            <button type="button" class="roll-btn hot" @click="better">
-              Getting better (p.33)
-            </button>
+            <div class="row-btns save-row">
+              <button
+                type="button"
+                class="roll-btn"
+                :disabled="!dirty"
+                @click="saveWords"
+              >
+                Save
+              </button>
+              <span v-if="dirty" class="caption">Unsaved changes</span>
+              <span v-else-if="wordsSaved" class="caption">Saved</span>
+            </div>
           </section>
 
           <section class="mb-panel log">
@@ -460,22 +516,30 @@ import { mapActions, mapGetters } from "vuex";
 import * as mb from "../../config/morkborg.js";
 import PictureInput from "../../components/charactersheets/components/PictureInput";
 import PortraitPrompt from "../../components/charactersheets/components/PortraitPrompt";
+import RollResult from "../../components/RollResult";
 
-let nextId = 0;
 const ARMOR_DIE = [null, "d2", "d4", "d6"];
 
 export default {
   name: "MorkSheet",
-  components: { PictureInput, PortraitPrompt },
+  components: { PictureInput, PortraitPrompt, RollResult },
   data() {
     return {
       ref: null,
+      scumReroll: false, // offered after a Scum gets better
       dr: 12,
       amount: null,
-      log: [],
+      // the rolls survive a reload (this browser only)
+      log: JSON.parse(
+        localStorage.getItem(`mb-log-${this.$route.params.id}`) || "[]"
+      ),
       pickWeapon: null,
       pickScroll: null,
       pickGear: null,
+      // description and notes are edited here and saved with the Save button
+      draft: { description: "", notes: "" },
+      wordsSaved: false,
+      draftFor: null,
       abilities: mb.ABILITIES,
       uses: mb.ABILITY_USE,
       drs: mb.DRS,
@@ -531,11 +595,47 @@ export default {
     carry() {
       return mb.load(this.c);
     },
+    // the latest result for each section, shown under its heading
+    latest() {
+      const out = {};
+      for (const e of this.log)
+        if (e.section && !out[e.section]) out[e.section] = e;
+      return out;
+    },
+    dirty() {
+      return (
+        !!this.c &&
+        (this.draft.description !== (this.c.description || "") ||
+          this.draft.notes !== (this.c.notes || ""))
+      );
+    },
     powerBlock() {
       return mb.canUsePowers(this.c);
     },
     prompt() {
       return mb.portraitPrompt(this.c, this.cls && this.cls.name);
+    },
+  },
+  watch: {
+    log(log) {
+      localStorage.setItem(
+        `mb-log-${this.$route.params.id}`,
+        JSON.stringify(log)
+      );
+    },
+    // start the edit boxes from the saved text (and after a reload)
+    mbCharacter: {
+      immediate: true,
+      handler(c) {
+        // keep unsaved typing; refill when a different character loads
+        if (c && (c.id !== this.draftFor || !this.dirty)) {
+          this.draftFor = c.id;
+          this.draft = {
+            description: c.description || "",
+            notes: c.notes || "",
+          };
+        }
+      },
     },
   },
   async created() {
@@ -548,13 +648,18 @@ export default {
     ...mapActions(["fetchMbRef", "fetchMbCharacter", "saveMbCharacter"]),
     async save(patch) {
       if (!(await this.saveMbCharacter(patch)))
-        this.say("Couldn't save that change; the sheet was reloaded.", "bad");
+        this.say(
+          "",
+          "Couldn't save that change; the sheet was reloaded.",
+          "bad"
+        );
     },
     clamp(v, lo, hi) {
       return Math.max(lo, Math.min(hi, Number(v) || 0));
     },
-    say(text, kind = "") {
-      this.log.unshift({ id: nextId++, text, kind });
+    // every roll goes in the log, and shows in its own section too
+    say(section, text, kind = "") {
+      this.log.unshift({ id: Date.now() + Math.random(), section, text, kind });
       this.log.splice(30);
     },
     describe(r) {
@@ -569,6 +674,7 @@ export default {
     doTest(a) {
       const r = mb.test(this.c, a, this.dr);
       this.say(
+        "abilities",
         `${a[0].toUpperCase() + a.slice(1)} test, ${this.describe(r)}`,
         r.success ? "good" : "bad"
       );
@@ -581,7 +687,7 @@ export default {
           r.crit ? " (doubled; their armor drops a tier)" : ""
         }`;
       if (r.fumble) text += " → the weapon breaks or is lost";
-      this.say(text, r.success ? "good" : "bad");
+      this.say("violence", text, r.success ? "good" : "bad");
     },
     defend() {
       const r = mb.test(this.c, "agility", 12, { defence: true });
@@ -591,7 +697,7 @@ export default {
         text += " → you take double damage and your armor drops a tier";
       else if (!r.success)
         text += " → you're hit; enter the damage and press Take a hit";
-      this.say(text, r.success ? "good" : "bad");
+      this.say("violence", text, r.success ? "good" : "bad");
       if (r.fumble && this.c.armor.current_tier > 0)
         this.save({
           armor: {
@@ -604,6 +710,7 @@ export default {
       const side = mb.roll("d6");
       const mine = this.c.agility + mb.roll("d6");
       this.say(
+        "violence",
         `Initiative: d6 ${side} → ${
           side <= 3 ? "enemies go first" : "PCs go first"
         }. Your own: Agility+d6 = ${mine}.`
@@ -613,6 +720,7 @@ export default {
       const dmg = this.amount || 0;
       const s = mb.soak(this.c, dmg);
       this.say(
+        "hp",
         `Hit for ${dmg}: armor soaks ${s.armor}${
           s.shield ? ", shield 1" : ""
         } → ${s.taken} damage.`,
@@ -624,14 +732,15 @@ export default {
       this.save({ hp });
       if (hp === 0) {
         const b = mb.broken();
-        this.say(`Broken (d4 ${b.r}): ${b.text}`, "bad");
+        this.say("hp", `Broken (d4 ${b.r}): ${b.text}`, "bad");
         // a 4 on the Broken table is death (p.29)
         if (b.dead) this.save({ hp: -1 });
-      } else if (hp < 0) this.say("Below zero HP: dead.", "bad");
+      } else if (hp < 0) this.say("hp", "Below zero HP: dead.", "bad");
     },
     doRest(kind) {
       const r = mb.rest(this.c, kind);
       this.say(
+        "hp",
         `${kind === "night" ? "A night's sleep" : "Caught your breath"}: ${
           r.text
         }`,
@@ -641,12 +750,13 @@ export default {
     },
     useOmen(u) {
       this.save({ omens: this.c.omens - 1 });
-      this.say(`Omen spent: ${u}.`, "good");
+      this.say("omens", `Omen spent: ${u}.`, "good");
     },
     regainOmens() {
       const n = mb.roll(this.omensDie);
       this.save({ omens: this.c.omens + n });
       this.say(
+        "omens",
         `Rested six hours: regained ${n} Omen${n > 1 ? "s" : ""}.`,
         "good"
       );
@@ -658,6 +768,7 @@ export default {
     breakShield() {
       this.save({ shield: false });
       this.say(
+        "violence",
         "The shield breaks, but you ignore all damage from that attack.",
         "good"
       );
@@ -666,6 +777,7 @@ export default {
       const n = mb.dailyPowers(this.c);
       this.save({ powers_today: n });
       this.say(
+        "powers",
         `Morning: Presence+d4 → ${n} Power use${n === 1 ? "" : "s"} today.`
       );
     },
@@ -675,10 +787,15 @@ export default {
         powers_today: Math.max(0, this.c.powers_today - (r.success ? 1 : 0)),
       };
       if (r.success)
-        this.say(`${s.name}: ${this.describe(r)} → ${s.effect}`, "good");
+        this.say(
+          "powers",
+          `${s.name}: ${this.describe(r)} → ${s.effect}`,
+          "good"
+        );
       else {
         patch.hp = this.c.hp - r.hpLost;
         this.say(
+          "powers",
           `${s.name}: ${this.describe(r)} → it fails, you lose ${
             r.hpLost
           } HP and are dizzy for an hour (Powers fail in the worst way).`,
@@ -686,6 +803,10 @@ export default {
         );
       }
       this.save(patch);
+    },
+    async saveWords() {
+      await this.save({ ...this.draft });
+      this.wordsSaved = !this.dirty;
     },
     removeFrom(list, i) {
       this.save({ [list]: this.c[list].filter((_, j) => j !== i) });
@@ -729,8 +850,28 @@ export default {
           ...this.c.scrolls,
           mb.randomScroll(this.ref.scrolls, r.scroll),
         ];
+      // Scum (p.48): a second specialty the first time, rerolls after
+      const scum = mb.extraSpecialty(this.cls);
+      const feats = this.c.features || [];
+      if (scum && feats.length < 2) {
+        patch.features = mb.rollSpecialties(this.cls, feats);
+        r.changes.push(`New specialty: ${patch.features[1].name}`);
+      }
+      this.scumReroll = scum && feats.length >= 2;
       this.save(patch);
-      this.say(`Getting better: ${r.changes.join("; ")}.`, "good");
+      this.say("better", `Getting better: ${r.changes.join("; ")}.`, "good");
+    },
+    // reroll one specialty (by name) or both
+    rerollSpecialty(name) {
+      const keep = name ? this.c.features.filter((f) => f.name !== name) : [];
+      const features = mb.rollSpecialties(this.cls, keep);
+      this.scumReroll = false;
+      this.save({ features });
+      this.say(
+        "better",
+        `Specialties now: ${features.map((f) => f.name).join(", ")}.`,
+        "good"
+      );
     },
   },
 };
@@ -808,7 +949,7 @@ export default {
 .armor-row select {
   margin-left: 6px;
   padding: 2px 4px;
-  background: #000;
+  background: var(--mb-box);
   color: var(--mb-bone);
   border: 1px solid #555;
 }
@@ -825,7 +966,7 @@ export default {
   font-size: 34px;
   text-align: center;
   color: var(--mb-yellow);
-  background: #000;
+  background: var(--mb-box);
   border: 2px solid var(--mb-yellow);
 }
 .ability-row__name {
@@ -905,7 +1046,7 @@ export default {
 .small-num {
   width: 56px;
   padding: 3px 6px;
-  background: #000;
+  background: var(--mb-box);
   color: var(--mb-bone);
   border: 1px solid #555;
 }
@@ -928,7 +1069,7 @@ export default {
   padding: 4px 8px;
   text-align: left;
   border-left: 3px solid var(--mb-pink);
-  background: #1a0e15;
+  background: var(--mb-box);
   color: var(--mb-bone);
 }
 .omen-use:hover:not(:disabled) {
@@ -974,6 +1115,27 @@ export default {
   padding: 4px 0;
   border-top: 1px solid #262626;
 }
+.mork-page .roll-result {
+  background: var(--mb-box);
+}
+.mork-page .roll-result.good {
+  border-color: var(--mb-yellow);
+}
+.mork-page .roll-result.bad {
+  border-color: var(--mb-pink);
+}
+.lvl-hint {
+  font-family: var(--mb-type);
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--mb-pink);
+}
+.save-row {
+  margin-top: 10px;
+}
+.traits .saved-line {
+  color: var(--mb-yellow);
+}
 .traits {
   margin: 6px 0 10px 18px;
   line-height: 1.6;
@@ -995,6 +1157,6 @@ export default {
   border-color: var(--mb-pink);
 }
 .mork-page .portrait-prompt__text {
-  background: #1a1a1a;
+  background: var(--mb-box);
 }
 </style>

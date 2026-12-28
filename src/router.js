@@ -39,10 +39,12 @@ const router = new Router({
       component: CreateGWC,
     },
     {
-      path: "/play/:id",
+      // under /characters so the nav's Gamma World tab stays lit
+      path: "/characters/:id",
       name: "play",
       component: Play,
     },
+    { path: "/play/:id", redirect: "/characters/:id" },
     // MÖRK BORG
     { path: "/mork-borg", redirect: "/mork-borg/characters" },
     {

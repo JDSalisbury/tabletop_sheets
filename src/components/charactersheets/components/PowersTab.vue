@@ -207,6 +207,7 @@ export default {
   border-radius: 6px;
   padding: 10px 12px;
   margin-bottom: 8px;
+  color: #263238;
 }
 .powers-tab .v-radio {
   align-items: flex-start;

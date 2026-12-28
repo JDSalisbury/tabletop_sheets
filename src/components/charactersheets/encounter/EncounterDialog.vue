@@ -50,7 +50,16 @@
               </section>
 
               <!-- Turn and actions (p.18), surprise (p.83) -->
-              <section class="panel turn" :class="{ active: state.myTurn }">
+              <section
+                class="panel turn"
+                :class="{ active: state.myTurn }"
+                @click.capture="mark('turn')"
+              >
+                <RollResult
+                  v-for="e in resultsFor('turn')"
+                  :key="e.id"
+                  :entry="e"
+                />
                 <template v-if="state.myTurn">
                   <h4>
                     {{ state.surpriseRound ? "Surprise round" : "Your turn" }}
@@ -127,7 +136,16 @@
               </section>
 
               <!-- Hit points (p.23-24) -->
-              <section class="panel hp" :class="hpState">
+              <section
+                class="panel hp"
+                :class="hpState"
+                @click.capture="mark('hp')"
+              >
+                <RollResult
+                  v-for="e in resultsFor('hp')"
+                  :key="e.id"
+                  :entry="e"
+                />
                 <div class="hp-line">
                   <div>
                     <div class="caption">Hit points</div>
@@ -294,8 +312,16 @@
               </section>
 
               <!-- Conditions and ongoing damage (p.28, 85-86) -->
-              <section class="panel conditions">
+              <section
+                class="panel conditions"
+                @click.capture="mark('conditions')"
+              >
                 <h4>Conditions</h4>
+                <RollResult
+                  v-for="e in resultsFor('conditions')"
+                  :key="e.id"
+                  :entry="e"
+                />
                 <div
                   v-if="!state.conditions.length && !state.ongoing.length"
                   class="caption"
@@ -385,8 +411,13 @@
                 </div>
               </section>
 
-              <section>
+              <section @click.capture="mark('alpha')">
                 <h3>Alpha Mutations · {{ alphaSlots }} readied</h3>
+                <RollResult
+                  v-for="e in resultsFor('alpha')"
+                  :key="e.id"
+                  :entry="e"
+                />
                 <p class="caption">
                   {{ alphaSlots }} card{{ alphaSlots > 1 ? "s" : "" }}, drawn
                   from your own deck if it's full, otherwise the GM's. Each
@@ -397,13 +428,23 @@
                 <AlphaMutations :char="char" @save="emitSave" @log="log" />
               </section>
 
-              <section>
+              <section @click.capture="mark('omega')">
                 <h3>Omega Tech</h3>
+                <RollResult
+                  v-for="e in resultsFor('omega')"
+                  :key="e.id"
+                  :entry="e"
+                />
                 <OmegaTech :char="char" @save="emitSave" @log="log" />
               </section>
 
-              <section>
+              <section @click.capture="mark('actions')">
                 <h3>Actions</h3>
+                <RollResult
+                  v-for="e in resultsFor('actions')"
+                  :key="e.id"
+                  :entry="e"
+                />
                 <EncounterActions
                   :char="char"
                   :state="state"
@@ -458,6 +499,7 @@
 </template>
 
 <script>
+import RollResult from "../../RollResult";
 import AlphaMutations from "../components/AlphaMutations";
 import OmegaTech from "../components/OmegaTech";
 import EncounterActions from "./EncounterActions";
@@ -514,7 +556,7 @@ const uid = () => Date.now() + Math.random();
 
 export default {
   props: ["char"],
-  components: { AlphaMutations, OmegaTech, EncounterActions },
+  components: { AlphaMutations, OmegaTech, EncounterActions, RollResult },
   data() {
     return {
       dialog: false,
@@ -531,6 +573,8 @@ export default {
       newOngoing: null,
       newOngoingType: "fire",
       state: fresh(),
+      where: "", // the panel last clicked
+      click: 0,
     };
   },
   computed: {
@@ -638,17 +682,34 @@ export default {
     emitSave(patch) {
       this.$emit("save", patch);
     },
+    // a click inside a panel: what it logs shows in that panel too
+    mark(section) {
+      this.where = section;
+      this.click += 1;
+    },
+    // every line the panel's latest click logged, oldest first
+    resultsFor(section) {
+      const top = this.state.log.find((e) => e.section === section);
+      return top
+        ? this.state.log
+            .filter((e) => e.section === section && e.click === top.click)
+            .reverse()
+        : [];
+    },
     log(text, kind = "") {
       this.state.log.unshift({
         id: uid(),
         round: this.state.round,
         text,
         kind,
+        section: this.where,
+        click: this.click,
       });
       this.state.log.splice(40);
     },
     openEncounter() {
       if (!this.state.active) {
+        this.where = "";
         this.state = {
           ...fresh(),
           active: true,
@@ -1034,6 +1095,7 @@ export default {
 }
 .encounter-body {
   background: #f5f7f9;
+  color: #263238;
 }
 .encounter-grid {
   display: grid;
@@ -1054,6 +1116,7 @@ export default {
   padding: 12px;
   margin-bottom: 12px;
   text-align: left;
+  color: #263238;
 }
 .encounter-main h3 {
   color: #b71c1c;
@@ -1064,6 +1127,7 @@ export default {
   padding: 12px;
   text-align: left;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: #263238;
 }
 .panel h4 {
   margin-bottom: 6px;
@@ -1183,9 +1247,22 @@ export default {
 .log-entry.heal {
   border-color: #2e7d32;
 }
+.encounter .roll-result.roll {
+  border-color: #0277bd;
+}
+.encounter .roll-result.crit {
+  border-color: #c62828;
+}
+.encounter .roll-result.heal {
+  border-color: #2e7d32;
+}
+.encounter .roll-result.flux {
+  border-color: #6a1b9a;
+}
 .log-entry.flux {
   border-color: #6a1b9a;
   background: #f3e5f5;
+  color: #263238;
 }
 @media (max-width: 760px) {
   .encounter-grid {
@@ -1226,6 +1303,7 @@ export default {
   border-radius: 4px;
   background: white;
   font-size: 13px;
+  color: #263238;
 }
 .add-condition {
   display: flex;

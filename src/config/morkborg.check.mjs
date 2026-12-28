@@ -191,6 +191,14 @@ assert.ok(better.next.max_hp > 5);
 assert.equal(better.next.agility, -3); // d6 1: reduced, never below -3
 assert.ok(better.next.toughness <= 6);
 assert.match(mb.broken(() => 0.99).text, /Dead/);
+// Scum: a second specialty, never the one kept
+const gutter = byName("Gutterborn Scum");
+assert.ok(mb.extraSpecialty(gutter));
+assert.ok(!mb.extraSpecialty(byName("Heretical Priest")));
+const two = mb.rollSpecialties(gutter, [gutter.features[0]], 2, () => 0);
+assert.equal(two.length, 2);
+assert.notEqual(two[1].name, gutter.features[0].name);
+assert.equal(mb.rollSpecialties(gutter, [], 2).length, 2);
 // portrait prompt tracks the sheet
 const sample = mb.createCharacter(ref, byName("Gutterborn Scum"));
 const prompt = mb.portraitPrompt(

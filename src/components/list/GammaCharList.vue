@@ -12,7 +12,7 @@
             <div class="char-origins">
               {{ char.origin1_first }} {{ char.origin2_second }}
             </div>
-            <router-link v-bind:to="'/play/' + char.id + '/'">
+            <router-link v-bind:to="'/characters/' + char.id">
               <v-btn
                 small
                 outline

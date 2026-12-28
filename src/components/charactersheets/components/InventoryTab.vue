@@ -149,14 +149,17 @@
   border-left: 4px solid #2e7d32;
   background: #f1f8e9;
   text-align: left;
+  color: #263238;
 }
 .load.heavy {
   border-color: #ef6c00;
   background: #fff3e0;
+  color: #263238;
 }
 .load.over {
   border-color: #c62828;
   background: #ffebee;
+  color: #263238;
 }
 .load__bar {
   position: relative;
@@ -164,6 +167,7 @@
   border-radius: 4px;
   background: #e0e0e0;
   margin-bottom: 6px;
+  color: #263238;
 }
 .load__fill {
   height: 100%;
@@ -219,6 +223,7 @@ th {
 
 tr:nth-child(even) {
   background-color: #dddddd;
+  color: #263238;
 }
 </style>
 

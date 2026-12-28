@@ -1,20 +1,15 @@
 <template>
-  <div id="app" data-app="true" :class="`theme-${activeTheme}`">
+  <div id="app" data-app="true" :class="`theme-${theme}`">
     <button
-      v-if="!mork"
       type="button"
       class="theme-toggle"
-      :title="
-        theme === 'gamma'
-          ? 'Switch to the clean look'
-          : 'Switch to the Gamma Terra look'
-      "
+      :title="`Look: ${looks[theme]}. Click for ${looks[nextTheme]}.`"
       @click="toggleTheme"
     >
-      {{ theme === "gamma" ? "☢ Gamma" : "◻ Clean" }}
+      {{ looks[theme] }}
     </button>
     <div class="the-nav">
-      <Navbar v-if="isLoggedIn" />
+      <Navbar v-if="isLoggedIn" :game="game" />
     </div>
     <router-view />
   </div>
@@ -27,21 +22,46 @@ export default {
   name: "App",
   components: { Navbar },
   data() {
-    return { theme: localStorage.getItem("gw-theme") || "gamma" };
+    return {
+      lastGame: localStorage.getItem("last-game") || "",
+      looks: { gamma: "☢ Gamma", mork: "✠ Mörk", clean: "◻ Clean" },
+      themes: {
+        gamma: localStorage.getItem("gw-theme") || "gamma",
+        mork: localStorage.getItem("mb-theme") || "mork",
+      },
+    };
   },
   computed: {
     ...mapGetters(["isLoggedIn"]),
-    // Mörk Borg pages always wear their own look
-    mork() {
-      return this.$route.path.startsWith("/mork-borg");
+    // the game this page belongs to; shared pages (Home, About) keep the
+    // last game you were in, so the nav and look don't drop out of it
+    game() {
+      const p = this.$route.path;
+      if (p.startsWith("/mork-borg")) return "mork";
+      if (["/characters", "/create"].some((g) => p.startsWith(g)))
+        return "gamma";
+      return this.lastGame;
     },
-    activeTheme() {
-      return this.mork ? "mork" : this.theme;
+    // each game remembers its own look, defaulting to its own style
+    theme() {
+      return this.themes[this.game || "gamma"];
+    },
+    nextTheme() {
+      const order = Object.keys(this.looks);
+      return order[(order.indexOf(this.theme) + 1) % order.length];
     },
   },
   watch: {
+    game: {
+      immediate: true,
+      handler(game) {
+        if (!game) return;
+        this.lastGame = game;
+        localStorage.setItem("last-game", game);
+      },
+    },
     // the page behind the app gets the theme's backdrop too
-    activeTheme: {
+    theme: {
       immediate: true,
       handler(theme) {
         const html = document.documentElement.classList;
@@ -52,8 +72,12 @@ export default {
   },
   methods: {
     toggleTheme() {
-      this.theme = this.theme === "gamma" ? "clean" : "gamma";
-      localStorage.setItem("gw-theme", this.theme);
+      const game = this.game || "gamma";
+      this.themes[game] = this.nextTheme;
+      localStorage.setItem(
+        game === "mork" ? "mb-theme" : "gw-theme",
+        this.theme
+      );
     },
   },
 };

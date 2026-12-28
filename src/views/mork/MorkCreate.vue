@@ -226,7 +226,7 @@ export default {
   align-items: flex-start;
   gap: 2px;
   padding: 10px 12px;
-  background: #111;
+  background: var(--mb-box);
   border: 2px solid #333;
   color: var(--mb-bone);
   text-align: left;
@@ -245,7 +245,7 @@ export default {
 }
 .class-pick.picked {
   border-color: var(--mb-yellow);
-  background: #1d1b00;
+  background: var(--mb-box);
 }
 .class-pick.roll {
   justify-content: center;
@@ -297,7 +297,7 @@ export default {
   align-items: center;
   padding: 8px 4px;
   border: 2px solid var(--mb-yellow);
-  background: #000;
+  background: var(--mb-box);
 }
 .ability-box__val {
   font-family: var(--mb-black);
@@ -326,11 +326,11 @@ export default {
   margin-top: 10px;
   padding: 8px 10px;
   border-left: 3px solid var(--mb-pink);
-  background: #160a12;
+  background: var(--mb-box);
   font-size: 13px;
 }
 .draft__side .portrait-prompt__text {
-  background: #1a1a1a;
+  background: var(--mb-box);
 }
 .draft__side h4 {
   margin: 8px 0;

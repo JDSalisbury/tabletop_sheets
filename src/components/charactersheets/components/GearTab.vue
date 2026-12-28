@@ -164,6 +164,7 @@ th {
 
 tr:nth-child(even) {
   background-color: #dddddd;
+  color: #263238;
 }
 
 .v-input--switch__track,

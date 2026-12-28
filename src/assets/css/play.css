@@ -3,7 +3,11 @@
   display: grid;
   /* border: 1px solid red; */
   grid-gap: 0.5rem;
-  grid-template-columns: 0.1fr 0.27fr 0.53fr 0.1fr;
+  /* minmax(0, …): wide content (a long origin hint, a font still loading)
+     can't push a column wider and squeeze the tabs */
+  grid-template-columns:
+    minmax(0, 0.1fr) minmax(0, 0.27fr) minmax(0, 0.53fr)
+    minmax(0, 0.1fr);
   grid-template-rows: 1fr 1fr 1fr 1fr 1fr;
   grid-template-areas:
     ".  si  tb  ."
@@ -115,7 +119,7 @@
   #gamma-charactersheet {
     height: auto;
     padding: 0 0.5rem 0.5rem;
-    grid-template-columns: minmax(280px, 2fr) 3fr;
+    grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
     grid-template-rows: auto;
     grid-template-areas: "si tb";
     align-items: start;
@@ -130,7 +134,7 @@
 /* Phone: one column, tabs under the sheet */
 @media (max-width: 640px) {
   #gamma-charactersheet {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "si"
       "tb";

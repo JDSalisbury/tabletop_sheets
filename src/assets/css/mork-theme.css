@@ -3,13 +3,16 @@ html.theme-mork-page,
 html.theme-mork-page body {
   background: #0b0b0b;
 }
-.theme-mork {
+:root {
   --mb-ink: #0b0b0b;
   --mb-yellow: #ffe800;
   --mb-pink: #ff3eb5;
   --mb-bone: #efeadf;
+  --mb-box: #000;
   --mb-black: "Pirata One", "UnifrakturMaguntia", serif;
   --mb-type: "Special Elite", "Courier New", monospace;
+}
+.theme-mork {
   color: var(--mb-bone) !important;
   font-family: var(--mb-type) !important;
   min-height: 100vh;
@@ -29,8 +32,10 @@ html.theme-mork-page body {
   color: var(--mb-pink);
   font-size: 13px;
 }
+/* faded, not a fixed grey, so it reads on dark and pale boxes alike */
 .theme-mork .caption {
-  color: #b9b2a4;
+  color: inherit;
+  opacity: 0.75;
 }
 /* nav: a black bar with a yellow rule */
 .theme-mork .v-parallax {
@@ -60,6 +65,9 @@ html.theme-mork-page body {
   background: var(--mb-pink) !important;
 }
 /* Vuetify bits on dark paper */
+.theme-mork .v-btn--flat:not(.v-btn--disabled) {
+  color: var(--mb-bone) !important;
+}
 .theme-mork .v-btn {
   font-family: var(--mb-type);
   letter-spacing: 1px;
@@ -83,9 +91,15 @@ html.theme-mork-page body {
 .theme-mork .v-menu__content .v-list__tile {
   color: var(--mb-bone);
 }
+.theme-mork .v-card,
+.theme-mork .v-tabs__bar,
+.theme-mork .v-table,
+.theme-mork .v-stepper,
+.theme-mork .v-expansion-panel__container {
+  background: #111 !important;
+  color: var(--mb-bone) !important;
+}
 .theme-mork .v-dialog .v-card {
-  background: #111;
-  color: var(--mb-bone);
   border: 2px solid var(--mb-yellow);
 }
 /* a yellow slab button */
@@ -123,4 +137,26 @@ html.theme-mork-page body {
   height: 84px;
   object-fit: cover;
   flex: none;
+}
+.theme-mork a {
+  color: var(--mb-pink);
+}
+.theme-mork .theme-toggle {
+  font-family: var(--mb-type);
+  background: var(--mb-box);
+  color: var(--mb-yellow);
+  border: 1px solid var(--mb-yellow);
+}
+/* Mörk Borg pages in the other looks: acid yellow vanishes on light pages */
+.theme-clean,
+.theme-gamma {
+  --mb-yellow: #7a6200;
+  --mb-pink: #c2187f;
+  --mb-bone: #222;
+  --mb-box: transparent;
+}
+.theme-gamma .mork-page {
+  margin-top: 16px;
+  background: var(--paper);
+  border: 3px solid var(--scrap);
 }

@@ -26,15 +26,8 @@
 import { mapActions } from "vuex";
 
 export default {
-  computed: {
-    game() {
-      const p = this.$route.path;
-      if (p.startsWith("/mork-borg")) return "mork";
-      if (["/characters", "/create", "/play"].some((g) => p.startsWith(g)))
-        return "gamma";
-      return "";
-    },
-  },
+  // which game's tabs to show; App works it out from the route
+  props: { game: { type: String, default: "" } },
   methods: mapActions(["logout"]),
 };
 </script>

@@ -261,6 +261,7 @@ export default {
   border-radius: 8px;
   background: linear-gradient(160deg, #ede7f6, #f8f6fc);
   border: 1px solid #d1c4e9;
+  color: #263238;
 }
 .defense-tile__top {
   display: flex;
@@ -307,6 +308,7 @@ export default {
   padding: 8px;
   border-radius: 8px;
   background: #e1f5fe;
+  color: #263238;
 }
 .stat b {
   font-size: 22px;
@@ -391,6 +393,7 @@ export default {
   border-radius: 8px;
   border: 1px solid #e3e8ec;
   background: #fafbfc;
+  color: #263238;
 }
 .origin-traits__name {
   font-size: 16px;

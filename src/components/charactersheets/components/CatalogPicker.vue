@@ -89,6 +89,7 @@ export default {
   border-radius: 6px;
   background: #fafbfc;
   text-align: left;
+  color: #263238;
 }
 .catalog-picker .v-autocomplete {
   flex: 1 1 280px;

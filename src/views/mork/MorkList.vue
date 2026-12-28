@@ -93,7 +93,7 @@ export default {
   display: flex;
   gap: 14px;
   padding: 12px;
-  background: #111;
+  background: var(--mb-box);
   border: 2px solid var(--mb-yellow);
   color: var(--mb-bone) !important;
   text-decoration: none;
@@ -113,7 +113,7 @@ export default {
   justify-content: center;
   font-size: 54px;
   color: var(--mb-pink);
-  background: #000;
+  background: var(--mb-box);
 }
 .mork-card h3 {
   font-size: 28px;
