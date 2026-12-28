@@ -1,6 +1,7 @@
 <template>
-  <div id="app" data-app="true" :class="`theme-${theme}`">
+  <div id="app" data-app="true" :class="`theme-${activeTheme}`">
     <button
+      v-if="!mork"
       type="button"
       class="theme-toggle"
       :title="
@@ -28,16 +29,24 @@ export default {
   data() {
     return { theme: localStorage.getItem("gw-theme") || "gamma" };
   },
-  computed: mapGetters(["isLoggedIn"]),
+  computed: {
+    ...mapGetters(["isLoggedIn"]),
+    // Mörk Borg pages always wear their own look
+    mork() {
+      return this.$route.path.startsWith("/mork-borg");
+    },
+    activeTheme() {
+      return this.mork ? "mork" : this.theme;
+    },
+  },
   watch: {
     // the page behind the app gets the theme's backdrop too
-    theme: {
+    activeTheme: {
       immediate: true,
       handler(theme) {
-        document.documentElement.classList.toggle(
-          "theme-gamma-page",
-          theme === "gamma"
-        );
+        const html = document.documentElement.classList;
+        html.toggle("theme-gamma-page", theme === "gamma");
+        html.toggle("theme-mork-page", theme === "mork");
       },
     },
   },

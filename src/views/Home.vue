@@ -26,7 +26,10 @@
           A doomed world, a calendar running out. Scum, scrolls and miseries.
         </p>
         <div class="portal__actions">
-          <span class="portal__soon">Coming next</span>
+          <v-btn class="portal__mork-btn" to="/mork-borg">My characters</v-btn>
+          <v-btn flat class="portal__mork-flat" to="/mork-borg/new">
+            New character
+          </v-btn>
         </div>
       </section>
     </div>
@@ -131,14 +134,11 @@ export default {
   font-size: 120px;
   color: #ff3eb5;
 }
-.portal__soon {
-  padding: 6px 14px;
-  font-family: "Pirata One", serif !important;
-  border: 2px dashed #ff3eb5;
-  color: #ff3eb5;
-  font-family: "Pirata One", serif;
-  font-size: 20px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+.portal__mork-btn {
+  background: #ffe800 !important;
+  color: #000 !important;
+}
+.portal__mork-flat {
+  color: #ff3eb5 !important;
 }
 </style>

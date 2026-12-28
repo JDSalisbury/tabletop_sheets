@@ -43,6 +43,23 @@ const router = new Router({
       name: "play",
       component: Play,
     },
+    // MÖRK BORG
+    { path: "/mork-borg", redirect: "/mork-borg/characters" },
+    {
+      path: "/mork-borg/characters",
+      name: "mork",
+      component: () => import("./views/mork/MorkList.vue"),
+    },
+    {
+      path: "/mork-borg/new",
+      name: "mork-new",
+      component: () => import("./views/mork/MorkCreate.vue"),
+    },
+    {
+      path: "/mork-borg/characters/:id",
+      name: "mork-sheet",
+      component: () => import("./views/mork/MorkSheet.vue"),
+    },
     {
       path: "/about",
       name: "about",
