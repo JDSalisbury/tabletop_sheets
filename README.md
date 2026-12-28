@@ -17,3 +17,23 @@ View all Character sheets
 	- can lvl character and get new choices when at certain lvls. Other choices become available after going
 			over.
 ```
+
+## Game data
+
+Game reference data (origins, gear catalog, Alpha and Omega cards) lives in
+`app/core/fixtures/<game>/*.json`, one folder per game. It never includes
+users or their characters.
+
+```sh
+python manage.py migrate
+python manage.py load_game_data   # safe to re-run
+```
+
+Docker runs both on startup. After changing game data in the database,
+re-export the table you changed, e.g.:
+
+```sh
+python manage.py dumpdata core.alphacard --indent 2 -o core/fixtures/gamma_world/alpha_cards.json
+```
+
+Rulebook PDFs stay local (`*.pdf` is gitignored).

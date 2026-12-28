@@ -104,3 +104,5 @@ venv.bak/
 .DS_Store
 .vscode
 /gamma-world
+# Rulebooks and reference PDFs stay local
+*.pdf

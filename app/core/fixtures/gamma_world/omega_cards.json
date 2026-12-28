@@ -1,0 +1,1380 @@
+[
+{
+  "model": "core.omegacard",
+  "pk": 1,
+  "fields": {
+    "name": "Electro-Flail",
+    "origin": "Ishtar",
+    "slot": "1-Hand Melee",
+    "salvage_level": 2,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 42
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 2,
+  "fields": {
+    "name": "Mk 1 Laser Pistol",
+    "origin": "Ishtar",
+    "slot": "1-Hand Ranged",
+    "salvage_level": 2,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 45
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 3,
+  "fields": {
+    "name": "Mk 1 Power Armor",
+    "origin": "Ishtar",
+    "slot": "Armor: Heavy",
+    "salvage_level": 2,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 46
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 4,
+  "fields": {
+    "name": "Freeze Ray",
+    "origin": "Area 52",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 2,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 68
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 5,
+  "fields": {
+    "name": "Force Pike",
+    "origin": "Area 52",
+    "slot": "2-Hand Melee",
+    "salvage_level": 2,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 69
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 6,
+  "fields": {
+    "name": "Fizz Neurojack",
+    "origin": "Ishtar",
+    "slot": "Neck",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 10
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 7,
+  "fields": {
+    "name": "Inertial Armor",
+    "origin": "Area 52",
+    "slot": "Armor: Light",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 26
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 8,
+  "fields": {
+    "name": "Duralloy Shield",
+    "origin": "Ishtar",
+    "slot": "Arms (Shield)",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 31
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 9,
+  "fields": {
+    "name": "Cerametal Armor",
+    "origin": "Xi",
+    "slot": "Armor: Heavy",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 36
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 10,
+  "fields": {
+    "name": "Stun Whip",
+    "origin": "Area 52",
+    "slot": "1-Hand Melee",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 61
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 11,
+  "fields": {
+    "name": "Autodoc",
+    "origin": "Area 52",
+    "slot": "Waist",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 62
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 12,
+  "fields": {
+    "name": "Photonic Spear",
+    "origin": "Ishtar",
+    "slot": "2-Hand Melee",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 68
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 13,
+  "fields": {
+    "name": "Repeating Gauss Rifle",
+    "origin": "Ishtar",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 75
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 14,
+  "fields": {
+    "name": "Power Fist",
+    "origin": "Ishtar",
+    "slot": "1-Hand Melee",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 76
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 15,
+  "fields": {
+    "name": "Holoshield",
+    "origin": "Area 52",
+    "slot": "Arms (Shield)",
+    "salvage_level": 2,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 101
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 16,
+  "fields": {
+    "name": "Unstable Vibroblade",
+    "origin": "Area 52",
+    "slot": "2-Hand Melee",
+    "salvage_level": 3,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 41
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 17,
+  "fields": {
+    "name": "Mass Pistol",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged",
+    "salvage_level": 3,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 27
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 18,
+  "fields": {
+    "name": "Vibro Sword",
+    "origin": "Xi",
+    "slot": "1-Hand Melee",
+    "salvage_level": 3,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 115
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 19,
+  "fields": {
+    "name": "MK III Scout Armor",
+    "origin": "Area 52",
+    "slot": "Armor: Heavy",
+    "salvage_level": 4,
+    "set": "Legion of Gold",
+    "rarity": "Expansion",
+    "number": 6
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 20,
+  "fields": {
+    "name": "Mindbore Orbiter",
+    "origin": "Area 52",
+    "slot": "Head",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 28
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 21,
+  "fields": {
+    "name": "Omniscient Goggles",
+    "origin": "Ishtar",
+    "slot": "Head",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 32
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 22,
+  "fields": {
+    "name": "Disruptor Pike",
+    "origin": "Ishtar",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 33
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 23,
+  "fields": {
+    "name": "Laser Whip",
+    "origin": "Xi",
+    "slot": "1-Hand Melee",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 38
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 24,
+  "fields": {
+    "name": "Grav Shield",
+    "origin": "Area 52",
+    "slot": "Arms",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 63
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 25,
+  "fields": {
+    "name": "Servo-Assist Beacon",
+    "origin": "Ishtar",
+    "slot": "Armor: Light",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 70
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 26,
+  "fields": {
+    "name": "Diskthrower",
+    "origin": "Ishtar",
+    "slot": "1-Hand Ranged",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 71
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 27,
+  "fields": {
+    "name": "Mini Tank",
+    "origin": "Area 52",
+    "slot": "Vehicle",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 102
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 28,
+  "fields": {
+    "name": "Neural Baton",
+    "origin": "Area 52",
+    "slot": "1-Hand Melee",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 103
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 29,
+  "fields": {
+    "name": "Energy Mace",
+    "origin": "Ishtar",
+    "slot": "1-Hand Melee",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 109
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 30,
+  "fields": {
+    "name": "Gunport Armor",
+    "origin": "Ishtar",
+    "slot": "Armor: Heavy",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 116
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 31,
+  "fields": {
+    "name": "Heavy-Lift Harness",
+    "origin": "Xi",
+    "slot": "Vehicle",
+    "salvage_level": 4,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 117
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 32,
+  "fields": {
+    "name": "Gunsight Orbiter",
+    "origin": "Area 52",
+    "slot": "Head",
+    "salvage_level": 5,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 64
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 33,
+  "fields": {
+    "name": "Jet Boots",
+    "origin": "Ishtar",
+    "slot": "Feet",
+    "salvage_level": 5,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 72
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 34,
+  "fields": {
+    "name": "Dimensional Shuntshield",
+    "origin": "Ishtar",
+    "slot": "Armor: Light",
+    "salvage_level": 6,
+    "set": "Legion of Gold",
+    "rarity": "Expansion",
+    "number": 7
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 35,
+  "fields": {
+    "name": "Holoscanner",
+    "origin": "Area 52",
+    "slot": "Held Item",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 29
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 36,
+  "fields": {
+    "name": "Plasma Sword",
+    "origin": "Area 52",
+    "slot": "1-Hand Melee",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 30
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 37,
+  "fields": {
+    "name": "Force Axe",
+    "origin": "Ishtar",
+    "slot": "2-Hand Melee",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 35
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 38,
+  "fields": {
+    "name": "H11 Blaster Rifle",
+    "origin": "Xi",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 39
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 39,
+  "fields": {
+    "name": "Meltdown Orbiter",
+    "origin": "Area 52",
+    "slot": "Head",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 40
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 40,
+  "fields": {
+    "name": "Energized Armor",
+    "origin": "Area 52",
+    "slot": "Armor: Heavy",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 65
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 41,
+  "fields": {
+    "name": "Thunder Grip",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 66
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 42,
+  "fields": {
+    "name": "Force Shield",
+    "origin": "Ishtar",
+    "slot": "Arms",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 73
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 43,
+  "fields": {
+    "name": "Electrostaff",
+    "origin": "Xi",
+    "slot": "2-Hand Melee",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 78
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 44,
+  "fields": {
+    "name": "Inviso Armor",
+    "origin": "Area 52",
+    "slot": "Armor: Light",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 106
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 45,
+  "fields": {
+    "name": "Skycycle",
+    "origin": "Area 52",
+    "slot": "Vehicle",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 111
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 46,
+  "fields": {
+    "name": "Rad Armor",
+    "origin": "Ishtar",
+    "slot": "Armor: Heavy",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 114
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 47,
+  "fields": {
+    "name": "Interface Goggles",
+    "origin": "Xi",
+    "slot": "Head",
+    "salvage_level": 6,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 118
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 48,
+  "fields": {
+    "name": "Phoenix Neurojack",
+    "origin": "Xi",
+    "slot": "Neck",
+    "salvage_level": 7,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 112
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 49,
+  "fields": {
+    "name": "Grav Mortar",
+    "origin": "Area 52",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 67
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 50,
+  "fields": {
+    "name": "Gravity Hammer",
+    "origin": "Ishtar",
+    "slot": "2-Hand Melee",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 74
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 51,
+  "fields": {
+    "name": "Marauder Armor",
+    "origin": "Xi",
+    "slot": "Armor: Light",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 79
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 52,
+  "fields": {
+    "name": "Force Field Projector",
+    "origin": "Area 52",
+    "slot": "Held Item",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 107
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 53,
+  "fields": {
+    "name": "Black Ray Gun",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 110
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 54,
+  "fields": {
+    "name": "Plasma Sphere",
+    "origin": "Ishtar",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 113
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 55,
+  "fields": {
+    "name": "Screaming Meemie",
+    "origin": "Xi",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 8,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 119
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 56,
+  "fields": {
+    "name": "Fusion Lance",
+    "origin": "Area 52",
+    "slot": "2-Hand Ranged",
+    "salvage_level": 9,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 104
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 57,
+  "fields": {
+    "name": "Flash Neurojack",
+    "origin": "Xi",
+    "slot": "Neck",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 43
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 58,
+  "fields": {
+    "name": "Leaky Fusion Rifle",
+    "origin": "Xi",
+    "slot": "2-Hand Ranged",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 44
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 59,
+  "fields": {
+    "name": "Tangler",
+    "origin": "Xi",
+    "slot": "Waist",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 47
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 60,
+  "fields": {
+    "name": "All-Seeing Egg",
+    "origin": "Area 52",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 48
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 61,
+  "fields": {
+    "name": "Unreliable Jet Pack",
+    "origin": "Area 52",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 49
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 62,
+  "fields": {
+    "name": "Music Box",
+    "origin": "Ishtar",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 50
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 63,
+  "fields": {
+    "name": "Hand Rocket",
+    "origin": "Ishtar",
+    "slot": "1-Hand Ranged",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 51
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 64,
+  "fields": {
+    "name": "Radiation Orbiter",
+    "origin": "Xi",
+    "slot": "Head",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 52
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 65,
+  "fields": {
+    "name": "Sentinel Orbiter",
+    "origin": "Area 52",
+    "slot": "Head",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 53
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 66,
+  "fields": {
+    "name": "Prototype Power Fist",
+    "origin": "Xi",
+    "slot": "1-Hand Melee",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 54
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 67,
+  "fields": {
+    "name": "Adrenaline Pill",
+    "origin": "Area 52",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 55
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 68,
+  "fields": {
+    "name": "Endeavor Neurojack",
+    "origin": "Xi",
+    "slot": "Neck",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 56
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 69,
+  "fields": {
+    "name": "Optic Neurojack",
+    "origin": "Xi",
+    "slot": "Neck",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 57
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 70,
+  "fields": {
+    "name": "Erratic Rifle Hound",
+    "origin": "Area 52",
+    "slot": "Special",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 58
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 71,
+  "fields": {
+    "name": "Cracked Ray Gun",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 59
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 72,
+  "fields": {
+    "name": "Photon Grenade",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged/Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 60
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 73,
+  "fields": {
+    "name": "Blather Gecko",
+    "origin": "Area 52",
+    "slot": "Special",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 61
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 74,
+  "fields": {
+    "name": "Razor Grenade",
+    "origin": "Ishtar",
+    "slot": "1-Hand Ranged/Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 62
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 75,
+  "fields": {
+    "name": "Enviromask",
+    "origin": "Ishtar",
+    "slot": "Head",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 63
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 76,
+  "fields": {
+    "name": "The Patch",
+    "origin": "Ishtar",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 64
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 77,
+  "fields": {
+    "name": "Science Comp",
+    "origin": "Xi",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 65
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 78,
+  "fields": {
+    "name": "Spy Comp",
+    "origin": "Xi",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 66
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 79,
+  "fields": {
+    "name": "Envirocape",
+    "origin": "Area 52",
+    "slot": "Neck",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 67
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 80,
+  "fields": {
+    "name": "Inflatable Friend",
+    "origin": "Ishtar",
+    "slot": "Special",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 70
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 81,
+  "fields": {
+    "name": "Eternalight",
+    "origin": "Ishtar",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 71
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 82,
+  "fields": {
+    "name": "Plasma Deflector",
+    "origin": "Xi",
+    "slot": "Ring",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 72
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 83,
+  "fields": {
+    "name": "Animatronic Toy",
+    "origin": "Xi",
+    "slot": "Held Item/1-Hand Ranged",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 73
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 84,
+  "fields": {
+    "name": "Envirogloves",
+    "origin": "Ishtar",
+    "slot": "Hands",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 74
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 85,
+  "fields": {
+    "name": "Cognition Anchor",
+    "origin": "Xi",
+    "slot": "Ring",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 75
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 86,
+  "fields": {
+    "name": "Face Mask",
+    "origin": "Ishtar",
+    "slot": "Head",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 76
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 87,
+  "fields": {
+    "name": "Fish-Killer Grenade",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged/Consumable",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 77
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 88,
+  "fields": {
+    "name": "Autoskeleton",
+    "origin": "Area 52",
+    "slot": "Waist",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 78
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 89,
+  "fields": {
+    "name": "Headmounted Laser",
+    "origin": "Area 52",
+    "slot": "Head",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 79
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 90,
+  "fields": {
+    "name": "Dim Photonic Spear",
+    "origin": "Ishtar",
+    "slot": "2-Hand Melee",
+    "salvage_level": null,
+    "set": "Core starter",
+    "rarity": "Starter",
+    "number": 80
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 91,
+  "fields": {
+    "name": "Flame Thrower",
+    "origin": "Area 52",
+    "slot": "2-Hand Melee",
+    "salvage_level": null,
+    "set": "Legion of Gold",
+    "rarity": "Expansion",
+    "number": 8
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 92,
+  "fields": {
+    "name": "Flaregun",
+    "origin": "Area 52",
+    "slot": "1-Hand Area/Ranged/Consumable",
+    "salvage_level": null,
+    "set": "Legion of Gold",
+    "rarity": "Expansion",
+    "number": 9
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 93,
+  "fields": {
+    "name": "Matter Bomb Prime",
+    "origin": "Area 52",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Legion of Gold",
+    "rarity": "Expansion",
+    "number": 10
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 94,
+  "fields": {
+    "name": "The Patch II",
+    "origin": "Area 52",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 6
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 95,
+  "fields": {
+    "name": "Hypno-Ray",
+    "origin": "Area 52",
+    "slot": "1-Hand Ranged",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 7
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 96,
+  "fields": {
+    "name": "Dream Grenade",
+    "origin": "Ishtar",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 8
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 97,
+  "fields": {
+    "name": "Hoverboard",
+    "origin": "Ishtar",
+    "slot": "Feet",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 9
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 98,
+  "fields": {
+    "name": "Enviroboots",
+    "origin": "Ishtar",
+    "slot": "Feet",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 34
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 99,
+  "fields": {
+    "name": "Portacomp",
+    "origin": "Xi",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Common",
+    "number": 37
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 100,
+  "fields": {
+    "name": "Hospice Beacon",
+    "origin": "Ishtar",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 69
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 101,
+  "fields": {
+    "name": "Artificial Blood",
+    "origin": "Xi",
+    "slot": "Consumable",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 77
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 102,
+  "fields": {
+    "name": "Chameleon Shield",
+    "origin": "Area 52",
+    "slot": "Arms (Shield)",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Uncommon",
+    "number": 80
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 103,
+  "fields": {
+    "name": "Teleport Pads",
+    "origin": "Area 52",
+    "slot": "Held Item",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 105
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 104,
+  "fields": {
+    "name": "Phase Cape",
+    "origin": "Ishtar",
+    "slot": "Neck",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 108
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 105,
+  "fields": {
+    "name": "Rifle Hound",
+    "origin": "Area 52",
+    "slot": "Special",
+    "salvage_level": null,
+    "set": "Booster",
+    "rarity": "Rare",
+    "number": 120
+  }
+},
+{
+  "model": "core.omegacard",
+  "pk": 106,
+  "fields": {
+    "name": "Dehydrated Man",
+    "origin": "Ishtar",
+    "slot": "Special",
+    "salvage_level": null,
+    "set": "Promo",
+    "rarity": "Promo",
+    "number": 3
+  }
+}
+]

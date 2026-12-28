@@ -1,0 +1,1179 @@
+[
+{
+  "model": "core.alphacard",
+  "pk": 1,
+  "fields": {
+    "name": "Accelerated Reflexes",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 2,
+  "fields": {
+    "name": "Adaptive Resistance",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 3,
+  "fields": {
+    "name": "Psychic Reversal",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 4,
+  "fields": {
+    "name": "Anti-Life Leech",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 5,
+  "fields": {
+    "name": "Aquatic Adaptation",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 6,
+  "fields": {
+    "name": "Carapace",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 7,
+  "fields": {
+    "name": "Cloud the Mind",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 8,
+  "fields": {
+    "name": "Beguiling",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 9,
+  "fields": {
+    "name": "Devolution",
+    "energy": "Dark",
+    "keywords": "Psychic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 10,
+  "fields": {
+    "name": "Confusion",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 11,
+  "fields": {
+    "name": "Light Generation",
+    "energy": "Dark",
+    "keywords": "Fire",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 12,
+  "fields": {
+    "name": "Empathic Healing",
+    "energy": "Psi",
+    "keywords": "Healing",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 13,
+  "fields": {
+    "name": "Fast Healing",
+    "energy": "Bio",
+    "keywords": "Healing",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 14,
+  "fields": {
+    "name": "Feelers",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 15,
+  "fields": {
+    "name": "Force Field Generation",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 16,
+  "fields": {
+    "name": "Sound Limitation",
+    "energy": "",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 17,
+  "fields": {
+    "name": "Footus Ginormicus",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 18,
+  "fields": {
+    "name": "Extra Arm",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 19,
+  "fields": {
+    "name": "Shaggy Pelt",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 20,
+  "fields": {
+    "name": "Infravision",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 21,
+  "fields": {
+    "name": "Time Slide",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 22,
+  "fields": {
+    "name": "Kinetic Absorption",
+    "energy": "Dark",
+    "keywords": "Healing",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 23,
+  "fields": {
+    "name": "Levitation",
+    "energy": "Psi",
+    "keywords": "Physical",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 24,
+  "fields": {
+    "name": "Life Leech",
+    "energy": "Dark",
+    "keywords": "Necrotic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 25,
+  "fields": {
+    "name": "Reflexive Teleport",
+    "energy": "Dark",
+    "keywords": "Teleportation",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 26,
+  "fields": {
+    "name": "Gravity Well",
+    "energy": "Dark",
+    "keywords": "Zone",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 27,
+  "fields": {
+    "name": "LMAO",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 28,
+  "fields": {
+    "name": "Phasing",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 29,
+  "fields": {
+    "name": "Phobia Projection",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 30,
+  "fields": {
+    "name": "Quills",
+    "energy": "Bio",
+    "keywords": "Physical",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 31,
+  "fields": {
+    "name": "Redirection",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 32,
+  "fields": {
+    "name": "Rubbery Skeleton",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 33,
+  "fields": {
+    "name": "Amnesia Field",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 34,
+  "fields": {
+    "name": "Stink Glands",
+    "energy": "Bio",
+    "keywords": "Poison",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 35,
+  "fields": {
+    "name": "Super Genius",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 36,
+  "fields": {
+    "name": "Teleportation",
+    "energy": "Psi",
+    "keywords": "Teleportation",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 37,
+  "fields": {
+    "name": "Vampiric Healing",
+    "energy": "Dark",
+    "keywords": "Healing, Necrotic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 38,
+  "fields": {
+    "name": "Venomous Spurs",
+    "energy": "Bio",
+    "keywords": "Poison",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 39,
+  "fields": {
+    "name": "Stoke Resentment",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 40,
+  "fields": {
+    "name": "Hostility",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Core starter",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 41,
+  "fields": {
+    "name": "Dark Matter Shroud",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Legion of Gold",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 42,
+  "fields": {
+    "name": "Evolved Equilibrium",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Legion of Gold",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 43,
+  "fields": {
+    "name": "Gas Emission",
+    "energy": "Bio",
+    "keywords": "Poison",
+    "set": "Legion of Gold",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 44,
+  "fields": {
+    "name": "Mirror Body",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Legion of Gold",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 45,
+  "fields": {
+    "name": "Rain Caller",
+    "energy": "Bio",
+    "keywords": "Electricity, Zone",
+    "set": "Legion of Gold",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 46,
+  "fields": {
+    "name": "Wings",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 47,
+  "fields": {
+    "name": "Tentacles",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 48,
+  "fields": {
+    "name": "Mind Switch",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 49,
+  "fields": {
+    "name": "Radio Head",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 50,
+  "fields": {
+    "name": "Narcolepsy",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 51,
+  "fields": {
+    "name": "Hyper-Balance",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 52,
+  "fields": {
+    "name": "Liquid Bones",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 53,
+  "fields": {
+    "name": "Adrenal Rage",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 54,
+  "fields": {
+    "name": "Dart Cough",
+    "energy": "Bio",
+    "keywords": "Poison",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 55,
+  "fields": {
+    "name": "Proboscis",
+    "energy": "Bio",
+    "keywords": "Healing, Physical",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 56,
+  "fields": {
+    "name": "Metal Body",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 57,
+  "fields": {
+    "name": "Sensitive Nose",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 58,
+  "fields": {
+    "name": "Hands of Time",
+    "energy": "Dark",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 59,
+  "fields": {
+    "name": "Hands of Power",
+    "energy": "Dark",
+    "keywords": "Varies",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 60,
+  "fields": {
+    "name": "Molecular Instability",
+    "energy": "Dark",
+    "keywords": "Physical",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 61,
+  "fields": {
+    "name": "Huge Arms",
+    "energy": "Bio",
+    "keywords": "Physical",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 62,
+  "fields": {
+    "name": "Death Reading",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 63,
+  "fields": {
+    "name": "Machine Command",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 64,
+  "fields": {
+    "name": "Psychic Illusion",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 65,
+  "fields": {
+    "name": "Object Reading",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Common"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 66,
+  "fields": {
+    "name": "Mandibles",
+    "energy": "Bio",
+    "keywords": "Physical",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 67,
+  "fields": {
+    "name": "Accelerated Claw",
+    "energy": "Bio",
+    "keywords": "Physical",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 68,
+  "fields": {
+    "name": "Gigantism",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 69,
+  "fields": {
+    "name": "Sonic Screech",
+    "energy": "Bio",
+    "keywords": "Sonic",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 70,
+  "fields": {
+    "name": "Healing Roots",
+    "energy": "Bio",
+    "keywords": "Healing",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 71,
+  "fields": {
+    "name": "Flurry of Bodies",
+    "energy": "Bio",
+    "keywords": "Physical, Weapon",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 72,
+  "fields": {
+    "name": "Duality",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 73,
+  "fields": {
+    "name": "I, Battery",
+    "energy": "Dark",
+    "keywords": "Electricity",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 74,
+  "fields": {
+    "name": "Phase Strike",
+    "energy": "Dark",
+    "keywords": "Physical, Weapon",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 75,
+  "fields": {
+    "name": "Shimmershield",
+    "energy": "Dark",
+    "keywords": "Healing",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 76,
+  "fields": {
+    "name": "Crushing Gravity",
+    "energy": "Dark",
+    "keywords": "Physical, Zone",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 77,
+  "fields": {
+    "name": "Body of Light",
+    "energy": "Dark",
+    "keywords": "Fire, Zone",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 78,
+  "fields": {
+    "name": "Neutron Emission",
+    "energy": "Dark",
+    "keywords": "Radiation",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 79,
+  "fields": {
+    "name": "Strong as Stone",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 80,
+  "fields": {
+    "name": "Sympathetic Link",
+    "energy": "Psi",
+    "keywords": "Healing",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 81,
+  "fields": {
+    "name": "All a Dream",
+    "energy": "",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 82,
+  "fields": {
+    "name": "Ultrashriek",
+    "energy": "",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 83,
+  "fields": {
+    "name": "Polar Aura",
+    "energy": "Bio",
+    "keywords": "Cold",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 84,
+  "fields": {
+    "name": "Multiattack",
+    "energy": "Psi",
+    "keywords": "Weapon",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 85,
+  "fields": {
+    "name": "Plaything",
+    "energy": "Psi",
+    "keywords": "Force",
+    "set": "Booster",
+    "rarity": "Uncommon"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 86,
+  "fields": {
+    "name": "Redundant Organs",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 87,
+  "fields": {
+    "name": "Invisibility",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 88,
+  "fields": {
+    "name": "Density",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 89,
+  "fields": {
+    "name": "Fire Wings",
+    "energy": "Bio",
+    "keywords": "Fire",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 90,
+  "fields": {
+    "name": "Explosive Pods",
+    "energy": "Bio",
+    "keywords": "Fire",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 91,
+  "fields": {
+    "name": "Center Cannot Hold",
+    "energy": "Bio",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 92,
+  "fields": {
+    "name": "Mind Trick",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 93,
+  "fields": {
+    "name": "Download Ego",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 94,
+  "fields": {
+    "name": "Shadow Person",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 95,
+  "fields": {
+    "name": "Static Field",
+    "energy": "",
+    "keywords": "Electricity",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 96,
+  "fields": {
+    "name": "White Dwarf",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 97,
+  "fields": {
+    "name": "Pants on Fire",
+    "energy": "Dark",
+    "keywords": "Fire",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 98,
+  "fields": {
+    "name": "Das Gamma Auge",
+    "energy": "Dark",
+    "keywords": "Radiation",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 99,
+  "fields": {
+    "name": "My Name is Mud",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 100,
+  "fields": {
+    "name": "Inhabit Corpse",
+    "energy": "Psi",
+    "keywords": "Healing",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 101,
+  "fields": {
+    "name": "Know-It-All",
+    "energy": "Psi",
+    "keywords": "",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 102,
+  "fields": {
+    "name": "Explode!",
+    "energy": "Dark",
+    "keywords": "Fire",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 103,
+  "fields": {
+    "name": "Mind Killer",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 104,
+  "fields": {
+    "name": "Hyperactive",
+    "energy": "Psi",
+    "keywords": "Psychic",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 105,
+  "fields": {
+    "name": "Disintegrating Touch",
+    "energy": "Dark",
+    "keywords": "Physical",
+    "set": "Booster",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 106,
+  "fields": {
+    "name": "Power Mimic",
+    "energy": "Dark",
+    "keywords": "",
+    "set": "Promo",
+    "rarity": "Rare"
+  }
+},
+{
+  "model": "core.alphacard",
+  "pk": 107,
+  "fields": {
+    "name": "Two-Headed",
+    "energy": "Bio",
+    "keywords": "",
+    "set": "Promo",
+    "rarity": "Rare"
+  }
+}
+]

@@ -1,0 +1,2973 @@
+[
+{
+  "model": "core.catalogitem",
+  "pk": 1,
+  "fields": {
+    "name": "Leather duster",
+    "kind": "armor",
+    "description": "Light armor: +3 armor bonus to AC; you still add your Dexterity or Intelligence modifier to AC.",
+    "page": 73,
+    "armor_type": "light",
+    "ac_bonus": 3,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 2,
+  "fields": {
+    "name": "Umpire's padding sewn with chain links",
+    "kind": "armor",
+    "description": "Light armor: +3 armor bonus to AC; you still add your Dexterity or Intelligence modifier to AC.",
+    "page": 73,
+    "armor_type": "light",
+    "ac_bonus": 3,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 3,
+  "fields": {
+    "name": "Steel-belted radial shoulder pads and straps",
+    "kind": "armor",
+    "description": "Light armor: +3 armor bonus to AC; you still add your Dexterity or Intelligence modifier to AC.",
+    "page": 73,
+    "armor_type": "light",
+    "ac_bonus": 3,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 4,
+  "fields": {
+    "name": "Half a Kevlar vest",
+    "kind": "armor",
+    "description": "Light armor: +3 armor bonus to AC; you still add your Dexterity or Intelligence modifier to AC.",
+    "page": 73,
+    "armor_type": "light",
+    "ac_bonus": 3,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 5,
+  "fields": {
+    "name": "Riot gear",
+    "kind": "armor",
+    "description": "Heavy armor: +7 armor bonus to AC; you don't add Dexterity or Intelligence to AC and your speed drops by 1.",
+    "page": 73,
+    "armor_type": "heavy",
+    "ac_bonus": 7,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 6,
+  "fields": {
+    "name": "Museum plate armor",
+    "kind": "armor",
+    "description": "Heavy armor: +7 armor bonus to AC; you don't add Dexterity or Intelligence to AC and your speed drops by 1.",
+    "page": 73,
+    "armor_type": "heavy",
+    "ac_bonus": 7,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 7,
+  "fields": {
+    "name": "Coveralls sewn with pots and pans",
+    "kind": "armor",
+    "description": "Heavy armor: +7 armor bonus to AC; you don't add Dexterity or Intelligence to AC and your speed drops by 1.",
+    "page": 73,
+    "armor_type": "heavy",
+    "ac_bonus": 7,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 8,
+  "fields": {
+    "name": "Mechanic's overalls stuffed with lucky Bibles",
+    "kind": "armor",
+    "description": "Heavy armor: +7 armor bonus to AC; you don't add Dexterity or Intelligence to AC and your speed drops by 1.",
+    "page": 73,
+    "armor_type": "heavy",
+    "ac_bonus": 7,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 9,
+  "fields": {
+    "name": "Yield sign with leather straps",
+    "kind": "armor",
+    "description": "Shield: +1 shield bonus to AC. Takes one hand.",
+    "page": 73,
+    "armor_type": "shield",
+    "ac_bonus": 1,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 10,
+  "fields": {
+    "name": "Chunk of winter tire with a handle",
+    "kind": "armor",
+    "description": "Shield: +1 shield bonus to AC. Takes one hand.",
+    "page": 73,
+    "armor_type": "shield",
+    "ac_bonus": 1,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 11,
+  "fields": {
+    "name": "Snowboard with straps",
+    "kind": "armor",
+    "description": "Shield: +1 shield bonus to AC. Takes one hand.",
+    "page": 73,
+    "armor_type": "shield",
+    "ac_bonus": 1,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 12,
+  "fields": {
+    "name": "Pair of scissors",
+    "kind": "weapon",
+    "description": "Light melee, one-handed: Dex/Int, +3 accuracy, 1d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-melee-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 13,
+  "fields": {
+    "name": "Bowie knife",
+    "kind": "weapon",
+    "description": "Light melee, one-handed: Dex/Int, +3 accuracy, 1d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-melee-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 14,
+  "fields": {
+    "name": "Short length of rebar",
+    "kind": "weapon",
+    "description": "Light melee, one-handed: Dex/Int, +3 accuracy, 1d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-melee-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 15,
+  "fields": {
+    "name": "Machete",
+    "kind": "weapon",
+    "description": "Light melee, one-handed: Dex/Int, +3 accuracy, 1d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-melee-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 16,
+  "fields": {
+    "name": "Louisville slugger",
+    "kind": "weapon",
+    "description": "Light melee, two-handed: Dex/Int, +3 accuracy, 1d12 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 17,
+  "fields": {
+    "name": "Souvenir katana",
+    "kind": "weapon",
+    "description": "Light melee, two-handed: Dex/Int, +3 accuracy, 1d12 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 18,
+  "fields": {
+    "name": "Board with a nail in it",
+    "kind": "weapon",
+    "description": "Heavy melee, one-handed: Str/Con, +2 accuracy, 1d10 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 19,
+  "fields": {
+    "name": "Iron",
+    "kind": "weapon",
+    "description": "Heavy melee, one-handed: Str/Con, +2 accuracy, 1d10 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 20,
+  "fields": {
+    "name": "Sledgehammer",
+    "kind": "weapon",
+    "description": "Heavy melee, two-handed: Str/Con, +2 accuracy, 2d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 21,
+  "fields": {
+    "name": "I-beam",
+    "kind": "weapon",
+    "description": "Heavy melee, two-handed: Str/Con, +2 accuracy, 2d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 22,
+  "fields": {
+    "name": "Speed limit sign (with post)",
+    "kind": "weapon",
+    "description": "Heavy melee, two-handed: Str/Con, +2 accuracy, 2d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 23,
+  "fields": {
+    "name": "Parking meter",
+    "kind": "weapon",
+    "description": "Heavy melee, two-handed: Str/Con, +2 accuracy, 2d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 24,
+  "fields": {
+    "name": "Television",
+    "kind": "weapon",
+    "description": "Heavy melee, two-handed: Str/Con, +2 accuracy, 2d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 25,
+  "fields": {
+    "name": "Chain saw",
+    "kind": "weapon",
+    "description": "Heavy melee, two-handed: Str/Con, +2 accuracy, 2d8 damage. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-melee-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 26,
+  "fields": {
+    "name": "Thrown knife",
+    "kind": "weapon",
+    "description": "Light ranged, one-handed: Dex/Int, +3 accuracy, 1d8 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 27,
+  "fields": {
+    "name": "Dart",
+    "kind": "weapon",
+    "description": "Light ranged, one-handed: Dex/Int, +3 accuracy, 1d8 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 28,
+  "fields": {
+    "name": "Makeshift sling",
+    "kind": "weapon",
+    "description": "Light ranged, one-handed: Dex/Int, +3 accuracy, 1d8 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 29,
+  "fields": {
+    "name": "Icicle",
+    "kind": "weapon",
+    "description": "Light ranged, one-handed: Dex/Int, +3 accuracy, 1d8 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 30,
+  "fields": {
+    "name": "Replica shuriken",
+    "kind": "weapon",
+    "description": "Light ranged, one-handed: Dex/Int, +3 accuracy, 1d8 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 31,
+  "fields": {
+    "name": "Aluminum compound bow",
+    "kind": "weapon",
+    "description": "Light ranged, two-handed: Dex/Int, +3 accuracy, 1d12 damage, range 10 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 32,
+  "fields": {
+    "name": "Glock",
+    "kind": "weapon",
+    "description": "Light gun, one-handed: Dex/Int, +4 accuracy, 1d8 damage, range 10 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 33,
+  "fields": {
+    "name": "Baretta",
+    "kind": "weapon",
+    "description": "Light gun, one-handed: Dex/Int, +4 accuracy, 1d8 damage, range 10 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-1h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 34,
+  "fields": {
+    "name": "Assault rifle",
+    "kind": "weapon",
+    "description": "Light gun, two-handed: Dex/Int, +4 accuracy, 1d12 damage, range 20 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-2h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 35,
+  "fields": {
+    "name": "Hunting rifle",
+    "kind": "weapon",
+    "description": "Light gun, two-handed: Dex/Int, +4 accuracy, 1d12 damage, range 20 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "light-ranged-2h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 36,
+  "fields": {
+    "name": "Thrown hand axe",
+    "kind": "weapon",
+    "description": "Heavy ranged, one-handed: Str/Con, +2 accuracy, 1d10 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 37,
+  "fields": {
+    "name": "Sizable rock",
+    "kind": "weapon",
+    "description": "Heavy ranged, one-handed: Str/Con, +2 accuracy, 1d10 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 38,
+  "fields": {
+    "name": "Table saw blade",
+    "kind": "weapon",
+    "description": "Heavy ranged, one-handed: Str/Con, +2 accuracy, 1d10 damage, range 5 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-1h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 39,
+  "fields": {
+    "name": "Bowling ball",
+    "kind": "weapon",
+    "description": "Heavy ranged, two-handed: Str/Con, +2 accuracy, 2d8 damage, range 10 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 40,
+  "fields": {
+    "name": "Potato gun",
+    "kind": "weapon",
+    "description": "Heavy ranged, two-handed: Str/Con, +2 accuracy, 2d8 damage, range 10 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 41,
+  "fields": {
+    "name": "Olympic hammer",
+    "kind": "weapon",
+    "description": "Heavy ranged, two-handed: Str/Con, +2 accuracy, 2d8 damage, range 10 squares. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-2h",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 42,
+  "fields": {
+    "name": ".45 magnum",
+    "kind": "weapon",
+    "description": "Heavy gun, one-handed: Str/Con, +2 accuracy, 2d6 damage, range 10 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-1h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 43,
+  "fields": {
+    "name": "Shotgun",
+    "kind": "weapon",
+    "description": "Heavy gun, two-handed: Str/Con, +2 accuracy, 2d10 damage, range 20 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-2h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 44,
+  "fields": {
+    "name": "Small but portable autocannon",
+    "kind": "weapon",
+    "description": "Heavy gun, two-handed: Str/Con, +2 accuracy, 2d10 damage, range 20 squares. Requires ammunition. (hands: our call)",
+    "page": 74,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "heavy-ranged-2h-gun",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 45,
+  "fields": {
+    "name": "Explorer's kit",
+    "kind": "kit",
+    "description": "Includes the items under this entry.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [
+      "Backpack",
+      "Bedroll",
+      "Canteen",
+      "Flint and steel",
+      "Rations, trail",
+      "Rope (100 ft.)"
+    ],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 46,
+  "fields": {
+    "name": "Climber's kit",
+    "kind": "kit",
+    "description": "Includes the items under this entry.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [
+      "Grappling hook",
+      "Hammer",
+      "Pitons (10)",
+      "Rappelling harness",
+      "Rope (100 ft.)"
+    ],
+    "starting_roll": 2,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 47,
+  "fields": {
+    "name": "Backpack",
+    "kind": "gear",
+    "description": "Empty... but not for long.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 48,
+  "fields": {
+    "name": "Bedroll",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 49,
+  "fields": {
+    "name": "Canteen",
+    "kind": "gear",
+    "description": "Holds 1/2 gallon of water (1 lb. empty).",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 50,
+  "fields": {
+    "name": "Flint and steel",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 51,
+  "fields": {
+    "name": "Rations, trail",
+    "kind": "gear",
+    "description": "Enough for 10 days. Not yummy.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 52,
+  "fields": {
+    "name": "Rope (100 ft.)",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 53,
+  "fields": {
+    "name": "Grappling hook",
+    "kind": "gear",
+    "description": "You can throw it one-half your Strength in squares.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 54,
+  "fields": {
+    "name": "Hammer",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 55,
+  "fields": {
+    "name": "Pitons (10)",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 56,
+  "fields": {
+    "name": "Rappelling harness",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 57,
+  "fields": {
+    "name": "Binoculars",
+    "kind": "gear",
+    "description": "+5 to Perception checks to observe distant details.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 10,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 58,
+  "fields": {
+    "name": "Canoe",
+    "kind": "gear",
+    "description": "Capacity 600 lb.; speed 3 mph.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 3,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 59,
+  "fields": {
+    "name": "Computer, laptop",
+    "kind": "gear",
+    "description": "You'll think of ways to use it.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 11,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 60,
+  "fields": {
+    "name": "Duct tape",
+    "kind": "gear",
+    "description": "You'll think of ways to use it.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 12,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 61,
+  "fields": {
+    "name": "Flashlight, heavy",
+    "kind": "gear",
+    "description": "Creates a zone of illumination in a close blast 20.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 13,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 62,
+  "fields": {
+    "name": "Fuel, 1 gallon",
+    "kind": "gear",
+    "description": "",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 14,
+    "junk_roll": "",
+    "quantity": 5
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 63,
+  "fields": {
+    "name": "Generator",
+    "kind": "gear",
+    "description": "Provides power. Runs 8 hours on 1 gallon of fuel.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 15,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 64,
+  "fields": {
+    "name": "Horse, draft",
+    "kind": "gear",
+    "description": "Can pull a wagon at 3 mph.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 6,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 65,
+  "fields": {
+    "name": "Horse, riding",
+    "kind": "gear",
+    "description": "Averages 5 mph overland. Includes riding gear. You grant combat advantage to all enemies while you're on the horse. The horse has 10 for all defenses, 10 hit points, and speed 10.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 7,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 66,
+  "fields": {
+    "name": "Keelboat",
+    "kind": "gear",
+    "description": "Capacity 10 tons; speed 2 mph; requires a crew of at least 4.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 4,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 67,
+  "fields": {
+    "name": "Lantern",
+    "kind": "gear",
+    "description": "Illuminates a 10-square radius.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 5,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 68,
+  "fields": {
+    "name": "Lamp oil",
+    "kind": "gear",
+    "description": "8 hours of lantern fuel.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 69,
+  "fields": {
+    "name": "Night vision goggles",
+    "kind": "gear",
+    "description": "Gain darkvision 10 but take a -5 penalty to Perception checks.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 16,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 70,
+  "fields": {
+    "name": "Radio cell phone",
+    "kind": "gear",
+    "description": "Range 1 mile.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 17,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 71,
+  "fields": {
+    "name": "Tent",
+    "kind": "gear",
+    "description": "Big enough for two. Three if you're friendly.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 8,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 72,
+  "fields": {
+    "name": "Truck, pickup",
+    "kind": "gear",
+    "description": "Averages 45 mph overland, 60 mph in ideal conditions. 10 mpg, capacity 2,500 lb. Seats three in front, six in back.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 18,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 73,
+  "fields": {
+    "name": "Wagon",
+    "kind": "gear",
+    "description": "Capacity 1 ton.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 9,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 74,
+  "fields": {
+    "name": "Water purifier",
+    "kind": "gear",
+    "description": "Purifies 1/2 gallon of water in 10 minutes.",
+    "page": 76,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": 19,
+    "junk_roll": "",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 75,
+  "fields": {
+    "name": "15-inch computer monitor",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 76,
+  "fields": {
+    "name": "20-lb. dumbbell",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 77,
+  "fields": {
+    "name": "Punching bag",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 78,
+  "fields": {
+    "name": "Bike helmet",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 79,
+  "fields": {
+    "name": "Day-glow vest",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 80,
+  "fields": {
+    "name": "Exercise treadmill",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 81,
+  "fields": {
+    "name": "Cell phone",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 82,
+  "fields": {
+    "name": "Ashtray",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 83,
+  "fields": {
+    "name": "Electric blender",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 84,
+  "fields": {
+    "name": "Hearing aid",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "1-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 85,
+  "fields": {
+    "name": "Coloring book",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 86,
+  "fields": {
+    "name": "Camera flash cube",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 87,
+  "fields": {
+    "name": "Portable table saw",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 88,
+  "fields": {
+    "name": "Toy gun",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 89,
+  "fields": {
+    "name": "Vacuum cleaner",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 90,
+  "fields": {
+    "name": "Remote control",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 91,
+  "fields": {
+    "name": "Tin of sardines",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 92,
+  "fields": {
+    "name": "Inflatable kiddie pool",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 93,
+  "fields": {
+    "name": "Nose-hair clipper",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 94,
+  "fields": {
+    "name": "Electric razor",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "2-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 95,
+  "fields": {
+    "name": "Green plastic soldiers",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 96,
+  "fields": {
+    "name": "Board game",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 97,
+  "fields": {
+    "name": "Bag of hard candy",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 98,
+  "fields": {
+    "name": "Kaleidoscope",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 99,
+  "fields": {
+    "name": "Slide projector",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 100,
+  "fields": {
+    "name": "Toy dump truck",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 101,
+  "fields": {
+    "name": "Corporate logo T-shirt",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 102,
+  "fields": {
+    "name": "Jug of maple syrup",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 103,
+  "fields": {
+    "name": "Earphones",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 104,
+  "fields": {
+    "name": "Mini fridge",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "3-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 105,
+  "fields": {
+    "name": "Pack of antacid tablets",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 106,
+  "fields": {
+    "name": "Taxi mileage meter",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 107,
+  "fields": {
+    "name": "Umbrella",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 108,
+  "fields": {
+    "name": "Webcam",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 109,
+  "fields": {
+    "name": "Wireless keyboard",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 110,
+  "fields": {
+    "name": "Bottle of nail polish",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 111,
+  "fields": {
+    "name": "Swim goggles",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 112,
+  "fields": {
+    "name": "Deck of cards",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 113,
+  "fields": {
+    "name": "LED light bulb",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 114,
+  "fields": {
+    "name": "Laptop computer",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "4-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 115,
+  "fields": {
+    "name": "Electric toothbrush",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 116,
+  "fields": {
+    "name": "Garage-door opener",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 117,
+  "fields": {
+    "name": "Bottle of hand lotion",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 118,
+  "fields": {
+    "name": "Butane lighter",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 119,
+  "fields": {
+    "name": "Bike lock",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 120,
+  "fields": {
+    "name": "Golf club (9 iron or your choice)",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 121,
+  "fields": {
+    "name": "Foosball table",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 122,
+  "fields": {
+    "name": "Interface cable",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 123,
+  "fields": {
+    "name": "Digital thermometer",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 124,
+  "fields": {
+    "name": "Pogo stick",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "5-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 125,
+  "fields": {
+    "name": "Stapler",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 126,
+  "fields": {
+    "name": "Tennis racket",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 127,
+  "fields": {
+    "name": "Plastic water bottle",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 128,
+  "fields": {
+    "name": "Camera lens",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 129,
+  "fields": {
+    "name": "Cordless drill",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 130,
+  "fields": {
+    "name": "Cell-phone earpiece",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 131,
+  "fields": {
+    "name": "String of holiday lights",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 132,
+  "fields": {
+    "name": "Water-bubble level",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 133,
+  "fields": {
+    "name": "Croquet set",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 134,
+  "fields": {
+    "name": "Sci-fi serial on DVD",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "6-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 135,
+  "fields": {
+    "name": "Radar detector",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 136,
+  "fields": {
+    "name": "Wristwatch",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 137,
+  "fields": {
+    "name": "Wireless router",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 138,
+  "fields": {
+    "name": "Saxophone",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 139,
+  "fields": {
+    "name": "Violin",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 140,
+  "fields": {
+    "name": "Glue (white)",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 141,
+  "fields": {
+    "name": "DVD player",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 142,
+  "fields": {
+    "name": "Box of cake mix",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 143,
+  "fields": {
+    "name": "Eyeglasses",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 144,
+  "fields": {
+    "name": "Gas grill",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "7-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 145,
+  "fields": {
+    "name": "Printer/scanner",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 146,
+  "fields": {
+    "name": "Skateboard",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 147,
+  "fields": {
+    "name": "Socket wrench set",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 148,
+  "fields": {
+    "name": "Individually wrapped creme-filled yellow sponge cake",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 149,
+  "fields": {
+    "name": "Cellophane tape",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 150,
+  "fields": {
+    "name": "Electric blanket",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 151,
+  "fields": {
+    "name": "Electric fan",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 152,
+  "fields": {
+    "name": "Inflatable life vest",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 153,
+  "fields": {
+    "name": "Nail clippers",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 154,
+  "fields": {
+    "name": "Baby car seat",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "8-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 155,
+  "fields": {
+    "name": "Tweezers and nail file",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 156,
+  "fields": {
+    "name": "Windshield scraper",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 157,
+  "fields": {
+    "name": "Cordless mouse",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 158,
+  "fields": {
+    "name": "Digital camera",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 159,
+  "fields": {
+    "name": "Clock radio",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 160,
+  "fields": {
+    "name": "Subwoofer",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 161,
+  "fields": {
+    "name": "Tire-pressure gauge",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 162,
+  "fields": {
+    "name": "Exercise bike",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 163,
+  "fields": {
+    "name": "Construction hazard light",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 164,
+  "fields": {
+    "name": "Digital photo frame",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "9-10",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 165,
+  "fields": {
+    "name": "Pack of crayons",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-1",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 166,
+  "fields": {
+    "name": "Smoke detector",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-2",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 167,
+  "fields": {
+    "name": "8 GB RAM stick",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-3",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 168,
+  "fields": {
+    "name": "Air compressor",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-4",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 169,
+  "fields": {
+    "name": "Camcorder",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-5",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 170,
+  "fields": {
+    "name": "Car stereo",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-6",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 171,
+  "fields": {
+    "name": "Ceiling fan",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-7",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 172,
+  "fields": {
+    "name": "Ammo",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-8",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 173,
+  "fields": {
+    "name": "Stocking cap",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-9",
+    "quantity": 1
+  }
+},
+{
+  "model": "core.catalogitem",
+  "pk": 174,
+  "fields": {
+    "name": "Weed whacker",
+    "kind": "junk",
+    "description": "",
+    "page": 81,
+    "armor_type": "",
+    "ac_bonus": 0,
+    "weapon_category": "",
+    "contents": [],
+    "starting_roll": null,
+    "junk_roll": "10-10",
+    "quantity": 1
+  }
+}
+]
