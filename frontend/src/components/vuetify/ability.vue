@@ -4,7 +4,7 @@
     readonly
     persistent-hint
     type="number"
-    v-model="vModel"
+    :value="vModel"
     :hint="abilityMod(Number(vModel)).toString()"
   ></v-text-field>
 </template>
