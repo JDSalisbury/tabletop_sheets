@@ -1,0 +1,1068 @@
+[
+  {
+    "model": "core.morkborgitem",
+    "pk": 1,
+    "fields": {
+      "name": "Battle axe",
+      "kind": "weapon",
+      "price": "35s",
+      "damage": "d8",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 2,
+    "fields": {
+      "name": "Bow",
+      "kind": "weapon",
+      "price": "25s",
+      "damage": "d6",
+      "tier": null,
+      "ranged": true,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 3,
+    "fields": {
+      "name": "Club",
+      "kind": "weapon",
+      "price": "10s",
+      "damage": "d6",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 4,
+    "fields": {
+      "name": "Crossbow",
+      "kind": "weapon",
+      "price": "40s",
+      "damage": "d8",
+      "tier": null,
+      "ranged": true,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 5,
+    "fields": {
+      "name": "Flail",
+      "kind": "weapon",
+      "price": "35s",
+      "damage": "d8",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 6,
+    "fields": {
+      "name": "Femur",
+      "kind": "weapon",
+      "price": "worthless",
+      "damage": "d4",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 7,
+    "fields": {
+      "name": "Handaxe",
+      "kind": "weapon",
+      "price": "15s",
+      "damage": "d6",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 8,
+    "fields": {
+      "name": "Knife",
+      "kind": "weapon",
+      "price": "10s",
+      "damage": "d4",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 9,
+    "fields": {
+      "name": "Mace",
+      "kind": "weapon",
+      "price": "25s",
+      "damage": "d6",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 10,
+    "fields": {
+      "name": "Shortbow",
+      "kind": "weapon",
+      "price": "13s",
+      "damage": "d4",
+      "tier": null,
+      "ranged": true,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 11,
+    "fields": {
+      "name": "Shortsword",
+      "kind": "weapon",
+      "price": "20s",
+      "damage": "d4",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 12,
+    "fields": {
+      "name": "Sling",
+      "kind": "weapon",
+      "price": "8s",
+      "damage": "d4",
+      "tier": null,
+      "ranged": true,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 13,
+    "fields": {
+      "name": "Staff",
+      "kind": "weapon",
+      "price": "5s",
+      "damage": "d4",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 14,
+    "fields": {
+      "name": "Sword",
+      "kind": "weapon",
+      "price": "30s",
+      "damage": "d6",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 15,
+    "fields": {
+      "name": "Warhammer",
+      "kind": "weapon",
+      "price": "30s",
+      "damage": "d6",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 16,
+    "fields": {
+      "name": "Whip",
+      "kind": "weapon",
+      "price": "5s",
+      "damage": "d2",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 17,
+    "fields": {
+      "name": "Zweihänder",
+      "kind": "weapon",
+      "price": "60s",
+      "damage": "d10",
+      "tier": null,
+      "ranged": false,
+      "notes": "Two-handed: scrolls won't work while wielding it"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 18,
+    "fields": {
+      "name": "No armor",
+      "kind": "armor",
+      "price": "",
+      "damage": "",
+      "tier": 0,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 19,
+    "fields": {
+      "name": "Light armor",
+      "kind": "armor",
+      "price": "20s",
+      "damage": "-d2",
+      "tier": 1,
+      "ranged": false,
+      "notes": "Fur, padded cloth, leather"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 20,
+    "fields": {
+      "name": "Medium armor",
+      "kind": "armor",
+      "price": "100s",
+      "damage": "-d4",
+      "tier": 2,
+      "ranged": false,
+      "notes": "Scale, mail. DR +2 on Agility tests including defence; no scrolls"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 21,
+    "fields": {
+      "name": "Heavy armor",
+      "kind": "armor",
+      "price": "200s",
+      "damage": "-d6",
+      "tier": 3,
+      "ranged": false,
+      "notes": "Splint, plate. DR +4 on Agility tests, defence DR +2; no scrolls"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 22,
+    "fields": {
+      "name": "Shield",
+      "kind": "shield",
+      "price": "20s",
+      "damage": "-1",
+      "tier": null,
+      "ranged": false,
+      "notes": "-1 damage, or break it to ignore all damage from one attack"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 23,
+    "fields": {
+      "name": "20 arrows",
+      "kind": "ammo",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 24,
+    "fields": {
+      "name": "10 bolts",
+      "kind": "ammo",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 25,
+    "fields": {
+      "name": "Backpack",
+      "kind": "equipment",
+      "price": "6s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Holds 7 normal-sized items"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 26,
+    "fields": {
+      "name": "Bear trap",
+      "kind": "equipment",
+      "price": "20s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Presence DR14 to spot, d8 damage"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 27,
+    "fields": {
+      "name": "Blanket",
+      "kind": "equipment",
+      "price": "4s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 28,
+    "fields": {
+      "name": "Caltrops",
+      "kind": "equipment",
+      "price": "7s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "d4 damage + infection on 1 in 6"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 29,
+    "fields": {
+      "name": "Chalk",
+      "kind": "equipment",
+      "price": "1s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 30,
+    "fields": {
+      "name": "Chewing tobacco",
+      "kind": "equipment",
+      "price": "1s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 31,
+    "fields": {
+      "name": "Crowbar",
+      "kind": "equipment",
+      "price": "8s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "d4 damage"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 32,
+    "fields": {
+      "name": "Crucifix, silver",
+      "kind": "equipment",
+      "price": "60s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 33,
+    "fields": {
+      "name": "Crucifix, wood",
+      "kind": "equipment",
+      "price": "8s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 34,
+    "fields": {
+      "name": "Dried food",
+      "kind": "equipment",
+      "price": "1s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "1 day"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 35,
+    "fields": {
+      "name": "Exquisite perfume",
+      "kind": "equipment",
+      "price": "25s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 36,
+    "fields": {
+      "name": "Firesteel",
+      "kind": "equipment",
+      "price": "4s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 37,
+    "fields": {
+      "name": "Grappling hook",
+      "kind": "equipment",
+      "price": "12s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 38,
+    "fields": {
+      "name": "Hammer",
+      "kind": "equipment",
+      "price": "8s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 39,
+    "fields": {
+      "name": "Heavy chain",
+      "kind": "equipment",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "15 feet"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 40,
+    "fields": {
+      "name": "Iron nails",
+      "kind": "equipment",
+      "price": "5s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "10 nails"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 41,
+    "fields": {
+      "name": "Ladder",
+      "kind": "equipment",
+      "price": "7s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 42,
+    "fields": {
+      "name": "Lantern oil",
+      "kind": "equipment",
+      "price": "5s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Presence + 6 hours"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 43,
+    "fields": {
+      "name": "Lard",
+      "kind": "equipment",
+      "price": "5s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "May function as 5 meals"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 44,
+    "fields": {
+      "name": "Large iron hook",
+      "kind": "equipment",
+      "price": "9s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 45,
+    "fields": {
+      "name": "Lockpicks",
+      "kind": "equipment",
+      "price": "5s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 46,
+    "fields": {
+      "name": "Magnesium strip",
+      "kind": "equipment",
+      "price": "4s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 47,
+    "fields": {
+      "name": "Manacles",
+      "kind": "equipment",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 48,
+    "fields": {
+      "name": "Mattress",
+      "kind": "equipment",
+      "price": "3s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 49,
+    "fields": {
+      "name": "Meat cleaver",
+      "kind": "equipment",
+      "price": "15s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 50,
+    "fields": {
+      "name": "Medicine box",
+      "kind": "equipment",
+      "price": "15s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Stops bleeding/infection and +d6 HP. Presence + 4 uses"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 51,
+    "fields": {
+      "name": "Metal file",
+      "kind": "equipment",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 52,
+    "fields": {
+      "name": "Mirror",
+      "kind": "equipment",
+      "price": "15s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 53,
+    "fields": {
+      "name": "Muzzle",
+      "kind": "equipment",
+      "price": "6s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 54,
+    "fields": {
+      "name": "Noose",
+      "kind": "equipment",
+      "price": "5s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 55,
+    "fields": {
+      "name": "Oil lamp",
+      "kind": "equipment",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 56,
+    "fields": {
+      "name": "Poison (black)",
+      "kind": "equipment",
+      "price": "20s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Toughness DR14 or d6 damage + blind for one hour. 3 doses"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 57,
+    "fields": {
+      "name": "Poison (red)",
+      "kind": "equipment",
+      "price": "20s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Toughness DR12 or d10 damage. 3 doses"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 58,
+    "fields": {
+      "name": "Preserved corpse",
+      "kind": "equipment",
+      "price": "66+d6s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 59,
+    "fields": {
+      "name": "Rope",
+      "kind": "equipment",
+      "price": "4s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "30 feet"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 60,
+    "fields": {
+      "name": "Sack",
+      "kind": "equipment",
+      "price": "3s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Holds 10 normal-sized items"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 61,
+    "fields": {
+      "name": "Salt",
+      "kind": "equipment",
+      "price": "4s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 62,
+    "fields": {
+      "name": "Scissors",
+      "kind": "equipment",
+      "price": "9s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 63,
+    "fields": {
+      "name": "Scroll",
+      "kind": "equipment",
+      "price": "~50s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "Worth roughly 50s to the right buyer"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 64,
+    "fields": {
+      "name": "Sharp needle",
+      "kind": "equipment",
+      "price": "3s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 65,
+    "fields": {
+      "name": "Small wagon",
+      "kind": "equipment",
+      "price": "25s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 66,
+    "fields": {
+      "name": "Tent",
+      "kind": "equipment",
+      "price": "12s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 67,
+    "fields": {
+      "name": "Toolbox",
+      "kind": "equipment",
+      "price": "20s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "10 nails, hammer, small saw, tongs"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 68,
+    "fields": {
+      "name": "Torch",
+      "kind": "equipment",
+      "price": "2s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 69,
+    "fields": {
+      "name": "Waterskin",
+      "kind": "equipment",
+      "price": "4s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": "4 days of water"
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 70,
+    "fields": {
+      "name": "Dog (trained)",
+      "kind": "beast",
+      "price": "25s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 71,
+    "fields": {
+      "name": "Dog (wild)",
+      "kind": "beast",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 72,
+    "fields": {
+      "name": "Horse",
+      "kind": "beast",
+      "price": "80s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 73,
+    "fields": {
+      "name": "Mule",
+      "kind": "beast",
+      "price": "10s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 74,
+    "fields": {
+      "name": "Rat (tame)",
+      "kind": "beast",
+      "price": "8s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 75,
+    "fields": {
+      "name": "Night in hospice",
+      "kind": "service",
+      "price": "3s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 76,
+    "fields": {
+      "name": "Drink",
+      "kind": "service",
+      "price": "1s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 77,
+    "fields": {
+      "name": "Steady meal",
+      "kind": "service",
+      "price": "2s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 78,
+    "fields": {
+      "name": "Bribe, guard",
+      "kind": "service",
+      "price": "20-40s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 79,
+    "fields": {
+      "name": "Bribe, clerk",
+      "kind": "service",
+      "price": "30-60s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 80,
+    "fields": {
+      "name": "Bribe, rabble",
+      "kind": "service",
+      "price": "5-15s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 81,
+    "fields": {
+      "name": "Repair armor, tier 1 to 2",
+      "kind": "service",
+      "price": "25s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  },
+  {
+    "model": "core.morkborgitem",
+    "pk": 82,
+    "fields": {
+      "name": "Repair armor, tier 2 to 3",
+      "kind": "service",
+      "price": "40s",
+      "damage": "",
+      "tier": null,
+      "ranged": false,
+      "notes": ""
+    }
+  }
+]

@@ -1,0 +1,332 @@
+[
+  {
+    "model": "core.morkborgclass",
+    "pk": 1,
+    "fields": {
+      "name": "Classless",
+      "number": null,
+      "silver": "2d6x10",
+      "omens_die": "d2",
+      "hp_die": "d8",
+      "weapon_die": "d10",
+      "armor_die": "d4",
+      "abilities": {},
+      "rules": "Roll 4d6 and drop the lowest for two abilities (p.26). Weapons d6 and armor d2 if you begin with a scroll.",
+      "features_count": 0,
+      "features": []
+    }
+  },
+  {
+    "model": "core.morkborgclass",
+    "pk": 2,
+    "fields": {
+      "name": "Fanged Deserter",
+      "number": 1,
+      "silver": "2d6x10",
+      "omens_die": "d2",
+      "hp_die": "d10",
+      "weapon_die": "d10",
+      "armor_die": "d4",
+      "abilities": {
+        "strength": "3d6+2",
+        "agility": "3d6-1",
+        "presence": "3d6-1"
+      },
+      "rules": "Bite attack: DR10, d6 damage, must be close; 1-2 on d6 the enemy gets a free attack. Normal Agility tests are DR14 (not defence). Illiterate: can't use scrolls.",
+      "features_count": 1,
+      "features": [
+        {
+          "roll": 1,
+          "name": "Crumpled Monster Mask",
+          "text": "Lesser creatures (goblins, gnoums, children) check Morale every round while you wear it."
+        },
+        {
+          "roll": 2,
+          "name": "The Brown Scimitar of Galgenbeck",
+          "text": "d6 damage, DR10 attack and defence. 1 in 6 a wounded enemy dies of sepsis in 10 minutes."
+        },
+        {
+          "roll": 3,
+          "name": "Wizard Teeth",
+          "text": "Before battle roll d6 per tooth; each 6 makes one attack deal maximum damage."
+        },
+        {
+          "roll": 4,
+          "name": "Old Sigûrd's Sling",
+          "text": "2d4 damage; fist-sized rocks are everywhere."
+        },
+        {
+          "roll": 5,
+          "name": "Ancient Gore-Hound",
+          "text": "Sniffs out treasure. Attacks DR10 (bite d6), defends DR12, 10 HP."
+        },
+        {
+          "roll": 6,
+          "name": "The Shoe of Death's Horse",
+          "text": "Thrown: DR10, d4 damage, 1 in 6 kills a small-to-medium creature outright. Returns to your hand."
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.morkborgclass",
+    "pk": 3,
+    "fields": {
+      "name": "Gutterborn Scum",
+      "number": 2,
+      "silver": "1d6x10",
+      "omens_die": "d2",
+      "hp_die": "d6",
+      "weapon_die": "d6",
+      "armor_die": "d2",
+      "abilities": {
+        "strength": "3d6-2"
+      },
+      "rules": "Presence and Agility tests are DR -2 (normal tests DR10). Getting better rolls another specialty.",
+      "features_count": 1,
+      "features": [
+        {
+          "roll": 1,
+          "name": "Coward's Jab",
+          "text": "Surprise attack: Agility DR10 to automatically hit with a light one-handed weapon for normal damage +3."
+        },
+        {
+          "roll": 2,
+          "name": "Filthy Fingersmith",
+          "text": "Pick pockets and locks with a DR8 Agility test. Begin with lockpicks."
+        },
+        {
+          "roll": 3,
+          "name": "Abominable Gob Lobber",
+          "text": "Spit d2 times per fight, Presence DR8 to hit: target blinded and retching for d4 rounds."
+        },
+        {
+          "roll": 4,
+          "name": "Escaping Fate",
+          "text": "Each Omen you use has a 50% chance not to be spent."
+        },
+        {
+          "roll": 5,
+          "name": "Excretal Stealth",
+          "text": "Hidden in muck and filth, Presence DR16 to notice you."
+        },
+        {
+          "roll": 6,
+          "name": "Dodging Death",
+          "text": "On death, a 50% chance you survived; after 10 rounds you're back with d4 HP."
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.morkborgclass",
+    "pk": 4,
+    "fields": {
+      "name": "Esoteric Hermit",
+      "number": 3,
+      "silver": "1d6x10",
+      "omens_die": "d4",
+      "hp_die": "d4",
+      "weapon_die": "d4",
+      "armor_die": "d2",
+      "abilities": {
+        "presence": "3d6+2",
+        "strength": "3d6-2"
+      },
+      "rules": "Ordinary starting equipment plus one random scroll (sacred or unclean).",
+      "features_count": 1,
+      "features": [
+        {
+          "roll": 1,
+          "name": "Master of Fate",
+          "text": "You know the right way with a DR8 Presence test."
+        },
+        {
+          "roll": 2,
+          "name": "A Book of Boiling Blood",
+          "text": "Once a day: enemy DR12 or d2 Berserker-slayers appear (1-4 on d6 they help you, 5-6 they turn on you)."
+        },
+        {
+          "roll": 3,
+          "name": "Speaker of Truths",
+          "text": "Twice a day lower the DR of a creature's next test by 4."
+        },
+        {
+          "roll": 4,
+          "name": "Initiate of the Invisible College",
+          "text": "Once a day summon d2 one-use scrolls (1-2 on d4 sacred, else unclean); they turn to ash at sunrise."
+        },
+        {
+          "roll": 5,
+          "name": "Bard of the Undying",
+          "text": "Your harp gives +d4 on reaction rolls."
+        },
+        {
+          "roll": 6,
+          "name": "Hawk as Weapon",
+          "text": "A loyal hawk: attacks and defends DR10 (claws/bite d4), 8 HP."
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.morkborgclass",
+    "pk": 5,
+    "fields": {
+      "name": "Wretched Royalty",
+      "number": 4,
+      "silver": "4d6x10",
+      "omens_die": "d2",
+      "hp_die": "d6",
+      "weapon_die": "d8",
+      "armor_die": "d4",
+      "abilities": {},
+      "rules": "No ability adjustments. Reroll heavy armor. Begin with two features.",
+      "features_count": 2,
+      "features": [
+        {
+          "roll": 1,
+          "name": "The Blade of your Ancestors",
+          "text": "Talking sword, d6+1 damage, attack/defence DR10. If disappointed, 1 in 6 it attacks you or your companions."
+        },
+        {
+          "roll": 2,
+          "name": "Poltroon the Court Jester",
+          "text": "For the first two rounds of combat you and your allies get +2 on attack and defence."
+        },
+        {
+          "roll": 3,
+          "name": "Barbarister the Incredible Horse",
+          "text": "A talking, clever horse who sometimes adds +2 to Presence tests of logic and intellect."
+        },
+        {
+          "roll": 4,
+          "name": "Hamfund the Squire",
+          "text": "Carries the cursed sword Eurekia: 2d6 damage, but each swing roll d6; on a 1 Ham dies and the sword vanishes."
+        },
+        {
+          "roll": 5,
+          "name": "The Snake-Skin Gift",
+          "text": "A dagger, d4 damage, but on a 1 the target dies of poison."
+        },
+        {
+          "roll": 6,
+          "name": "Horn of the Schleswig Lords",
+          "text": "Once a day blow it and test Presence DR12: one creature's next non-combat test succeeds."
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.morkborgclass",
+    "pk": 6,
+    "fields": {
+      "name": "Heretical Priest",
+      "number": 5,
+      "silver": "3d6x10",
+      "omens_die": "d4",
+      "hp_die": "d8",
+      "weapon_die": "d8",
+      "armor_die": "d4",
+      "abilities": {
+        "presence": "3d6+2",
+        "strength": "3d6-2"
+      },
+      "rules": "May use Powers while wearing medium armor.",
+      "features_count": 1,
+      "features": [
+        {
+          "roll": 1,
+          "name": "Sacred Shepherd's Crook",
+          "text": "Staff that does 2d4 damage, except against faithless humans."
+        },
+        {
+          "roll": 2,
+          "name": "Stolen Mitre",
+          "text": "While worn you're hard to hit (defence DR10); pulled down, nearly invisible (stealth DR8)."
+        },
+        {
+          "roll": 3,
+          "name": "List of Sins",
+          "text": "Presence DR10 to discover unseen evil-doers; +2 defence against anyone so discovered."
+        },
+        {
+          "roll": 4,
+          "name": "The Blasphemous Nechrubel Bible",
+          "text": "Read once a day, roll a die. Even: the party heals d4 HP after five minutes' rest. Odd: you hallucinate until sunrise."
+        },
+        {
+          "roll": 5,
+          "name": "Stones taken from Thel-Emas' Lost Temple",
+          "text": "Presence DR10 to learn if danger lurks in the next room; fail and you can't try again until sunset."
+        },
+        {
+          "roll": 6,
+          "name": "666 (Wrong Jesus) Crucifix",
+          "text": "Against the undead, lesser trolls and goblins, check their morale with your Presence."
+        }
+      ]
+    }
+  },
+  {
+    "model": "core.morkborgclass",
+    "pk": 7,
+    "fields": {
+      "name": "Occult Herbmaster",
+      "number": 6,
+      "silver": "2d6x10",
+      "omens_die": "d2",
+      "hp_die": "d6",
+      "weapon_die": "d6",
+      "armor_die": "d2",
+      "abilities": {
+        "toughness": "3d6+2",
+        "strength": "3d6-2"
+      },
+      "rules": "Carries a portable laboratory. Daily, brew two random decoctions, d4 doses in total; unused doses lose vitality after 24 hours.",
+      "features_count": 2,
+      "features": [
+        {
+          "roll": 1,
+          "name": "Red Poison",
+          "text": "Toughness DR12 or -d10 HP."
+        },
+        {
+          "roll": 2,
+          "name": "Ezumiel's Vapor",
+          "text": "Pass a DR14 test or hallucinate for d4 hours."
+        },
+        {
+          "roll": 3,
+          "name": "Southern Frog Stew",
+          "text": "Vomit for d4 hours: pass a DR14 test or you can do nothing else."
+        },
+        {
+          "roll": 4,
+          "name": "Elixir Vitalis",
+          "text": "Heals d6 HP and stops infection. Can be habit-forming."
+        },
+        {
+          "roll": 5,
+          "name": "Spider-Owl Soup",
+          "text": "See in darkness and climb on walls for 30 minutes."
+        },
+        {
+          "roll": 6,
+          "name": "Fernor's Philtre",
+          "text": "Dabbed in the eye: heals infection and gives +2 on Presence tests for d4 hours."
+        },
+        {
+          "roll": 7,
+          "name": "Hyphos' Enervating Snuff",
+          "text": "Berserk: two attacks per round but defend with DR14 for one fight."
+        },
+        {
+          "roll": 8,
+          "name": "Black Poison",
+          "text": "Toughness DR14 or -d6 HP and blinded for one hour."
+        }
+      ]
+    }
+  }
+]
