@@ -2,22 +2,13 @@
   <v-parallax height="100" dark :src="require('../../assets/vector.jpg')">
     <div id="nav">
       <v-toolbar color="white" dense>
-        <v-tabs show-arrows fixed-tabs grow>
-          <v-tab>
-            <router-link to="/home">Home</router-link>
-          </v-tab>
-          <v-tab>
-            <router-link to="/characters">Characters</router-link>
-          </v-tab>
-          <v-tab>
-            <router-link to="/create">Create</router-link>
-          </v-tab>
-          <v-tab>
-            <router-link to="/about">About</router-link>
-          </v-tab>
-          <v-tab>
-            <router-link v-on:click.native="logout" to="/">Logout</router-link>
-          </v-tab>
+        <!-- the whole tab is the link, so the active tab follows the route -->
+        <v-tabs show-arrows grow>
+          <v-tab to="/home">Home</v-tab>
+          <v-tab to="/characters">Characters</v-tab>
+          <v-tab to="/create">Create</v-tab>
+          <v-tab to="/about">About</v-tab>
+          <v-tab @click="logout">Logout</v-tab>
         </v-tabs>
       </v-toolbar>
     </div>
@@ -25,11 +16,9 @@
 </template>
 
 <script>
-import { logout } from "./nav.js";
+import { mapActions } from "vuex";
 
 export default {
-  methods: {
-    logout
-  }
+  methods: mapActions(["logout"]),
 };
 </script>

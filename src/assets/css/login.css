@@ -1,3 +1,11 @@
 .login {
   margin-top: 10vh;
 }
+
+/* play.css makes field messages white for the character sheet; undo it here */
+.login .v-messages__message {
+  font-size: 12px !important;
+  margin-bottom: 0;
+  color: inherit;
+  font-weight: normal;
+}

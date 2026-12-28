@@ -2,66 +2,72 @@ import {
   setStartHP,
   compareThreeSkills,
   abilityScores,
-  overCharge
-} from "../../config/config";
+  overCharge,
+} from "../../config/config.js";
+
+const NAMES = [
+  "Seymour",
+  "Sandridge",
+  "Janice",
+  "Jasmin",
+  "Cheree",
+  "Constantine",
+  "Suzann",
+  "Soucie",
+  "Janie",
+  "Jarrard",
+  "Wen",
+  "Wojtowicz",
+  "Catherin",
+  "Class",
+  "Latrina",
+  "Liggett",
+  "Stella",
+  "Slick",
+  "Felice",
+  "Forney",
+  "Ellan",
+  "Eckhardt",
+  "Lisbeth",
+  "Lares",
+  "Kurtis",
+  "Keeley",
+  "Reina",
+  "Roop",
+  "Christene",
+  "Craney",
+  "Karole",
+  "Klosterman",
+  "Laverna",
+  "Larocque",
+  "Ehtel",
+  "Esquer",
+  "Dino",
+  "Daily",
+  "Spencer",
+  "Samson",
+];
+
+// A random name from the list above; players can type their own instead.
+export function randomName(random = Math.random) {
+  return NAMES[Math.floor(random() * NAMES.length)];
+}
 
 export function createCharacter(primary, secondary) {
   let skill_list = [
     "Acrobatics",
     "Athletics",
-    "Conspiricy",
+    "Conspiracy",
     "Insight",
     "Interaction",
     "Mechanics",
     "Nature",
     "Perception",
     "Science",
-    "Stealth"
-  ];
-  let name_list = [
-    "Seymour",
-    "Sandridge",
-    "Janice",
-    "Jasmin",
-    "Cheree",
-    "Constantine",
-    "Suzann",
-    "Soucie",
-    "Janie",
-    "Jarrard",
-    "Wen",
-    "Wojtowicz",
-    "Catherin",
-    "Class",
-    "Latrina",
-    "Liggett",
-    "Stella",
-    "Slick",
-    "Felice",
-    "Forney",
-    "Ellan",
-    "Eckhardt",
-    "Lisbeth",
-    "Lares",
-    "Kurtis",
-    "Keeley",
-    "Reina",
-    "Roop",
-    "Christene",
-    "Craney",
-    "Karole",
-    "Klosterman",
-    "Laverna",
-    "Larocque",
-    "Ehtel",
-    "Esquer",
-    "Dino",
-    "Daily",
-    "Spencer",
-    "Samson"
+    "Stealth",
   ];
 
-  var randName = name_list[Math.floor(Math.random() * name_list.length)];
+  var randName = randomName();
   var randSkill = skill_list[Math.floor(Math.random() * skill_list.length)];
 
   const skillSet = compareThreeSkills(
@@ -115,7 +121,7 @@ export function createCharacter(primary, secondary) {
     utility_1: primary.utility,
     utility_2: secondary.utility,
     expert_1: primary.expert,
-    expert_2: secondary.expert
+    expert_2: secondary.expert,
   };
 
   return char_data;

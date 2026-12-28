@@ -5,54 +5,67 @@ import Login from "./views/Login.vue";
 import Home from "./views/Home.vue";
 import Play from "./views/Play.vue";
 import Characters from "./views/Characters.vue";
+import Signup from "./views/Signup.vue";
 
 Vue.use(Router);
 
-export default new Router({
+const router = new Router({
   mode: "history",
   base: process.env.BASE_URL,
   routes: [
     {
       path: "/",
       name: "login",
-      component: Login
+      component: Login,
     },
     {
       path: "/home",
       name: "home",
-      component: Home
+      component: Home,
     },
     {
       path: "/characters",
       name: "characters",
-      component: Characters
+      component: Characters,
     },
     {
-      path: "/",
-      name: "logout",
-      component: Login
+      path: "/signup",
+      name: "signup",
+      component: Signup,
     },
     {
       path: "/create",
       name: "cgwc",
-      component: CreateGWC
+      component: CreateGWC,
     },
     {
       path: "/play/:id",
       name: "play",
-      component: Play
+      component: Play,
     },
     {
       path: "/about",
       name: "about",
       meta: {
-        requiresAuth: true
+        requiresAuth: true,
       },
       // route level code-splitting
       // this generates a separate chunk (about.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: () =>
-        import(/* webpackChunkName: "about" */ "./views/About.vue")
-    }
-  ]
+        import(/* webpackChunkName: "about" */ "./views/About.vue"),
+    },
+  ],
 });
+
+const PUBLIC = ["login", "signup"];
+
+// Without a token you only get the login/signup pages; with one, skip them.
+router.beforeEach((to, from, next) => {
+  const loggedIn = !!(JSON.parse(localStorage.getItem("userKey")) || {}).key;
+  if (!loggedIn && !PUBLIC.includes(to.name)) return next("/");
+  if (loggedIn && PUBLIC.includes(to.name)) return next("/home");
+  next();
+});
+
+export default router;

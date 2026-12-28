@@ -14,7 +14,7 @@ import { abilityMod } from "../../config/config.js";
 export default {
   props: ["label", "vModel"],
   methods: {
-    abilityMod
-  }
+    abilityMod,
+  },
 };
 </script>

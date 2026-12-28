@@ -9,6 +9,6 @@
 
 export default {
   name: "about",
-  components: {}
+  components: {},
 };
 </script>

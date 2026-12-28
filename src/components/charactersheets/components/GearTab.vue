@@ -1,64 +1,130 @@
 <template>
   <div>
-    <div class="table-area" v-if="char.gear && char.gear.length > 0">
-      <table>
-        <tr>
-          <th style="width: 15%">Name</th>
-          <th style="width: 60%">Note</th>
-          <th style="width: 10%">AC Bonus</th>
-          <th style="width: 10%">Equipped</th>
-          <th style="width: 5%"></th>
-        </tr>
-        <tr v-for="(item, index) in char.gear" :key="index">
-          <td>
-            <v-text-field v-model="item.name"></v-text-field>
-          </td>
-          <td>
-            <v-text-field v-model="item.note"></v-text-field>
-          </td>
-          <td>
-            <v-text-field disabled v-model="item.ac_bonus"></v-text-field>
-          </td>
-          <td>
-            <!-- <v-text-field v-model="item.equipped"></v-text-field> -->
-            <v-switch v-model="item.equipped" color="green"></v-switch>
-          </td>
-          <td>
-            <div class="btnDiv">
-              <v-btn @click="deleteItem(item.id)" class="mx-2" fab dark small color="red">
-                <v-icon dark>delete</v-icon>
-              </v-btn>
-              <v-btn @click="editItem(item, index)" class="mx-2" fab dark small color="cyan">
-                <div v-if="editStatus.status && editStatus.id === item.id">
-                  <v-icon dark>check</v-icon>
-                </div>
-                <div v-else>
-                  <v-icon dark>save</v-icon>
-                </div>
-              </v-btn>
-            </div>
-          </td>
-        </tr>
-      </table>
+    <CatalogPicker
+      :kinds="['armor']"
+      label="Add armor from the catalog (p.73)"
+      @add="fromCatalog"
+    />
+    <div v-if="char.gear && char.gear.length > 0" class="item-cards">
+      <div
+        v-for="(item, index) in char.gear"
+        :key="item.id || index"
+        class="item-card"
+        :class="{ equipped: item.equipped }"
+      >
+        <v-textarea
+          v-model="item.name"
+          class="item-card__name"
+          label="Name"
+          rows="1"
+          auto-grow
+          hide-details
+        ></v-textarea>
+        <v-textarea
+          v-model="item.note"
+          label="Notes"
+          rows="2"
+          auto-grow
+          hide-details
+        ></v-textarea>
+        <div
+          class="item-card__stats"
+          style="grid-template-columns: 2fr 1fr 1fr"
+        >
+          <v-select
+            v-model="item.armor_type"
+            :items="armorTypes"
+            label="Armor (p.73)"
+            hide-details
+            @change="item.ac_bonus = bookBonus(item.armor_type, item.ac_bonus)"
+          ></v-select>
+          <v-text-field
+            v-model.number="item.ac_bonus"
+            type="number"
+            label="AC bonus"
+            hide-details
+            :disabled="!item.armor_type"
+          ></v-text-field>
+          <v-text-field
+            v-model.number="item.weight"
+            type="number"
+            min="0"
+            label="Weight (lb)"
+            hide-details
+          ></v-text-field>
+        </div>
+        <div class="item-card__actions">
+          <v-switch
+            v-model="item.equipped"
+            color="green"
+            label="Equipped"
+            hide-details
+          ></v-switch>
+          <v-spacer></v-spacer>
+          <v-btn flat small color="red" @click="deleteItem(item.id)">
+            <v-icon left small>delete</v-icon>Delete
+          </v-btn>
+          <v-btn
+            flat
+            small
+            color="cyan darken-2"
+            @click="editItem(item, index)"
+          >
+            <v-icon left small>{{
+              editStatus.status && editStatus.id === item.id ? "check" : "save"
+            }}</v-icon
+            >Save
+          </v-btn>
+        </div>
+      </div>
     </div>
-    <div v-else>
-      <br />No gear...
-    </div>
+    <div v-else><br />No gear...</div>
     <div>
-      <v-layout column align-center>
-        <v-form ref="form">
-          <v-layout row>
-            <v-flex xs8>
+      <v-layout column>
+        <v-form ref="form" class="item-form">
+          <h4>Add gear</h4>
+          <v-layout row wrap>
+            <v-flex xs12 sm6 class="px-1">
               <v-text-field v-model="name" label="Name" required></v-text-field>
             </v-flex>
-            <v-flex xs8>
-              <v-text-field v-model="note" label="Note" required></v-text-field>
+            <v-flex xs12 sm6 class="px-1">
+              <v-select
+                v-model="armor_type"
+                :items="armorTypes"
+                label="Armor"
+                @change="ac_bonus = bookBonus(armor_type, ac_bonus)"
+              ></v-select>
             </v-flex>
-            <v-flex xs8>
-              <v-text-field v-model="ac_bonus" label="AC Bonus" required></v-text-field>
+            <v-flex xs12 class="px-1">
+              <v-textarea
+                v-model="note"
+                label="Notes"
+                rows="1"
+                auto-grow
+              ></v-textarea>
             </v-flex>
-            <v-flex xs8>
-              <v-switch v-model="equipped" label="Equip" color="green"></v-switch>
+            <v-flex xs4 class="px-1">
+              <v-text-field
+                v-model.number="ac_bonus"
+                type="number"
+                label="AC Bonus"
+                :disabled="!armor_type"
+              ></v-text-field>
+            </v-flex>
+            <v-flex xs4 class="px-1">
+              <v-text-field
+                v-model.number="weight"
+                type="number"
+                min="0"
+                label="Weight (lb)"
+              ></v-text-field>
+            </v-flex>
+            <v-flex xs4 class="px-1">
+              <v-switch
+                v-model="equipped"
+                label="Equip"
+                color="green"
+              ></v-switch>
             </v-flex>
           </v-layout>
           <v-btn class="mr-4" @click="send">Submit</v-btn>
@@ -83,8 +149,9 @@ table {
   width: 100%;
 }
 
-td,
-.v-input {
+/* tighten inputs inside the table cells only; this <style> block isn't
+   scoped, so a bare .v-input here used to pull up inputs on every page */
+td .v-input {
   margin-bottom: -17px;
 }
 
@@ -106,6 +173,8 @@ tr:nth-child(even) {
 </style>
 <script>
 import { mapGetters, mapActions } from "vuex";
+import { ARMOR_TABLE } from "../../../config/encounter.js";
+import CatalogPicker from "./CatalogPicker";
 
 export default {
   props: ["char"],
@@ -113,20 +182,54 @@ export default {
     return {
       name: "",
       note: "",
-      ac_bonus: "",
+      ac_bonus: 0,
+      armor_type: "",
+      weight: null,
       equipped: false,
+      armorTypes: [
+        { text: "Not armor", value: "" },
+        ...Object.entries(ARMOR_TABLE).map(([value, a]) => ({
+          text: `${a.name} (+${a.bonus} AC)`,
+          value,
+        })),
+      ],
       edit: false,
       id: "",
-      index: ""
+      index: "",
     };
   },
   computed: { ...mapGetters(["getKey", "editStatus"]) },
 
-  components: {},
+  components: { CatalogPicker },
   methods: {
     ...mapActions(["addGear", "deleteGear", "updateGear"]),
+    // armor bonus from the book unless it was already customized
+    bookBonus(type, current) {
+      const book = (ARMOR_TABLE[type] || {}).bonus;
+      return book === undefined
+        ? 0
+        : current &&
+          !Object.values(ARMOR_TABLE).some((a) => a.bonus === Number(current))
+        ? current
+        : book;
+    },
+    fromCatalog(item) {
+      this.addGear({
+        key: this.getKey.key,
+        data: {
+          gammaCharacterSheet: this.char.id,
+          name: item.name,
+          note: item.description,
+          armor_type: item.armor_type,
+          ac_bonus: item.ac_bonus,
+          equipped: false,
+        },
+      });
+    },
     reset() {
       this.$refs.form.reset();
+      this.ac_bonus = 0;
+      this.armor_type = "";
       this.edit = false;
       this.id = "";
       this.index = "";
@@ -138,9 +241,11 @@ export default {
           gammaCharacterSheet: this.char.id,
           name: this.name,
           note: this.note,
-          ac_bonus: this.ac_bonus,
-          equipped: this.equipped
-        }
+          ac_bonus: Number(this.ac_bonus) || 0,
+          armor_type: this.armor_type || "",
+          weight: this.weight === "" ? null : this.weight,
+          equipped: this.equipped,
+        },
       };
       this.addGear(info);
       this.reset();
@@ -148,7 +253,7 @@ export default {
     deleteItem(id) {
       const info = {
         key: this.getKey.key,
-        id: id
+        id: id,
       };
       this.deleteGear(info);
     },
@@ -157,6 +262,8 @@ export default {
       this.name = item.name;
       this.note = item.note;
       this.ac_bonus = item.ac_bonus;
+      this.armor_type = item.armor_type;
+      this.weight = item.weight;
       this.equipped = item.equipped;
       this.index = index;
       const info = {
@@ -166,13 +273,15 @@ export default {
           gammaCharacterSheet: this.char.id,
           name: this.name,
           note: this.note,
-          ac_bonus: this.ac_bonus,
-          equipped: this.equipped
-        }
+          ac_bonus: Number(this.ac_bonus) || 0,
+          armor_type: this.armor_type || "",
+          weight: this.weight === "" ? null : this.weight,
+          equipped: this.equipped,
+        },
       };
       this.updateGear(info);
       this.reset();
-    }
-  }
+    },
+  },
 };
 </script>

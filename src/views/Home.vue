@@ -11,9 +11,6 @@ export default {
   data() {
     return {};
   },
-  created() {
-    this.$emit("showNavBar", true);
-  },
-  components: {}
+  components: {},
 };
 </script>

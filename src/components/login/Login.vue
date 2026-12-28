@@ -1,5 +1,5 @@
 <template>
-  <v-form @submit.prevent="handleSubmit">
+  <v-form ref="form" @submit.prevent="handleSubmit">
     <v-container>
       <v-layout justify-center row wrap>
         <v-flex xs6 sm4>
@@ -29,7 +29,17 @@
           ></v-text-field>
         </v-flex>
       </v-layout>
-      <v-btn type="submit">submit</v-btn>
+      <v-layout justify-center>
+        <v-flex xs12 sm8>
+          <v-alert :value="!!getError" type="error" color="red">{{
+            getError
+          }}</v-alert>
+        </v-flex>
+      </v-layout>
+      <v-btn type="submit" :loading="loading">submit</v-btn>
+      <p class="mt-3">
+        No account? <router-link to="/signup">Sign up</router-link>
+      </p>
     </v-container>
   </v-form>
 </template>
@@ -41,40 +51,39 @@ export default {
   data() {
     return {
       show1: false,
+      loading: false,
       emailRules: [
-        v => !!v || "E-mail is required",
-        v => /.+@.+/.test(v) || "E-mail must be valid"
+        (v) => !!v || "E-mail is required",
+        (v) => /.+@.+/.test(v) || "E-mail must be valid",
       ],
       rules: {
-        required: value => !!value || "Required.",
-        min: v => v.length >= 4 || "Min 4 characters"
+        required: (value) => !!value || "Required.",
+        min: (v) => v.length >= 4 || "Min 4 characters",
       },
       user: {
         email: "",
         password: "",
-        error: ""
-      }
+      },
     };
   },
   computed: {
-    ...mapGetters(["getKey", "getError"])
+    ...mapGetters(["getError"]),
   },
-  watch: {
-    getError() {
-      this.user.error = this.getError;
-    }
+  created() {
+    this.clearError();
   },
   methods: {
-    ...mapActions(["login"]),
-    handleSubmit() {
-      let data = {
+    ...mapActions(["login", "clearError"]),
+    async handleSubmit() {
+      if (!this.$refs.form.validate()) return;
+      this.loading = true;
+      await this.login({
         username: "",
         email: this.user.email,
-        password: this.user.password
-      };
-      this.$emit("loggedIn", true);
-      this.login(data);
-    }
-  }
+        password: this.user.password,
+      });
+      this.loading = false;
+    },
+  },
 };
 </script>

@@ -1,7 +1,7 @@
 <template>
   <div class="login">
     <img alt="Vue logo" src="../assets/bugo.png" />
-    <Login @loggedIn="loggedIn" />
+    <Login />
   </div>
 </template>
 
@@ -12,12 +12,7 @@ import Login from "@/components/login/Login.vue";
 export default {
   name: "login",
   components: {
-    Login
+    Login,
   },
-  methods: {
-    loggedIn(e) {
-      this.$emit("showNavBar", e);
-    }
-  }
 };
 </script>

@@ -19,6 +19,6 @@
 
 <script>
 export default {
-  props: ["img"]
+  props: ["img"],
 };
 </script>

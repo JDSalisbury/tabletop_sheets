@@ -9,7 +9,7 @@ import GammaSheet from "@/components/charactersheets/GammaCharacterSheet.vue";
 export default {
   name: "about",
   components: {
-    GammaSheet
-  }
+    GammaSheet,
+  },
 };
 </script>

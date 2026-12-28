@@ -12,7 +12,7 @@ import CGWC from "@/components/createGWC/CreateGammaChar.vue";
 export default {
   name: "cgwc",
   components: {
-    CGWC
-  }
+    CGWC,
+  },
 };
 </script>

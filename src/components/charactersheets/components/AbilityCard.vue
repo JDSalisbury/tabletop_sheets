@@ -27,7 +27,7 @@ import Ability from "../../vuetify/ability";
 export default {
   props: ["char"],
   components: {
-    Ability
-  }
+    Ability,
+  },
 };
 </script>

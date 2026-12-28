@@ -1,7 +1,8 @@
 import axios from "axios";
 import router from "../router";
 
-// import { stat } from "fs";
+const API = "http://localhost:8000";
+
 function readCookie(name) {
   var nameEQ = name + "=";
   var ca = document.cookie.split(";");
@@ -12,49 +13,93 @@ function readCookie(name) {
   }
   return null;
 }
-const csrftoken = readCookie("csrftoken");
+const config = {
+  headers: {
+    "X-CSRFToken": readCookie("csrftoken"),
+    "Content-Type": "application/json",
+  },
+};
+
+// Turns a DRF error body ({field: ["msg"]}) into one readable line.
+function errorMessage(error) {
+  if (!error.response) return "Can't reach the server. Is the backend running?";
+  const data = error.response.data;
+  if (data && typeof data === "object") {
+    return Object.entries(data)
+      .map(([field, msgs]) =>
+        field === "non_field_errors" || field === "detail"
+          ? [].concat(msgs).join(" ")
+          : `${field}: ${[].concat(msgs).join(" ")}`
+      )
+      .join(" ");
+  }
+  return "Something went wrong. Please try again.";
+}
 
 const state = {
-  userKey: [],
-  error: ""
+  // ponytail: token in localStorage so a refresh keeps you logged in
+  userKey: JSON.parse(localStorage.getItem("userKey")) || {},
+  error: "",
 };
 
 const getters = {
-  getKey: state => state.userKey,
-  getError: state => state.error
+  getKey: (state) => state.userKey,
+  getError: (state) => state.error,
+  isLoggedIn: (state) => !!state.userKey.key,
 };
 
 const actions = {
   async login({ commit }, data) {
-    let url = "http://localhost:8000/rest-auth/login/";
-    let headers = {
-      "X-CSRFToken": csrftoken,
-      "Content-Type": "application/json"
-    };
-
-    axios
-      .post(url, data, headers)
-      .then(response => {
-        commit("setUserKey", response.data);
-        router.push("/home");
+    commit("API_DATA_FAILURE", "");
+    try {
+      const response = await axios.post(
+        `${API}/rest-auth/login/`,
+        data,
+        config
+      );
+      commit("setUserKey", response.data);
+      router.push("/home");
+    } catch (error) {
+      commit("API_DATA_FAILURE", errorMessage(error));
+    }
+  },
+  async signup({ commit, dispatch }, data) {
+    commit("API_DATA_FAILURE", "");
+    try {
+      await axios.post(`${API}/api/user/create/`, data, config);
+    } catch (error) {
+      commit("API_DATA_FAILURE", errorMessage(error));
+      return;
+    }
+    await dispatch("login", { email: data.email, password: data.password });
+  },
+  async logout({ commit, state }) {
+    const key = state.userKey.key;
+    commit("setUserKey", {});
+    router.push("/");
+    // best effort: the local token is already gone either way
+    await axios
+      .post(`${API}/rest-auth/logout/`, null, {
+        headers: { authorization: "token " + key },
       })
-      .catch(error => {
-        if (error) {
-          alert(error ? error.response.request.response : "");
-        }
-        commit("API_DATA_FAILURE", error.response);
-      });
-  }
+      .catch(() => {});
+  },
+  clearError({ commit }) {
+    commit("API_DATA_FAILURE", "");
+  },
 };
 
 const mutations = {
-  setUserKey: (state, key) => (state.userKey = key),
-  API_DATA_FAILURE: (state, error) => (state.error = error)
+  setUserKey: (state, key) => {
+    state.userKey = key;
+    localStorage.setItem("userKey", JSON.stringify(key));
+  },
+  API_DATA_FAILURE: (state, error) => (state.error = error),
 };
 
 export default {
   state,
   getters,
   actions,
-  mutations
+  mutations,
 };

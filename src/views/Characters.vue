@@ -13,7 +13,7 @@ import List from "@/components/list/GammaCharList.vue";
 export default {
   name: "home",
   components: {
-    List
-  }
+    List,
+  },
 };
 </script>

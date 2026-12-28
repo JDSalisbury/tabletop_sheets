@@ -7,6 +7,6 @@
 
 <script>
 export default {
-  props: ["color", "textColor", "avatar", "avatarClassColor", "text"]
+  props: ["color", "textColor", "avatar", "avatarClassColor", "text"],
 };
 </script>
