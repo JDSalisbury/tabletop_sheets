@@ -66,3 +66,20 @@ cd ../backend/app && ../.venv/bin/python manage.py check && ../.venv/bin/python 
 Dev servers: frontend on :8080, backend `manage.py runserver` on :8000.
 Don't change real characters while testing (users 2 and 4 own them). Use rolls
 that don't save, or a throwaway user you delete afterwards.
+
+## Shipping
+
+"Commit and push" means:
+1. `git-shipper`: branch, commit, open the PR.
+2. `pr-reviewer` on that PR. One review is one round.
+3. If the verdict is **needs changes**, run `pr-issue-resolver` on the PR, then
+   `pr-reviewer` again. Keep going until it's **ready to merge**. If the
+   resolver skips a finding as needing the user, stop and ask the user.
+4. Stop after 5 rounds. If round 5 still says needs changes, don't run the
+   resolver again. Tell the user the agents are going back and forth on the PR,
+   and give the PR URL and the findings still open.
+5. Tell the user the PR URL and the final verdict.
+
+The user merges; never merge or push to `main`. Once they've merged, run
+`git switch main && git pull --ff-only && git branch -d <branch>`. If `-d`
+refuses (e.g. after a squash merge), ask before using `-D`.
