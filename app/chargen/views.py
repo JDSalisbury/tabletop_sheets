@@ -100,3 +100,42 @@ class AlphaCardViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = serializers.AlphaCardSerializer
     queryset = models.AlphaCard.objects.all()
     permission_classes = (permissions.AllowAny,)
+
+
+# MÖRK BORG: the book's reference data is read-only and public; characters
+# belong to the logged-in player.
+
+
+def _reference(model, serializer):
+    return type(
+        f"{model.__name__}ViewSet",
+        (viewsets.ReadOnlyModelViewSet,),
+        {
+            "serializer_class": serializer,
+            "queryset": model.objects.all(),
+            "permission_classes": (permissions.AllowAny,),
+        },
+    )
+
+
+MorkBorgClassViewSet = _reference(
+    models.MorkBorgClass, serializers.MorkBorgClassSerializer)
+MorkBorgItemViewSet = _reference(
+    models.MorkBorgItem, serializers.MorkBorgItemSerializer)
+MorkBorgScrollViewSet = _reference(
+    models.MorkBorgScroll, serializers.MorkBorgScrollSerializer)
+MorkBorgTableViewSet = _reference(
+    models.MorkBorgTableEntry, serializers.MorkBorgTableEntrySerializer)
+
+
+class MorkBorgCharacterViewSet(viewsets.ModelViewSet):
+    serializer_class = serializers.MorkBorgCharacterSerializer
+    queryset = models.MorkBorgCharacter.objects.all()
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def get_queryset(self):
+        return self.queryset.filter(user=self.request.user).order_by("name")
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)

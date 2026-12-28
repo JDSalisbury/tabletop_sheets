@@ -1,0 +1,1232 @@
+[
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 1,
+    "fields": {
+      "table": "starting_container",
+      "low": 1,
+      "high": 2,
+      "text": "Nothing"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 2,
+    "fields": {
+      "table": "starting_container",
+      "low": 3,
+      "high": 3,
+      "text": "Backpack for 7 normal-sized items"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 3,
+    "fields": {
+      "table": "starting_container",
+      "low": 4,
+      "high": 4,
+      "text": "Sack for 10 normal-sized items"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 4,
+    "fields": {
+      "table": "starting_container",
+      "low": 5,
+      "high": 5,
+      "text": "Small wagon, or one item above of your choice"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 5,
+    "fields": {
+      "table": "starting_container",
+      "low": 6,
+      "high": 6,
+      "text": "Donkey, not bad. Or one of the above of your choice"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 6,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 1,
+      "high": 1,
+      "text": "Rope 30 feet"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 7,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 2,
+      "high": 2,
+      "text": "Presence+4 torches"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 8,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 3,
+      "high": 3,
+      "text": "Lantern with oil for Presence+6 hours"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 9,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 4,
+      "high": 4,
+      "text": "Magnesium strip"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 10,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 5,
+      "high": 5,
+      "text": "Random unclean scroll"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 11,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 6,
+      "high": 6,
+      "text": "Sharp needle"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 12,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 7,
+      "high": 7,
+      "text": "Medicine chest, Presence+4 uses (stops bleeding/infection and heals d6 HP)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 13,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 8,
+      "high": 8,
+      "text": "Metal file and lockpicks"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 14,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 9,
+      "high": 9,
+      "text": "Bear trap (Presence DR14 to spot, d8 damage)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 15,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 10,
+      "high": 10,
+      "text": "Bomb (sealed bottle, d10 damage)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 16,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 11,
+      "high": 11,
+      "text": "A bottle of red poison, d4 doses (Toughness DR12 or d10 damage)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 17,
+    "fields": {
+      "table": "starting_gear_1",
+      "low": 12,
+      "high": 12,
+      "text": "Silver crucifix"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 18,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 1,
+      "high": 1,
+      "text": "Life elixir, d4 doses (heals d6 HP and removes infection)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 19,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 2,
+      "high": 2,
+      "text": "Random sacred scroll"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 20,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 3,
+      "high": 3,
+      "text": "Small but vicious dog (d6+2 HP, bite d4, only obeys you)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 21,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 4,
+      "high": 4,
+      "text": "d4 monkeys that ignore but love you (d4+2 HP, punch/bite d4)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 22,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 5,
+      "high": 5,
+      "text": "Exquisite perfume worth 25s"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 23,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 6,
+      "high": 6,
+      "text": "Toolbox: 10 nails, tongs, hammer, small saw and drill"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 24,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 7,
+      "high": 7,
+      "text": "Heavy chain 15 feet"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 25,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 8,
+      "high": 8,
+      "text": "Grappling hook"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 26,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 9,
+      "high": 9,
+      "text": "Shield (-1 HP damage or have the shield break to ignore one attack)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 27,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 10,
+      "high": 10,
+      "text": "Crowbar (d4 damage)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 28,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 11,
+      "high": 11,
+      "text": "Lard (may function as 5 meals in a pinch)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 29,
+    "fields": {
+      "table": "starting_gear_2",
+      "low": 12,
+      "high": 12,
+      "text": "Tent"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 30,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 1,
+      "high": 1,
+      "text": "Femur"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 31,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 2,
+      "high": 2,
+      "text": "Staff"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 32,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 3,
+      "high": 3,
+      "text": "Shortsword"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 33,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 4,
+      "high": 4,
+      "text": "Knife"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 34,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 5,
+      "high": 5,
+      "text": "Warhammer"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 35,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 6,
+      "high": 6,
+      "text": "Sword"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 36,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 7,
+      "high": 7,
+      "text": "Bow (with Presence+10 arrows)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 37,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 8,
+      "high": 8,
+      "text": "Flail"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 38,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 9,
+      "high": 9,
+      "text": "Crossbow (with Presence+10 bolts)"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 39,
+    "fields": {
+      "table": "starting_weapon",
+      "low": 10,
+      "high": 10,
+      "text": "Zweihänder"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 40,
+    "fields": {
+      "table": "starting_armor",
+      "low": 1,
+      "high": 1,
+      "text": "No armor"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 41,
+    "fields": {
+      "table": "starting_armor",
+      "low": 2,
+      "high": 2,
+      "text": "Light armor"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 42,
+    "fields": {
+      "table": "starting_armor",
+      "low": 3,
+      "high": 3,
+      "text": "Medium armor"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 43,
+    "fields": {
+      "table": "starting_armor",
+      "low": 4,
+      "high": 4,
+      "text": "Heavy armor"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 44,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 1,
+      "high": 1,
+      "text": "Endlessly aggravated"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 45,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 2,
+      "high": 2,
+      "text": "Inferiority complex"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 46,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 3,
+      "high": 3,
+      "text": "Problems with authority"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 47,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 4,
+      "high": 4,
+      "text": "Loud mouth"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 48,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 5,
+      "high": 5,
+      "text": "Cruel"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 49,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 6,
+      "high": 6,
+      "text": "Egocentric"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 50,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 7,
+      "high": 7,
+      "text": "Nihilistic"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 51,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 8,
+      "high": 8,
+      "text": "Prone to substance abuse"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 52,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 9,
+      "high": 9,
+      "text": "Conflicted"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 53,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 10,
+      "high": 10,
+      "text": "Shrewd"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 54,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 11,
+      "high": 11,
+      "text": "Vindictive"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 55,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 12,
+      "high": 12,
+      "text": "Cowardly"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 56,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 13,
+      "high": 13,
+      "text": "Lazy"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 57,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 14,
+      "high": 14,
+      "text": "Suspicious"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 58,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 15,
+      "high": 15,
+      "text": "Ruthless"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 59,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 16,
+      "high": 16,
+      "text": "Worried"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 60,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 17,
+      "high": 17,
+      "text": "Bitter"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 61,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 18,
+      "high": 18,
+      "text": "Deceitful"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 62,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 19,
+      "high": 19,
+      "text": "Wasteful"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 63,
+    "fields": {
+      "table": "terrible_traits",
+      "low": 20,
+      "high": 20,
+      "text": "Arrogant"
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 64,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 1,
+      "high": 1,
+      "text": "Staring, manic gaze."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 65,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 2,
+      "high": 2,
+      "text": "Covered in (for some) blasphemous tattoos."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 66,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 3,
+      "high": 3,
+      "text": "Rotting face. Wears a mask."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 67,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 4,
+      "high": 4,
+      "text": "Lost three toes, limps."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 68,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 5,
+      "high": 5,
+      "text": "Starved: gaunt and pale."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 69,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 6,
+      "high": 6,
+      "text": "One hand replaced with rusting hook (d6 damage)."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 70,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 7,
+      "high": 7,
+      "text": "Decaying teeth."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 71,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 8,
+      "high": 8,
+      "text": "Hauntingly beautiful, unnervingly clean."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 72,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 9,
+      "high": 9,
+      "text": "Hands caked with sores."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 73,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 10,
+      "high": 10,
+      "text": "Cataract slowly but surely spreading in both eyes."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 74,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 11,
+      "high": 11,
+      "text": "Long tangled hair, at least one cockroach in residence."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 75,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 12,
+      "high": 12,
+      "text": "Broken, crushed ears."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 76,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 13,
+      "high": 13,
+      "text": "Juddering and stuttering from nerve damage or stress."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 77,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 14,
+      "high": 14,
+      "text": "Corpulent, ravenous, drooling."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 78,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 15,
+      "high": 15,
+      "text": "One hand lacks thumb and index finger, grips like a lobster."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 79,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 16,
+      "high": 16,
+      "text": "Red, swollen alcoholic's nose."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 80,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 17,
+      "high": 17,
+      "text": "Resting maniac face, making friends is hard."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 81,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 18,
+      "high": 18,
+      "text": "Chronic athlete's foot. Stinks."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 82,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 19,
+      "high": 19,
+      "text": "Recently slashed and stinking eye covered with a patch."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 83,
+    "fields": {
+      "table": "broken_bodies",
+      "low": 20,
+      "high": 20,
+      "text": "Nails cracked and black, maybe about to drop off."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 84,
+    "fields": {
+      "table": "bad_habits",
+      "low": 1,
+      "high": 1,
+      "text": "Obsessively collect small sharp stones."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 85,
+    "fields": {
+      "table": "bad_habits",
+      "low": 2,
+      "high": 2,
+      "text": "Won't use a blade without testing it on your own flesh. Arms knitted with scars."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 86,
+    "fields": {
+      "table": "bad_habits",
+      "low": 3,
+      "high": 3,
+      "text": "Can't stop drinking once you start."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 87,
+    "fields": {
+      "table": "bad_habits",
+      "low": 4,
+      "high": 4,
+      "text": "Gambling addict. Must bet every day. If you lose, raise and bet again."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 88,
+    "fields": {
+      "table": "bad_habits",
+      "low": 5,
+      "high": 5,
+      "text": "Cannot tolerate criticism of any kind. Results in rage and weeping."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 89,
+    "fields": {
+      "table": "bad_habits",
+      "low": 6,
+      "high": 6,
+      "text": "Unable to get to the point. Have never actually finished a story."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 90,
+    "fields": {
+      "table": "bad_habits",
+      "low": 7,
+      "high": 7,
+      "text": "Best friend is a skull. Carry it with you, tell it everything, you trust no one more."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 91,
+    "fields": {
+      "table": "bad_habits",
+      "low": 8,
+      "high": 8,
+      "text": "You pick your nose so deep it bleeds."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 92,
+    "fields": {
+      "table": "bad_habits",
+      "low": 9,
+      "high": 9,
+      "text": "Laugh hysterically at your own jokes which you then explain in detail."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 93,
+    "fields": {
+      "table": "bad_habits",
+      "low": 10,
+      "high": 10,
+      "text": "A nihilist. You insist on telling everyone you are a nihilist and explaining why."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 94,
+    "fields": {
+      "table": "bad_habits",
+      "low": 11,
+      "high": 11,
+      "text": "Inveterate bug eater."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 95,
+    "fields": {
+      "table": "bad_habits",
+      "low": 12,
+      "high": 12,
+      "text": "Stress response is aesthetic display. The worse things get the fancier you need to be."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 96,
+    "fields": {
+      "table": "bad_habits",
+      "low": 13,
+      "high": 13,
+      "text": "Permanent phlegm deposit in throat. Continuously cough, snort, spit and swallow."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 97,
+    "fields": {
+      "table": "bad_habits",
+      "low": 14,
+      "high": 14,
+      "text": "Pyromaniac."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 98,
+    "fields": {
+      "table": "bad_habits",
+      "low": 15,
+      "high": 15,
+      "text": "Consistently lose important items and forget vital facts."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 99,
+    "fields": {
+      "table": "bad_habits",
+      "low": 16,
+      "high": 16,
+      "text": "Insecure shit-stirrer. Will talk about whoever just left the room."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 100,
+    "fields": {
+      "table": "bad_habits",
+      "low": 17,
+      "high": 17,
+      "text": "You stutter when lying."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 101,
+    "fields": {
+      "table": "bad_habits",
+      "low": 18,
+      "high": 18,
+      "text": "You giggle insanely at the worst possible times."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 102,
+    "fields": {
+      "table": "bad_habits",
+      "low": 19,
+      "high": 19,
+      "text": "You whistle while trying to hide. You will deny this. Whistle when 5, 7, 9, 11 or 13 is rolled on a d20."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 103,
+    "fields": {
+      "table": "bad_habits",
+      "low": 20,
+      "high": 20,
+      "text": "You make jewelry from the teeth of the dead. If this can be considered a bad habit."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 104,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 1,
+      "high": 1,
+      "text": "Pursued for manslaughter. There is a bounty."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 105,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 2,
+      "high": 2,
+      "text": "In massive debt. The debt is being traded to successively more ruthless groups."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 106,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 3,
+      "high": 3,
+      "text": "Have a rare, sought after item."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 107,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 4,
+      "high": 4,
+      "text": "Have a cursed never-healing wound."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 108,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 5,
+      "high": 5,
+      "text": "Had an illegal, immoral and secret affair with a member of the royal family. Has proof."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 109,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 6,
+      "high": 6,
+      "text": "Escaped cult member. Terrified and paranoid. Other cultists are everywhere."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 110,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 7,
+      "high": 7,
+      "text": "An identity thief who recently killed and replaced this person."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 111,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 8,
+      "high": 8,
+      "text": "Banished and disowned for unspecified deeds. Can never go home."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 112,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 9,
+      "high": 9,
+      "text": "Deserted military after witnessing a massacre, bounty on head. Hunted by former friends."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 113,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 10,
+      "high": 10,
+      "text": "Very recently murdered a close relative. Very recently."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 114,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 11,
+      "high": 11,
+      "text": "A puzzle cube has been calibrated incorrectly (or has it?), awakening a slumbering abomination."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 115,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 12,
+      "high": 12,
+      "text": "Evil creatures love the scent of your spoor and are drawn to it, bringing disaster in your wake."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 116,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 13,
+      "high": 13,
+      "text": "A battle wound left a shard of metal slowly inching closer to your heart. Every day there is a 2% chance it reaches it."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 117,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 14,
+      "high": 14,
+      "text": "Violence forced you into the wilderness. You think waving trees are whispering. You talk to, scream at, attack trees."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 118,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 15,
+      "high": 15,
+      "text": "Cursed to share the nightmares of others, you sleep far, far away."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 119,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 16,
+      "high": 16,
+      "text": "At permanent war with all corvids. No contact without some violence. You carry a sling."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 120,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 17,
+      "high": 17,
+      "text": "After dreaming of an underground temple to a forgotten god you understand the songs of insects and worms."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 121,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 18,
+      "high": 18,
+      "text": "Being tracked and observed by a golem after an agreement which you know has been wiped from your mind."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 122,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 19,
+      "high": 19,
+      "text": "\"Burn or be burned\" is the fate you accept."
+    }
+  },
+  {
+    "model": "core.morkborgtableentry",
+    "pk": 123,
+    "fields": {
+      "table": "troubling_tales",
+      "low": 20,
+      "high": 20,
+      "text": "Your flesh heals twice as fast, but your companions twice as slow. You see a many-eyed \"guardian angel.\""
+    }
+  }
+]

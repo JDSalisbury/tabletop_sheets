@@ -20,7 +20,8 @@ View all Character sheets
 
 ## Game data
 
-Game reference data (origins, gear catalog, Alpha and Omega cards) lives in
+Game reference data (Gamma World origins, gear and cards; Mörk Borg classes,
+items, scrolls and random tables) lives in
 `app/core/fixtures/<game>/*.json`, one folder per game. It never includes
 users or their characters.
 

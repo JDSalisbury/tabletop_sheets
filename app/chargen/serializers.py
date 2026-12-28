@@ -2,7 +2,9 @@ from rest_framework import serializers
 from core.models import (
     Origin, Skills, Character,
     GammaCharacterSheet, InventoryItem,
-    Gear, Weapon, Campaign, CatalogItem, OmegaCard, AlphaCard
+    Gear, Weapon, Campaign, CatalogItem, OmegaCard, AlphaCard,
+    MorkBorgClass, MorkBorgItem, MorkBorgScroll, MorkBorgTableEntry,
+    MorkBorgCharacter,
 )
 
 
@@ -105,3 +107,37 @@ class AlphaCardSerializer(serializers.ModelSerializer):
     class Meta:
         model = AlphaCard
         fields = "__all__"
+
+
+# MÖRK BORG
+
+
+class MorkBorgClassSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MorkBorgClass
+        fields = "__all__"
+
+
+class MorkBorgItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MorkBorgItem
+        fields = "__all__"
+
+
+class MorkBorgScrollSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MorkBorgScroll
+        fields = "__all__"
+
+
+class MorkBorgTableEntrySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MorkBorgTableEntry
+        fields = "__all__"
+
+
+class MorkBorgCharacterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MorkBorgCharacter
+        fields = "__all__"
+        read_only_fields = ["id", "user"]
