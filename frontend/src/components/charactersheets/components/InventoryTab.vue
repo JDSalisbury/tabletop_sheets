@@ -1,0 +1,340 @@
+<template>
+  <div>
+    <CatalogPicker :kinds="['gear', 'kit', 'junk']" junk @add="fromCatalog" />
+    <!-- Carrying, lifting, dragging (p.77) -->
+    <div class="load" :class="load.status">
+      <div class="load__bar">
+        <div
+          class="load__fill"
+          :style="{
+            width: `${Math.min(100, (load.total / load.lift) * 100)}%`,
+          }"
+        ></div>
+        <div
+          class="load__mark"
+          :style="{ left: '50%' }"
+          title="Normal load"
+        ></div>
+      </div>
+      <div class="load__text">
+        <b>{{ load.total }} lb</b> carried · normal load {{ load.normal }} lb ·
+        lift {{ load.lift }} lb · drag or push {{ load.drag }} lb
+        <span v-if="load.status === 'heavy'" class="warn">
+          · Heavy load:
+          {{
+            unslowed
+              ? "you need both hands, but your origin keeps your speed"
+              : "you're slowed and need both hands"
+          }}</span
+        >
+        <span v-else-if="load.status === 'over'" class="warn">
+          · More than you can lift: drag it (slowed) or drop something</span
+        >
+      </div>
+      <div class="caption">
+        Strength {{ char.strength }} × 10. The book doesn't list weights, so
+        only items with a weight count (gear and weapons too).
+      </div>
+    </div>
+    <div>
+      <div
+        v-if="char.inventory_items && char.inventory_items.length > 0"
+        class="item-cards"
+      >
+        <div
+          v-for="(item, index) in char.inventory_items"
+          :key="item.id || index"
+          class="item-card"
+        >
+          <v-textarea
+            v-model="item.name"
+            class="item-card__name"
+            label="Name"
+            rows="1"
+            auto-grow
+            hide-details
+          ></v-textarea>
+          <v-textarea
+            v-model="item.note"
+            label="Notes"
+            rows="2"
+            auto-grow
+            hide-details
+          ></v-textarea>
+          <div class="item-card__stats">
+            <v-text-field
+              v-model="item.quantity"
+              label="Quantity"
+              hide-details
+            ></v-text-field>
+            <v-text-field
+              v-model.number="item.weight"
+              type="number"
+              min="0"
+              label="Weight (lb)"
+              hide-details
+            ></v-text-field>
+            <v-text-field
+              v-model="item.cost"
+              label="Cost"
+              hide-details
+            ></v-text-field>
+          </div>
+          <div class="item-card__actions">
+            <v-btn flat small color="red" @click="deleteItem(item.id)">
+              <v-icon left small>delete</v-icon>Delete
+            </v-btn>
+            <v-btn
+              flat
+              small
+              color="cyan darken-2"
+              @click="editItem(item, index)"
+            >
+              <v-icon left small>{{
+                editStatus.status && editStatus.id === item.id
+                  ? "check"
+                  : "save"
+              }}</v-icon
+              >Save
+            </v-btn>
+          </div>
+        </div>
+      </div>
+
+      <div v-else><br />No inventory items...</div>
+    </div>
+    <div>
+      <v-layout column>
+        <v-form ref="form" class="item-form">
+          <h4>Add an item</h4>
+          <v-layout row wrap>
+            <v-flex xs12 class="px-1">
+              <v-text-field v-model="name" label="Name" required></v-text-field>
+            </v-flex>
+            <v-flex xs12 class="px-1">
+              <v-textarea
+                v-model="note"
+                label="Notes"
+                rows="1"
+                auto-grow
+              ></v-textarea>
+            </v-flex>
+            <v-flex xs4 class="px-1">
+              <v-text-field v-model="quantity" label="Quantity"></v-text-field>
+            </v-flex>
+            <v-flex xs4 class="px-1">
+              <v-text-field
+                v-model.number="weight"
+                type="number"
+                min="0"
+                label="Weight (lb)"
+              ></v-text-field>
+            </v-flex>
+            <v-flex xs4 class="px-1">
+              <v-text-field v-model="cost" label="Cost"></v-text-field>
+            </v-flex>
+          </v-layout>
+
+          <v-btn class="mr-4" @click="send">Submit</v-btn>
+          <v-btn class="mr-4" @click="reset">Reset</v-btn>
+        </v-form>
+      </v-layout>
+    </div>
+  </div>
+</template>
+<style>
+.load {
+  margin: 4px 12px 8px;
+  padding: 8px 10px;
+  border-left: 4px solid #2e7d32;
+  background: #f1f8e9;
+  text-align: left;
+  color: #263238;
+}
+.load.heavy {
+  border-color: #ef6c00;
+  background: #fff3e0;
+  color: #263238;
+}
+.load.over {
+  border-color: #c62828;
+  background: #ffebee;
+  color: #263238;
+}
+.load__bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: #e0e0e0;
+  margin-bottom: 6px;
+  color: #263238;
+}
+.load__fill {
+  height: 100%;
+  border-radius: 4px;
+  background: currentColor;
+  color: #43a047;
+}
+.load.heavy .load__fill {
+  color: #ef6c00;
+}
+.load.over .load__fill {
+  color: #c62828;
+}
+.load__mark {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 12px;
+  background: #455a64;
+}
+.load .warn {
+  color: #c62828;
+  font-weight: bold;
+}
+</style>
+<style scope>
+.btnDiv {
+  display: flex;
+  margin: 0;
+}
+
+.table-area {
+  margin: 0px;
+}
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+/* tighten inputs inside the table cells only; this <style> block isn't
+   scoped, so a bare .v-input here used to pull up inputs on every page */
+td .v-input {
+  margin-bottom: -17px;
+}
+
+td,
+th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 3px;
+}
+
+tr:nth-child(even) {
+  background-color: #dddddd;
+  color: #263238;
+}
+</style>
+
+<script>
+import CatalogPicker from "./CatalogPicker";
+import { carrying, traits } from "../../../config/encounter.js";
+import { mapGetters, mapActions } from "vuex";
+export default {
+  components: { CatalogPicker },
+  props: ["char"],
+  data() {
+    return {
+      name: "",
+      note: "",
+      quantity: "",
+      cost: "",
+      weight: null,
+      edit: false,
+      id: "",
+      index: "",
+    };
+  },
+  computed: {
+    ...mapGetters(["getKey", "editStatus", "catalog"]),
+    load() {
+      return carrying(this.char);
+    },
+    // Giant: "You move your speed, even while ... carrying a heavy load."
+    unslowed() {
+      return traits(this.char).ignoreHeavy;
+    },
+  },
+  methods: {
+    ...mapActions(["addInventory", "deleteInventory", "updateInventory"]),
+    // kits unpack into their contents (p.76)
+    fromCatalog(item, note) {
+      const entries =
+        item.kind === "kit"
+          ? item.contents.map((name) => {
+              const found = this.catalog.find((c) => c.name === name);
+              return {
+                name,
+                note: found ? found.description : "",
+                quantity: 1,
+              };
+            })
+          : [
+              {
+                name: item.name,
+                note: note || item.description,
+                quantity: item.quantity || 1,
+              },
+            ];
+      entries.forEach((e) =>
+        this.addInventory({
+          key: this.getKey.key,
+          data: { ...e, cost: "", gammaCharacterSheet: this.char.id },
+        })
+      );
+    },
+    reset() {
+      this.$refs.form.reset();
+      this.edit = false;
+      this.id = "";
+      this.index = "";
+    },
+    send() {
+      const info = {
+        key: this.getKey.key,
+        data: {
+          gammaCharacterSheet: this.char.id,
+          name: this.name,
+          note: this.note,
+          quantity: this.quantity,
+          cost: this.cost,
+          weight: this.weight === "" ? null : this.weight,
+        },
+      };
+      this.addInventory(info);
+      this.reset();
+    },
+    deleteItem(id) {
+      const info = {
+        key: this.getKey.key,
+        id: id,
+      };
+      this.deleteInventory(info);
+    },
+    editItem(item, index) {
+      this.id = item.id;
+      this.name = item.name;
+      this.note = item.note;
+      this.quantity = item.quantity;
+      this.cost = item.cost;
+      this.weight = item.weight;
+      this.index = index;
+      const info = {
+        key: this.getKey.key,
+        id: this.id,
+        data: {
+          gammaCharacterSheet: this.char.id,
+          name: this.name,
+          note: this.note,
+          quantity: this.quantity,
+          cost: this.cost,
+          weight: this.weight === "" ? null : this.weight,
+        },
+      };
+      this.updateInventory(info);
+      this.reset();
+    },
+  },
+};
+</script>

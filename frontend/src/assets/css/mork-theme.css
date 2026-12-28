@@ -1,0 +1,162 @@
+/* MÖRK BORG: black, acid yellow, a stab of pink. Applied on /mork-borg pages. */
+html.theme-mork-page,
+html.theme-mork-page body {
+  background: #0b0b0b;
+}
+:root {
+  --mb-ink: #0b0b0b;
+  --mb-yellow: #ffe800;
+  --mb-pink: #ff3eb5;
+  --mb-bone: #efeadf;
+  --mb-box: #000;
+  --mb-black: "Pirata One", "UnifrakturMaguntia", serif;
+  --mb-type: "Special Elite", "Courier New", monospace;
+}
+.theme-mork {
+  color: var(--mb-bone) !important;
+  font-family: var(--mb-type) !important;
+  min-height: 100vh;
+}
+.theme-mork h1,
+.theme-mork h2,
+.theme-mork h3 {
+  font-family: var(--mb-black);
+  color: var(--mb-yellow);
+  letter-spacing: 0.5px;
+  font-weight: 400;
+}
+.theme-mork h4 {
+  font-family: var(--mb-type);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--mb-pink);
+  font-size: 13px;
+}
+/* faded, not a fixed grey, so it reads on dark and pale boxes alike */
+.theme-mork .caption {
+  color: inherit;
+  opacity: 0.75;
+}
+/* nav: a black bar with a yellow rule */
+.theme-mork .v-parallax {
+  background: #000;
+}
+.theme-mork .v-parallax__image-container {
+  opacity: 0.12;
+  filter: grayscale(1) contrast(2);
+}
+.theme-mork #nav .v-toolbar,
+.theme-mork #nav .v-tabs__bar {
+  background: #000 !important;
+}
+.theme-mork #nav .v-toolbar {
+  border-bottom: 3px solid var(--mb-yellow) !important;
+}
+.theme-mork #nav .v-tabs__item {
+  font-family: var(--mb-black) !important;
+  font-size: 20px;
+  text-transform: none;
+  color: var(--mb-bone) !important;
+}
+.theme-mork #nav .v-tabs__item--active {
+  color: var(--mb-yellow) !important;
+}
+.theme-mork #nav .v-tabs__slider {
+  background: var(--mb-pink) !important;
+}
+/* Vuetify bits on dark paper */
+.theme-mork .v-btn--flat:not(.v-btn--disabled) {
+  color: var(--mb-bone) !important;
+}
+.theme-mork .v-btn {
+  font-family: var(--mb-type);
+  letter-spacing: 1px;
+  border-radius: 0;
+}
+.theme-mork .v-input input,
+.theme-mork .v-input textarea,
+.theme-mork .v-select__selection,
+.theme-mork .v-label {
+  color: var(--mb-bone) !important;
+}
+.theme-mork .v-input__slot:before {
+  border-color: #6c665c !important;
+}
+.theme-mork .v-input__icon .v-icon {
+  color: var(--mb-bone) !important;
+}
+.theme-mork .v-menu__content .v-list {
+  background: #161616;
+}
+.theme-mork .v-menu__content .v-list__tile {
+  color: var(--mb-bone);
+}
+.theme-mork .v-card,
+.theme-mork .v-tabs__bar,
+.theme-mork .v-table,
+.theme-mork .v-stepper,
+.theme-mork .v-expansion-panel__container {
+  background: #111 !important;
+  color: var(--mb-bone) !important;
+}
+.theme-mork .v-dialog .v-card {
+  border: 2px solid var(--mb-yellow);
+}
+/* a yellow slab button */
+.theme-mork .mb-btn {
+  background: var(--mb-yellow) !important;
+  color: #000 !important;
+  font-weight: bold;
+}
+.theme-mork .mb-btn--pink {
+  background: var(--mb-pink) !important;
+  color: #000 !important;
+}
+.theme-mork .mb-panel {
+  border: 2px solid #2b2b2b;
+  background: #121212;
+  padding: 14px 16px;
+  text-align: left;
+}
+
+/* every Mörk Borg page */
+.mork-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 60px;
+  text-align: left;
+}
+.mork-page h1 {
+  font-size: 64px;
+  line-height: 1;
+}
+
+/* no picture yet */
+.mork-card__noimg {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  flex: none;
+}
+.theme-mork a {
+  color: var(--mb-pink);
+}
+.theme-mork .theme-toggle {
+  font-family: var(--mb-type);
+  background: var(--mb-box);
+  color: var(--mb-yellow);
+  border: 1px solid var(--mb-yellow);
+}
+/* Mörk Borg pages in the other looks: acid yellow vanishes on light pages */
+.theme-clean,
+.theme-gamma {
+  --mb-yellow: #7a6200;
+  --mb-pink: #c2187f;
+  --mb-bone: #222;
+  --mb-box: transparent;
+}
+.theme-gamma .mork-page {
+  margin-top: 16px;
+  background: var(--paper);
+  border: 3px solid var(--scrap);
+}

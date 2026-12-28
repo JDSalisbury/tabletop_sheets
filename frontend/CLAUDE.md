@@ -1,0 +1,65 @@
+# Tabletop character app
+
+One app, several games (D&D Gamma World 2010, Mörk Borg, more to come).
+A player picks a game on Home (`src/views/Home.vue`) and stays in it.
+
+## Repos
+
+- Frontend (this repo): Vue 2.7 + Vuetify 1.5, Vue CLI 5, Vuex.
+- Backend: `/Users/jeffsalisbury/Documents/Code/Python_Code/gamma-char-gen/app`,
+  Django 6 + DRF on SQLite. Python is `../.venv/bin/python` from `app/`.
+
+## House rules
+
+- **The rulebook wins.** Mechanics follow the PDF in the repo root; cite the
+  page (`// p.48`) next to the rule. If wording and the book disagree, the book wins.
+- **Copyright:** store catalog facts (names, numbers, dice, short effect
+  lines). Paraphrase features. Never copy long prose or flavor tables.
+  Each game's About text carries its license or trademark statement.
+- PDFs are gitignored. Never commit them.
+- Game data lives in backend fixtures `core/fixtures/<game>/*.json`, loaded by
+  `manage.py load_game_data`. Never put users' characters or user info in fixtures.
+- Commit only when asked. Never push unless asked.
+
+## Layout of a game
+
+| Part | Where |
+| --- | --- |
+| Rules (pure JS) | `src/config/<game>.js` + `src/config/<game>.check.mjs` (node asserts) |
+| Store | `src/modules/<game>.js`, registered in `src/store.js` |
+| Pages | `src/views/<game>/` (list, create, sheet), routes under `/<game>/…` in `src/router.js` |
+| Game detection | `game()` in `src/App.vue` (route → game); `src/components/navigation/Nav.vue` tabs |
+| Portal + About | `src/views/Home.vue` card, `src/views/About.vue` section |
+| Backend | `core/models.py` (prefix models with the game), `chargen/serializers.py`, `views.py`, `urls.py` |
+
+Gamma World predates this layout: its pages are `src/components/charactersheets/`
+and `createGWC/`, routes `/characters`, `/characters/:id`, `/create`.
+
+## Looks (themes)
+
+- `src/App.vue` has `looks` (gamma, mork, clean). Each game remembers its own
+  look in localStorage and starts in its own. The app root gets `.theme-<look>`.
+- CSS per look: `src/assets/css/<look>-theme.css`, imported in `src/main.js`.
+  Scope every rule under `.theme-<look>`.
+- Every game's pages must read in **every** look. Colors come from variables
+  (`--mb-yellow`, `--mb-box`, …) that each look overrides, not hard-coded hex.
+  A pale box sets its own text color.
+- Grid columns use `minmax(0, …fr)` so content can't squeeze neighbors.
+
+## Gotchas
+
+- Vuetify 1.5 with no `<v-app>`. Native `<select>` needs `:selected` per option.
+- Auto-grow textareas on hidden tabs measure 0: use `v-tab-item lazy`.
+- Roll results show where you rolled: `src/components/RollResult.vue`.
+
+## Checks
+
+```sh
+for f in src/config/*.check.mjs; do node --no-warnings $f; done
+npx vue-cli-service lint --no-fix         # 0 errors expected
+cd <backend>/app && ../.venv/bin/python manage.py check && ../.venv/bin/python manage.py makemigrations --check --dry-run
+```
+
+Dev servers: frontend on :8080, backend `manage.py runserver` on :8000.
+Don't change real characters while testing (users 2 and 4 own them). Use rolls
+that don't save, or a throwaway user you delete afterwards.
