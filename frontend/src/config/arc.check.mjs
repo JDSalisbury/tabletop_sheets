@@ -46,6 +46,9 @@ assert.deepEqual(arc.skillCheck(4, true, faces(1, 1)), {
 assert.equal(arc.skillCheck(4, false, faces(1)).second, null);
 assert.equal(arc.upgrade("tie"), "success");
 assert.equal(arc.upgrade("fail"), "tie");
+assert.ok(arc.canUpgrade({ result: "fail" }));
+assert.ok(!arc.canUpgrade({ result: "tie", upgraded: true }));
+assert.ok(!arc.canUpgrade({ result: "success" }) && !arc.canUpgrade(null));
 
 // attacks: a TN 4 hit with a +2 weapon deals 6; armor lowers the TN (p.74)
 assert.equal(arc.attackDamage(4, 2), 6);

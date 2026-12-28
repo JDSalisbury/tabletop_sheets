@@ -27,7 +27,9 @@
       <p class="caption">
         An unofficial fan tool, not affiliated with momatoes or Exalted Funeral
         Press. ARC: Doom Tabletop RPG is © Bianca May Canoza/momatoes, published
-        by Exalted Funeral Press. Get the game at arc-rpg.com.
+        by Exalted Funeral Press. Get the game at arc-rpg.com. The Doomsday
+        Clock is a trademark of the Bulletin of the Atomic Scientists, which is
+        not affiliated with ARC or this app.
       </p>
     </template>
     <template v-else>

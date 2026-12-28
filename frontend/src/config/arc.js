@@ -113,6 +113,9 @@ export const RESULT_TEXT = {
 // spend 3 Blood or Guts to move a result one step up (p.72)
 export const upgrade = (result) =>
   ({ tie: "success", fail: "tie" }[result] || result);
+// one upgrade per check: a fail goes to a tie, not on to success (p.72)
+export const canUpgrade = (check) =>
+  !!check && !check.upgraded && ["tie", "fail"].includes(check.result);
 
 // attacks: the target's defense lowers the TN; a hit deals the attack's
 // TN plus your damage item's bonus (p.74)

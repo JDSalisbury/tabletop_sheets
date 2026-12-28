@@ -15,7 +15,7 @@ One repo, two apps:
 
 ## House rules
 
-- **The rulebook wins.** Mechanics follow the PDF in the repo root; cite the
+- **The rulebook wins.** Mechanics follow the PDF in `rulebooks/`; cite the
   page (`// p.48`) next to the rule. If wording and the book disagree, the book wins.
 - **Copyright:** store catalog facts (names, numbers, dice, short effect
   lines). Paraphrase features. Never copy long prose or flavor tables.

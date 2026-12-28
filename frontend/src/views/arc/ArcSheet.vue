@@ -121,9 +121,9 @@
                     small
                     icon
                     flat
-                    :disabled="(c.approaches[a] || 0) >= maxRank"
+                    :disabled="(c.healthy_approaches[a] || 0) >= maxRank"
                     :title="`Raise for ${cost.approach(
-                      c.approaches[a] || 0
+                      c.healthy_approaches[a] || 0
                     )} XP`"
                     @click="raiseApproach(a)"
                   >
@@ -245,10 +245,7 @@
                 </div>
               </div>
             </div>
-            <div
-              v-if="last && ['tie', 'fail'].includes(last.result)"
-              class="arc-sheet__row"
-            >
+            <div v-if="canUpgrade(last)" class="arc-sheet__row">
               <v-btn small flat class="arc-ghost" @click="upgrade('blood')">
                 Spend 3 Blood to upgrade
               </v-btn>
@@ -648,6 +645,7 @@ export default {
       });
       return this.attacking ? arc.attackTn(t, this.defense || 0) : t;
     },
+    canUpgrade: arc.canUpgrade,
     bonus(track, kind) {
       return arc.bestBonus(this.c.inventory, track, kind);
     },
@@ -662,12 +660,17 @@ export default {
         arc.RESULT_TEXT[r.result]
       }.`;
       const track = ATTACK[skill];
-      if (this.attacking && ["success", "flawless"].includes(r.result)) {
+      // a tie may be taken as success with a Consequence: still a hit (p.71, p.74)
+      if (this.attacking && ["tie", "success", "flawless"].includes(r.result)) {
         const dmg = arc.attackDamage(
           target,
           track ? this.bonus(track, "damage") : 0
         );
-        text += ` Hit for ${dmg}${track ? ` ${track}` : ""} damage.`;
+        const hit = `for ${dmg}${track ? ` ${track}` : ""} damage.`;
+        text +=
+          r.result === "tie"
+            ? ` If you take the success: hit ${hit}`
+            : ` Hit ${hit}`;
       }
       this.note("check", text, r.result);
     },
@@ -678,7 +681,7 @@ export default {
       }
       const result = arc.upgrade(this.last.result);
       this.save({ [track]: this.c[track] - arc.UPGRADE_COST });
-      this.last = { ...this.last, result };
+      this.last = { ...this.last, result, upgraded: true };
       this.note(
         "check",
         `Spent ${arc.UPGRADE_COST} ${track}: now ${arc.RESULT_TEXT[result]}.`,
@@ -799,13 +802,17 @@ export default {
       return true;
     },
     raiseApproach(a) {
-      const v = this.c.approaches[a] || 0;
+      // cost and cap use the healthy score, not a damaged one (p.80-81)
+      const h = this.c.healthy_approaches;
+      const v = h[a] || 0;
       const cost = arc.approachCost(v);
       if (v >= arc.MAX_RANK || !this.spend(cost)) return;
-      const approaches = { ...this.c.approaches, [a]: v + 1 };
       this.save({
-        approaches,
-        healthy_approaches: { ...approaches },
+        approaches: {
+          ...this.c.approaches,
+          [a]: (this.c.approaches[a] || 0) + 1,
+        },
+        healthy_approaches: { ...h, [a]: v + 1 },
         xp_unspent: this.c.xp_unspent - cost,
       });
     },
