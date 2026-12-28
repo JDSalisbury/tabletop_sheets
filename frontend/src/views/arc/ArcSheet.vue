@@ -654,25 +654,31 @@ export default {
     check(skill) {
       const target = this.tnFor(skill);
       const r = arc.skillCheck(target, (this.c.skills[skill] || 0) > 0);
-      this.last = r;
       const dice = r.second ? `${r.roll}, then ${r.second}` : r.roll;
       let text = `${this.approach} ${skill}: rolled ${dice} vs TN ${target}. ${
         arc.RESULT_TEXT[r.result]
       }.`;
       const track = ATTACK[skill];
-      // a tie may be taken as success with a Consequence: still a hit (p.71, p.74)
-      if (this.attacking && ["tie", "success", "flawless"].includes(r.result)) {
+      let hit = null;
+      if (this.attacking) {
         const dmg = arc.attackDamage(
           target,
           track ? this.bonus(track, "damage") : 0
         );
-        const hit = `for ${dmg}${track ? ` ${track}` : ""} damage.`;
-        text +=
-          r.result === "tie"
-            ? ` If you take the success: hit ${hit}`
-            : ` Hit ${hit}`;
+        hit = `for ${dmg}${track ? ` ${track}` : ""} damage.`;
       }
+      // kept on the check so an upgrade can show it (p.72)
+      this.last = { ...r, hit };
+      text += this.hitText(r.result);
       this.note("check", text, r.result);
+    },
+    // a tie may be taken as success with a Consequence: still a hit (p.71, p.74)
+    hitText(result) {
+      const hit = this.last && this.last.hit;
+      if (!hit || !["tie", "success", "flawless"].includes(result)) return "";
+      return result === "tie"
+        ? ` If you take the success: hit ${hit}`
+        : ` Hit ${hit}`;
     },
     upgrade(track) {
       if (this.c[track] < arc.UPGRADE_COST) {
@@ -684,7 +690,9 @@ export default {
       this.last = { ...this.last, result, upgraded: true };
       this.note(
         "check",
-        `Spent ${arc.UPGRADE_COST} ${track}: now ${arc.RESULT_TEXT[result]}.`,
+        `Spent ${arc.UPGRADE_COST} ${track}: now ${
+          arc.RESULT_TEXT[result]
+        }.${this.hitText(result)}`,
         result
       );
     },
