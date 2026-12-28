@@ -1,4 +1,3 @@
-# from rest_framework_tricks.models.fields import NestedProxyField
 import os
 import uuid
 from django.db import models
@@ -141,7 +140,7 @@ class GammaCharacterSheet(models.Model):
     )   # Placed on Create
 
     # A Choice after Character Creation
-    image = models.CharField(max_length=255, blank=True, null=True)
+    image = models.TextField(blank=True, null=True)  # a URL or an uploaded data: URL
     archived = models.BooleanField(
         null=True, default=False)  # In place of delete
     temp = models.CharField(max_length=255, blank=True, null=True)
@@ -149,6 +148,25 @@ class GammaCharacterSheet(models.Model):
     # Auto Generated then editable
     name = models.CharField(max_length=255, blank=True, null=True)
     lvl = models.IntegerField(null=True, default=1)  # Auto generated
+    xp = models.IntegerField(null=True, default=0)
+    # Level 10 Uber feature (Rulebook p.34)
+    uber_feature = models.CharField(max_length=255, blank=True, null=True)
+    # Readied Alpha Mutation cards: [{"name": str, "used": bool}]
+    alpha_mutations = models.JSONField(default=list, blank=True)
+    # Readied Omega Tech cards (Rulebook p.69-70): [{"name", "text", "used"}]
+    omega_tech = models.JSONField(default=list, blank=True)
+    # Omega Tech cards the player owns (p.69): [{"uid", "card_id", "name",
+    # "origin", "slot", "salvage_level", "in_deck", "drawn"}]. Up to 7 are
+    # in the player's deck; the rest are their collection.
+    omega_cards = models.JSONField(default=list, blank=True)
+    alpha_cards = models.JSONField(default=list, blank=True)
+    # Ammunition is abstract: you have it or you don't (p.74)
+    has_ammo = models.BooleanField(default=True)
+    # Failed death saves; reset by a short or extended rest (p.24)
+    death_fails = models.IntegerField(default=0)
+    # Roleplaying details (Rulebook pp.65-66): personality answers,
+    # mannerism, appearance and background questions
+    roleplay = models.JSONField(default=dict, blank=True)
     origin1_first = models.CharField(
         max_length=255, blank=True, null=True)  # Placed
     origin2_second = models.CharField(
@@ -233,6 +251,9 @@ class Gear(models.Model):
     note = models.CharField(max_length=255, blank=True, null=True)
     ac_bonus = models.IntegerField(null=True, default=0)
     equipped = models.BooleanField(max_length=255, blank=True, null=True)
+    # "light", "heavy" or "shield" (Rulebook p.73); blank for other gear
+    armor_type = models.CharField(max_length=10, blank=True, default="")
+    weight = models.FloatField(null=True, blank=True)  # lb, for carrying (p.77)
 
     def __str__(self):
         return self.name
@@ -248,6 +269,7 @@ class InventoryItem(models.Model):
     note = models.CharField(max_length=255, blank=True, null=True)
     cost = models.CharField(max_length=255, blank=True, null=True)
     quantity = models.IntegerField(null=True, default=0)
+    weight = models.FloatField(null=True, blank=True)  # lb each, for carrying (p.77)
 
     def __str__(self):
         return self.name
@@ -265,6 +287,10 @@ class Weapon(models.Model):
     bonus = models.IntegerField(null=True, default=0)
     accuracy = models.IntegerField(null=True, default=0)
     ability_modifier = models.CharField(max_length=255, blank=True, null=True)
+    # Weapons table row (Rulebook p.74), e.g. "heavy-ranged-2h-gun"
+    category = models.CharField(max_length=40, blank=True, default="")
+    range = models.CharField(max_length=40, blank=True, default="")
+    weight = models.FloatField(null=True, blank=True)  # lb, for carrying (p.77)
     equipped = models.BooleanField(max_length=255, blank=True, null=True)
 
     def __str__(self):
@@ -274,6 +300,74 @@ class Weapon(models.Model):
 class Campaign(models.Model):
     name = models.CharField(max_length=255, blank=True, null=True)
     note = models.CharField(max_length=255, blank=True, null=True)
+
+    def __str__(self):
+        return self.name
+
+
+class CatalogItem(models.Model):
+    """Gear from the Gamma World Rulebook, chapter 3 (pp.72-76) and the
+    Ancient Junk table (p.81). Seeded by migration 0012_seed_catalog."""
+    KINDS = [
+        ("armor", "Armor"),
+        ("weapon", "Weapon"),
+        ("kit", "Kit"),
+        ("gear", "Gear"),
+        ("junk", "Ancient junk"),
+    ]
+    name = models.CharField(max_length=255)
+    kind = models.CharField(max_length=10, choices=KINDS)
+    description = models.TextField(blank=True, default="")
+    page = models.IntegerField(null=True, blank=True)
+    # armor (p.73)
+    armor_type = models.CharField(max_length=10, blank=True, default="")
+    ac_bonus = models.IntegerField(default=0)
+    # weapons: row of the Weapons table (p.74), e.g. "heavy-melee-2h"
+    weapon_category = models.CharField(max_length=40, blank=True, default="")
+    # kits: names of the items they include
+    contents = models.JSONField(default=list, blank=True)
+    # Starting Gear table d20 result (p.75) and Ancient Junk 2d10 roll (p.81)
+    starting_roll = models.IntegerField(null=True, blank=True)
+    junk_roll = models.CharField(max_length=5, blank=True, default="")
+    quantity = models.IntegerField(default=1)
+
+    class Meta:
+        ordering = ["kind", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class OmegaCard(models.Model):
+    """D&D Gamma World Omega Tech card checklist (catalog facts only, no
+    card rules text). Seeded by migration 0015_seed_omega_cards from the
+    Omega Tech by Salvage Level chart, oneinchsquare.net (Nov 2010)."""
+    name = models.CharField(max_length=255)
+    origin = models.CharField(max_length=20, blank=True, default="")  # Area 52 / Ishtar / Xi
+    slot = models.CharField(max_length=60, blank=True, default="")
+    salvage_level = models.IntegerField(null=True, blank=True)
+    set = models.CharField(max_length=40, blank=True, default="")
+    rarity = models.CharField(max_length=20, blank=True, default="")
+    number = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class AlphaCard(models.Model):
+    """D&D Gamma World Alpha Mutation card checklist (catalog facts only, no
+    card rules text). Seeded by migration 0017_seed_alpha_cards."""
+    name = models.CharField(max_length=255)
+    energy = models.CharField(max_length=10, blank=True, default="")  # Bio / Dark / Psi
+    keywords = models.CharField(max_length=60, blank=True, default="")
+    set = models.CharField(max_length=40, blank=True, default="")
+    rarity = models.CharField(max_length=20, blank=True, default="")
+
+    class Meta:
+        ordering = ["name"]
 
     def __str__(self):
         return self.name

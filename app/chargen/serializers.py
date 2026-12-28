@@ -2,7 +2,7 @@ from rest_framework import serializers
 from core.models import (
     Origin, Skills, Character,
     GammaCharacterSheet, InventoryItem,
-    Gear, Weapon, Campaign
+    Gear, Weapon, Campaign, CatalogItem, OmegaCard, AlphaCard
 )
 
 
@@ -84,3 +84,24 @@ class GammaCharacterSheetSerializer(serializers.ModelSerializer):
         model = GammaCharacterSheet
         fields = '__all__'
         read_only_fields = ['id', ]
+
+
+class CatalogItemSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = CatalogItem
+        fields = "__all__"
+
+
+class OmegaCardSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = OmegaCard
+        fields = "__all__"
+
+
+class AlphaCardSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = AlphaCard
+        fields = "__all__"

@@ -23,7 +23,7 @@ class CharacterViewSet(viewsets.ModelViewSet):
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     authentication_classes = (TokenAuthentication,)
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
+    permission_classes = (permissions.IsAuthenticated,)
 
     def get_queryset(self):
         return self.queryset.filter(user=self.request.user).order_by('-name')
@@ -39,7 +39,7 @@ class GammaCharacterSheetViewSet(viewsets.ModelViewSet):
     serializer_class = serializers.GammaCharacterSheetSerializer
     queryset = models.GammaCharacterSheet.objects.all()
     authentication_classes = (TokenAuthentication,)
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
+    permission_classes = (permissions.IsAuthenticated,)
 
     def get_queryset(self):
         return self.queryset.filter(user=self.request.user).order_by('-name')
@@ -79,3 +79,24 @@ class CampaignViewSet(viewsets.ModelViewSet):
 class QuickCharViewSet(OriginsViewSet):
     queryset = models.Origin.objects.order_by('?')[:2]
     permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
+
+
+class CatalogViewSet(viewsets.ReadOnlyModelViewSet):
+    """Rulebook gear catalog: armor, weapons, kits, gear and Ancient junk."""
+    serializer_class = serializers.CatalogItemSerializer
+    queryset = models.CatalogItem.objects.all()
+    permission_classes = (permissions.AllowAny,)
+
+
+class OmegaCardViewSet(viewsets.ReadOnlyModelViewSet):
+    """Omega Tech card checklist; the Game Master's deck to draw from."""
+    serializer_class = serializers.OmegaCardSerializer
+    queryset = models.OmegaCard.objects.all()
+    permission_classes = (permissions.AllowAny,)
+
+
+class AlphaCardViewSet(viewsets.ReadOnlyModelViewSet):
+    """Alpha Mutation card checklist; the Game Master's deck is the Base set."""
+    serializer_class = serializers.AlphaCardSerializer
+    queryset = models.AlphaCard.objects.all()
+    permission_classes = (permissions.AllowAny,)
