@@ -754,7 +754,7 @@ def start_turn(character, dice, ongoing=(), chosen="", situations=()):
 # ---- actions
 
 def pay(character, dice, action, spent, conditions=(), my_turn=True,
-        immediate_used=False, name="", run=False):
+        immediate_used=False, opportunity_used=False, name="", run=False):
     """Which action pays for this: trade down if need be (p.17); dazed gets only
     one (p.84)."""
     sheet = _living(character)
@@ -781,12 +781,16 @@ def pay(character, dice, action, spent, conditions=(), my_turn=True,
             if immediate_used:
                 _refuse("One immediate action per round (p.17).")
             immediate_used = True
+        else:  # one per turn, so one on each enemy's turn (pp.17, 20)
+            if opportunity_used:
+                _refuse("One opportunity action per turn (p.17).")
+            opportunity_used = True
     if run:
         lines.append(_line("Running: -5 to attack rolls and you grant combat advantage "
                            "until your next turn."))
     elif name:
         lines.append(_line(f"{name}."))
-    if not lines:
-        lines.append(_line(f"Used your {slot or action} action."))
-    result = {"slot": slot, "spent": spent, "immediate_used": immediate_used, "lines": lines}
-    return result, {}, _combat_entry("actions", lines)
+    result = {"slot": slot, "spent": spent, "immediate_used": immediate_used,
+              "opportunity_used": opportunity_used, "lines": lines}
+    # as the old dialog: a payment with nothing to say isn't logged
+    return result, {}, _combat_entry("actions", lines) if lines else None

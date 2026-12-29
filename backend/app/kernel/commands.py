@@ -11,7 +11,8 @@ Every command is declared the same way, in three parts:
    It calls the game's domain (rules are never written again here) and saves
    nothing itself. `result` is what the client is told, `patch` the character
    fields to change ({} for none), `entry` the log line: {"text", and
-   optionally "section", "kind", "data"}. `data` is server-only, so a later
+   optionally "section", "kind", "data"}, or None to log
+   nothing (the reply's "log" is then null). `data` is server-only, so a later
    command may trust it. To refuse, raise ValidationError.
 3. `games/<game>/views.py`: an action on the character viewset
        @action(detail=True, methods=["post"])
@@ -32,7 +33,7 @@ from kernel.serializers import PlayLogSerializer
 
 def run(view, character, fn):
     """Call `fn(character, dice)` on the locked row, save its patch through the
-    viewset's serializer and write its log entry, all or nothing."""
+    viewset's serializer and write its log entry, if any, all or nothing."""
     dice = Dice()
     with transaction.atomic():
         character = view.get_queryset().select_for_update().get(pk=character.pk)
@@ -42,8 +43,8 @@ def run(view, character, fn):
             raise RuntimeError(f"bad command patch: {serializer.errors}")
         if patch:
             serializer.save()
-        row = PlayLog.objects.create(
+        row = entry and PlayLog.objects.create(
             user=view.request.user, game=view.game, character_id=character.pk, **entry)
         return Response({"result": result, "dice": dice.rolled,
                          "character": serializer.data,
-                         "log": PlayLogSerializer(row).data})
+                         "log": row and PlayLogSerializer(row).data})

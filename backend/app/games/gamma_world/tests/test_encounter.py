@@ -213,6 +213,14 @@ class ActionTests(EncounterCase):
             "action": "minor", "spent": {}, "conditions": ["dazed"]})
         self.assertTrue(all(data["result"]["spent"].values()))
 
+    def test_one_opportunity_action_a_turn_and_silent_payments(self):
+        body = {"action": "opportunity", "spent": {}, "my_turn": False}
+        data = self.ok("action-payments", body)
+        self.assertTrue(data["result"]["opportunity_used"])
+        self.assertEqual((data["result"]["lines"], data["log"]), ([], None))
+        self.assertFalse(PlayLog.objects.exists())
+        self.refused("action-payments", {**body, "opportunity_used": True})
+
     def test_refusals(self):
         for body in (
             {"action": "minor", "spent": {"minor": True, "move": True, "standard": True}},

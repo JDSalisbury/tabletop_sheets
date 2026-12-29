@@ -192,6 +192,7 @@ class ActionSerializer(serializers.Serializer):
     conditions = _choices(encounter.CONDITIONS)
     my_turn = serializers.BooleanField(default=True)
     immediate_used = serializers.BooleanField(default=False)
+    opportunity_used = serializers.BooleanField(default=False)
     name = serializers.CharField(max_length=100, default="", allow_blank=True)
     run = serializers.BooleanField(default=False)
 
