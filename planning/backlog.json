@@ -1831,7 +1831,7 @@
         "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
         "test_encounter.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
         "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
-        "Scope: parseDice, rollDice, rollEach, initiativeMod, defenses, defenseBreakdown, payFor, takeDamage, heal, hpState, rollAttack, critExtras, rollDamage, armorOf, WEAPON_TABLE, ARMOR_TABLE, CONDITIONS, attackEffects, ongoingTotal, speedOf, adjustDamage, overchargeBonus, activeConditional; power text and traits are RF-081.",
+        "Scope: parseDice, rollDice, rollEach, initiativeMod, defenses, defenseBreakdown, payFor, takeDamage, heal, hpState, rollAttack, critExtras, rollDamage, armorOf, WEAPON_TABLE, ARMOR_TABLE, CONDITIONS, attackEffects, ongoingTotal, speedOf, adjustDamage, overchargeBonus, activeConditional, traits, traitRules, carrying, SITUATIONS; power text is RF-081.",
         "The weakened halving in AttackRoller.vue:129 and :239 moves here (p. cite from the book) with a hand-written test."
       ],
       "tests": [
@@ -1860,9 +1860,8 @@
         "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
         "test_powers.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
         "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
-        "Scope: parsePower, basicAttacks, powerNumbers, fillNumbers, describePower, traits, traitRules, carrying, DAMAGE_TYPES, SITUATIONS.",
-        "Regexes ported with Python `re`; any JS-vs-Python regex difference shows up as a failing vector, fixed in the port, never in the vector.",
-        "RF-080 already ported traits, trait_rules, carrying and SITUATIONS to domain/encounter.py (defenses and speed need them) and replays their vectors in test_encounter.py. Reuse them; what is left is parsePower, basicAttacks, powerNumbers, fillNumbers, describePower and DAMAGE_TYPES."
+        "Scope: parsePower, basicAttacks, powerNumbers, fillNumbers, describePower, DAMAGE_TYPES.",
+        "Regexes ported with Python `re`; any JS-vs-Python regex difference shows up as a failing vector, fixed in the port, never in the vector."
       ],
       "tests": [
         "games/gamma_world/domain/tests/test_powers.py"
@@ -2728,12 +2727,12 @@
         "Encounter (RF-079): Hemokinetic \"fast healing 3\" matches no trait rule (pp.35-57).",
         "Encounter: power frequency is the first of at-will, encounter or daily found anywhere in the text (pp.35-57).",
         "Encounter: \"con\" anywhere in a power line reads as the CON modifier (p.27).",
-        "Encounter: speed 0 reads as 6 (p.32).",
-        "Encounter: heal clamps HP that is above max (p.24).",
-        "Encounter: among +0 armor pieces the last one wins (p.73).",
-        "Encounter: negative damage stays negative (p.23).",
+        "Encounter: speed 0 reads as 6 (p.31).",
+        "Encounter: heal clamps HP that is above max (p.22).",
+        "Encounter: among +0 armor pieces the last one wins (p.72).",
+        "Encounter: negative damage stays negative (p.22).",
         "Encounter: a duplicate trait rule counts once (pp.35-57).",
-        "Encounter: defenseBreakdown drops an Origins row of 0 (p.32).",
+        "Encounter: defenseBreakdown drops an Origins row of 0 (p.31).",
         "Encounter (RF-080): surprise round bonus dice are not maxed on a critical hit and are halved apart from the rest when weakened, which can lose 1 damage (p.16, 18; add_bonus_dice).",
         "Encounter (RF-080): prone gives no +2 to defenses against ranged attacks from nonadjacent enemies; only the condition text says so (p.85).",
         "Each item above is either fixed with a test citing the page, or closed as matching the book.",

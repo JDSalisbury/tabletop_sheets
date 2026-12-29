@@ -165,6 +165,16 @@ class HitPointsTest(unittest.TestCase):
         self.assertEqual(e.heal(ellan(hp=-4), 10), 10)
         self.assertEqual(e.heal(ellan(hp=50), 27), 55)
 
+    def test_missing_amount_is_an_error(self):
+        """Damage and healing need a number (p.22)."""
+        for call in (
+            lambda: e.take_damage(20, 5, None),
+            lambda: e.heal(ellan(), None),
+            lambda: e.adjust_damage(ellan(), None),
+        ):
+            with self.assertRaises(TypeError):
+                call()
+
     def test_bloodied_dying_dead_p23(self):  # p.22, 23
         self.assertEqual(e.hp_state(ellan(hp=28)), "ok")
         self.assertEqual(e.hp_state(ellan(hp=27)), "bloodied")

@@ -683,8 +683,15 @@ def pay_for(action, spent, *, dazed=False):
 # ---- hit points (p.22-23) ----
 
 
+def _need_amount(amount):
+    """Where the JS gives NaN for a missing amount, refuse rather than do nothing."""
+    if amount is None:
+        raise TypeError("amount is required")
+
+
 def take_damage(hp, temp, amount):
     """Temporary hit points go first (p.22)."""
+    _need_amount(amount)
     temp, amount = _n0(temp), _num(amount)
     from_temp = _min(temp, amount)
     return {"hp": _out(_num(hp) - (amount - from_temp)), "temp": _out(temp - from_temp)}
@@ -692,6 +699,7 @@ def take_damage(hp, temp, amount):
 
 def heal(char, amount):
     """A dying character is healed from 0 (p.23); never above the maximum (p.22)."""
+    _need_amount(amount)
     top = max_hp(char)
     base = _max(0, _num(_get(char, "hp")))
     return _out(_min(math.nan if top is None else top, _num(_add(base, amount))))
@@ -806,6 +814,7 @@ def add_bonus_dice(result, bonus_dice, *, weakened=False, dice: Dice):
 def adjust_damage(char, amount, type=None, *, bloodied=False, attack_kind="", chosen=""):
     """Resistance lowers damage of a type, vulnerability raises it; only the
     highest of each counts (p.104; the traits are pp.35-57)."""
+    _need_amount(amount)
     t = traits(char)
     amount = _num(amount)
 
