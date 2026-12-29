@@ -1,41 +1,45 @@
 <template>
-  <div class="list">
-    <div class="col-two">
-      <ul id="example-1">
-        <li v-for="char in allCharacters" :key="char.id">
-          <v-card class="char-card">
-            <h3>{{ char.name }}</h3>
-            <v-avatar>
-              <img v-if="char.image !== null" :src="char.image" alt="pic" />
-              <img v-else src="../../assets/d20.png" alt="altpic" />
-            </v-avatar>
-            <div class="char-origins">
-              {{ char.origin1_first }} {{ char.origin2_second }}
-            </div>
-            <router-link v-bind:to="'/gamma-world/characters/' + char.id">
+  <div class="character">
+    <img alt="Vue logo" src="../../assets/blueFamiliar.png" />
+    <p>Characters</p>
+    <div class="list">
+      <div class="col-two">
+        <ul id="example-1">
+          <li v-for="char in allCharacters" :key="char.id">
+            <v-card class="char-card">
+              <h3>{{ char.name }}</h3>
+              <v-avatar>
+                <img v-if="char.image !== null" :src="char.image" alt="pic" />
+                <img v-else src="../../assets/d20.png" alt="altpic" />
+              </v-avatar>
+              <div class="char-origins">
+                {{ char.origin1_first }} {{ char.origin2_second }}
+              </div>
+              <router-link v-bind:to="'/gamma-world/characters/' + char.id">
+                <v-btn
+                  small
+                  outline
+                  color="green"
+                  :title="`Play ${char.name}`"
+                  :aria-label="`Play ${char.name}`"
+                >
+                  <v-icon>play_arrow</v-icon>
+                </v-btn>
+              </router-link>
               <v-btn
                 small
                 outline
-                color="green"
-                :title="`Play ${char.name}`"
-                :aria-label="`Play ${char.name}`"
+                color="red"
+                :title="`Delete ${char.name}`"
+                :aria-label="`Delete ${char.name}`"
+                @click="deleteChar(char.id, char.name)"
               >
-                <v-icon>play_arrow</v-icon>
+                <v-icon>delete_forever</v-icon>
               </v-btn>
-            </router-link>
-            <v-btn
-              small
-              outline
-              color="red"
-              :title="`Delete ${char.name}`"
-              :aria-label="`Delete ${char.name}`"
-              @click="deleteChar(char.id, char.name)"
-            >
-              <v-icon>delete_forever</v-icon>
-            </v-btn>
-          </v-card>
-        </li>
-      </ul>
+            </v-card>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 </template>

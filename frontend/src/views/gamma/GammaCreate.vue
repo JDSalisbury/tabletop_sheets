@@ -1,342 +1,347 @@
 <template>
-  <div class="create">
-    <v-stepper v-model="step" class="create__stepper">
-      <v-stepper-header>
-        <v-stepper-step
-          :complete="step > 1"
-          step="1"
-          color="light-blue darken-3"
-          >Origins</v-stepper-step
-        >
-        <v-divider></v-divider>
-        <v-stepper-step
-          :complete="step > 2"
-          step="2"
-          color="light-blue darken-3"
-          >Stats</v-stepper-step
-        >
-        <v-divider></v-divider>
-        <v-stepper-step
-          :complete="step > 3"
-          step="3"
-          color="light-blue darken-3"
-          >Gear</v-stepper-step
-        >
-        <v-divider></v-divider>
-        <v-stepper-step
-          :complete="step > 4"
-          step="4"
-          color="light-blue darken-3"
-          >Details</v-stepper-step
-        >
-        <v-divider></v-divider>
-        <v-stepper-step step="5" color="light-blue darken-3"
-          >Create</v-stepper-step
-        >
-      </v-stepper-header>
+  <div class="cgwc">
+    <img alt="Vue logo" src="../../assets/globs.png" />
+    <div class="create">
+      <v-stepper v-model="step" class="create__stepper">
+        <v-stepper-header>
+          <v-stepper-step
+            :complete="step > 1"
+            step="1"
+            color="light-blue darken-3"
+            >Origins</v-stepper-step
+          >
+          <v-divider></v-divider>
+          <v-stepper-step
+            :complete="step > 2"
+            step="2"
+            color="light-blue darken-3"
+            >Stats</v-stepper-step
+          >
+          <v-divider></v-divider>
+          <v-stepper-step
+            :complete="step > 3"
+            step="3"
+            color="light-blue darken-3"
+            >Gear</v-stepper-step
+          >
+          <v-divider></v-divider>
+          <v-stepper-step
+            :complete="step > 4"
+            step="4"
+            color="light-blue darken-3"
+            >Details</v-stepper-step
+          >
+          <v-divider></v-divider>
+          <v-stepper-step step="5" color="light-blue darken-3"
+            >Create</v-stepper-step
+          >
+        </v-stepper-header>
 
-      <v-stepper-items>
-        <!-- 1. Origins (p.34): roll two, pick the pair you like best -->
-        <v-stepper-content step="1">
-          <p class="lead">
-            Your two origins decide your mutations, powers and look. Roll three
-            pairs and pick one (p.34).
-          </p>
-          <v-btn color="light-blue darken-3" dark @click="rollOrigins">
-            <v-icon left>casino</v-icon>
-            {{ pairs.length ? "Roll again" : "Roll origins" }}
-          </v-btn>
-          <div class="pairs">
-            <div
-              v-for="(pair, i) in pairs"
-              :key="i"
-              class="pair"
-              :class="{ chosen: chosen === i }"
-              @click="pick(i)"
-            >
-              <div v-for="(o, j) in pair" :key="o.id" class="origin">
-                <div class="caption">
-                  {{ j ? "Secondary" : "Primary" }} origin
-                </div>
-                <h3>{{ o.origin }}</h3>
-                <div class="caption">
-                  {{ o.ability }} · {{ o.bonus }} · {{ o.skill }} +4
-                </div>
-                <div v-if="o.defense" class="trait">{{ o.defense }}</div>
-                <div v-if="o.lvl_1" class="trait">{{ o.lvl_1 }}</div>
-                <div class="caption power-name">
-                  Novice: {{ powerName(o.novice) }}
-                </div>
-              </div>
-              <v-btn
-                small
-                :color="chosen === i ? 'green' : ''"
-                :dark="chosen === i"
-                @click.stop="pick(i)"
+        <v-stepper-items>
+          <!-- 1. Origins (p.34): roll two, pick the pair you like best -->
+          <v-stepper-content step="1">
+            <p class="lead">
+              Your two origins decide your mutations, powers and look. Roll
+              three pairs and pick one (p.34).
+            </p>
+            <v-btn color="light-blue darken-3" dark @click="rollOrigins">
+              <v-icon left>casino</v-icon>
+              {{ pairs.length ? "Roll again" : "Roll origins" }}
+            </v-btn>
+            <div class="pairs">
+              <div
+                v-for="(pair, i) in pairs"
+                :key="i"
+                class="pair"
+                :class="{ chosen: chosen === i }"
+                @click="pick(i)"
               >
-                {{ chosen === i ? "Chosen" : "Choose" }}
+                <div v-for="(o, j) in pair" :key="o.id" class="origin">
+                  <div class="caption">
+                    {{ j ? "Secondary" : "Primary" }} origin
+                  </div>
+                  <h3>{{ o.origin }}</h3>
+                  <div class="caption">
+                    {{ o.ability }} · {{ o.bonus }} · {{ o.skill }} +4
+                  </div>
+                  <div v-if="o.defense" class="trait">{{ o.defense }}</div>
+                  <div v-if="o.lvl_1" class="trait">{{ o.lvl_1 }}</div>
+                  <div class="caption power-name">
+                    Novice: {{ powerName(o.novice) }}
+                  </div>
+                </div>
+                <v-btn
+                  small
+                  :color="chosen === i ? 'green' : ''"
+                  :dark="chosen === i"
+                  @click.stop="pick(i)"
+                >
+                  {{ chosen === i ? "Chosen" : "Choose" }}
+                </v-btn>
+              </div>
+            </div>
+            <div class="nav">
+              <v-btn
+                color="light-blue darken-3"
+                :dark="chosen !== null"
+                :disabled="chosen === null"
+                @click="step = 2"
+              >
+                Next: stats
               </v-btn>
             </div>
-          </div>
-          <div class="nav">
-            <v-btn
-              color="light-blue darken-3"
-              :dark="chosen !== null"
-              :disabled="chosen === null"
-              @click="step = 2"
-            >
-              Next: stats
-            </v-btn>
-          </div>
-        </v-stepper-content>
+          </v-stepper-content>
 
-        <!-- 2. Ability scores, skills, numbers (pp.30-32) -->
-        <v-stepper-content step="2">
-          <template v-if="sheet">
+          <!-- 2. Ability scores, skills, numbers (pp.30-32) -->
+          <v-stepper-content step="2">
+            <template v-if="sheet">
+              <v-layout row wrap>
+                <v-flex xs12 sm6 class="px-2">
+                  <v-text-field
+                    v-model="sheet.name"
+                    label="Name"
+                    hint="Rolled at random; type your own or roll again"
+                    persistent-hint
+                    append-outer-icon="casino"
+                    @click:append-outer="sheet.name = randomName()"
+                  ></v-text-field>
+                </v-flex>
+                <v-flex xs12 sm6 class="px-2">
+                  <PictureInput
+                    v-model="sheet.image"
+                    label="Picture URL (optional)"
+                  />
+                </v-flex>
+              </v-layout>
+              <p class="caption mt-4">
+                {{ sheet.origin1_first }} gets 18 in its ability and
+                {{ sheet.origin2_second }} gets 16 (20 if they share one); the
+                rest are 3d6 (p.30).
+              </p>
+              <div class="abilities">
+                <div v-for="a in abilityList" :key="a.key" class="ability">
+                  <div class="caption">{{ a.label }}</div>
+                  <div class="big">{{ sheet[a.key] }}</div>
+                  <div class="caption">{{ signed(mod(sheet[a.key])) }}</div>
+                </div>
+              </div>
+              <div class="numbers">
+                <span
+                  ><b>{{ hp }}</b> HP (12 + Constitution)</span
+                >
+                <span v-for="(v, k) in defs" :key="k"
+                  ><b>{{ v }}</b> {{ k }}</span
+                >
+                <span
+                  ><b>{{ init }}</b> initiative</span
+                >
+              </div>
+              <p class="caption">
+                Skill bonuses: {{ skillLine }}. AC goes up with the armor you
+                pick next.
+              </p>
+            </template>
+            <div class="nav">
+              <v-btn flat @click="step = 1">Back</v-btn>
+              <v-btn color="light-blue darken-3" dark @click="step = 3"
+                >Next: gear</v-btn
+              >
+            </div>
+          </v-stepper-content>
+
+          <!-- 3. Gear up (p.72, 75) -->
+          <v-stepper-content step="3">
+            <p class="lead">
+              Take armor, one melee weapon, one ranged weapon and an explorer's
+              kit, then roll 1d4 + 1 times on the Starting Gear table (p.72,
+              75).
+            </p>
             <v-layout row wrap>
-              <v-flex xs12 sm6 class="px-2">
-                <v-text-field
-                  v-model="sheet.name"
-                  label="Name"
-                  hint="Rolled at random; type your own or roll again"
+              <v-flex xs12 sm6 md3 class="px-2">
+                <v-select
+                  v-model="armor"
+                  :items="armorItems"
+                  item-text="name"
+                  return-object
+                  clearable
+                  label="Armor (p.73)"
+                  :hint="
+                    armor ? armor.description : 'No armor: AC uses DEX/INT only'
+                  "
                   persistent-hint
-                  append-outer-icon="casino"
-                  @click:append-outer="sheet.name = randomName()"
-                ></v-text-field>
+                ></v-select>
               </v-flex>
-              <v-flex xs12 sm6 class="px-2">
-                <PictureInput
-                  v-model="sheet.image"
-                  label="Picture URL (optional)"
-                />
+              <v-flex xs12 sm6 md3 class="px-2">
+                <v-select
+                  v-model="shield"
+                  :items="shieldItems"
+                  item-text="name"
+                  return-object
+                  clearable
+                  label="Shield (optional)"
+                  :hint="shield ? shield.description : 'Takes one hand'"
+                  persistent-hint
+                ></v-select>
+              </v-flex>
+              <v-flex xs12 sm6 md3 class="px-2">
+                <v-select
+                  v-model="melee"
+                  :items="meleeItems"
+                  item-text="name"
+                  return-object
+                  clearable
+                  label="Melee weapon"
+                  :hint="melee ? melee.description : ''"
+                  persistent-hint
+                ></v-select>
+              </v-flex>
+              <v-flex xs12 sm6 md3 class="px-2">
+                <v-select
+                  v-model="ranged"
+                  :items="rangedItems"
+                  item-text="name"
+                  return-object
+                  clearable
+                  label="Ranged weapon"
+                  :hint="ranged ? ranged.description : ''"
+                  persistent-hint
+                ></v-select>
               </v-flex>
             </v-layout>
-            <p class="caption mt-4">
-              {{ sheet.origin1_first }} gets 18 in its ability and
-              {{ sheet.origin2_second }} gets 16 (20 if they share one); the
-              rest are 3d6 (p.30).
-            </p>
-            <div class="abilities">
-              <div v-for="a in abilityList" :key="a.key" class="ability">
-                <div class="caption">{{ a.label }}</div>
-                <div class="big">{{ sheet[a.key] }}</div>
-                <div class="caption">{{ signed(mod(sheet[a.key])) }}</div>
+
+            <div class="kit">
+              <label class="trade">
+                <input
+                  v-model="tradeKit"
+                  type="checkbox"
+                  :disabled="!!gearRolls"
+                />
+                Trade the explorer's kit for an extra Starting Gear roll
+              </label>
+              <div v-if="!tradeKit" class="caption">
+                Explorer's kit:
+                {{ (kit || {}).contents ? kit.contents.join(", ") : "" }}
               </div>
             </div>
-            <div class="numbers">
-              <span
-                ><b>{{ hp }}</b> HP (12 + Constitution)</span
-              >
-              <span v-for="(v, k) in defs" :key="k"
-                ><b>{{ v }}</b> {{ k }}</span
-              >
-              <span
-                ><b>{{ init }}</b> initiative</span
-              >
-            </div>
-            <p class="caption">
-              Skill bonuses: {{ skillLine }}. AC goes up with the armor you pick
-              next.
-            </p>
-          </template>
-          <div class="nav">
-            <v-btn flat @click="step = 1">Back</v-btn>
-            <v-btn color="light-blue darken-3" dark @click="step = 3"
-              >Next: gear</v-btn
-            >
-          </div>
-        </v-stepper-content>
 
-        <!-- 3. Gear up (p.72, 75) -->
-        <v-stepper-content step="3">
-          <p class="lead">
-            Take armor, one melee weapon, one ranged weapon and an explorer's
-            kit, then roll 1d4 + 1 times on the Starting Gear table (p.72, 75).
-          </p>
-          <v-layout row wrap>
-            <v-flex xs12 sm6 md3 class="px-2">
-              <v-select
-                v-model="armor"
-                :items="armorItems"
-                item-text="name"
-                return-object
-                clearable
-                label="Armor (p.73)"
-                :hint="
-                  armor ? armor.description : 'No armor: AC uses DEX/INT only'
-                "
-                persistent-hint
-              ></v-select>
-            </v-flex>
-            <v-flex xs12 sm6 md3 class="px-2">
-              <v-select
-                v-model="shield"
-                :items="shieldItems"
-                item-text="name"
-                return-object
-                clearable
-                label="Shield (optional)"
-                :hint="shield ? shield.description : 'Takes one hand'"
-                persistent-hint
-              ></v-select>
-            </v-flex>
-            <v-flex xs12 sm6 md3 class="px-2">
-              <v-select
-                v-model="melee"
-                :items="meleeItems"
-                item-text="name"
-                return-object
-                clearable
-                label="Melee weapon"
-                :hint="melee ? melee.description : ''"
-                persistent-hint
-              ></v-select>
-            </v-flex>
-            <v-flex xs12 sm6 md3 class="px-2">
-              <v-select
-                v-model="ranged"
-                :items="rangedItems"
-                item-text="name"
-                return-object
-                clearable
-                label="Ranged weapon"
-                :hint="ranged ? ranged.description : ''"
-                persistent-hint
-              ></v-select>
-            </v-flex>
-          </v-layout>
-
-          <div class="kit">
-            <label class="trade">
-              <input
-                v-model="tradeKit"
-                type="checkbox"
+            <div class="rolls">
+              <v-btn
+                color="teal darken-2"
+                :dark="!gearRolls"
                 :disabled="!!gearRolls"
-              />
-              Trade the explorer's kit for an extra Starting Gear roll
-            </label>
-            <div v-if="!tradeKit" class="caption">
-              Explorer's kit:
-              {{ (kit || {}).contents ? kit.contents.join(", ") : "" }}
-            </div>
-          </div>
-
-          <div class="rolls">
-            <v-btn
-              color="teal darken-2"
-              :dark="!gearRolls"
-              :disabled="!!gearRolls"
-              @click="rollGear"
-            >
-              <v-icon left>casino</v-icon>Roll starting gear
-            </v-btn>
-            <template v-if="gearRolls">
-              <span class="caption">
-                1d4 + 1{{ tradeKit ? " + 1" : "" }} =
-                {{ gearRolls.rolls }} rolls:
-              </span>
-              <span v-for="(r, i) in gearRolls.results" :key="i" class="roll">
-                <b>{{ r.d20 }}</b>
-                {{
-                  r.rollTwice
-                    ? "roll twice"
-                    : r.junk
-                    ? `Ancient junk ${r.junk.join(" & ")}`
-                    : ""
-                }}
-              </span>
-            </template>
-          </div>
-
-          <div v-if="rolledItems.length" class="loot">
-            <div v-for="(item, i) in rolledItems" :key="i" class="loot-item">
-              <b>{{ item.name }}</b
-              ><span v-if="item.quantity > 1"> ×{{ item.quantity }}</span>
-              <span class="caption">
-                {{
-                  item.kind === "junk" ? "Ancient junk" : item.description
-                }}</span
+                @click="rollGear"
               >
+                <v-icon left>casino</v-icon>Roll starting gear
+              </v-btn>
+              <template v-if="gearRolls">
+                <span class="caption">
+                  1d4 + 1{{ tradeKit ? " + 1" : "" }} =
+                  {{ gearRolls.rolls }} rolls:
+                </span>
+                <span v-for="(r, i) in gearRolls.results" :key="i" class="roll">
+                  <b>{{ r.d20 }}</b>
+                  {{
+                    r.rollTwice
+                      ? "roll twice"
+                      : r.junk
+                      ? `Ancient junk ${r.junk.join(" & ")}`
+                      : ""
+                  }}
+                </span>
+              </template>
             </div>
-          </div>
 
-          <div class="nav">
-            <v-btn flat @click="step = 2">Back</v-btn>
-            <v-btn
-              color="light-blue darken-3"
-              :dark="!!gearRolls"
-              :disabled="!gearRolls"
-              @click="step = 4"
-            >
-              Next: details
-            </v-btn>
-          </div>
-        </v-stepper-content>
+            <div v-if="rolledItems.length" class="loot">
+              <div v-for="(item, i) in rolledItems" :key="i" class="loot-item">
+                <b>{{ item.name }}</b
+                ><span v-if="item.quantity > 1"> ×{{ item.quantity }}</span>
+                <span class="caption">
+                  {{
+                    item.kind === "junk" ? "Ancient junk" : item.description
+                  }}</span
+                >
+              </div>
+            </div>
 
-        <!-- 4. Roleplaying details (pp.65-66), all optional -->
-        <v-stepper-content step="4">
-          <p class="lead">
-            Optional: give {{ sheet ? sheet.name : "your character" }} a
-            personality, a mannerism, a look and a past. You can fill this in
-            later on the sheet's Details tab.
-          </p>
-          <RoleplayDetails
-            v-if="sheet"
-            v-model="sheet.roleplay"
-            :origins="`${sheet.origin1_first} ${sheet.origin2_second}`"
-          />
-          <div class="nav">
-            <v-btn flat @click="step = 3">Back</v-btn>
-            <v-btn color="light-blue darken-3" dark @click="step = 5">
-              Next: review
-            </v-btn>
-          </div>
-        </v-stepper-content>
+            <div class="nav">
+              <v-btn flat @click="step = 2">Back</v-btn>
+              <v-btn
+                color="light-blue darken-3"
+                :dark="!!gearRolls"
+                :disabled="!gearRolls"
+                @click="step = 4"
+              >
+                Next: details
+              </v-btn>
+            </div>
+          </v-stepper-content>
 
-        <!-- 5. Review and create -->
-        <v-stepper-content step="5">
-          <template v-if="sheet">
-            <h2>{{ sheet.name }}</h2>
-            <p>
-              {{ sheet.origin1_first }} {{ sheet.origin2_second }} · {{ hp }} HP
+          <!-- 4. Roleplaying details (pp.65-66), all optional -->
+          <v-stepper-content step="4">
+            <p class="lead">
+              Optional: give {{ sheet ? sheet.name : "your character" }} a
+              personality, a mannerism, a look and a past. You can fill this in
+              later on the sheet's Details tab.
             </p>
-            <ul class="summary">
-              <li v-if="armor">
-                <b>Armor:</b> {{ armor.name }} (+{{ armor.ac_bonus }} AC)
-              </li>
-              <li v-if="shield">
-                <b>Shield:</b> {{ shield.name }} (+{{ shield.ac_bonus }} AC)
-              </li>
-              <li><b>AC:</b> {{ defs.AC }}</li>
-              <li v-if="melee"><b>Melee:</b> {{ melee.name }}</li>
-              <li v-if="ranged"><b>Ranged:</b> {{ ranged.name }}</li>
-              <li>
-                <b>Inventory:</b> {{ inventoryNames.join(", ") || "nothing" }}
-              </li>
-              <li v-if="personalityLine">
-                <b>Personality:</b> {{ personalityLine }}
-              </li>
-            </ul>
+            <RoleplayDetails
+              v-if="sheet"
+              v-model="sheet.roleplay"
+              :origins="`${sheet.origin1_first} ${sheet.origin2_second}`"
+            />
+            <div class="nav">
+              <v-btn flat @click="step = 3">Back</v-btn>
+              <v-btn color="light-blue darken-3" dark @click="step = 5">
+                Next: review
+              </v-btn>
+            </div>
+          </v-stepper-content>
 
-            <PortraitPrompt :prompt="portrait" />
-          </template>
-          <v-alert :value="!!error" type="error" color="red">{{
-            error
-          }}</v-alert>
-          <div class="nav">
-            <v-btn flat @click="step = 4">Back</v-btn>
-            <v-btn
-              color="green darken-2"
-              dark
-              :loading="saving"
-              @click="create"
-            >
-              Create character
-            </v-btn>
-          </div>
-        </v-stepper-content>
-      </v-stepper-items>
-    </v-stepper>
+          <!-- 5. Review and create -->
+          <v-stepper-content step="5">
+            <template v-if="sheet">
+              <h2>{{ sheet.name }}</h2>
+              <p>
+                {{ sheet.origin1_first }} {{ sheet.origin2_second }} ·
+                {{ hp }} HP
+              </p>
+              <ul class="summary">
+                <li v-if="armor">
+                  <b>Armor:</b> {{ armor.name }} (+{{ armor.ac_bonus }} AC)
+                </li>
+                <li v-if="shield">
+                  <b>Shield:</b> {{ shield.name }} (+{{ shield.ac_bonus }} AC)
+                </li>
+                <li><b>AC:</b> {{ defs.AC }}</li>
+                <li v-if="melee"><b>Melee:</b> {{ melee.name }}</li>
+                <li v-if="ranged"><b>Ranged:</b> {{ ranged.name }}</li>
+                <li>
+                  <b>Inventory:</b> {{ inventoryNames.join(", ") || "nothing" }}
+                </li>
+                <li v-if="personalityLine">
+                  <b>Personality:</b> {{ personalityLine }}
+                </li>
+              </ul>
+
+              <PortraitPrompt :prompt="portrait" />
+            </template>
+            <v-alert :value="!!error" type="error" color="red">{{
+              error
+            }}</v-alert>
+            <div class="nav">
+              <v-btn flat @click="step = 4">Back</v-btn>
+              <v-btn
+                color="green darken-2"
+                dark
+                :loading="saving"
+                @click="create"
+              >
+                Create character
+              </v-btn>
+            </div>
+          </v-stepper-content>
+        </v-stepper-items>
+      </v-stepper>
+    </div>
   </div>
 </template>
 
