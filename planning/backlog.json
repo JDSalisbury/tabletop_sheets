@@ -1778,7 +1778,7 @@
       "risk": "low",
       "size": "M",
       "owner": "test-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-080",
