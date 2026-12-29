@@ -1,9 +1,22 @@
+from functools import partial
+
 from rest_framework import permissions, viewsets
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 
-from games.gamma_world import models, serializers
+from games.gamma_world import models, serializers, services
+from games.gamma_world.domain import character as rules
+from kernel import commands
 from kernel.api import OwnedViewSet, reference
+from kernel.domain.dice import Dice
+
+
+def _validated(serializer_class, request):
+    s = serializer_class(data=request.data)
+    s.is_valid(raise_exception=True)
+    return s.validated_data
 
 
 class OriginsViewSet(viewsets.ReadOnlyModelViewSet):
@@ -34,6 +47,19 @@ class CharacterViewSet(OwnedViewSet):
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     ordering = ('-name',)
+
+    @action(detail=False, methods=["post"])
+    def rolls(self, request):
+        data = _validated(serializers.RollSerializer, request)
+        dice = Dice()
+        result = services.roll(dice=dice, **data)
+        return Response({"result": result, "dice": dice.rolled})
+
+    @action(detail=True, methods=["post"], url_path="level-ups")
+    def level_ups(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.LevelUpSerializer, request)
+        return commands.run(self, character, partial(services.level_up, **data))
 
 
 class SheetItemViewSet(viewsets.ModelViewSet):
@@ -74,3 +100,13 @@ class InventoryItemViewSet(SheetItemViewSet):
 class GearViewSet(SheetItemViewSet):
     serializer_class = serializers.GearSerializer
     queryset = models.Gear.objects.all()
+
+
+@api_view()
+@authentication_classes([])
+@permission_classes([permissions.AllowAny])
+def rules_tables(request):
+    """The character tables the Gamma World pages show (Q7). UBER_FEATURES is
+    left out: its strings are still the book's text, not paraphrases."""
+    return Response({k: getattr(rules, k) for k in (
+        "SKILLS", "ADVANCEMENT", "POWER_PICKS")})

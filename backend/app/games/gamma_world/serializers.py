@@ -2,6 +2,8 @@ from collections.abc import Mapping
 
 from rest_framework import serializers
 
+from games.gamma_world import services
+from games.gamma_world.domain import character as rules
 from games.gamma_world.models import Character, Gear, InventoryItem, Origin, Weapon
 
 
@@ -67,8 +69,46 @@ class CharacterSerializer(serializers.ModelSerializer):
     gear = GearSerializer(many=True, read_only=True,)
     weapons = WeaponSerializer(many=True, read_only=True,)
     inventory_items = InventoryItemSerializer(many=True, read_only=True,)
+    derived = serializers.SerializerMethodField()
+
+    def get_derived(self, character):
+        return services.derived(character)
 
     class Meta:
         model = Character
         fields = '__all__'
         read_only_fields = ['id', 'user']
+
+
+# Bounds on everything a client sends to the commands and rolls.
+class LevelUpSerializer(serializers.Serializer):
+    rested = serializers.BooleanField()
+    pick = serializers.ChoiceField([p["name"] for p in rules.POWER_PICKS], required=False)
+    # the sheet field holding the chosen origin's option, e.g. "utility_2"
+    choice = serializers.ChoiceField(
+        [o for p in rules.POWER_PICKS for o in p["options"]], required=False)
+    uber = serializers.ChoiceField(rules.UBER_FEATURES, required=False)
+
+
+class RollSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(["abilities", "skill", "name", "gear", "junk"])
+    origins = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=1_000_000),
+        min_length=2, max_length=2, required=False)
+    trade_kit = serializers.BooleanField(default=False)
+
+    def validate(self, data):
+        if data["kind"] in ("abilities", "skill"):
+            if "origins" not in data:
+                raise serializers.ValidationError({"origins": "This field is required."})
+            found = Origin.objects.in_bulk(data["origins"])
+            if not set(data["origins"]) <= set(found):
+                raise serializers.ValidationError({"origins": "Unknown origin."})
+            # a house ruling, not p.30: a double is rerolled, never Engineered Human
+            if data["origins"][0] == data["origins"][1]:
+                raise serializers.ValidationError(
+                    {"origins": "Same origin twice: reroll the secondary origin."})
+            if any(o.origin == "Engineered Human" for o in found.values()):
+                raise serializers.ValidationError({"origins": "Engineered Human is never rolled."})
+            data["origins"] = [found[pk] for pk in data["origins"]]  # primary first
+        return data
