@@ -112,7 +112,9 @@ def roll_dice(spec, maximum=False, *, dice: Dice):
 
 
 def roll_each(spec, maximum=False, *, dice: Dice):
-    """Each die of {count, sides} (p.18, 27)."""
+    """Each die of {count, sides} (p.18, 27). No spec, no dice: a flat hit."""
+    if not _truthy(spec):
+        return []
     count = int(_n0(_get(spec, "count")))
     return [_json(f) for f in _faces(spec, count, maximum, dice)]
 
@@ -551,11 +553,15 @@ def initiative_mod(char):
     return _out(_mod(char, "dexterity") + _lvl(char) + traits(char)["initiative"])
 
 
-def defenses(char, *, second_wind=False, conditions=(), situations=(), heal_penalty=0):
+def defenses(
+    char, *, second_wind=False, conditions=(), situations=(), heal_penalty=0,
+    ranged_nonadjacent=False,
+):
     """10 + level + the better modifier of each pair; AC adds armor and shield,
     and DEX/INT only without heavy armor (p.31, 72). The stored ac, fort, ref
     and will are already 10 + the origin bonuses. Second wind +2 (p.22),
-    unconscious -5 (p.85)."""
+    unconscious -5 (p.85). Prone is +2 against ranged attacks from nonadjacent
+    enemies (p.85): say so with `ranged_nonadjacent`."""
     lvl = _lvl(char)
 
     def best(a, b):
@@ -565,6 +571,7 @@ def defenses(char, *, second_wind=False, conditions=(), situations=(), heal_pena
     bonus = (
         (2 if _truthy(second_wind) else 0)
         - _num(heal_penalty)
+        + (2 if _truthy(ranged_nonadjacent) and "prone" in conditions else 0)  # p.85
         + sum(_condition(c).get("defenses", 0) for c in conditions)
     )
     extra = {"AC": 0, "FORT": 0, "REF": 0, "WILL": 0}
@@ -691,9 +698,10 @@ def _need_amount(amount):
 
 
 def take_damage(hp, temp, amount):
-    """Temporary hit points go first (p.22)."""
+    """Temporary hit points go first. Damage only ever reduces (p.22), so less
+    than 0 counts as 0."""
     _need_amount(amount)
-    temp, amount = _n0(temp), _num(amount)
+    temp, amount = _n0(temp), _max(0, _num(amount))
     from_temp = _min(temp, amount)
     return {"hp": _out(_num(hp) - (amount - from_temp)), "temp": _out(temp - from_temp)}
 
@@ -763,6 +771,10 @@ def halve(total, *flags):
     return total
 
 
+def _total_of(faces):
+    return sum(math.nan if f is None else f for f in faces)
+
+
 def roll_damage(char, item, *, crit=False, miss=False, weakened=False, dice: Dice):
     """A critical hit maxes the power's dice and rolls the extra dice from
     critical benefits (p.18, 34). "Miss: Half damage" (p.27) and weakened
@@ -780,10 +792,7 @@ def roll_damage(char, item, *, crit=False, miss=False, weakened=False, dice: Dic
         else []
     )
 
-    def total_of(faces):
-        return sum(math.nan if f is None else f for f in faces)
-
-    full = _add(_add(total_of(rolls), flat), sum(total_of(e["rolls"]) for e in extra))
+    full = _add(_add(_total_of(rolls), flat), sum(_total_of(e["rolls"]) for e in extra))
     out = {
         "dice": spec,
         "rolls": rolls,
@@ -798,18 +807,21 @@ def roll_damage(char, item, *, crit=False, miss=False, weakened=False, dice: Dic
 
 
 def add_bonus_dice(result, bonus_dice, *, weakened=False, dice: Dice):
-    """Add a trait's surprise round dice to a damage result (pp.35-57). As in
-    AttackRoller.vue they are halved apart from the rest when weakened (p.85),
-    and are not maxed on a critical hit."""
+    """Add a trait's surprise round dice to a damage result (pp.35-57). They are
+    part of the hit's damage: none on a miss, maxed on a critical hit (p.18), and
+    weakened halves the whole total once (p.16, 85)."""
     spec = parse_dice(bonus_dice)
-    if not spec:
+    if not spec or _truthy(result.get("halved")):
         return result
-    rolls = roll_each(spec, dice=dice)
-    return {
-        **result,
-        "extra": [*result["extra"], {"dice": spec, "rolls": rolls, "text": "surprise round"}],
-        "total": _json(_add(result.get("total"), halve(sum(rolls), weakened))),
-    }
+    rolls = roll_each(spec, result.get("crit"), dice=dice)
+    extra = [*result["extra"], {"dice": spec, "rolls": rolls, "text": "surprise round"}]
+    full = _add(
+        _add(_total_of(result["rolls"]), result.get("flat", _MISSING)),
+        sum(_total_of(e["rolls"]) for e in extra),
+    )
+    weakened = _truthy(weakened) or _truthy(result.get("weakened"))
+    return {**result, "extra": extra, "weakened": weakened,
+            "total": _json(halve(full, weakened))}
 
 
 def adjust_damage(char, amount, type=None, *, bloodied=False, attack_kind="", chosen=""):
