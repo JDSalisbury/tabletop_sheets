@@ -26,6 +26,8 @@ Backend:
 - Domain tests are `unittest.TestCase` in `kernel/domain/tests/` and
   `games/<game>/domain/tests/`: no database, no Django import, seeded `Dice`,
   under a second. The Python port must match every golden vector.
+  rules-engineer writes the per-branch domain tests with each rule; you own
+  the vectors, the `*.vectors.mjs` exporters and the parity test against them.
 - Adapter and API tests use Django's `TestCase` and DRF's `APIClient` in
   `games/<game>/tests/`, `kernel/tests/` and `core/tests/` (`<app>/tests/`
   until a game moves), run with `../.venv/bin/python manage.py test` from `backend/app/`.

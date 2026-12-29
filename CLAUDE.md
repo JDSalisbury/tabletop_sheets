@@ -21,8 +21,8 @@ One repo, two apps:
   lines). Paraphrase features. Never copy long prose or flavor tables.
   Each game's About text carries its license or trademark statement.
 - PDFs are gitignored. Never commit them.
-- Game data lives in backend fixtures `games/<game>/fixtures/*.json`, loaded by
-  `manage.py load_game_data`. Never put users' characters or user info in fixtures.
+- Game data lives in backend fixtures `games/<game>/fixtures/*.json`
+  (`core/fixtures/<game>/` until that game moves), loaded by `manage.py load_game_data`. Never put users' characters or user info in fixtures.
 - Commit only when asked. Never push unless asked.
 
 ## Layout of a game
@@ -34,7 +34,7 @@ One repo, two apps:
 | Pages | `src/views/<game>/` (list, create, sheet), routes under `/<game>/…` in `src/router.js` |
 | Game detection | `game()` in `src/App.vue` (route → game); `src/components/navigation/Nav.vue` tabs |
 | Portal + About | `src/views/Home.vue` card, `src/views/About.vue` section |
-| Backend | `games/<game>/` (models, services, serializers/views/urls) + `kernel/` |
+| Backend | `games/<game>/` (models, services, serializers/views/urls) + `kernel/` (`core/`, `chargen/` until that game moves) |
 
 Gamma World predates this layout: its pages are `src/components/charactersheets/`
 and `createGWC/`, routes `/characters`, `/characters/:id`, `/create`.

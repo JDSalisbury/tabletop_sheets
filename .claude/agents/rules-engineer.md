@@ -16,6 +16,8 @@ How you work:
 - Put mechanics in `backend/app/games/<game>/domain/` as pure Python: no Django
   import, no database. Take a `Dice` from `kernel/domain/dice.py` as a
   parameter so tests can seed it; never call `random` directly.
+- Until a game's `domain/` exists, fix its rules in `src/config/<game>.js`
+  with asserts in `<game>.check.mjs`, as before.
 - Cite the page next to every rule (`# p.33`).
 - Add `unittest.TestCase` tests in `games/<game>/domain/tests/` for every
   branch you add, then run them. They need no database and run in under a second.

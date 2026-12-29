@@ -14,7 +14,7 @@ never edit app code, commit or push.
 Read `CLAUDE.md` first. It holds the house rules every task must keep:
 - the rulebook wins;
 - copyright;
-- real characters belong to users 2 and 4 and must survive;
+- characters are test data during the rework; never delete user accounts;
 - every look must keep working;
 - the checks;
 - the shipping loop.

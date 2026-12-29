@@ -14,7 +14,8 @@ Layout (one Django app per bounded context):
   the play log (`PlayLog`) and `load_game_data`.
 - `games/<game>/` (arc, mork_borg, gamma_world): `models.py`, `migrations/`,
   `fixtures/`, `services.py` (command handlers) and the API (`serializers.py`,
-  `views.py`, `urls.py`, `tests/`). Its `domain/` is rules-engineer's.
+  `views.py`, `urls.py`). Its `domain/` is rules-engineer's and its `tests/`
+  is test-engineer's.
 - `core/`: identity only (`User`; AUTH_USER_MODEL stays `core.User`).
 
 Conventions:

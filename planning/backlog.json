@@ -1360,6 +1360,7 @@
         ".claude/agents/test-engineer.md",
         ".claude/agents/qa-checker.md",
         ".claude/agents/pr-reviewer.md",
+        ".claude/agents/product-owner.md",
         "CLAUDE.md"
       ],
       "depends_on": [],
