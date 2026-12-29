@@ -1,6 +1,7 @@
 """ARC command handlers and creation checks. Nothing here saves a row; a
 command handler returns (result, patch, log entry) to `kernel.commands.run`."""
 import math
+import time
 
 from django.forms.models import model_to_dict
 from rest_framework.exceptions import ValidationError
@@ -133,8 +134,25 @@ def _rows(value):
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
+def _merge(raw, rows):
+    """`rows`, the edited dicts of `raw`, back in their places (new ones last);
+    what isn't a dict is written back unchanged."""
+    rows = iter(rows)
+    kept = [next(rows) if isinstance(v, dict) else v
+            for v in (raw if isinstance(raw, list) else [])]
+    return [*kept, *rows]
+
+
 def _num(value):
     return value if type(value) is int and -1000 < value < 1000 else 0
+
+
+MAX_MOD = 100  # ponytail: the book sets no limit on a bought modifier; this is ours
+MAX_INSTANCES = 30  # ponytail: nor on power instances (p.57); as DraftSerializer
+
+
+def _clamp(value, high):
+    return max(0, min(_num(value), high))
 
 
 def derived(c):
@@ -143,20 +161,19 @@ def derived(c):
     skills = _map(c.skills)
     return {
         "fallen": rules.fallen({a: _num(approaches.get(a)) for a in rules.APPROACHES}),
-        "major_levels": [rules.major_levels(_num(b.get("minor"))) for b in _rows(c.bonds)],
+        "major_levels": [rules.major_levels(_num(_map(b).get("minor")))
+                         for b in (c.bonds if isinstance(c.bonds, list) else [])],
         "costs": {
             # on the healthy score, not a damaged one (p.80-81)
-            "approach": {a: rules.approach_cost(_num(healthy.get(a))) for a in rules.APPROACHES},
-            "skill": {s: rules.skill_cost(_num(skills.get(s))) for s in rules.SKILLS},
-            "mod": {"blood": rules.mod_cost(c.blood_mod), "guts": rules.mod_cost(c.guts_mod)},
+            "approach": {a: rules.approach_cost(_clamp(healthy.get(a), rules.MAX_RANK)) for a in rules.APPROACHES},
+            "skill": {s: rules.skill_cost(_clamp(skills.get(s), rules.MAX_RANK)) for s in rules.SKILLS},
+            "mod": {t: rules.mod_cost(_clamp(getattr(c, f"{t}_mod"), MAX_MOD))
+                    for t in ("blood", "guts")},
         },
     }
 
 
 # ---------------------------------------------------------------- checks
-
-def _clamp(value, high):
-    return max(0, min(_num(value), high))
 
 # the track an attack with a skill harms (p.74)
 ATTACK_TRACKS = {"physique": "blood", "weaponry": "blood", "insight": "guts", "impose": "guts"}
@@ -233,3 +250,193 @@ def upgrade(character, dice, track):
             f"{_hit_text(result['hit'], result['result'])}")
     return result, {track: have - rules.UPGRADE_COST}, {
         "section": "check", "kind": result["result"], "text": text, "data": {"check": result}}
+
+
+# ---------------------------------------------------------------- harm and rest
+
+def _refuse(why):
+    raise ValidationError({"detail": why})
+
+
+def _entry(section, kind, text):
+    return {"section": section, "kind": kind, "text": text}
+
+
+def damage(character, dice, track, amount):
+    """Harm to Blood or Guts; at zero or less the next harm goes to the
+    Approaches, which the player then lowers by hand (p.80)."""
+    result = rules.take_damage(getattr(character, track), amount)
+    if result["toApproaches"]:
+        patch, text = {}, f"{amount} {track} damage goes to your Approaches."
+    else:
+        patch = {track: result["value"]}
+        text = f"Took {amount} {track} damage (now {result['value']})."
+    return {"track": track, **result}, patch, _entry("health", "harm", text)
+
+
+def fall(character, dice):
+    """A fallen hero who lives: Approaches back and a new consequence; the
+    sixth kills (p.80)."""
+    now = _map(character.approaches)
+    if character.dead or not rules.fallen({a: _num(now.get(a)) for a in rules.APPROACHES}):
+        _refuse("Only a fallen, living hero can roll a consequence.")
+    stored = character.consequences if isinstance(character.consequences, list) else []
+    have = sorted({n for n in stored if type(n) is int and 1 <= n <= len(rules.FALLEN)})
+    rolled = rules.roll_consequence(have, dice)
+    if rolled is None:
+        _refuse("Your hero has suffered every consequence.")
+    consequences = sorted([*have, rolled])
+    dead = len(consequences) >= len(rules.FALLEN)
+    healthy = _map(character.healthy_approaches)
+    patch = {"approaches": {a: _clamp(healthy.get(a), rules.MAX_RANK) for a in rules.APPROACHES},
+             "consequences": consequences, "dead": dead}
+    text = ("The sixth consequence: your hero dies." if dead
+            else f"Revived. Rolled {rolled}: {rules.FALLEN[rolled - 1]}.")
+    powers = _powers(character)
+    lost = sum(p["have"] for p in powers)
+    if lost:  # a fall loses every instance (p.81)
+        patch["powers"] = _merge(character.powers, [{**p, "have": 0} for p in powers])
+        text += " All Spell and Technique instances are lost."
+    return ({"consequence": rolled, "dead": dead, "instances_lost": lost}, patch,
+            _entry("health", "fail" if dead else "harm", text))
+
+
+def _health(c):
+    return {"blood": c.blood, "blood_max": c.blood_max,
+            "guts": c.guts, "guts_max": c.guts_max,
+            "blood_mod": _clamp(c.blood_mod, MAX_MOD), "guts_mod": _clamp(c.guts_mod, MAX_MOD)}
+
+
+def short_rest(character, dice):
+    result = rules.short_rest(_health(character), dice)  # p.81
+    blood, guts = result["rolled"]
+    return (result, {"blood": result["blood"], "guts": result["guts"]},
+            _entry("health", "success", f"Short rest: +{blood} Blood, +{guts} Guts."))
+
+
+# ponytail: long rests (p.81, reroll OR 7 points) aren't counted; user ruling:
+# trust the table, revisit with the DM panel.
+def long_rest_roll(character, dice):
+    result = rules.roll_health(_health(character), dice)  # p.81
+    text = f"Long rest: today's Blood {result['blood']}, Guts {result['guts']}."
+    return result, result, _entry("health", "success", text)
+
+
+def long_rest_heal(character, dice, blood, guts):
+    """Instead of rerolling: 7 points split freely (p.81)."""
+    patch = {"blood": min(character.blood_max, character.blood + blood),
+             "guts": min(character.guts_max, character.guts + guts)}
+    return patch, patch, _entry("health", "success", f"Long rest: +{blood} Blood, +{guts} Guts.")
+
+
+# ---------------------------------------------------------------- advancement
+
+def bond_gain(character, dice, bond, gain):
+    """One of the three ways a bond grows in play (p.61)."""
+    bonds = character.bonds if isinstance(character.bonds, list) else []
+    if bond >= len(bonds) or not isinstance(bonds[bond], dict):
+        _refuse("No such bond.")
+    _, levels, box = rules.BOND_GAINS[gain]
+    have = _clamp(bonds[bond].get("minor"), rules.MAX_MINOR)
+    minor = rules.gain_bond(have, levels, box)
+    if minor == have:
+        _refuse("That can't raise this bond any further.")
+    name = str(bonds[bond].get("name") or "an ally")[:120]
+    bonds = [{**b, "minor": minor} if i == bond else b for i, b in enumerate(bonds)]
+    # the page logs nothing here
+    text = f"Bond with {name}: +{minor - have} minor (now {minor})."
+    return ({"bond": bond, "minor": minor}, {"bonds": bonds},
+            _entry("bonds", "success", text))
+
+
+def spend_xp(character, dice, kind, name):
+    """Raise an Approach, Skill or modifier by one (p.81)."""
+    # XP is player-editable (PATCH) until an award-XP command exists
+    if kind == "approach":
+        healthy = _map(character.healthy_approaches)
+        have = _clamp(healthy.get(name), rules.MAX_RANK)  # the healthy score (p.80-81)
+        cost, high = rules.approach_cost(have), rules.MAX_RANK  # p.43
+    elif kind == "skill":
+        have = _clamp(_map(character.skills).get(name), rules.MAX_RANK)
+        cost, high = rules.skill_cost(have), rules.MAX_RANK  # p.50
+    else:
+        have = _clamp(getattr(character, f"{name}_mod"), MAX_MOD)
+        cost, high = rules.mod_cost(have), MAX_MOD
+    if have >= high:
+        _refuse(f"{name} can't go any higher.")
+    if character.xp_unspent < cost:
+        _refuse(f"Needs {cost} XP; you have {character.xp_unspent}.")
+    value = have + 1
+    patch = {"xp_unspent": character.xp_unspent - cost}
+    if kind == "approach":
+        now = _map(character.approaches)
+        patch["healthy_approaches"] = {**healthy, name: value}
+        patch["approaches"] = {**now, name: min(high, _clamp(now.get(name), high) + 1)}
+        what = f"{name} now +{value}"
+    elif kind == "skill":
+        patch["skills"] = {**_map(character.skills), name: value}
+        what = f"{name} now +{value}"
+    else:
+        patch[f"{name}_mod"] = value
+        what = f"{name} modifier now +{value}"
+    # the page logs nothing here
+    return ({"cost": cost, "value": value}, patch,
+            _entry("", "success", f"Spent {cost} XP: {what}."))
+
+
+# ---------------------------------------------------------------- powers
+
+def _powers(character):
+    return [{**p, "name": str(p.get("name") or ""),
+             "have": _clamp(p.get("have"), MAX_INSTANCES),
+             "max": _clamp(p.get("max"), MAX_INSTANCES)} for p in _rows(character.powers)]
+
+
+def add_power(character, dice, name):
+    """Learn a Spell or Technique, or gain another instance (p.57, p.87)."""
+    power = models.Power.objects.filter(name=name).first()
+    if power is None:
+        _refuse("No such Spell or Technique.")
+    powers = _powers(character)
+    if any(p["name"] == name and p["max"] >= MAX_INSTANCES for p in powers):
+        _refuse(f"No more instances of {name}.")
+    powers = rules.add_power(powers, {"name": power.name, "kind": power.kind})
+    result = next(p for p in powers if p["name"] == name)
+    # the page logs nothing here
+    text = (f"{name}: learned." if result["max"] == 1
+            else f"{name}: gained an instance (now {result['max']}).")
+    return result, {"powers": _merge(character.powers, powers)}, _entry("powers", "success", text)
+
+
+def power_rest(character, dice, name, approach, difficulty=0):
+    """The enhanced version: pay its Guts, check Arcana or Focus, use an
+    instance even on a failure, then 15 minutes' rest (p.86)."""
+    power = models.Power.objects.filter(name=name).first()
+    powers = _powers(character)
+    held = next((p for p in powers if p["name"] == name), None)
+    if power is None or held is None or not power.enhanced:
+        _refuse("You hold no enhanced version of that.")
+    # `have`, `rest_until` and bonds are player-editable until an award-XP command exists
+    if not held["have"]:
+        _refuse(f"No instances of {name} left.")
+    now = time.time_ns() // 1_000_000
+    until = held.get("rest_until")
+    if rules.resting_ms({"rest_until": until if type(until) in (int, float) else 0}, now) > 0:
+        _refuse(f"{name} is still resting.")
+    if character.guts < power.guts:  # never more than you have (p.86)
+        _refuse("Not enough guts.")
+    skill = "arcana" if power.kind == "spell" else "focus"
+    rank = _clamp(_map(character.skills).get(skill), rules.MAX_RANK)
+    score = _clamp(_map(character.approaches).get(approach), rules.MAX_RANK)
+    check_ = rules.skill_check(rules.tn(rank, score, difficulty), rank > 0, dice)
+    rest_until = now + rules.ENHANCED_REST_MS
+    patch = {"guts": character.guts - power.guts,
+             "powers": _merge(character.powers, [
+                 {**p, "have": p["have"] - 1, "rest_until": rest_until}
+                 if p is held else p for p in powers])}
+    said = ("It fizzles; the instance is used" if check_["result"] == "fail"
+            else rules.RESULT_TEXT[check_["result"]])
+    text = (f"{name} enhanced: spent {power.guts} Guts, rolled {check_['roll']} vs TN "
+            f"{check_['target']}. {said}. Not again for 15 real-time minutes.")
+    return ({**check_, "rest_until": rest_until}, patch,
+            _entry("powers", check_["result"], text))

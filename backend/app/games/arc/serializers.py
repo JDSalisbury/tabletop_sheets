@@ -102,3 +102,44 @@ class CheckSerializer(serializers.Serializer):
 
 class UpgradeSerializer(serializers.Serializer):
     track = serializers.ChoiceField(["blood", "guts"])
+
+
+class DamageSerializer(serializers.Serializer):
+    track = serializers.ChoiceField(["blood", "guts"])
+    amount = serializers.IntegerField(min_value=1, max_value=100)  # no book limit
+
+
+class LongRestHealSerializer(serializers.Serializer):
+    blood = serializers.IntegerField(min_value=0, max_value=rules.LONG_REST_HEAL)
+    guts = serializers.IntegerField(min_value=0, max_value=rules.LONG_REST_HEAL)
+
+    def validate(self, data):
+        if data["blood"] + data["guts"] != rules.LONG_REST_HEAL:  # p.81
+            raise serializers.ValidationError(
+                f"Split exactly {rules.LONG_REST_HEAL} points.")
+        return data
+
+
+class BondGainSerializer(serializers.Serializer):
+    bond = serializers.IntegerField(min_value=0, max_value=99)  # its place in `bonds`
+    gain = serializers.IntegerField(min_value=0, max_value=len(rules.BOND_GAINS) - 1)
+
+
+class SpendXpSerializer(serializers.Serializer):
+    NAMES = {"approach": rules.APPROACHES, "skill": rules.SKILLS, "mod": ("blood", "guts")}
+    kind = serializers.ChoiceField(list(NAMES))
+    name = serializers.CharField(max_length=20)
+
+    def validate(self, data):
+        if data["name"] not in self.NAMES[data["kind"]]:
+            raise serializers.ValidationError({"name": f"Not a {data['kind']}."})
+        return data
+
+
+class AddPowerSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=60)
+
+
+class PowerRestSerializer(AddPowerSerializer):
+    approach = serializers.ChoiceField(rules.APPROACHES)
+    difficulty = serializers.ChoiceField([n for n, _ in rules.DIFFICULTY], default=0)
