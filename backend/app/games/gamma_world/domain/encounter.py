@@ -234,9 +234,9 @@ def _re(pattern):
 
 
 def _salvage(n):
-    if isinstance(n, str):
-        n = {"two": 2, "one": 1, "three": 3}.get(n) or _n0(n)
-    return {"salvageLevel": _json(n)}
+    # players can edit the text: anything but a small number is no bonus
+    n = {"one": 1, "two": 2, "three": 3}.get(n, n)
+    return {"salvageLevel": n if type(n) is int and n < 100 else 0}
 
 
 # (id, pattern, effect); `n` is the number in the trait text (pp.35-57)

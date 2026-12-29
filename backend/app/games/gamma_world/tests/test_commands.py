@@ -314,7 +314,11 @@ class DeckTests(ApiCase):
         # the origin trait adds 2 however large a PATCHed sentence says (pp.35-57)
         trait = "your effective level is increased by 99 for the purposes of salvaging"
         self.refused("needs level 4", "omega-salvages", body=body, lvl=1, defense1=trait)
-        self.ok("omega-salvages", body=body, lvl=2)
+        # unreadable numbers are no bonus, not a crash
+        for n in ("Infinity", "9" * 400):
+            self.refused("needs level 4", "omega-salvages", body=body, lvl=2,
+                         defense1=trait.replace("99", n))
+        self.ok("omega-salvages", body=body, lvl=2, defense1=trait)
         self.assertTrue(self.hero.omega_tech[0]["salvaged"])
         self.assertLogged("omega", f"{card.name}: salvaged.")
         self.refused("already salvaged", "omega-salvages", body=body)
@@ -324,6 +328,13 @@ class DeckTests(ApiCase):
                          omega_tech=[bad], lvl=10**9)
         for bad in ({}, {"index": -1}, {"index": 1000}):
             self.assertEqual(self.post("omega-salvages", body=bad).status_code, 400)
+
+    def test_an_empty_gm_deck_is_refused(self):
+        self.check(9)
+        models.OmegaCard.objects.all().delete()
+        models.AlphaCard.objects.all().delete()
+        self.refused("deck is empty", "omega-draws")
+        self.refused("deck is empty", "alpha-draws", body={"index": 0})
 
     def test_alpha_draw_and_fill(self):
         gm = self.starters(models.AlphaCard)

@@ -17,7 +17,7 @@ ABILITIES = ("strength", "constitution", "dexterity", "intelligence", "wisdom", 
 MIN_ABILITY, MAX_ABILITY = 3, 20
 MAX_LEVEL = rules.ADVANCEMENT[-1]["level"]  # p.32
 MAX_SKILL_BONUS = 12  # +4 three times on one skill (p.60)
-MAX_SALVAGE_BONUS = 2  # the one origin trait that adds to your salvage level (pp.35-57)
+MAX_SALVAGE_BONUS = 2  # Prehistoric's trait adds 2; that origin is not in this rulebook
 
 
 # ---------------------------------------------------------------- the sheet
