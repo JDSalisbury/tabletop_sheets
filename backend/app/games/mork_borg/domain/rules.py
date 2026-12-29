@@ -130,6 +130,41 @@ def broken(*, dice):
     return {"r": r, "text": "Dead.", "dead": True}
 
 
+def initiative(char, *, dice):
+    """d6 for the sides: 1-3 enemies first, 4-6 PCs first; your own is Agility+d6 (p.29)."""
+    side = dice.die(6)
+    return {"side": side, "pcs_first": side >= 4,
+            "total": (char.get("agility") or 0) + dice.die(6)}
+
+
+def defend(char, *, dice):
+    """Agility DR12; a Fumble also reduces your armor one tier (p.29).
+    `current_tier` is the new tier, or None when the armor doesn't change."""
+    result = test(char, "agility", 12, {"defence": True}, dice=dice)
+    tier = _tier(char, "current_tier")
+    return {**result, "current_tier": tier - 1 if result["fumble"] and tier > 0 else None}
+
+
+def set_hp(was, hp, *, dice):
+    """What reaching `hp` does: zero is Broken, below zero is dead (p.28);
+    a 4 on the Broken table is death (p.29). Staying at zero rolls nothing."""
+    if hp == 0 and was != 0:
+        b = broken(dice=dice)
+        return {"hp": -1 if b.get("dead") else 0, "broken": b}
+    return {"hp": hp, "broken": None}
+
+
+def omens_max(omens_die):
+    """Omens only come from the class die, "d2" or "d4", so it caps them (p.38)."""
+    return int(omens_die[1:])
+
+
+def regain_omens(omens, omens_die, *, dice):
+    """Once depleted, roll the class die after six hours' rest (p.38).
+    None, and no roll, while any Omens are left."""
+    return None if omens > 0 else dice.roll(omens_die)
+
+
 def can_use_powers(char):
     """Scrolls fail in medium or heavy armor (priests may wear medium) (p.24, 55)."""
     tier = _tier(char)
