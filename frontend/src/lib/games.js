@@ -73,3 +73,10 @@ export function gameFor(path, lastGame) {
   );
   return g ? g.id : lastGame;
 }
+
+// Should this tab match its path exactly? Create always does. The list tab
+// does too while on a sibling exact tab's page (/new), so only that one
+// lights; on sheet pages it stays a prefix match and stays lit.
+export function tabExact(game, tab, path) {
+  return !!tab.exact || game.tabs.some((t) => t.exact && t.to === path);
+}

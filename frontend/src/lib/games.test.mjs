@@ -1,7 +1,7 @@
 // Pins the route table, old -> new redirects and gameFor() (RF-018, RF-019).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GAMES, ROUTES, REDIRECTS, gameFor } from "./games.js";
+import { GAMES, ROUTES, REDIRECTS, gameFor, tabExact } from "./games.js";
 
 const cases = {
   "/mork-borg": "mork",
@@ -100,4 +100,23 @@ test("every old URL redirects to its new URL", () => {
 test("a redirect always lands on a real route", () => {
   const live = new Set(ROUTES.map((r) => r.path));
   for (const r of REDIRECTS) assert.ok(live.has(r.to), r.to);
+});
+
+// vue-router's link match: exact = same path, else path or a parent of it
+const lit = (g, path) =>
+  g.tabs
+    .filter((t) =>
+      tabExact(g, t, path)
+        ? path === t.to
+        : path === t.to || path.startsWith(t.to + "/")
+    )
+    .map((t) => t.label);
+
+test("only the right tab lights on list, new and sheet pages", () => {
+  for (const g of GAMES) {
+    const [list, create] = g.tabs;
+    assert.deepEqual(lit(g, list.to), [list.label], list.to);
+    assert.deepEqual(lit(g, create.to), [create.label], create.to);
+    assert.deepEqual(lit(g, `${list.to}/7`), [list.label], "sheet");
+  }
 });
