@@ -67,10 +67,6 @@ class CharacterViewSet(OwnedViewSet):
     def improvements(self, request, **kwargs):
         return self._command(request, services.get_better)
 
-    @action(detail=True, methods=["post"], url_path="daily-powers")
-    def daily_powers(self, request, **kwargs):
-        return self._command(request, services.daily_powers)
-
     @action(detail=True, methods=["post"], url_path="scroll-readings")
     def scroll_readings(self, request, **kwargs):
         return self._command(request, services.read_scroll, serializers.ScrollReadSerializer)

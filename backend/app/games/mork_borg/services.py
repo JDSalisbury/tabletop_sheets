@@ -168,8 +168,12 @@ def rest(character, dice, kind):
     r = rules.rest(s, kind, dice=dice)
     hp, broken, line = _reach(s, r["hp"], dice)
     label = "A night's sleep" if kind == "night" else "Caught your breath"
-    return ({**r, "hp": hp, "broken": broken}, {"hp": hp},
-            _entry("hp", f"{label}: {r['text']}{line}", "bad" if line else "good"))
+    patch, text = {"hp": hp}, f"{label}: {r['text']}{line}"
+    if kind == "night" and not s["infected"]:  # p.34: every morning; the infected can't rest
+        n = patch["powers_today"] = rules.daily_powers(s, dice=dice)
+        text += f" Presence+d4 → {n} Power use{'' if n == 1 else 's'} today."
+    return ({**r, **patch, "broken": broken}, patch,
+            _entry("hp", text, "bad" if line else "good"))
 
 
 def spend_omen(character, dice, use):
@@ -243,14 +247,6 @@ def reroll_specialties(character, dice, name=None):
     names = ", ".join(str(f.get("name")) for f in features)
     entry = _entry("better", f"Specialties now: {names}.", "good")
     return {"features": features}, {"features": features}, {**entry, "data": {"reroll": False}}
-
-
-def daily_powers(character, dice):
-    s = sheet(character)
-    _alive(s)
-    n = rules.daily_powers(s, dice=dice)  # p.34
-    return ({"powers_today": n}, {"powers_today": n}, _entry(
-        "powers", f"Morning: Presence+d4 → {n} Power use{'' if n == 1 else 's'} today."))
 
 
 def read_scroll(character, dice, scroll):

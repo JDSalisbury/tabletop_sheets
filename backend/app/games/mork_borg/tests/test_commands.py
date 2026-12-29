@@ -12,7 +12,7 @@ COMMANDS = {
     "tests": {"ability": "strength"}, "attacks": {"weapon": 0}, "defences": {},
     "initiatives": {}, "hits": {"damage": 1}, "rests": {"kind": "breath"},
     "omen-uses": {"use": "Lower one test's DR by 4"}, "omen-regains": {},
-    "improvements": {}, "daily-powers": {}, "scroll-readings": {"scroll": 0},
+    "improvements": {}, "scroll-readings": {"scroll": 0},
     "specialty-rerolls": {},
 }
 
@@ -151,13 +151,13 @@ class CommandTests(Base):
             self.assertRefused("hits", body)
 
     def test_rest(self):
-        self.run_command("rests", {"kind": "night"}, [(6, 6)], "hp", "good",
-                         "A night's sleep: Healed 6 HP.")
-        self.assertEqual(self.hero.hp, 6)  # capped at max
+        self.run_command("rests", {"kind": "night"}, [(6, 6), (3, 4)], "hp", "good",
+                         "A night's sleep: Healed 6 HP. Presence+d4 → 3 Power uses today.")
+        self.assertEqual((self.hero.hp, self.hero.powers_today), (6, 3))  # HP capped at max
         self.patch(infected=True)
         self.run_command("rests", {"kind": "night"}, [(2, 6)], "hp", "good",
                          "A night's sleep: Infected: no healing, lost 2 HP.")
-        self.assertEqual(self.hero.hp, 4)
+        self.assertEqual((self.hero.hp, self.hero.powers_today), (4, 3))  # no refill
         self.assertEqual(self.post("rests", {"kind": "week"}).status_code, 400)
 
     def test_infected_breath_heals_nothing(self):
@@ -303,14 +303,13 @@ class BetterAndPowerTests(Base):
         self.assertEqual(PlayLog.objects.count(), before)
         self.assertEqual(self.names(), ["A", "B"])
 
-    def test_daily_powers(self):
-        self.patch(presence=1000)
-        r = self.command("daily-powers", {}, [(1, 4)])
-        self.assertEqual(r["log"]["text"], "Morning: Presence+d4 → 7 Power uses today.")
-        self.patch(presence=-3)
-        r = self.command("daily-powers", {}, [(4, 4)])
-        self.assertEqual((r["log"]["text"], self.hero.powers_today),
-                         ("Morning: Presence+d4 → 1 Power use today.", 1))
+    def test_night_rest_rerolls_daily_powers(self):
+        for presence, die, uses, words in ((1000, 1, 7, "7 Power uses"),
+                                           (-3, 4, 1, "1 Power use")):
+            self.patch(presence=presence)
+            r = self.command("rests", {"kind": "night"}, [(1, 6), (die, 4)])
+            self.assertTrue(r["log"]["text"].endswith(f"Presence+d4 → {words} today."))
+            self.assertEqual((r["result"]["powers_today"], self.hero.powers_today), (uses, uses))
 
     def scrolls(self, **fields):
         self.patch(armor={}, scrolls=[{"name": "Tongue", "effect": "Talk."}],
@@ -336,7 +335,7 @@ class BetterAndPowerTests(Base):
         r = self.command("scroll-readings", {"scroll": 0}, [(2, 20), (1, 2), (4, 4)])
         self.assertTrue(r["log"]["text"].endswith("worst way). Broken (d4 4): Dead."))
         self.assertEqual(self.hero.hp, -1)
-        for command in ("improvements", "daily-powers", "scroll-readings"):
+        for command in ("improvements", "scroll-readings"):
             self.assertEqual(self.post(command, COMMANDS[command]).status_code, 400, command)
 
     def test_read_scroll_refusals(self):
