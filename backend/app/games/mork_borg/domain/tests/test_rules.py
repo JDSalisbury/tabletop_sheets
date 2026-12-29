@@ -78,10 +78,19 @@ class TestTest(unittest.TestCase):
         self.assertEqual(rules.dr_modifiers(dr14, "agility"), [{"dr": 2, "why": "class"}])
         self.assertEqual(rules.dr_modifiers(dr14, "agility", {"defence": True}), [])
 
-    def test_load_p24(self):
+    def test_load_p27(self):
         c = char(equipment=[{}] * 9, weapons=[{"name": "Bite"}, {"name": "Axe"}])
         self.assertEqual(rules.load(c), {"items": 10, "limit": 8, "heavy": True, "impossible": False})
         self.assertEqual(rules.dr_modifiers(c, "strength"), [{"dr": 2, "why": "heavy load"}])
+
+    def test_missing_strength_is_not_heavy_like_js(self):
+        c = {"agility": 1, "equipment": [{}] * 30}
+        self.assertEqual(rules.dr_modifiers(c, "agility"), [])
+        self.assertEqual(rules.load(c)["heavy"], False)
+        self.assertEqual(rules.load(c)["impossible"], False)
+
+    def test_unnamed_weapon_counts_in_load(self):
+        self.assertEqual(rules.load(char(weapons=[{}]))["items"], 1)
 
 
 class ViolenceTest(unittest.TestCase):
@@ -91,6 +100,10 @@ class ViolenceTest(unittest.TestCase):
         self.assertEqual(rules.attack(char(), sword, 12, dice=fixed(0.99, 0.0))["damage"], 2)  # crit doubles
         bite = rules.attack(char(), {"name": "Bite", "damage": "d4"}, 18, dice=fixed(0.45, 0.0))
         self.assertEqual(bite["dr"], 10)
+
+    def test_unnamed_weapon_is_not_bite(self):
+        r = rules.attack(char(), {"damage": "d4"}, 18, dice=fixed(0.0))
+        self.assertEqual(r["dr"], 18)
 
     def test_ranged_tests_presence_p29(self):
         r = rules.attack(char(presence=3), {"name": "Bow", "damage": "d6", "ranged": True},
@@ -120,11 +133,14 @@ class PowersRestTest(unittest.TestCase):
         self.assertIn("Illiterate", rules.can_use_powers(char(classRules="Illiterate")))
         self.assertIn("zweih", rules.can_use_powers(char(weapons=[{"name": "Zweihänder"}])))
 
+    def test_unnamed_weapon_can_use_powers(self):
+        self.assertEqual(rules.can_use_powers(char(weapons=[{}])), "")
+
     def test_daily_powers_p34(self):
         self.assertEqual(rules.daily_powers(char(presence=-3), dice=fixed(0.0)), 0)
         self.assertEqual(rules.daily_powers(char(presence=2), dice=fixed(0.99)), 6)
 
-    def test_read_scroll_failure_costs_hp(self):
+    def test_read_scroll_failure_costs_hp_p34(self):
         self.assertEqual(rules.read_scroll(char(), dice=fixed(0.0, 0.99))["hpLost"], 2)
         self.assertNotIn("hpLost", rules.read_scroll(char(), dice=fixed(0.99)))
 

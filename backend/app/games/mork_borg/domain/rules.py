@@ -46,13 +46,16 @@ def _tier(char, key="tier"):
 
 
 def load(char):
-    """Carrying more than Strength+8 is heavy; double is impossible (p.24)."""
+    """Carrying more than Strength+8 is heavy; double is impossible (p.27)."""
     items = (
         len(char.get("equipment") or [])
-        + len([w for w in (char.get("weapons") or []) if w["name"] != "Bite"])
+        + len([w for w in (char.get("weapons") or []) if w.get("name") != "Bite"])
         + len(char.get("scrolls") or [])
     )
-    limit = char["strength"] + 8
+    str_ = char.get("strength")
+    if str_ is None:  # JS: undefined + 8 = NaN, every comparison false
+        return {"items": items, "limit": None, "heavy": False, "impossible": False}
+    limit = str_ + 8
     return {"items": items, "limit": limit, "heavy": items > limit,
             "impossible": items > limit * 2}
 
@@ -93,7 +96,7 @@ def test(char, ability, dr=12, opts=None, *, dice):
 
 def attack(char, weapon, dr=12, *, dice):
     """Melee tests Strength, ranged Presence, DR12 (p.29). A Crit doubles damage."""
-    bite = weapon["name"] == "Bite"
+    bite = weapon.get("name") == "Bite"
     result = test(char, "presence" if weapon.get("ranged") else "strength",
                   10 if bite else dr, None, dice=dice)
     if not result["success"]:
@@ -103,7 +106,7 @@ def attack(char, weapon, dr=12, *, dice):
 
 
 def soak(char, damage, *, dice):
-    """Armor soaks by its current tier's die; a shield soaks 1 more (p.29)."""
+    """Armor soaks by its current tier's die; a shield soaks 1 more (p.29; shield p.24)."""
     t = _tier(char, "current_tier")
     die = ARMOR_DIE[t] if 0 <= t < len(ARMOR_DIE) else None  # JS: undefined -> no armor die
     armor = dice.roll(die) if die else 0
@@ -136,7 +139,7 @@ def can_use_powers(char):
         return "Illiterate: you can't use scrolls"
     if tier == 3 or (tier == 2 and not priest):
         return "Scrolls won't work in medium or heavy armor"
-    if any("Zweih" in w["name"] for w in char.get("weapons") or []):
+    if any("Zweih" in (w.get("name") or "") for w in char.get("weapons") or []):
         return "Scrolls won't work while wielding a zweihänder (put it away first)"
     return ""
 
@@ -147,7 +150,7 @@ def daily_powers(char, *, dice):
 
 
 def read_scroll(char, *, dice):
-    """Presence DR12; failing costs d2 HP and an hour of dizziness."""
+    """Presence DR12; failing costs d2 HP and an hour of dizziness (p.34)."""
     result = test(char, "presence", 12, None, dice=dice)
     return result if result["success"] else {**result, "hpLost": dice.roll("d2")}
 
