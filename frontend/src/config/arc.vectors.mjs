@@ -147,6 +147,7 @@ for (const a of [
   [0, 4, 3],
   [12, 4, 3],
   [5, 1, 2],
+  [9, 1, 2], // minor already past maxBox * 4: keeps minor
 ])
   add("gainBond", a);
 
@@ -164,7 +165,7 @@ for (const a of [
 ])
   add("approachesValid", [a]);
 add("rollApproaches", [], faces(1, 1)); // 1 point, creative
-add("rollApproaches", [], faces(4, 5, 6)); // 4 points, concerted caps at +3
+add("rollApproaches", [], faces(4, 5, 6)); // 4 points, concerted reaches +3
 add("rollApproaches", [], faces(6, 1, 1, 1, 1, 6));
 for (const s of [1, 2, 3, 4, 5]) add("rollApproaches", [], seeded(s));
 for (const [b, g] of [
@@ -187,7 +188,7 @@ for (const s of [
   add("skillsValid", [s]);
 add("rollSkills", [], faces(1, 2, 1, 1, 6, 6)); // 3 points: +2 Academic, +1 Focus
 add("rollSkills", [], faces(1, 2, 2, 1, 2, 2)); // +2 Impose, then +1 Insight
-add("rollSkills", [], faces(6, 6, 1, 1, 1, 1, 1, 1, 6, 6, 1, 1, 1, 1)); // repeats hit the +3 cap
+add("rollSkills", [], faces(6, 6, 1, 1, 1, 1, 1, 1, 6, 6, 1, 1, 1, 1)); // repeats hit the +3 cap, then 1002 floats run the 500-iteration guard
 for (const s of [1, 2, 3, 4, 5, 6, 7, 8]) add("rollSkills", [], seeded(s));
 
 const weak = {
@@ -267,7 +268,7 @@ add("advanceClock", [{ ...clock, softer: true }], faces(6, 6, 6)); // softer cap
 add("advanceClock", [{ ...clock, used: 8 }], faces(6, 6, 6)); // can't pass its end
 add("advanceClock", [{ ...clock, used: 9 }], faces(1, 1, 1));
 add("advanceClock", [{ moments: 3 }], faces(6)); // no omens, no used
-add("advanceClock", [{ ...clock, omens: [] }]);
+add("advanceClock", [{ ...clock, omens: [] }], faces(1));
 add("advanceClock", [clock], seeded(31));
 
 // heroes

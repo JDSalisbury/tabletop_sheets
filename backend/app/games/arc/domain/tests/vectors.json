@@ -1636,6 +1636,16 @@
   },
   {
     "args": [
+      9,
+      1,
+      2
+    ],
+    "fn": "gainBond",
+    "out": 9,
+    "random": []
+  },
+  {
+    "args": [
       "academic"
     ],
     "fn": "groupOf",
