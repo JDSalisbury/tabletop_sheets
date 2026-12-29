@@ -7,8 +7,7 @@ tools: Read, Grep, Glob, Bash, mcp__gui__preview_navigate, mcp__gui__preview_cli
 You verify. You don't fix: report what's wrong and where.
 
 Read `CLAUDE.md` first, then:
-1. Run every `src/config/*.check.mjs` and lint. Then in the backend, run
-   `manage.py check` and `makemigrations --check --dry-run`.
+1. Run every check in CLAUDE.md.
 2. In the preview, open each game's list, creator and sheet. Check
    preview_console for errors, then take a screenshot in each look.
 3. Spot-check rules against the rulebook PDF wherever the diff changed one.
