@@ -1,5 +1,6 @@
 import Vue from "vue";
 import axios from "axios";
+import api from "./lib/api";
 import "./plugins/vuetify";
 import App from "./App.vue";
 import router from "./router";
@@ -16,7 +17,7 @@ Vue.config.productionTip = false;
 
 // A token the server no longer accepts (logged out elsewhere, expired):
 // drop it and go back to the login page instead of failing on every page.
-axios.interceptors.response.use(
+const on401 = [
   (response) => response,
   (error) => {
     if (
@@ -39,8 +40,11 @@ axios.interceptors.response.use(
           .then(say);
     }
     return Promise.reject(error);
-  }
-);
+  },
+];
+// Gamma still uses global axios until RF-012
+axios.interceptors.response.use(...on401);
+api.interceptors.response.use(...on401);
 
 new Vue({
   router,

@@ -1,33 +1,42 @@
 // Pins the ARC store (URLs, auth header, getters, optimistic save) before
-// RF-011..RF-014 rewrite it. The API is stubbed at axios.defaults.adapter.
+// RF-011..RF-014 rewrite it. The API is stubbed at api.defaults.adapter.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import Vue from "vue";
 import Vuex from "vuex";
 import axios from "axios";
 import Arc from "./arc.js";
+import api from "../lib/api.js";
 
 Vue.use(Vuex);
 Vue.config.productionTip = false;
 Vue.config.devtools = false;
 
 const mem = new Map();
+let loggedIn = true;
 globalThis.localStorage = {
-  getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+  // the logged-in user, kept out of `mem` so key listings stay the same
+  getItem: (k) =>
+    k === "userKey" ? (loggedIn ? '{"key":"abc123"}' : null) : mem.has(k) ? mem.get(k) : null,
   setItem: (k, v) => mem.set(k, String(v)),
   removeItem: (k) => mem.delete(k),
 };
 
 // every request lands here; `reply(config)` returns the body or throws
 let calls, reply;
-axios.defaults.adapter = async (config) => {
+api.defaults.adapter = async (config) => {
   calls.push({
     method: config.method,
-    url: config.url,
+    url: axios.getUri(config),
     data: config.data ? JSON.parse(config.data) : undefined,
     auth: config.headers.authorization,
   });
-  return { data: await reply(config), status: 200, headers: {}, config };
+  return {
+    data: await reply({ ...config, url: axios.getUri(config) }),
+    status: 200,
+    headers: {},
+    config,
+  };
 };
 
 const initial = structuredClone(Arc.state);
@@ -38,6 +47,7 @@ let store;
 const g = (k) => JSON.parse(JSON.stringify(store.getters[k]));
 beforeEach(() => {
   calls = [];
+  loggedIn = true;
   reply = () => ({});
   mem.clear();
   store = new Vuex.Store({
@@ -80,6 +90,12 @@ test("reference GETs send no auth header", async () => {
     calls.map((c) => c.auth),
     [undefined, undefined]
   );
+});
+
+test("logged out, an authed call sends no authorization header", async () => {
+  loggedIn = false;
+  await store.dispatch("fetchArcCharacters");
+  assert.equal(calls[0].auth, undefined);
 });
 
 test("fetchArcCharacters GETs the list with the token and stores it", async () => {
