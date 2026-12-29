@@ -2,7 +2,7 @@ from chargen import serializers
 from core import models
 from rest_framework import viewsets, permissions
 from django.views.decorators.csrf import ensure_csrf_cookie
-from kernel.api import OwnedViewSet
+from kernel.api import OwnedViewSet, reference
 
 
 class SkillsViewSet(viewsets.ModelViewSet):
@@ -67,51 +67,25 @@ class QuickCharViewSet(OriginsViewSet):
     permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
 
 
-class CatalogViewSet(viewsets.ReadOnlyModelViewSet):
-    """Rulebook gear catalog: armor, weapons, kits, gear and Ancient junk."""
-    serializer_class = serializers.CatalogItemSerializer
-    queryset = models.CatalogItem.objects.all()
-    permission_classes = (permissions.AllowAny,)
-
-
-class OmegaCardViewSet(viewsets.ReadOnlyModelViewSet):
-    """Omega Tech card checklist; the Game Master's deck to draw from."""
-    serializer_class = serializers.OmegaCardSerializer
-    queryset = models.OmegaCard.objects.all()
-    permission_classes = (permissions.AllowAny,)
-
-
-class AlphaCardViewSet(viewsets.ReadOnlyModelViewSet):
-    """Alpha Mutation card checklist; the Game Master's deck is the Base set."""
-    serializer_class = serializers.AlphaCardSerializer
-    queryset = models.AlphaCard.objects.all()
-    permission_classes = (permissions.AllowAny,)
+CatalogViewSet = reference(
+    models.CatalogItem,
+    "Rulebook gear catalog: armor, weapons, kits, gear and Ancient junk.",
+    name="Catalog")
+OmegaCardViewSet = reference(
+    models.OmegaCard,
+    "Omega Tech card checklist; the Game Master's deck to draw from.")
+AlphaCardViewSet = reference(
+    models.AlphaCard,
+    "Alpha Mutation card checklist; the Game Master's deck is the Base set.")
 
 
 # MÖRK BORG: the book's reference data is read-only and public; characters
 # belong to the logged-in player.
 
-
-def _reference(model, serializer):
-    return type(
-        f"{model.__name__}ViewSet",
-        (viewsets.ReadOnlyModelViewSet,),
-        {
-            "serializer_class": serializer,
-            "queryset": model.objects.all(),
-            "permission_classes": (permissions.AllowAny,),
-        },
-    )
-
-
-MorkBorgClassViewSet = _reference(
-    models.MorkBorgClass, serializers.MorkBorgClassSerializer)
-MorkBorgItemViewSet = _reference(
-    models.MorkBorgItem, serializers.MorkBorgItemSerializer)
-MorkBorgScrollViewSet = _reference(
-    models.MorkBorgScroll, serializers.MorkBorgScrollSerializer)
-MorkBorgTableViewSet = _reference(
-    models.MorkBorgTableEntry, serializers.MorkBorgTableEntrySerializer)
+MorkBorgClassViewSet = reference(models.MorkBorgClass)
+MorkBorgItemViewSet = reference(models.MorkBorgItem)
+MorkBorgScrollViewSet = reference(models.MorkBorgScroll)
+MorkBorgTableViewSet = reference(models.MorkBorgTableEntry)
 
 
 class MorkBorgCharacterViewSet(OwnedViewSet):
@@ -122,8 +96,8 @@ class MorkBorgCharacterViewSet(OwnedViewSet):
 
 # ARC: same split as Mörk Borg.
 
-ArcPowerViewSet = _reference(models.ArcPower, serializers.ArcPowerSerializer)
-ArcItemViewSet = _reference(models.ArcItem, serializers.ArcItemSerializer)
+ArcPowerViewSet = reference(models.ArcPower)
+ArcItemViewSet = reference(models.ArcItem)
 
 
 class ArcCharacterViewSet(OwnedViewSet):
