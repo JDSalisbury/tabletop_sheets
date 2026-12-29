@@ -12,6 +12,8 @@ COMMANDS = {
     "tests": {"ability": "strength"}, "attacks": {"weapon": 0}, "defences": {},
     "initiatives": {}, "hits": {"damage": 1}, "rests": {"kind": "breath"},
     "omen-uses": {"use": "Lower one test's DR by 4"}, "omen-regains": {},
+    "improvements": {}, "scroll-readings": {"scroll": 0},
+    "specialty-rerolls": {},
 }
 
 
@@ -21,7 +23,9 @@ def rigged(*faces):
     return mock.patch("kernel.commands.Dice", lambda: Dice(lambda: next(values)))
 
 
-class CommandTests(ApiCase):
+class Base(ApiCase):
+    """A hero and the helpers; no tests of its own."""
+
     def setUp(self):
         super().setUp()
         self.hero = models.Character.objects.create(
@@ -62,6 +66,7 @@ class CommandTests(ApiCase):
         self.assertEqual(self.post(command, body).status_code, status)
         self.assertEqual(PlayLog.objects.count(), 0)
 
+class CommandTests(Base):
     def test_test(self):
         r = self.run_command("tests", {"ability": "strength"}, [(10, 20)], "abilities", "good",
                              "Strength test, d20 10 +2 = 12 vs DR12: success")
@@ -146,13 +151,13 @@ class CommandTests(ApiCase):
             self.assertRefused("hits", body)
 
     def test_rest(self):
-        self.run_command("rests", {"kind": "night"}, [(6, 6)], "hp", "good",
-                         "A night's sleep: Healed 6 HP.")
-        self.assertEqual(self.hero.hp, 6)  # capped at max
+        self.run_command("rests", {"kind": "night"}, [(6, 6), (3, 4)], "hp", "good",
+                         "A night's sleep: Healed 6 HP. Presence+d4 → 3 Power uses today.")
+        self.assertEqual((self.hero.hp, self.hero.powers_today), (6, 3))  # HP capped at max
         self.patch(infected=True)
         self.run_command("rests", {"kind": "night"}, [(2, 6)], "hp", "good",
                          "A night's sleep: Infected: no healing, lost 2 HP.")
-        self.assertEqual(self.hero.hp, 4)
+        self.assertEqual((self.hero.hp, self.hero.powers_today), (4, 3))  # no refill
         self.assertEqual(self.post("rests", {"kind": "week"}).status_code, 400)
 
     def test_infected_breath_heals_nothing(self):
@@ -207,3 +212,138 @@ class CommandTests(ApiCase):
         for command, body in COMMANDS.items():
             self.assertEqual(self.post(command, body, user=False).status_code, 401, command)
         self.assertEqual(PlayLog.objects.count(), 0)
+
+
+# 6d10 all 1s (6, under max HP 6 -> gain), then d6 gain, four ability d6, debris d6
+def better(debris, hp=(1,) * 6, gain=((3, 6),), abilities=(6, 6, 1, 1)):
+    return [*((f, 10) for f in hp), *gain, *((f, 6) for f in abilities), (debris, 6)]
+
+
+class BetterAndPowerTests(Base):
+    def command(self, command, body, faces, picks=()):
+        """Post with `faces` then `picks` (i, n): random() draws that are not dice."""
+        values = iter([(f - 1) / sides for f, sides in faces] + [i / n for i, n in picks])
+        with mock.patch("kernel.commands.Dice", lambda: Dice(lambda: next(values))):
+            r = self.as_(self.owner).post(self.url(command), body, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data["dice"], [f for f, _ in faces])
+        self.assertIsNone(next(values, None))
+        self.assertEqual(r.data["log"]["text"], PlayLog.objects.first().text)
+        self.hero.refresh_from_db()
+        return r.data
+
+    def scum(self, *features):
+        cls = models.CharacterClass.objects.create(
+            number=2, name="Scum", rules="Getting better rolls another specialty.",
+            features=[{"name": n} for n in "ABCD"])
+        self.patch(mb_class=cls, features=[{"name": n} for n in features])
+
+    def names(self):
+        return [f["name"] for f in self.hero.features]
+
+    def test_better_nothing(self):
+        self.patch(silver=5)
+        r = self.command("improvements", {}, better(1))
+        self.assertEqual(r["log"]["text"], "Getting better: Max HP +3 (6d10 rolled 6); "
+                         "Strength +2 → +3 (d6 6); Agility +1 → +2 (d6 6); "
+                         "Presence +0 → -1 (d6 1); Toughness +0 → -1 (d6 1); "
+                         "In the debris: nothing.")
+        self.assertEqual((r["log"]["section"], r["log"]["kind"]), ("better", "good"))
+        h = self.hero
+        self.assertEqual((h.max_hp, h.hp, h.strength, h.agility, h.presence, h.toughness,
+                          h.silver), (9, 5, 3, 2, -1, -1, 5))
+
+    def test_better_max_hp_unchanged_and_silver(self):
+        self.patch(max_hp=100, silver=10 ** 9)
+        r = self.command("improvements", {}, [
+            *better(4, gain=()), (1, 10), (2, 10), (3, 10)])
+        self.assertIn("Max HP unchanged (6d10 rolled 6)", r["log"]["text"])
+        self.assertIn("In the debris: 6 silver", r["log"]["text"])
+        self.assertEqual((self.hero.max_hp, self.hero.silver), (100, 999999))
+
+    def test_better_scrolls(self):
+        models.Scroll.objects.all().delete()
+        for kind in ("unclean", "sacred"):
+            for i in (1, 2):
+                models.Scroll.objects.create(name=f"{kind} {i}", kind=kind, roll=i, effect="Boo")
+        for debris, kind, words in ((5, "unclean", "an unclean"), (6, "sacred", "a sacred")):
+            self.patch(max_hp=6, strength=2, agility=1, presence=0, toughness=0)
+            r = self.command("improvements", {}, better(debris), picks=[(1, 2)])
+            self.assertIn(f"In the debris: {words} scroll.", r["log"]["text"])
+            self.assertEqual(self.hero.scrolls[-1],
+                             {"name": f"{kind} 2", "kind": kind, "effect": "Boo"})
+        self.assertEqual(len(self.hero.scrolls), 2)
+
+    def test_scum_gets_a_specialty_then_may_reroll_once(self):
+        self.scum("A")
+        self.assertRefused("specialty-rerolls")
+        r = self.command("improvements", {}, better(1), picks=[(0, 3)])
+        self.assertTrue(r["log"]["text"].endswith("nothing; New specialty: B."))
+        self.assertEqual((self.names(), r["result"]["can_reroll"]), (["A", "B"], False))
+        self.assertEqual(self.post("specialty-rerolls").status_code, 400)
+        r = self.command("improvements", {}, better(1, gain=()))
+        self.assertTrue(r["result"]["can_reroll"])
+        self.assertEqual(self.post("specialty-rerolls", {"name": "Z"}).status_code, 400)
+        r = self.command("specialty-rerolls", {"name": "A"}, [], picks=[(2, 3)])
+        self.assertEqual((self.names(), r["log"]["text"]),
+                         (["B", "D"], "Specialties now: B, D."))
+        self.assertEqual(self.post("specialty-rerolls").status_code, 400)
+        self.command("improvements", {}, better(1, gain=()))
+        self.command("specialty-rerolls", {}, [], picks=[(3, 4), (0, 3)])
+        self.assertEqual(self.names(), ["D", "A"])
+
+    def test_dead_scum_cannot_reroll(self):
+        self.scum("A", "B")
+        self.patch(max_hp=100)
+        r = self.command("improvements", {}, better(1, gain=()))
+        self.assertTrue(r["result"]["can_reroll"])
+        self.patch(hp=-1)
+        before = PlayLog.objects.count()
+        self.assertEqual(self.post("specialty-rerolls", {"name": "A"}).status_code, 400)
+        self.assertEqual(PlayLog.objects.count(), before)
+        self.assertEqual(self.names(), ["A", "B"])
+
+    def test_night_rest_rerolls_daily_powers(self):
+        for presence, die, uses, words in ((1000, 1, 7, "7 Power uses"),
+                                           (-3, 4, 1, "1 Power use")):
+            self.patch(presence=presence)
+            r = self.command("rests", {"kind": "night"}, [(1, 6), (die, 4)])
+            self.assertTrue(r["log"]["text"].endswith(f"Presence+d4 → {words} today."))
+            self.assertEqual((r["result"]["powers_today"], self.hero.powers_today), (uses, uses))
+
+    def scrolls(self, **fields):
+        self.patch(armor={}, scrolls=[{"name": "Tongue", "effect": "Talk."}],
+                   **{"powers_today": 2, **fields})
+
+    def test_read_scroll(self):
+        self.scrolls()
+        r = self.command("scroll-readings", {"scroll": 0}, [(12, 20)])
+        self.assertEqual((r["log"]["text"], r["log"]["kind"]),
+                         ("Tongue: d20 12 +0 = 12 vs DR12: success → Talk.", "good"))
+        self.assertEqual((self.hero.powers_today, self.hero.hp), (1, 5))
+
+    def test_read_scroll_failure(self):
+        self.scrolls(powers_today=10 ** 9)
+        r = self.command("scroll-readings", {"scroll": 0}, [(2, 20), (2, 2)])
+        self.assertEqual((r["log"]["text"], r["log"]["kind"]), (
+            "Tongue: d20 2 +0 = 2 vs DR12: fail → it fails, you lose 2 HP and are dizzy "
+            "for an hour (Powers fail in the worst way).", "bad"))
+        self.assertEqual((self.hero.powers_today, self.hero.hp), (4, 3))
+
+    def test_read_scroll_failure_to_zero_is_broken(self):
+        self.scrolls(hp=1)
+        r = self.command("scroll-readings", {"scroll": 0}, [(2, 20), (1, 2), (4, 4)])
+        self.assertTrue(r["log"]["text"].endswith("worst way). Broken (d4 4): Dead."))
+        self.assertEqual(self.hero.hp, -1)
+        for command in ("improvements", "scroll-readings"):
+            self.assertEqual(self.post(command, COMMANDS[command]).status_code, 400, command)
+
+    def test_read_scroll_refusals(self):
+        for fields, body in (
+                ({"powers_today": 0}, {"scroll": 0}), ({"powers_today": None}, {"scroll": 0}),
+                ({}, {"scroll": 1}), ({}, {"scroll": -1}), ({}, {"scroll": 10 ** 30}), ({}, {})):
+            self.scrolls(**fields)
+            self.assertRefused("scroll-readings", body)
+        self.scrolls()
+        self.patch(armor={"current_tier": 2, "tier": 2})
+        self.assertRefused("scroll-readings", {"scroll": 0})

@@ -4,7 +4,9 @@ import re
 
 from rest_framework.exceptions import ValidationError
 
-from games.mork_borg.domain import rules
+from games.mork_borg import models
+from games.mork_borg.domain import creation, rules
+from kernel.models import PlayLog
 
 # what a weapon may roll: the sheet's JSON is the player's, so the dice are capped
 DAMAGE = re.compile(r"([1-9]|10)?d(2|4|6|8|10|12|20|100)([+-]\d{1,2})?", re.ASCII)
@@ -166,8 +168,12 @@ def rest(character, dice, kind):
     r = rules.rest(s, kind, dice=dice)
     hp, broken, line = _reach(s, r["hp"], dice)
     label = "A night's sleep" if kind == "night" else "Caught your breath"
-    return ({**r, "hp": hp, "broken": broken}, {"hp": hp},
-            _entry("hp", f"{label}: {r['text']}{line}", "bad" if line else "good"))
+    patch, text = {"hp": hp}, f"{label}: {r['text']}{line}"
+    if kind == "night" and not s["infected"]:  # p.34: every morning; the infected can't rest
+        n = patch["powers_today"] = rules.daily_powers(s, dice=dice)
+        text += f" Presence+d4 → {n} Power use{'' if n == 1 else 's'} today."
+    return ({**r, **patch, "broken": broken}, patch,
+            _entry("hp", text, "bad" if line else "good"))
 
 
 def spend_omen(character, dice, use):
@@ -185,3 +191,86 @@ def regain_omens(character, dice):
         raise ValidationError({"detail": "Omens are regained only once they are all spent."})
     text = f"Rested six hours: regained {n} Omen{'s' if n > 1 else ''}."
     return {"regained": n, "omens": n}, {"omens": n}, _entry("omens", text, "good")
+
+
+# ---------------------------------------------------------------- getting better, powers
+
+def get_better(character, dice):
+    s = sheet(character)
+    _alive(s)
+    silver = _num(character.silver, 0, 999999)
+    r = rules.get_better({**s, "silver": silver}, dice=dice)  # p.33
+    patch = r["next"]
+    patch["max_hp"] = min(patch["max_hp"], 999)
+    if "silver" in patch:
+        patch["silver"] = min(patch["silver"], 999999)
+    scroll = None
+    if r["scroll"]:
+        rows = list(models.Scroll.objects.values("name", "kind", "effect"))
+        scroll = creation.random_scroll(rows, r["scroll"], dice=dice)  # p.35
+        if scroll:
+            patch["scrolls"] = [*s["scrolls"], scroll]
+    # p.48: Scum roll a second specialty the first time, may reroll from then on
+    cls = _cls(character)
+    scum = creation.extra_specialty(cls)
+    features = _specialties(character)
+    reroll = scum and len(features) >= 2
+    if scum and not reroll:
+        patch["features"] = creation.roll_specialties(cls, features, dice=dice)
+        r["changes"].append(f"New specialty: {patch['features'][1].get('name')}")
+    entry = _entry("better", f"Getting better: {'; '.join(r['changes'])}.", "good")
+    return ({"changes": r["changes"], "scroll": scroll, "can_reroll": reroll}, patch,
+            {**entry, "data": {"reroll": reroll}})
+
+
+def _cls(c):
+    return {"rules": c.mb_class.rules, "features": c.mb_class.features} if c.mb_class else None
+
+
+def _specialties(c):
+    return [f for f in _list(c.features) if isinstance(f, dict)][:2]
+
+
+def reroll_specialties(character, dice, name=None):
+    """One by name, or both: once for each time the Scum got better after the first (p.48)."""
+    _alive(sheet(character))
+    cls = _cls(character)
+    last = PlayLog.objects.filter(  # `data` is server-only, so it can't be forged
+        game="mork-borg", character_id=character.pk, data__has_key="reroll").first()
+    if not (creation.extra_specialty(cls) and last and last.data["reroll"]):
+        raise ValidationError({"detail": "No specialty reroll: get better first."})
+    features = _specialties(character)
+    keep = [] if name is None else [f for f in features if f.get("name") != name]
+    if name is not None and len(keep) == len(features):
+        raise ValidationError({"name": "No such specialty."})
+    features = creation.roll_specialties(cls, keep, dice=dice)
+    names = ", ".join(str(f.get("name")) for f in features)
+    entry = _entry("better", f"Specialties now: {names}.", "good")
+    return {"features": features}, {"features": features}, {**entry, "data": {"reroll": False}}
+
+
+def read_scroll(character, dice, scroll):
+    s = sheet(character)
+    _alive(s)
+    blocked = rules.can_use_powers(s)  # p.24
+    if blocked:
+        raise ValidationError({"detail": blocked})
+    # p.34: at most Presence + d4 uses a day
+    uses = _num(character.powers_today, 0, max(0, s["presence"] + 4))
+    if not uses:
+        raise ValidationError({"detail": "No Power uses left today."})
+    if scroll >= len(s["scrolls"]):
+        raise ValidationError({"scroll": "No such scroll."})
+    row = _map(s["scrolls"][scroll])
+    r = rules.read_scroll(s, dice=dice)
+    text = f"{_text(row.get('name'))}: {_describe(s, r)}"
+    if r["success"]:
+        patch = {"powers_today": uses - 1}
+        text += f" → {str(row.get('effect') or '')[:255]}"
+    else:  # p.34: no use spent; the HP lost can leave you Broken (p.29)
+        hp, broken, line = _reach(s, s["hp"] - r["hpLost"], dice)
+        patch = {"powers_today": uses, "hp": hp}
+        r = {**r, "hp": hp, "broken": broken}
+        text += (f" → it fails, you lose {r['hpLost']} HP and are dizzy for an hour "
+                 f"(Powers fail in the worst way).{line}")
+    return r, patch, _entry("powers", text, _good(r))

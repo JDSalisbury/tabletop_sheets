@@ -37,3 +37,11 @@ class RestSerializer(serializers.Serializer):
 
 class OmenSerializer(serializers.Serializer):
     use = serializers.ChoiceField(rules.OMEN_USES)
+
+
+class ScrollReadSerializer(serializers.Serializer):
+    scroll = serializers.IntegerField(min_value=0, max_value=999)  # index in `scrolls`
+
+
+class RerollSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120, required=False)  # none: reroll both

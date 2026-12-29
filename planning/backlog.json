@@ -2071,7 +2071,7 @@
         "RF-105"
       ],
       "acceptance": [
-        "Actions: get-better (applies max HP, abilities, silver, and a random scroll of the drawn kind), daily-powers, read-scroll (HP loss on failure), reroll-specialties.",
+        "Actions: get-better (applies max HP, abilities, silver, and a random scroll of the drawn kind), read-scroll (HP loss on failure), reroll-specialties. A night's rest rerolls daily powers (user ruling 2026-12-29, p.34).",
         "Same log text as today; tests with fixed dice per branch."
       ],
       "tests": [
@@ -2080,7 +2080,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-107",

@@ -62,3 +62,15 @@ class CharacterViewSet(OwnedViewSet):
     @action(detail=True, methods=["post"], url_path="omen-regains")
     def omen_regains(self, request, **kwargs):
         return self._command(request, services.regain_omens)
+
+    @action(detail=True, methods=["post"])
+    def improvements(self, request, **kwargs):
+        return self._command(request, services.get_better)
+
+    @action(detail=True, methods=["post"], url_path="scroll-readings")
+    def scroll_readings(self, request, **kwargs):
+        return self._command(request, services.read_scroll, serializers.ScrollReadSerializer)
+
+    @action(detail=True, methods=["post"], url_path="specialty-rerolls")
+    def specialty_rerolls(self, request, **kwargs):
+        return self._command(request, services.reroll_specialties, serializers.RerollSerializer)
