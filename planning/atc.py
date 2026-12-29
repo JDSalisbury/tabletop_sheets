@@ -41,15 +41,17 @@ def main():
         in_air[p["headRefName"]] = (f"PR #{p['number']}", task_id(p["title"]) or task_id(p["headRefName"]))
     pr_branches = {p["headRefName"] for p in prs}
 
-    # pushed task branches with no PR yet (merged ones linger on GitHub; skip
-    # any whose task is already done), plus tasks the main session says are building
+    # pushed task branches with no PR yet, plus tasks the main session says are
+    # building. Merged branches linger on GitHub; skip any whose task is done.
+    # ponytail: a merged PR that forgot to mark its task done still takes a slot
     for line in sh("git", "ls-remote", "--heads", "origin", "rf-*").splitlines():
         ref = line.split("refs/heads/")[-1]
         tid = task_id(ref)
         if ref not in pr_branches and tasks.get(tid, {}).get("status") != "done":
             in_air[ref] = ("pushed, no PR", tid)
     for t in filter(None, a.inflight.split(",")):
-        in_air.setdefault(t, ("building", t))
+        if t not in {tid for _, tid in in_air.values()}:  # already counted by its PR or branch
+            in_air[t] = ("building", t)
     busy = {tid for _, tid in in_air.values() if tid}
     for tid in busy:
         busy_files |= set(tasks.get(tid, {}).get("files", [])) - SHARED

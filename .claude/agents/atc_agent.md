@@ -18,8 +18,9 @@ Run from the main checkout at /Users/jeffsalisbury/Documents/Code/mono_app/table
      `git branch -D <branch>`. Never delete a branch whose PR isn't merged.
    - For each worktree under `.claude/worktrees/`: if `git -C <path> status --porcelain`
      is empty, run `git worktree remove --force <path>`. If it isn't empty, leave
-     it and list it. Then run `git worktree prune` and delete the leftover
-     `worktree-agent-*` branches.
+     it and list it. Then run `git worktree prune`. Delete each leftover
+     `worktree-agent-*` branch with `git branch -d` only (never `-D`). If git
+     refuses because it holds unmerged commits, keep it and list it.
    - If the tree is dirty or the branch isn't `main`, skip landing and say why.
 2. **Plan.** Run `python3 planning/atc.py --inflight <ids>`, passing the
    in-flight task ids the main session gave you, if any.
