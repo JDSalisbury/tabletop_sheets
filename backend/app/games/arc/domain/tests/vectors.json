@@ -1,0 +1,6238 @@
+[
+  {
+    "args": [
+      [],
+      {
+        "as_player": false,
+        "complexity": 2,
+        "effect": "Summon a +2 weapon that can't be destroyed or disarmed.",
+        "enhanced": "Summon a +5 weapon.",
+        "guts": 5,
+        "id": 6,
+        "kind": "spell",
+        "name": "Bind Weapon",
+        "points": 6,
+        "ritual": "Break a non-magical weapon someone gave you."
+      }
+    ],
+    "fn": "addPower",
+    "out": [
+      {
+        "have": 1,
+        "kind": "spell",
+        "max": 1,
+        "name": "Bind Weapon"
+      }
+    ],
+    "random": []
+  },
+  {
+    "args": [
+      [
+        {
+          "have": 1,
+          "kind": "spell",
+          "max": 1,
+          "name": "Bind Weapon"
+        }
+      ],
+      {
+        "as_player": false,
+        "complexity": 2,
+        "effect": "Summon a +2 weapon that can't be destroyed or disarmed.",
+        "enhanced": "Summon a +5 weapon.",
+        "guts": 5,
+        "id": 6,
+        "kind": "spell",
+        "name": "Bind Weapon",
+        "points": 6,
+        "ritual": "Break a non-magical weapon someone gave you."
+      }
+    ],
+    "fn": "addPower",
+    "out": [
+      {
+        "have": 2,
+        "kind": "spell",
+        "max": 2,
+        "name": "Bind Weapon"
+      }
+    ],
+    "random": []
+  },
+  {
+    "args": [
+      [
+        {
+          "have": 1,
+          "kind": "spell",
+          "max": 1,
+          "name": "Bind Weapon"
+        }
+      ],
+      {
+        "as_player": false,
+        "complexity": 3,
+        "effect": "Undo the last Spell or Technique performed.",
+        "enhanced": "",
+        "guts": 0,
+        "id": 34,
+        "kind": "technique",
+        "name": "Dispel",
+        "points": 14,
+        "ritual": "Keep a magical artifact close for an in-story day (not the same one twice)."
+      }
+    ],
+    "fn": "addPower",
+    "out": [
+      {
+        "have": 1,
+        "kind": "spell",
+        "max": 1,
+        "name": "Bind Weapon"
+      },
+      {
+        "have": 1,
+        "kind": "technique",
+        "max": 1,
+        "name": "Dispel"
+      }
+    ],
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": false,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        2,
+        5,
+        5
+      ],
+      "doomed": false,
+      "extra": 2,
+      "used": 5
+    },
+    "random": [
+      0.16666666666666666,
+      0.6666666666666666,
+      0.6666666666666666
+    ]
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": false,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        1,
+        1,
+        1
+      ],
+      "doomed": false,
+      "extra": 0,
+      "used": 3
+    },
+    "random": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": false,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        6,
+        6,
+        6
+      ],
+      "doomed": false,
+      "extra": 3,
+      "used": 6
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": true
+          },
+          {},
+          {}
+        ],
+        "softer": true,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        6,
+        6
+      ],
+      "doomed": false,
+      "extra": 1,
+      "used": 4
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": true,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        6,
+        6,
+        6
+      ],
+      "doomed": false,
+      "extra": 1,
+      "used": 4
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": false,
+        "used": 8
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        6,
+        6,
+        6
+      ],
+      "doomed": true,
+      "extra": 3,
+      "used": 9
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": false,
+        "used": 9
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        1,
+        1,
+        1
+      ],
+      "doomed": true,
+      "extra": 0,
+      "used": 9
+    },
+    "random": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "args": [
+      {
+        "moments": 3
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [],
+      "doomed": false,
+      "extra": 0,
+      "used": 1
+    },
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [],
+        "softer": false,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [],
+      "doomed": false,
+      "extra": 0,
+      "used": 3
+    },
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "every": "",
+        "moments": 9,
+        "omens": [
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          },
+          {
+            "resolved": false,
+            "text": ""
+          }
+        ],
+        "softer": false,
+        "used": 2
+      }
+    ],
+    "fn": "advanceClock",
+    "out": {
+      "dice": [
+        5,
+        6,
+        5
+      ],
+      "doomed": false,
+      "extra": 3,
+      "used": 6
+    },
+    "random": [
+      0.6722561160568148,
+      0.8359460374340415,
+      0.7496604530606419
+    ]
+  },
+  {
+    "args": [
+      0
+    ],
+    "fn": "approachCost",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      1
+    ],
+    "fn": "approachCost",
+    "out": 6,
+    "random": []
+  },
+  {
+    "args": [
+      2
+    ],
+    "fn": "approachCost",
+    "out": 9,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 0,
+        "concerted": 1,
+        "creative": 2
+      }
+    ],
+    "fn": "approachesValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 2,
+        "concerted": 0,
+        "creative": 2
+      }
+    ],
+    "fn": "approachesValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 1,
+        "concerted": 2,
+        "creative": 0
+      }
+    ],
+    "fn": "approachesValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 3
+      }
+    ],
+    "fn": "approachesValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      2
+    ],
+    "fn": "attackDamage",
+    "out": 6,
+    "random": []
+  },
+  {
+    "args": [
+      3,
+      0
+    ],
+    "fn": "attackDamage",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      5,
+      2
+    ],
+    "fn": "attackTn",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      0
+    ],
+    "fn": "attackTn",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        }
+      ],
+      "blood",
+      "defense"
+    ],
+    "fn": "bestBonus",
+    "out": 1,
+    "random": []
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        }
+      ],
+      "guts",
+      "damage"
+    ],
+    "fn": "bestBonus",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ]
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ]
+        },
+        {}
+      ],
+      "blood",
+      "defense"
+    ],
+    "fn": "bestBonus",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ]
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ]
+        },
+        {}
+      ],
+      "guts",
+      "damage"
+    ],
+    "fn": "bestBonus",
+    "out": 2,
+    "random": []
+  },
+  {
+    "args": [
+      [],
+      "blood",
+      "damage"
+    ],
+    "fn": "bestBonus",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      null,
+      "blood",
+      "damage"
+    ],
+    "fn": "bestBonus",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [],
+    "fn": "blankDoom",
+    "out": {
+      "every": "",
+      "moments": 0,
+      "omens": [
+        {
+          "resolved": false,
+          "text": ""
+        },
+        {
+          "resolved": false,
+          "text": ""
+        },
+        {
+          "resolved": false,
+          "text": ""
+        }
+      ],
+      "softer": false,
+      "used": 0
+    },
+    "random": []
+  },
+  {
+    "args": [],
+    "fn": "blankHero",
+    "out": {
+      "answers": {
+        "different": "",
+        "lesson": "",
+        "rumors": ""
+      },
+      "approaches": {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 0
+      },
+      "blood_mod": 3,
+      "bonds": [],
+      "guts_mod": 3,
+      "image": "",
+      "inventory": [],
+      "name": "",
+      "notes": "",
+      "powers": [],
+      "pronouns": "",
+      "skills": {}
+    },
+    "random": []
+  },
+  {
+    "args": [
+      1,
+      4
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "30 minutes",
+      "moments": 12
+    },
+    "random": []
+  },
+  {
+    "args": [
+      1,
+      2.5
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "30 minutes",
+      "moments": 8
+    },
+    "random": []
+  },
+  {
+    "args": [
+      0,
+      3
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "30 minutes",
+      "moments": 9
+    },
+    "random": []
+  },
+  {
+    "args": [
+      2,
+      5
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "hour",
+      "moments": 15
+    },
+    "random": []
+  },
+  {
+    "args": [
+      3,
+      2
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "hour",
+      "moments": 9
+    },
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      4
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "session",
+      "moments": 6
+    },
+    "random": []
+  },
+  {
+    "args": [
+      7,
+      4
+    ],
+    "fn": "buildClock",
+    "out": {
+      "every": "session",
+      "moments": 11
+    },
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "result": "fail"
+      }
+    ],
+    "fn": "canUpgrade",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "result": "tie"
+      }
+    ],
+    "fn": "canUpgrade",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "result": "tie",
+        "upgraded": true
+      }
+    ],
+    "fn": "canUpgrade",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "result": "success"
+      }
+    ],
+    "fn": "canUpgrade",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "result": "flawless"
+      }
+    ],
+    "fn": "canUpgrade",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      null
+    ],
+    "fn": "canUpgrade",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      1
+    ],
+    "fn": "concentrationTn",
+    "out": 6,
+    "random": []
+  },
+  {
+    "args": [
+      2
+    ],
+    "fn": "concentrationTn",
+    "out": 5,
+    "random": []
+  },
+  {
+    "args": [
+      3
+    ],
+    "fn": "concentrationTn",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      6
+    ],
+    "fn": "concentrationTn",
+    "out": 1,
+    "random": []
+  },
+  {
+    "args": [],
+    "fn": "constants",
+    "out": {
+      "APPROACHES": [
+        "creative",
+        "careful",
+        "concerted"
+      ],
+      "APPROACH_VERBS": {
+        "knowledge": [
+          "theorize, think laterally",
+          "assess, analyze",
+          "recall, restore"
+        ],
+        "physical": [
+          "bedazzle, innovate",
+          "optimize, safeguard",
+          "charge, endure"
+        ],
+        "pragmatic": [
+          "invent, adapt",
+          "soothe, refine, survey",
+          "rush, brute force"
+        ],
+        "prowess": [
+          "explore, create",
+          "sense, attune",
+          "memorize, commit"
+        ],
+        "social": [
+          "charm, incite, inspire",
+          "reason, guide",
+          "intimidate, enforce"
+        ]
+      },
+      "BOND_GAINS": [
+        [
+          "Accept inconvenience for an ally",
+          1,
+          1
+        ],
+        [
+          "Accept harm or serious risk",
+          2,
+          2
+        ],
+        [
+          "Life-changing choice or likely-fatal sacrifice",
+          4,
+          3
+        ]
+      ],
+      "DIFFICULTY": [
+        [
+          1,
+          "Easy"
+        ],
+        [
+          0,
+          "Difficult"
+        ],
+        [
+          -1,
+          "Very difficult"
+        ],
+        [
+          -2,
+          "Staggeringly difficult"
+        ],
+        [
+          -3,
+          "Impossibly difficult"
+        ]
+      ],
+      "ENHANCED_REST_MS": 900000,
+      "EXTRA_POINTS": 9,
+      "FALLEN": [
+        "Can't speak or sign, but gains telepathy",
+        "Bears a wound that bleeds forever but does no harm",
+        "Unnerving presence: children and animals flee",
+        "Had a vision of three pale girls clawing out of the soil",
+        "Never blinks; must keep wetting their eyes",
+        "Can speak to the dead"
+      ],
+      "INITIATIVE": [
+        "Stand ground",
+        "Non-harmful actions",
+        "Attack or harm",
+        "Spells & Techniques",
+        "Move far (over 2 heights)"
+      ],
+      "LONG_REST_HEAL": 7,
+      "MAX_MINOR": 12,
+      "MAX_RANK": 3,
+      "MINOR_PER_MAJOR": 4,
+      "QUESTIONS": [
+        [
+          "different",
+          "What makes them different from others?"
+        ],
+        [
+          "rumors",
+          "Three rumors about them, and who believes each?"
+        ],
+        [
+          "lesson",
+          "The most painful lesson they had to learn?"
+        ]
+      ],
+      "RESULT_TEXT": {
+        "fail": "Failure",
+        "flawless": "Flawless: success with Opportunity",
+        "success": "Success",
+        "tie": "Tie: succeed with Consequence, or fail with Opportunity"
+      },
+      "SKILLS": [
+        "academic",
+        "culture",
+        "observe",
+        "tactics",
+        "charisma",
+        "guile",
+        "impose",
+        "insight",
+        "acrobatics",
+        "coordination",
+        "physique",
+        "weaponry",
+        "artistry",
+        "survival",
+        "tinker",
+        "trade",
+        "arcana",
+        "focus"
+      ],
+      "SKILL_GROUPS": {
+        "knowledge": [
+          "academic",
+          "culture",
+          "observe",
+          "tactics"
+        ],
+        "physical": [
+          "acrobatics",
+          "coordination",
+          "physique",
+          "weaponry"
+        ],
+        "pragmatic": [
+          "artistry",
+          "survival",
+          "tinker",
+          "trade"
+        ],
+        "prowess": [
+          "arcana",
+          "focus"
+        ],
+        "social": [
+          "charisma",
+          "guile",
+          "impose",
+          "insight"
+        ]
+      },
+      "START_DICE": 12,
+      "START_OMENS": 3,
+      "START_POINTS": 30,
+      "UPGRADE_COST": 3,
+      "XP_AWARDS": "3 XP per real-time hour for 1-3 session games; 12 XP per session in campaigns."
+    },
+    "random": []
+  },
+  {
+    "args": [],
+    "fn": "d6",
+    "out": 1,
+    "random": [
+      0
+    ]
+  },
+  {
+    "args": [],
+    "fn": "d6",
+    "out": 2,
+    "random": [
+      0.16666666666666666
+    ]
+  },
+  {
+    "args": [],
+    "fn": "d6",
+    "out": 3,
+    "random": [
+      0.3333333333333333
+    ]
+  },
+  {
+    "args": [],
+    "fn": "d6",
+    "out": 4,
+    "random": [
+      0.5
+    ]
+  },
+  {
+    "args": [],
+    "fn": "d6",
+    "out": 5,
+    "random": [
+      0.6666666666666666
+    ]
+  },
+  {
+    "args": [],
+    "fn": "d6",
+    "out": 6,
+    "random": [
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 1
+        },
+        "blood_mod": 1,
+        "guts_mod": 1,
+        "skills": {
+          "tinker": 1,
+          "trade": 1
+        }
+      }
+    ],
+    "fn": "diceBudget",
+    "out": 21,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 3,
+        "guts_mod": 3,
+        "skills": {
+          "a": 2,
+          "b": 2,
+          "c": 1
+        }
+      }
+    ],
+    "fn": "diceBudget",
+    "out": 12,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 1,
+        "guts_mod": 2,
+        "skills": {
+          "a": 2,
+          "b": 2,
+          "c": 1
+        }
+      }
+    ],
+    "fn": "diceBudget",
+    "out": 15,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 1
+        },
+        "blood_mod": 1,
+        "guts_mod": 1,
+        "skills": {}
+      }
+    ],
+    "fn": "diceBudget",
+    "out": 21,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 1
+        },
+        "blood_mod": 1,
+        "guts_mod": 1,
+        "skills": {
+          "tinker": 1,
+          "trade": 1
+        }
+      }
+    ],
+    "fn": "extraShares",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 3,
+        "guts_mod": 3,
+        "skills": {
+          "a": 2,
+          "b": 2,
+          "c": 1
+        }
+      }
+    ],
+    "fn": "extraShares",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 1,
+        "guts_mod": 2,
+        "skills": {
+          "a": 2,
+          "b": 2,
+          "c": 1
+        }
+      }
+    ],
+    "fn": "extraShares",
+    "out": 1,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 1
+        },
+        "blood_mod": 1,
+        "guts_mod": 1,
+        "skills": {}
+      }
+    ],
+    "fn": "extraShares",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {},
+        "blood_mod": 0,
+        "guts_mod": 0,
+        "skills": {}
+      }
+    ],
+    "fn": "extraShares",
+    "out": 2,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 0
+      }
+    ],
+    "fn": "fallen",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 1,
+        "concerted": 0,
+        "creative": 0
+      }
+    ],
+    "fn": "fallen",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {}
+    ],
+    "fn": "fallen",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "careful": 0,
+        "concerted": 0,
+        "creative": -1
+      }
+    ],
+    "fn": "fallen",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "answers": {
+          "different": "",
+          "lesson": "",
+          "rumors": ""
+        },
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 3,
+        "bonds": [],
+        "guts_mod": 3,
+        "image": "",
+        "inventory": [],
+        "name": "",
+        "notes": "",
+        "powers": [],
+        "pronouns": "",
+        "skills": {}
+      }
+    ],
+    "fn": "finishHero",
+    "out": {
+      "answers": {
+        "different": "",
+        "lesson": "",
+        "rumors": ""
+      },
+      "approaches": {
+        "careful": 1,
+        "concerted": 0,
+        "creative": 2
+      },
+      "blood": 5,
+      "blood_max": 5,
+      "blood_mod": 3,
+      "bonds": [],
+      "guts": 15,
+      "guts_max": 15,
+      "guts_mod": 3,
+      "healthy_approaches": {
+        "careful": 1,
+        "concerted": 0,
+        "creative": 2
+      },
+      "image": "",
+      "inventory": [],
+      "name": "",
+      "notes": "",
+      "powers": [],
+      "pronouns": "",
+      "skills": {},
+      "xp_total": 0,
+      "xp_unspent": 0
+    },
+    "random": [
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "answers": {
+          "different": "",
+          "lesson": "",
+          "rumors": ""
+        },
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 0
+        },
+        "blood_mod": 3,
+        "bonds": [],
+        "guts_mod": 3,
+        "image": "",
+        "inventory": [],
+        "name": "",
+        "notes": "",
+        "powers": [],
+        "pronouns": "",
+        "skills": {},
+        "xp_total": 4
+      }
+    ],
+    "fn": "finishHero",
+    "out": {
+      "answers": {
+        "different": "",
+        "lesson": "",
+        "rumors": ""
+      },
+      "approaches": {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 0
+      },
+      "blood": 13,
+      "blood_max": 13,
+      "blood_mod": 3,
+      "bonds": [],
+      "guts": 11,
+      "guts_max": 11,
+      "guts_mod": 3,
+      "healthy_approaches": {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 0
+      },
+      "image": "",
+      "inventory": [],
+      "name": "",
+      "notes": "",
+      "powers": [],
+      "pronouns": "",
+      "skills": {},
+      "xp_total": 4,
+      "xp_unspent": 4
+    },
+    "random": [
+      0.8510142471641302,
+      0.5088475255761296,
+      0.6344115899410099,
+      0.5411878905724734
+    ]
+  },
+  {
+    "args": [
+      {
+        "answers": {
+          "different": "",
+          "lesson": "",
+          "rumors": ""
+        },
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 0
+        },
+        "blood_mod": 1,
+        "bonds": [],
+        "guts_mod": 5,
+        "image": "",
+        "inventory": [],
+        "name": "Ana",
+        "notes": "",
+        "powers": [],
+        "pronouns": "",
+        "skills": {}
+      }
+    ],
+    "fn": "finishHero",
+    "out": {
+      "answers": {
+        "different": "",
+        "lesson": "",
+        "rumors": ""
+      },
+      "approaches": {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 0
+      },
+      "blood": 8,
+      "blood_max": 8,
+      "blood_mod": 1,
+      "bonds": [],
+      "guts": 16,
+      "guts_max": 16,
+      "guts_mod": 5,
+      "healthy_approaches": {
+        "careful": 0,
+        "concerted": 0,
+        "creative": 0
+      },
+      "image": "",
+      "inventory": [],
+      "name": "Ana",
+      "notes": "",
+      "powers": [],
+      "pronouns": "",
+      "skills": {},
+      "xp_total": 0,
+      "xp_unspent": 0
+    },
+    "random": [
+      0.3333333333333333,
+      0.5,
+      0.6666666666666666,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      7,
+      2,
+      2
+    ],
+    "fn": "gainBond",
+    "out": 8,
+    "random": []
+  },
+  {
+    "args": [
+      3,
+      1,
+      1
+    ],
+    "fn": "gainBond",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      1,
+      1
+    ],
+    "fn": "gainBond",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      8,
+      4,
+      3
+    ],
+    "fn": "gainBond",
+    "out": 12,
+    "random": []
+  },
+  {
+    "args": [
+      0,
+      4,
+      3
+    ],
+    "fn": "gainBond",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      12,
+      4,
+      3
+    ],
+    "fn": "gainBond",
+    "out": 12,
+    "random": []
+  },
+  {
+    "args": [
+      5,
+      1,
+      2
+    ],
+    "fn": "gainBond",
+    "out": 6,
+    "random": []
+  },
+  {
+    "args": [
+      "academic"
+    ],
+    "fn": "groupOf",
+    "out": "knowledge",
+    "random": []
+  },
+  {
+    "args": [
+      "focus"
+    ],
+    "fn": "groupOf",
+    "out": "prowess",
+    "random": []
+  },
+  {
+    "args": [
+      "trade"
+    ],
+    "fn": "groupOf",
+    "out": "pragmatic",
+    "random": []
+  },
+  {
+    "args": [
+      "nope"
+    ],
+    "fn": "groupOf",
+    "out": null,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "bonuses": [
+          {
+            "bonus": 0,
+            "kind": "damage",
+            "track": "guts"
+          }
+        ],
+        "id": 1,
+        "list_no": 1,
+        "name": "A scowling face",
+        "points": 1
+      }
+    ],
+    "fn": "isGutsItem",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "bonuses": [
+          {
+            "bonus": 0,
+            "kind": "damage",
+            "track": "blood"
+          }
+        ],
+        "id": 2,
+        "list_no": 1,
+        "name": "Pitchfork",
+        "points": 2
+      }
+    ],
+    "fn": "isGutsItem",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {}
+    ],
+    "fn": "isGutsItem",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      0
+    ],
+    "fn": "majorLevels",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      3
+    ],
+    "fn": "majorLevels",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      4
+    ],
+    "fn": "majorLevels",
+    "out": 1,
+    "random": []
+  },
+  {
+    "args": [
+      6
+    ],
+    "fn": "majorLevels",
+    "out": 1,
+    "random": []
+  },
+  {
+    "args": [
+      8
+    ],
+    "fn": "majorLevels",
+    "out": 2,
+    "random": []
+  },
+  {
+    "args": [
+      12
+    ],
+    "fn": "majorLevels",
+    "out": 3,
+    "random": []
+  },
+  {
+    "args": [
+      0
+    ],
+    "fn": "modCost",
+    "out": 1,
+    "random": []
+  },
+  {
+    "args": [
+      3
+    ],
+    "fn": "modCost",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      4
+    ],
+    "fn": "modCost",
+    "out": 5,
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      2
+    ],
+    "fn": "modsValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      7,
+      -1
+    ],
+    "fn": "modsValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      0,
+      6
+    ],
+    "fn": "modsValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      3,
+      3
+    ],
+    "fn": "modsValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      3,
+      4
+    ],
+    "fn": "modsValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      3
+    ],
+    "fn": "nd6",
+    "out": 6,
+    "random": [
+      0,
+      0.16666666666666666,
+      0.3333333333333333
+    ]
+  },
+  {
+    "args": [
+      0
+    ],
+    "fn": "nd6",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      4
+    ],
+    "fn": "nd6",
+    "out": 15,
+    "random": [
+      0.6270739405881613,
+      0.002735721180215478,
+      0.5274470399599522,
+      0.9810509674716741
+    ]
+  },
+  {
+    "args": [
+      2,
+      4,
+      true
+    ],
+    "fn": "outcome",
+    "out": "success",
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      4,
+      true
+    ],
+    "fn": "outcome",
+    "out": "tie",
+    "random": []
+  },
+  {
+    "args": [
+      5,
+      4,
+      true
+    ],
+    "fn": "outcome",
+    "out": "fail",
+    "random": []
+  },
+  {
+    "args": [
+      1,
+      4,
+      true,
+      1
+    ],
+    "fn": "outcome",
+    "out": "flawless",
+    "random": []
+  },
+  {
+    "args": [
+      1,
+      4,
+      false,
+      1
+    ],
+    "fn": "outcome",
+    "out": "success",
+    "random": []
+  },
+  {
+    "args": [
+      1,
+      4,
+      true,
+      3
+    ],
+    "fn": "outcome",
+    "out": "success",
+    "random": []
+  },
+  {
+    "args": [
+      1,
+      1,
+      true
+    ],
+    "fn": "outcome",
+    "out": "tie",
+    "random": []
+  },
+  {
+    "args": [
+      6,
+      6,
+      false
+    ],
+    "fn": "outcome",
+    "out": "tie",
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 1
+        },
+        "blood_mod": 1,
+        "guts_mod": 1,
+        "skills": {
+          "tinker": 1,
+          "trade": 1
+        }
+      }
+    ],
+    "fn": "pointBudget",
+    "out": 57,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 3,
+        "guts_mod": 3,
+        "skills": {
+          "a": 2,
+          "b": 2,
+          "c": 1
+        }
+      }
+    ],
+    "fn": "pointBudget",
+    "out": 30,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 1,
+          "concerted": 0,
+          "creative": 2
+        },
+        "blood_mod": 1,
+        "guts_mod": 2,
+        "skills": {
+          "a": 2,
+          "b": 2,
+          "c": 1
+        }
+      }
+    ],
+    "fn": "pointBudget",
+    "out": 39,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approaches": {
+          "careful": 0,
+          "concerted": 0,
+          "creative": 1
+        },
+        "blood_mod": 1,
+        "guts_mod": 1,
+        "skills": {}
+      }
+    ],
+    "fn": "pointBudget",
+    "out": 57,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "rest_until": 901000
+      },
+      1000
+    ],
+    "fn": "restingMs",
+    "out": 900000,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "rest_until": 500
+      },
+      1000
+    ],
+    "fn": "restingMs",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      {},
+      1000
+    ],
+    "fn": "restingMs",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "rest_until": 1000
+      },
+      1000
+    ],
+    "fn": "restingMs",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 0,
+      "concerted": 0,
+      "creative": 1
+    },
+    "random": [
+      0,
+      0
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 1,
+      "concerted": 3,
+      "creative": 0
+    },
+    "random": [
+      0.5,
+      0.6666666666666666,
+      0.8333333333333334,
+      0.5,
+      0.6666666666666666
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 0,
+      "concerted": 3,
+      "creative": 3
+    },
+    "random": [
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 1,
+      "concerted": 2,
+      "creative": 1
+    },
+    "random": [
+      0.6270739405881613,
+      0.002735721180215478,
+      0.5274470399599522,
+      0.9810509674716741,
+      0.9683778982143849
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 2,
+      "concerted": 1,
+      "creative": 2
+    },
+    "random": [
+      0.7342509443406016,
+      0.32499843230471015,
+      0.28529605525545776,
+      0.5379551574587822,
+      0.8752879470121115,
+      0.6308333419729024
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 2,
+      "concerted": 1,
+      "creative": 2
+    },
+    "random": [
+      0.7202267837710679,
+      0.03866216051392257,
+      0.4561921926215291,
+      0.07492800964973867,
+      0.7630053898319602,
+      0.481180417817086
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 2,
+      "concerted": 1,
+      "creative": 3
+    },
+    "random": [
+      0.9236361971125007,
+      0.33304587937891483,
+      0.2216679009143263,
+      0.08184101991355419,
+      0.23399724275805056,
+      0.5084968542214483,
+      0.0773914884775877,
+      0.9738619206473231,
+      0.6220374784898013
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollApproaches",
+    "out": {
+      "careful": 2,
+      "concerted": 1,
+      "creative": 2
+    },
+    "random": [
+      0.6897749109193683,
+      0.7727432732935995,
+      0.21976301027461886,
+      0.6231788222212344,
+      0.08513720124028623,
+      0.5921649402007461
+    ]
+  },
+  {
+    "args": [
+      []
+    ],
+    "fn": "rollConsequence",
+    "out": 3,
+    "random": [
+      0.3333333333333333
+    ]
+  },
+  {
+    "args": [
+      [
+        1,
+        2
+      ]
+    ],
+    "fn": "rollConsequence",
+    "out": 5,
+    "random": [
+      0.16666666666666666,
+      0,
+      0.6666666666666666
+    ]
+  },
+  {
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "fn": "rollConsequence",
+    "out": 6,
+    "random": [
+      0,
+      0.6666666666666666,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "fn": "rollConsequence",
+    "out": null,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "blood_mod": 4,
+        "guts_mod": 2
+      }
+    ],
+    "fn": "rollHealth",
+    "out": {
+      "blood": 10,
+      "blood_max": 10,
+      "guts": 5,
+      "guts_max": 5
+    },
+    "random": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0,
+      0.16666666666666666
+    ]
+  },
+  {
+    "args": [
+      {
+        "blood_mod": 0,
+        "guts_mod": 6
+      }
+    ],
+    "fn": "rollHealth",
+    "out": {
+      "blood": 2,
+      "blood_max": 2,
+      "guts": 18,
+      "guts_max": 18
+    },
+    "random": [
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      {
+        "blood_mod": 3,
+        "guts_mod": 3
+      }
+    ],
+    "fn": "rollHealth",
+    "out": {
+      "blood": 5,
+      "blood_max": 5,
+      "guts": 14,
+      "guts_max": 14
+    },
+    "random": [
+      0.011704753153026104,
+      0.06195825757458806,
+      0.97690763277933,
+      0.6990287057124078
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollMods",
+    "out": {
+      "blood_mod": 2,
+      "guts_mod": 5
+    },
+    "random": [
+      0.16666666666666666,
+      0.6666666666666666
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollMods",
+    "out": {
+      "blood_mod": 4,
+      "guts_mod": 4
+    },
+    "random": [
+      0.5115870486479253,
+      0.5299464082345366
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 1,
+          "list_no": 1,
+          "name": "A scowling face",
+          "points": 1
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 2,
+          "list_no": 1,
+          "name": "Pitchfork",
+          "points": 2
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 3,
+          "list_no": 1,
+          "name": "Memories of hardship",
+          "points": 3
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 4,
+          "list_no": 1,
+          "name": "Iron briefs",
+          "points": 4
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 5,
+          "list_no": 1,
+          "name": "Booming voice",
+          "points": 5
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 6,
+          "list_no": 1,
+          "name": "Well-rounded education",
+          "points": 6
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 7,
+          "list_no": 1,
+          "name": "8 darts",
+          "points": 7
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 9,
+          "list_no": 1,
+          "name": "Confidence and personal growth",
+          "points": 9
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 10,
+          "list_no": 1,
+          "name": "Studded leather armor and stoicism",
+          "points": 10
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 11,
+          "list_no": 1,
+          "name": "Devastating vocabulary",
+          "points": 11
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 13,
+          "list_no": 1,
+          "name": "Sturdy sword",
+          "points": 13
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 14,
+          "list_no": 1,
+          "name": "Crossbow",
+          "points": 14
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 15,
+          "list_no": 1,
+          "name": "Plate armor",
+          "points": 15
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 16,
+          "list_no": 1,
+          "name": "Heartwarming letter from a dear friend",
+          "points": 16
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 17,
+          "list_no": 1,
+          "name": "Superior standards",
+          "points": 17
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 18,
+          "list_no": 1,
+          "name": "Flaming sword",
+          "points": 18
+        }
+      ],
+      3,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [
+        {
+          "bonus": 2,
+          "kind": "damage",
+          "track": "blood"
+        }
+      ],
+      "id": 13,
+      "list_no": 1,
+      "name": "Sturdy sword",
+      "points": 13
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 1,
+          "list_no": 1,
+          "name": "A scowling face",
+          "points": 1
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 2,
+          "list_no": 1,
+          "name": "Pitchfork",
+          "points": 2
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 3,
+          "list_no": 1,
+          "name": "Memories of hardship",
+          "points": 3
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 4,
+          "list_no": 1,
+          "name": "Iron briefs",
+          "points": 4
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 5,
+          "list_no": 1,
+          "name": "Booming voice",
+          "points": 5
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 6,
+          "list_no": 1,
+          "name": "Well-rounded education",
+          "points": 6
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 7,
+          "list_no": 1,
+          "name": "8 darts",
+          "points": 7
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 9,
+          "list_no": 1,
+          "name": "Confidence and personal growth",
+          "points": 9
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 10,
+          "list_no": 1,
+          "name": "Studded leather armor and stoicism",
+          "points": 10
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 11,
+          "list_no": 1,
+          "name": "Devastating vocabulary",
+          "points": 11
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 13,
+          "list_no": 1,
+          "name": "Sturdy sword",
+          "points": 13
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 14,
+          "list_no": 1,
+          "name": "Crossbow",
+          "points": 14
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 15,
+          "list_no": 1,
+          "name": "Plate armor",
+          "points": 15
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 16,
+          "list_no": 1,
+          "name": "Heartwarming letter from a dear friend",
+          "points": 16
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 17,
+          "list_no": 1,
+          "name": "Superior standards",
+          "points": 17
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 18,
+          "list_no": 1,
+          "name": "Flaming sword",
+          "points": 18
+        }
+      ],
+      2,
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        }
+      ]
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [
+        {
+          "bonus": 1,
+          "kind": "damage",
+          "track": "blood"
+        }
+      ],
+      "id": 7,
+      "list_no": 1,
+      "name": "8 darts",
+      "points": 7
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 1,
+          "list_no": 1,
+          "name": "A scowling face",
+          "points": 1
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 2,
+          "list_no": 1,
+          "name": "Pitchfork",
+          "points": 2
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 3,
+          "list_no": 1,
+          "name": "Memories of hardship",
+          "points": 3
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 4,
+          "list_no": 1,
+          "name": "Iron briefs",
+          "points": 4
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 5,
+          "list_no": 1,
+          "name": "Booming voice",
+          "points": 5
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 6,
+          "list_no": 1,
+          "name": "Well-rounded education",
+          "points": 6
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 7,
+          "list_no": 1,
+          "name": "8 darts",
+          "points": 7
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 9,
+          "list_no": 1,
+          "name": "Confidence and personal growth",
+          "points": 9
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 10,
+          "list_no": 1,
+          "name": "Studded leather armor and stoicism",
+          "points": 10
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 11,
+          "list_no": 1,
+          "name": "Devastating vocabulary",
+          "points": 11
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 13,
+          "list_no": 1,
+          "name": "Sturdy sword",
+          "points": 13
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 14,
+          "list_no": 1,
+          "name": "Crossbow",
+          "points": 14
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 15,
+          "list_no": 1,
+          "name": "Plate armor",
+          "points": 15
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 16,
+          "list_no": 1,
+          "name": "Heartwarming letter from a dear friend",
+          "points": 16
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 17,
+          "list_no": 1,
+          "name": "Superior standards",
+          "points": 17
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 18,
+          "list_no": 1,
+          "name": "Flaming sword",
+          "points": 18
+        }
+      ],
+      2,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [
+        {
+          "bonus": 2,
+          "kind": "defense",
+          "track": "guts"
+        }
+      ],
+      "id": 12,
+      "list_no": 1,
+      "name": "Critical thinking",
+      "points": 12
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 1,
+          "list_no": 1,
+          "name": "A scowling face",
+          "points": 1
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 2,
+          "list_no": 1,
+          "name": "Pitchfork",
+          "points": 2
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 3,
+          "list_no": 1,
+          "name": "Memories of hardship",
+          "points": 3
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 4,
+          "list_no": 1,
+          "name": "Iron briefs",
+          "points": 4
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 5,
+          "list_no": 1,
+          "name": "Booming voice",
+          "points": 5
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 6,
+          "list_no": 1,
+          "name": "Well-rounded education",
+          "points": 6
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 7,
+          "list_no": 1,
+          "name": "8 darts",
+          "points": 7
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 9,
+          "list_no": 1,
+          "name": "Confidence and personal growth",
+          "points": 9
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 10,
+          "list_no": 1,
+          "name": "Studded leather armor and stoicism",
+          "points": 10
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 11,
+          "list_no": 1,
+          "name": "Devastating vocabulary",
+          "points": 11
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 13,
+          "list_no": 1,
+          "name": "Sturdy sword",
+          "points": 13
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 14,
+          "list_no": 1,
+          "name": "Crossbow",
+          "points": 14
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 15,
+          "list_no": 1,
+          "name": "Plate armor",
+          "points": 15
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 16,
+          "list_no": 1,
+          "name": "Heartwarming letter from a dear friend",
+          "points": 16
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 17,
+          "list_no": 1,
+          "name": "Superior standards",
+          "points": 17
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 18,
+          "list_no": 1,
+          "name": "Flaming sword",
+          "points": 18
+        }
+      ],
+      1,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [
+        {
+          "bonus": 1,
+          "kind": "defense",
+          "track": "guts"
+        }
+      ],
+      "id": 3,
+      "list_no": 1,
+      "name": "Memories of hardship",
+      "points": 3
+    },
+    "random": [
+      0.3333333333333333
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [],
+          "id": 19,
+          "list_no": 2,
+          "name": "3 days' rations",
+          "points": 1
+        },
+        {
+          "bonuses": [],
+          "id": 20,
+          "list_no": 2,
+          "name": "Artisan's tools and playing cards",
+          "points": 2
+        },
+        {
+          "bonuses": [],
+          "id": 21,
+          "list_no": 2,
+          "name": "Crowbar and lantern",
+          "points": 3
+        },
+        {
+          "bonuses": [],
+          "id": 22,
+          "list_no": 2,
+          "name": "10-height rope, a rolled-up carpet and a bucket",
+          "points": 4
+        },
+        {
+          "bonuses": [],
+          "id": 23,
+          "list_no": 2,
+          "name": "Bedroll and local map",
+          "points": 5
+        },
+        {
+          "bonuses": [],
+          "id": 24,
+          "list_no": 2,
+          "name": "Large backpack and a blank book",
+          "points": 6
+        },
+        {
+          "bonuses": [],
+          "id": 25,
+          "list_no": 2,
+          "name": "Thieves' tools, disguise kit and manacles",
+          "points": 7
+        },
+        {
+          "bonuses": [],
+          "id": 26,
+          "list_no": 2,
+          "name": "Mirror and fine clothes",
+          "points": 8
+        },
+        {
+          "bonuses": [],
+          "id": 27,
+          "list_no": 2,
+          "name": "Traps and animal bait",
+          "points": 9
+        },
+        {
+          "bonuses": [],
+          "id": 28,
+          "list_no": 2,
+          "name": "Board games and a gallon of beer",
+          "points": 10
+        },
+        {
+          "bonuses": [],
+          "id": 29,
+          "list_no": 2,
+          "name": "Fishing pole, kindling and beeswax",
+          "points": 11
+        },
+        {
+          "bonuses": [],
+          "id": 30,
+          "list_no": 2,
+          "name": "Two-person tent and a shovel",
+          "points": 12
+        },
+        {
+          "bonuses": [],
+          "id": 31,
+          "list_no": 2,
+          "name": "Live hen (lays an egg a day)",
+          "points": 13
+        },
+        {
+          "bonuses": [],
+          "id": 32,
+          "list_no": 2,
+          "name": "Alchemist's tools and a dose of a rare drug",
+          "points": 14
+        },
+        {
+          "bonuses": [],
+          "id": 33,
+          "list_no": 2,
+          "name": "Complete encyclopedia set",
+          "points": 15
+        },
+        {
+          "bonuses": [],
+          "id": 34,
+          "list_no": 2,
+          "name": "Spyglass and magic reagents",
+          "points": 16
+        },
+        {
+          "bonuses": [],
+          "id": 35,
+          "list_no": 2,
+          "name": "Coded letters, a signet ring and noble clothes",
+          "points": 17
+        },
+        {
+          "bonuses": [],
+          "id": 36,
+          "list_no": 2,
+          "name": "Never-tiring horse and riding gear",
+          "points": 18
+        }
+      ],
+      3,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [],
+      "id": 26,
+      "list_no": 2,
+      "name": "Mirror and fine clothes",
+      "points": 8
+    },
+    "random": [
+      0.4322912215720862,
+      0.4470290595199913,
+      0.2832840313203633
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [],
+          "id": 37,
+          "list_no": 3,
+          "name": "Seashell horn good-luck charm",
+          "points": 1
+        },
+        {
+          "bonuses": [],
+          "id": 38,
+          "list_no": 3,
+          "name": "Bottom half of a dead donkey",
+          "points": 2
+        },
+        {
+          "bonuses": [],
+          "id": 39,
+          "list_no": 3,
+          "name": "Shrunken monkey heads",
+          "points": 3
+        },
+        {
+          "bonuses": [],
+          "id": 40,
+          "list_no": 3,
+          "name": "Songbird in a cage",
+          "points": 4
+        },
+        {
+          "bonuses": [],
+          "id": 41,
+          "list_no": 3,
+          "name": "Pouch of human teeth",
+          "points": 5
+        },
+        {
+          "bonuses": [],
+          "id": 42,
+          "list_no": 3,
+          "name": "Hat that keeps your head dry",
+          "points": 6
+        },
+        {
+          "bonuses": [],
+          "id": 43,
+          "list_no": 3,
+          "name": "Unidentifiable, unbreakable ring",
+          "points": 7
+        },
+        {
+          "bonuses": [],
+          "id": 44,
+          "list_no": 3,
+          "name": "Heavy crown with an oppressive aura",
+          "points": 8
+        },
+        {
+          "bonuses": [],
+          "id": 45,
+          "list_no": 3,
+          "name": "Skin and scales of a giant serpent",
+          "points": 9
+        },
+        {
+          "bonuses": [],
+          "id": 46,
+          "list_no": 3,
+          "name": "Always-glowing silk dress",
+          "points": 10
+        },
+        {
+          "bonuses": [],
+          "id": 47,
+          "list_no": 3,
+          "name": "A local tyrant's pet turtle",
+          "points": 11
+        },
+        {
+          "bonuses": [],
+          "id": 48,
+          "list_no": 3,
+          "name": "Mirror with shadowy beings in every reflection",
+          "points": 12
+        },
+        {
+          "bonuses": [],
+          "id": 49,
+          "list_no": 3,
+          "name": "Glasses granting darkvision",
+          "points": 13
+        },
+        {
+          "bonuses": [],
+          "id": 50,
+          "list_no": 3,
+          "name": "Vial of a divine being's blood",
+          "points": 14
+        },
+        {
+          "bonuses": [],
+          "id": 51,
+          "list_no": 3,
+          "name": "Seeds that sprout 6-height stalks at once",
+          "points": 15
+        },
+        {
+          "bonuses": [],
+          "id": 52,
+          "list_no": 3,
+          "name": "Potion of Brawn (+2 Blood Damage and Defense for a real-time hour)",
+          "points": 16
+        },
+        {
+          "bonuses": [],
+          "id": 53,
+          "list_no": 3,
+          "name": "Regenerating troll flesh (edible, awful)",
+          "points": 17
+        },
+        {
+          "bonuses": [],
+          "id": 54,
+          "list_no": 3,
+          "name": "Telepathic yak",
+          "points": 18
+        }
+      ],
+      3,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [],
+      "id": 44,
+      "list_no": 3,
+      "name": "Heavy crown with an oppressive aura",
+      "points": 8
+    },
+    "random": [
+      0.6218683323822916,
+      0.23673223098739982,
+      0.22517993114888668
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 1,
+          "list_no": 1,
+          "name": "A scowling face",
+          "points": 1
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 2,
+          "list_no": 1,
+          "name": "Pitchfork",
+          "points": 2
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 3,
+          "list_no": 1,
+          "name": "Memories of hardship",
+          "points": 3
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 4,
+          "list_no": 1,
+          "name": "Iron briefs",
+          "points": 4
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 5,
+          "list_no": 1,
+          "name": "Booming voice",
+          "points": 5
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 6,
+          "list_no": 1,
+          "name": "Well-rounded education",
+          "points": 6
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 7,
+          "list_no": 1,
+          "name": "8 darts",
+          "points": 7
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 9,
+          "list_no": 1,
+          "name": "Confidence and personal growth",
+          "points": 9
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 10,
+          "list_no": 1,
+          "name": "Studded leather armor and stoicism",
+          "points": 10
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 11,
+          "list_no": 1,
+          "name": "Devastating vocabulary",
+          "points": 11
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 13,
+          "list_no": 1,
+          "name": "Sturdy sword",
+          "points": 13
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 14,
+          "list_no": 1,
+          "name": "Crossbow",
+          "points": 14
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 15,
+          "list_no": 1,
+          "name": "Plate armor",
+          "points": 15
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 16,
+          "list_no": 1,
+          "name": "Heartwarming letter from a dear friend",
+          "points": 16
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 17,
+          "list_no": 1,
+          "name": "Superior standards",
+          "points": 17
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 18,
+          "list_no": 1,
+          "name": "Flaming sword",
+          "points": 18
+        }
+      ],
+      3,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": {
+      "bonuses": [
+        {
+          "bonus": 3,
+          "kind": "damage",
+          "track": "blood"
+        }
+      ],
+      "id": 18,
+      "list_no": 1,
+      "name": "Flaming sword",
+      "points": 18
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      [
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 1,
+          "list_no": 1,
+          "name": "A scowling face",
+          "points": 1
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 0,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 2,
+          "list_no": 1,
+          "name": "Pitchfork",
+          "points": 2
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 3,
+          "list_no": 1,
+          "name": "Memories of hardship",
+          "points": 3
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 4,
+          "list_no": 1,
+          "name": "Iron briefs",
+          "points": 4
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 5,
+          "list_no": 1,
+          "name": "Booming voice",
+          "points": 5
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 6,
+          "list_no": 1,
+          "name": "Well-rounded education",
+          "points": 6
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 7,
+          "list_no": 1,
+          "name": "8 darts",
+          "points": 7
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 8,
+          "list_no": 1,
+          "name": "Dagger and a toga",
+          "points": 8
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "damage",
+              "track": "guts"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 9,
+          "list_no": 1,
+          "name": "Confidence and personal growth",
+          "points": 9
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "blood"
+            },
+            {
+              "bonus": 1,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 10,
+          "list_no": 1,
+          "name": "Studded leather armor and stoicism",
+          "points": 10
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 11,
+          "list_no": 1,
+          "name": "Devastating vocabulary",
+          "points": 11
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 12,
+          "list_no": 1,
+          "name": "Critical thinking",
+          "points": 12
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 13,
+          "list_no": 1,
+          "name": "Sturdy sword",
+          "points": 13
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 14,
+          "list_no": 1,
+          "name": "Crossbow",
+          "points": 14
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 2,
+              "kind": "defense",
+              "track": "blood"
+            }
+          ],
+          "id": 15,
+          "list_no": 1,
+          "name": "Plate armor",
+          "points": 15
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "defense",
+              "track": "guts"
+            }
+          ],
+          "id": 16,
+          "list_no": 1,
+          "name": "Heartwarming letter from a dear friend",
+          "points": 16
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "guts"
+            }
+          ],
+          "id": 17,
+          "list_no": 1,
+          "name": "Superior standards",
+          "points": 17
+        },
+        {
+          "bonuses": [
+            {
+              "bonus": 3,
+              "kind": "damage",
+              "track": "blood"
+            }
+          ],
+          "id": 18,
+          "list_no": 1,
+          "name": "Flaming sword",
+          "points": 18
+        }
+      ],
+      4,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": null,
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      [],
+      2,
+      []
+    ],
+    "fn": "rollOnList",
+    "out": null,
+    "random": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "academic": 2,
+      "focus": 1
+    },
+    "random": [
+      0,
+      0.16666666666666666,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "impose": 2,
+      "insight": 1
+    },
+    "random": [
+      0,
+      0.16666666666666666,
+      0.16666666666666666,
+      0,
+      0.16666666666666666,
+      0.16666666666666666
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "academic": 3,
+      "focus": 3
+    },
+    "random": [
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0.8333333333333334,
+      0.8333333333333334,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "charisma": 1,
+      "focus": 2,
+      "guile": 1,
+      "survival": 1
+    },
+    "random": [
+      0.6270739405881613,
+      0.002735721180215478,
+      0.5274470399599522,
+      0.9810509674716741,
+      0.9683778982143849,
+      0.281103502959013,
+      0.6128388606011868,
+      0.7207431411370635,
+      0.425796952098608,
+      0.9948229456786066
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "coordination": 2,
+      "impose": 1,
+      "insight": 1,
+      "tinker": 2,
+      "trade": 1
+    },
+    "random": [
+      0.7342509443406016,
+      0.32499843230471015,
+      0.28529605525545776,
+      0.5379551574587822,
+      0.8752879470121115,
+      0.6308333419729024,
+      0.4992015736643225,
+      0.3572446557227522,
+      0.7815889057237655,
+      0.11403172370046377,
+      0.7858669895213097,
+      0.20154535141773522
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "acrobatics": 1,
+      "artistry": 3,
+      "coordination": 2
+    },
+    "random": [
+      0.7202267837710679,
+      0.03866216051392257,
+      0.4561921926215291,
+      0.07492800964973867,
+      0.7630053898319602,
+      0.481180417817086,
+      0.48672957462258637,
+      0.1618005665950477,
+      0.2632562683429569,
+      0.5526072245556861
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "acrobatics": 1,
+      "charisma": 1,
+      "coordination": 2,
+      "guile": 2,
+      "impose": 2
+    },
+    "random": [
+      0.9236361971125007,
+      0.33304587937891483,
+      0.2216679009143263,
+      0.08184101991355419,
+      0.23399724275805056,
+      0.5084968542214483,
+      0.0773914884775877,
+      0.9738619206473231,
+      0.6220374784898013,
+      0.6908154499251395,
+      0.7681461023166776,
+      0.3691486772149801
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "academic": 1,
+      "acrobatics": 1,
+      "coordination": 2,
+      "physique": 1,
+      "survival": 3,
+      "tactics": 2
+    },
+    "random": [
+      0.6897749109193683,
+      0.7727432732935995,
+      0.21976301027461886,
+      0.6231788222212344,
+      0.08513720124028623,
+      0.5921649402007461,
+      0.7201022456865758,
+      0.45810421253554523,
+      0.9056215002201498,
+      0.22942897235043347,
+      0.7798634143546224,
+      0.7406128125730902,
+      0.6605600535403937,
+      0.013821420492604375,
+      0.4654014080297202,
+      0.30045507149770856
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "academic": 1,
+      "culture": 1,
+      "guile": 2,
+      "survival": 1
+    },
+    "random": [
+      0.5257466111797839,
+      0.002343546599149704,
+      0.6631714215036482,
+      0.20216270093806088,
+      0.5421195910312235,
+      0.07076386851258576,
+      0.004537841537967324,
+      0.9209264013916254,
+      0.9705556405242532,
+      0.21005285810679197
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "arcana": 1,
+      "observe": 1
+    },
+    "random": [
+      0.011704753153026104,
+      0.06195825757458806,
+      0.97690763277933,
+      0.6990287057124078,
+      0.5214452685322613,
+      0.4055216880515218
+    ]
+  },
+  {
+    "args": [],
+    "fn": "rollSkills",
+    "out": {
+      "academic": 1,
+      "insight": 1,
+      "observe": 1,
+      "physique": 2
+    },
+    "random": [
+      0.15629516984336078,
+      0.6251922610681504,
+      0.3006645820569247,
+      0.6959542871918529,
+      0.5850091010797769,
+      0.4493990018963814,
+      0.8187595529016107,
+      0.23881455743685365,
+      0.5066176659893245,
+      0.06013806466944516
+    ]
+  },
+  {
+    "args": [
+      {
+        "blood": 3,
+        "blood_max": 8,
+        "guts": 7,
+        "guts_max": 8
+      }
+    ],
+    "fn": "shortRest",
+    "out": {
+      "blood": 8,
+      "guts": 8,
+      "rolled": [
+        6,
+        4
+      ]
+    },
+    "random": [
+      0.8333333333333334,
+      0.5
+    ]
+  },
+  {
+    "args": [
+      {
+        "blood": 3,
+        "blood_max": 8,
+        "guts": 2,
+        "guts_max": 8
+      }
+    ],
+    "fn": "shortRest",
+    "out": {
+      "blood": 5,
+      "guts": 5,
+      "rolled": [
+        2,
+        3
+      ]
+    },
+    "random": [
+      0.16666666666666666,
+      0.3333333333333333
+    ]
+  },
+  {
+    "args": [
+      {
+        "blood": -2,
+        "blood_max": 8,
+        "guts": 0,
+        "guts_max": 6
+      }
+    ],
+    "fn": "shortRest",
+    "out": {
+      "blood": -1,
+      "guts": 6,
+      "rolled": [
+        1,
+        6
+      ]
+    },
+    "random": [
+      0,
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      -1
+    ],
+    "fn": "signed",
+    "out": "-1",
+    "random": []
+  },
+  {
+    "args": [
+      0
+    ],
+    "fn": "signed",
+    "out": "+0",
+    "random": []
+  },
+  {
+    "args": [
+      2
+    ],
+    "fn": "signed",
+    "out": "+2",
+    "random": []
+  },
+  {
+    "args": [
+      4,
+      true
+    ],
+    "fn": "skillCheck",
+    "out": {
+      "result": "flawless",
+      "roll": 1,
+      "second": 1,
+      "target": 4
+    },
+    "random": [
+      0,
+      0
+    ]
+  },
+  {
+    "args": [
+      4,
+      true
+    ],
+    "fn": "skillCheck",
+    "out": {
+      "result": "success",
+      "roll": 1,
+      "second": 5,
+      "target": 4
+    },
+    "random": [
+      0,
+      0.6666666666666666
+    ]
+  },
+  {
+    "args": [
+      4,
+      true
+    ],
+    "fn": "skillCheck",
+    "out": {
+      "result": "success",
+      "roll": 1,
+      "second": 2,
+      "target": 4
+    },
+    "random": [
+      0,
+      0.16666666666666666
+    ]
+  },
+  {
+    "args": [
+      4,
+      false
+    ],
+    "fn": "skillCheck",
+    "out": {
+      "result": "success",
+      "roll": 1,
+      "second": null,
+      "target": 4
+    },
+    "random": [
+      0
+    ]
+  },
+  {
+    "args": [
+      3,
+      true
+    ],
+    "fn": "skillCheck",
+    "out": {
+      "result": "tie",
+      "roll": 3,
+      "second": null,
+      "target": 3
+    },
+    "random": [
+      0.3333333333333333
+    ]
+  },
+  {
+    "args": [
+      3,
+      true
+    ],
+    "fn": "skillCheck",
+    "out": {
+      "result": "fail",
+      "roll": 6,
+      "second": null,
+      "target": 3
+    },
+    "random": [
+      0.8333333333333334
+    ]
+  },
+  {
+    "args": [
+      0
+    ],
+    "fn": "skillCost",
+    "out": 2,
+    "random": []
+  },
+  {
+    "args": [
+      2
+    ],
+    "fn": "skillCost",
+    "out": 6,
+    "random": []
+  },
+  {
+    "args": [
+      3
+    ],
+    "fn": "skillCost",
+    "out": 8,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "academic": 2,
+        "focus": 1,
+        "guile": 2,
+        "observe": 1,
+        "trade": 1
+      }
+    ],
+    "fn": "skillsValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "academic": 2,
+        "focus": 1,
+        "guile": 2
+      }
+    ],
+    "fn": "skillsValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "academic": 2,
+        "focus": 1,
+        "guile": 2,
+        "observe": 1,
+        "tinker": 1,
+        "trade": 1
+      }
+    ],
+    "fn": "skillsValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "academic": 1,
+        "focus": 1,
+        "guile": 1,
+        "observe": 1,
+        "trade": 1
+      }
+    ],
+    "fn": "skillsValid",
+    "out": false,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "academic": 2,
+        "arcana": 0,
+        "focus": 1,
+        "guile": 2,
+        "observe": 1,
+        "trade": 1
+      }
+    ],
+    "fn": "skillsValid",
+    "out": true,
+    "random": []
+  },
+  {
+    "args": [
+      2,
+      5
+    ],
+    "fn": "takeDamage",
+    "out": {
+      "toApproaches": 0,
+      "value": -3
+    },
+    "random": []
+  },
+  {
+    "args": [
+      -3,
+      4
+    ],
+    "fn": "takeDamage",
+    "out": {
+      "toApproaches": 4,
+      "value": -3
+    },
+    "random": []
+  },
+  {
+    "args": [
+      0,
+      2
+    ],
+    "fn": "takeDamage",
+    "out": {
+      "toApproaches": 2,
+      "value": 0
+    },
+    "random": []
+  },
+  {
+    "args": [
+      5,
+      5
+    ],
+    "fn": "takeDamage",
+    "out": {
+      "toApproaches": 0,
+      "value": 0
+    },
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "approach": 1,
+        "assist": 2,
+        "difficulty": -1,
+        "skill": 2
+      }
+    ],
+    "fn": "tn",
+    "out": 4,
+    "random": []
+  },
+  {
+    "args": [
+      {}
+    ],
+    "fn": "tn",
+    "out": 0,
+    "random": []
+  },
+  {
+    "args": [
+      {
+        "difficulty": -3,
+        "skill": 1
+      }
+    ],
+    "fn": "tn",
+    "out": -2,
+    "random": []
+  },
+  {
+    "args": [
+      "tie"
+    ],
+    "fn": "upgrade",
+    "out": "success",
+    "random": []
+  },
+  {
+    "args": [
+      "fail"
+    ],
+    "fn": "upgrade",
+    "out": "tie",
+    "random": []
+  },
+  {
+    "args": [
+      "success"
+    ],
+    "fn": "upgrade",
+    "out": "success",
+    "random": []
+  },
+  {
+    "args": [
+      "flawless"
+    ],
+    "fn": "upgrade",
+    "out": "flawless",
+    "random": []
+  }
+]
