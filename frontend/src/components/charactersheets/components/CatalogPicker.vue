@@ -85,11 +85,16 @@ export default {
   gap: 8px;
   padding: 8px 12px;
   margin: 8px 0;
-  border: 1px solid #e3e8ec;
+  border: 1px solid var(--arc-line);
   border-radius: 6px;
-  background: #fafbfc;
+  background: var(--arc-box);
   text-align: left;
-  color: #263238;
+  color: var(--arc-ink);
+}
+.catalog-picker .v-label,
+.catalog-picker .v-messages__message,
+.catalog-picker .v-input input {
+  color: var(--arc-ink) !important;
 }
 .catalog-picker .v-autocomplete {
   flex: 1 1 280px;
