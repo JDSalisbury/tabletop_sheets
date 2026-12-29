@@ -1,10 +1,10 @@
-"""Gamma World reference API tests (moved from chargen/tests/test_api.py; only imports changed)."""
+"""Gamma World API tests (moved from chargen/tests/test_api.py; only imports changed)."""
 from io import StringIO
 
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
-from chargen.tests.test_api import ApiCase
+from chargen.tests.test_api import ApiCase, CharacterContract
 from games.gamma_world import models
 
 ORIGIN_FIELDS = {
@@ -54,3 +54,117 @@ class GammaWorldReferenceApiTests(ApiCase):
         call_command("load_game_data", stdout=StringIO())
         after = models.CatalogItem.objects.count(), models.Origin.objects.count()
         self.assertEqual(after, before)
+
+
+class GammaWorldApiTests(CharacterContract, ApiCase):
+    url = "/api/gammacharactersheet/"
+    model = models.Character
+    order = ["Bran", "Ash"]  # -name
+
+    def test_sheet_nests_gear_weapons_and_inventory(self):
+        s = self.make(self.owner, "Sheet")
+        r = self.as_(self.owner).get(f"{self.url}{s.id}/")
+        nested = {k: r.data[k] for k in ("gear", "weapons", "inventory_items")}
+        self.assertEqual(nested, {"gear": [], "weapons": [], "inventory_items": []})
+
+    def test_put_saves_my_sheet(self):
+        s = self.make(self.owner, "Old")
+        r = self.as_(self.owner).put(f"{self.url}{s.id}/", {"name": "New"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        s.refresh_from_db()
+        self.assertEqual(s.name, "New")
+
+    def test_patch_with_another_user_id_keeps_my_sheet(self):
+        s = self.make(self.owner, "Mine")
+        self.as_(self.owner).patch(f"{self.url}{s.id}/", {"user": self.other.id}, format="json")
+        s.refresh_from_db()
+        self.assertEqual(s.user, self.owner)
+
+    def test_put_with_another_user_id_keeps_my_sheet(self):
+        s = self.make(self.owner, "Mine")
+        self.as_(self.owner).put(
+            f"{self.url}{s.id}/", {"name": "Mine", "user": self.other.id}, format="json")
+        s.refresh_from_db()
+        self.assertEqual(s.user, self.owner)
+
+    # gear, weapons and inventory rows
+
+    ITEMS = {
+        "/api/gear/": ("gear", models.Gear),
+        "/api/weapon/": ("weapons", models.Weapon),
+        "/api/inventoryitem/": ("inventory_items", models.InventoryItem),
+    }
+
+    def row(self, model):
+        sheet = self.make(self.owner, "Sheet")
+        return model.objects.create(gammaCharacterSheet=sheet, name="Rope")
+
+    def test_anonymous_item_read_is_401(self):
+        for url in self.ITEMS:
+            self.assertEqual(APIClient().get(url).status_code, 401, url)
+
+    def test_item_list_holds_only_my_items(self):
+        for url, (_, model) in self.ITEMS.items():
+            self.row(model)
+            theirs = model.objects.create(
+                gammaCharacterSheet=self.make(self.other, "Theirs"), name="Net")
+            r = self.as_(self.owner).get(url)
+            self.assertEqual(len(r.data), 1, url)
+            self.assertEqual(self.as_(self.owner).get(f"{url}{theirs.id}/").status_code, 404, url)
+
+    def test_item_cannot_go_on_another_users_sheet(self):
+        theirs = self.make(self.other, "Theirs")
+        for url, (_, model) in self.ITEMS.items():
+            r = self.as_(self.owner).post(
+                url, {"gammaCharacterSheet": theirs.id, "name": "Rope"}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            item = self.row(model)
+            r = self.as_(self.owner).patch(
+                f"{url}{item.id}/", {"gammaCharacterSheet": theirs.id}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            self.assertEqual(model.objects.filter(gammaCharacterSheet=theirs).count(), 0, url)
+
+    def test_item_without_a_sheet_is_400_and_not_saved(self):
+        for url, (_, model) in self.ITEMS.items():
+            r = self.as_(self.owner).post(url, {"name": "Rope"}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            self.assertEqual(model.objects.count(), 0, url)
+
+    def test_anonymous_item_post_is_401(self):
+        for url in self.ITEMS:
+            self.assertEqual(APIClient().post(url, {}).status_code, 401, url)
+
+    def test_owner_creates_an_item_nested_in_the_sheet(self):
+        for url, (key, _) in self.ITEMS.items():
+            sheet = self.make(self.owner, "Sheet")
+            r = self.as_(self.owner).post(
+                url, {"gammaCharacterSheet": sheet.id, "name": "Rope"}, format="json")
+            self.assertEqual(r.status_code, 201, url)
+            nested = self.as_(self.owner).get(f"{self.url}{sheet.id}/").data[key]
+            self.assertEqual([i["id"] for i in nested], [r.data["id"]], url)
+
+    def test_owner_updates_an_item(self):
+        for url, (_, model) in self.ITEMS.items():
+            item = self.row(model)
+            r = self.as_(self.owner).patch(f"{url}{item.id}/", {"name": "Net"}, format="json")
+            item.refresh_from_db()
+            self.assertEqual((r.status_code, item.name), (200, "Net"), url)
+
+    def test_owner_deletes_an_item(self):
+        for url, (_, model) in self.ITEMS.items():
+            item = self.row(model)
+            self.assertEqual(self.as_(self.owner).delete(f"{url}{item.id}/").status_code, 204, url)
+            self.assertFalse(model.objects.filter(pk=item.id).exists(), url)
+
+    def test_another_user_cannot_patch_my_items(self):
+        for url, (_, model) in self.ITEMS.items():
+            item = self.row(model)
+            r = self.as_(self.other).patch(f"{url}{item.id}/", {"name": "Stolen"}, format="json")
+            item.refresh_from_db()
+            self.assertEqual((r.status_code, item.name), (404, "Rope"), url)
+
+    def test_another_user_cannot_delete_my_items(self):
+        for url, (_, model) in self.ITEMS.items():
+            item = self.row(model)
+            self.assertEqual(self.as_(self.other).delete(f"{url}{item.id}/").status_code, 404, url)
+            self.assertTrue(model.objects.filter(pk=item.id).exists(), url)
