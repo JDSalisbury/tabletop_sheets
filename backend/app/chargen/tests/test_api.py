@@ -1,7 +1,6 @@
 """Characterization tests: pin today's chargen API before the games move apps.
 
 One TestCase per game. Tests build their own users in Django's test DB.
-Lines marked `# pins current behavior:` are known gaps (RF-031).
 """
 from io import StringIO
 
@@ -132,16 +131,15 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
     def test_origins_are_public_with_72_rows(self):
         self.assertReference("/api/origin/", 72, ORIGIN_FIELDS)
 
-    def test_anonymous_post_to_origin_is_401(self):
-        self.assertEqual(APIClient().post("/api/origin/", {}).status_code, 401)
-
-    def test_authenticated_post_creates_an_origin(self):
-        # pins current behavior: origins are rulebook data, yet any logged-in
-        # player can add one (OriginsViewSet is a full ModelViewSet)
-        data = {f: "x" for f in ("origin", "ability", "skill", "bonus", "defense",
-                                 "lvl_1", "lvl_2_or_6", "novice", "utility", "expert")}
-        r = self.as_(self.owner).post("/api/origin/", data, format="json")
-        self.assertEqual(r.status_code, 201)
+    def test_origin_and_quickchar_writes_are_405(self):
+        for url in ("/api/origin/", "/api/quickChar/"):
+            for client in (APIClient(), self.as_(self.owner)):
+                self.assertEqual(client.post(url, {}, format="json").status_code, 405, url)
+        for client in (APIClient(), self.as_(self.owner)):
+            o = models.Origin.objects.first()
+            for m in ("put", "patch", "delete"):
+                r = getattr(client, m)(f"/api/origin/{o.pk}/", {}, format="json")
+                self.assertEqual(r.status_code, 405, m)
 
     # gear, weapons and inventory rows
 

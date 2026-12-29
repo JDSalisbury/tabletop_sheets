@@ -14,11 +14,11 @@ class SkillsViewSet(viewsets.ModelViewSet):
     permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
 
 
-class OriginsViewSet(viewsets.ModelViewSet):
+class OriginsViewSet(viewsets.ReadOnlyModelViewSet):
 
     serializer_class = serializers.OriginsSerializer
     queryset = models.Origin.objects.all()
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
+    permission_classes = (permissions.AllowAny,)
 
 
 class CharacterViewSet(OwnedViewSet):
@@ -85,7 +85,6 @@ class CampaignViewSet(viewsets.ModelViewSet):
 
 class QuickCharViewSet(OriginsViewSet):
     queryset = models.Origin.objects.order_by('?')[:2]
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
 
 
 CatalogViewSet = reference(
