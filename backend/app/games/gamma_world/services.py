@@ -2,6 +2,7 @@
 Nothing here saves a row; a command handler returns (result, patch, log entry)
 to `kernel.commands.run`. Pages are the printed ones."""
 import math
+import re
 from collections import Counter
 
 from django.forms.models import model_to_dict
@@ -9,7 +10,7 @@ from rest_framework.exceptions import ValidationError
 
 from games.gamma_world import models
 from games.gamma_world.domain import character as rules
-from games.gamma_world.domain import decks, encounter, roleplay
+from games.gamma_world.domain import decks, encounter, powers, roleplay
 from kernel.models import PlayLog
 
 ABILITIES = ("strength", "constitution", "dexterity", "intelligence", "wisdom", "charisma")
@@ -26,13 +27,20 @@ def _clamp(value, low, high):
     return max(low, min(value if type(value) is int else low, high))
 
 
-def derived(c):
-    """What the domain says about a sheet; never stored."""
+def _sheet(c):
+    """The sheet as the domain may read it: level and abilities inside the book's
+    limits."""
     sheet = model_to_dict(c)
     sheet["lvl"] = _clamp(c.lvl, 1, MAX_LEVEL)
     for a in ABILITIES:
         # unset (0 or missing) is NaN to the domain, so all that uses it is None
         sheet[a] = _clamp(sheet[a], MIN_ABILITY, MAX_ABILITY) if sheet[a] else math.nan
+    return sheet
+
+
+def derived(c):
+    """What the domain says about a sheet; never stored."""
+    sheet = _sheet(c)
     mods = {a: rules.ability_mod(sheet[a]) for a in ABILITIES}
     for n in (1, 2, 3):
         sheet[f"skill{n}_mod"] = _clamp(sheet[f"skill{n}_mod"], 0, MAX_SKILL_BONUS)
@@ -43,6 +51,12 @@ def derived(c):
         "skills": rules.skill_totals(sheet),
         "powers": rules.unlocked_powers(sheet),
     }
+
+
+def _is_dead(character, bloodied):
+    """Three failed death saves, or HP down to minus the bloodied value (p.23)."""
+    return character.death_fails >= 3 or (
+        bloodied is not None and character.hp is not None and character.hp <= -bloodied)
 
 
 # ---------------------------------------------------------------- level up
@@ -64,10 +78,7 @@ def level_up(character, dice, rested, pick=None, choice=None, uber=None):
         _refuse(f"Level {row['level']} needs {row['xp']} XP (p.32).")
     if con is None or not MIN_ABILITY <= con <= MAX_ABILITY:
         _refuse(f"Constitution must be {MIN_ABILITY} to {MAX_ABILITY} (p.59).")
-    # three failed death saves, or HP down to minus the bloodied value (p.23)
-    if character.death_fails >= 3 or (
-            character.hp is not None
-            and character.hp <= -rules.bloodied(model_to_dict(character))):
+    if _is_dead(character, rules.bloodied(model_to_dict(character))):
         _refuse("This hero is dead.")
     if not rested:
         _refuse("Take an extended rest before levelling up (p.23).")
@@ -368,3 +379,381 @@ def personality_roll(character, dice):
     return {"personality": answers}, {}, {
         "section": "roleplay", "kind": "roll",
         "text": f"Personality: {', '.join(answers.values())}."}
+
+
+# ---------------------------------------------------------------- encounters (pp.17-27, 84-85)
+# The encounter itself (conditions, actions spent, second wind used...) lives on
+# the page until RF-111, so those are the player's word. Each log line is the
+# old dialog's; one command's lines make one entry.
+
+# the Weapons table stops at accuracy 4 (p.74); Omega gear may add to it
+_MAX_ACCURACY = _MAX_WEAPON_BONUS = 10
+_MAX_TEMP = 999  # the book sets no limit on temporary hit points (p.22)
+_FLUX = ("Natural 1: Alpha flux! After this action, press Alpha flux on one readied "
+         "card to swap it for a GM draw (p.68).")  # the dialog's words
+
+
+def _line(text, kind=""):
+    return {"text": text, "kind": kind}
+
+
+def _combat_entry(section, lines):
+    kinds = [line["kind"] for line in lines]
+    return {"section": section, "kind": "flux" if "flux" in kinds else kinds[0],
+            "text": " ".join(line["text"] for line in lines), "data": {"lines": lines}}
+
+
+def _fighter(character):
+    """The sheet for the encounter domain, with every number it reads bounded."""
+    sheet = _sheet(character)
+    weapons = [model_to_dict(w) for w in character.weapons.order_by("pk")]
+    for w in weapons:
+        w["accuracy"] = _clamp(w["accuracy"], 0, _MAX_ACCURACY)
+        w["bonus"] = _clamp(w["bonus"] or 0, -_MAX_WEAPON_BONUS, _MAX_WEAPON_BONUS)
+    sheet["weapons"] = weapons
+    sheet["gear"] = [model_to_dict(g) for g in character.gear.order_by("pk")]
+
+    top = rules.max_hp(sheet)  # None while Constitution is unset
+    hp = sheet["hp"] or 0
+    if top is not None:
+        hp = max(-top, min(hp, top))  # never above the maximum (p.22)
+    sheet["hp"] = hp
+    sheet["death_fails"] = _clamp(sheet["death_fails"], 0, 3)
+    try:
+        sheet["temp"] = max(0, min(int(str(sheet["temp"]).strip()[:9]), _MAX_TEMP))
+    except ValueError:
+        sheet["temp"] = 0
+    return sheet
+
+
+def _living(character):
+    sheet = _fighter(character)
+    if _is_dead(character, rules.bloodied(sheet)):
+        _refuse("This hero is dead.")
+    return sheet
+
+
+def _max_hp_of(sheet):
+    top = rules.max_hp(sheet)
+    if top is None:
+        _refuse("Set your Constitution first; hit points come from it (p.31).")
+    return top
+
+
+def _conditions(sheet, conditions):
+    """Dying is unconscious (pp.23, 84), unless a trait keeps you up until your
+    first failed death save."""
+    top = rules.max_hp(sheet)
+    if top is None or sheet["hp"] > 0:
+        return list(conditions)
+    awake = (encounter.trait_rules(sheet).get("dyingConscious")
+             and not sheet["death_fails"] and encounter.hp_state(sheet) != "dead")
+    return list(conditions) if awake else list({*conditions, "unconscious"})
+
+
+def _effects(sheet, conditions, situations=(), running=False):
+    return encounter.attack_effects(
+        conditions, running=running, char=sheet, situations=situations)
+
+
+def _check_can_act(effects, action):
+    if action == "free":
+        return
+    if effects["noActions"]:
+        _refuse("You can't take actions (p.84).")
+    if effects["standardOnly"] and action != "standard":
+        _refuse("Stunned: you can take a standard action only.")
+    if effects["dazed"] and action in ("immediate", "opportunity"):
+        _refuse("Dazed: no immediate or opportunity actions (p.84).")
+
+
+# ---- attacks and damage
+
+_CARD_LISTS = {"alpha": "alpha_mutations", "omega": "omega_tech"}
+
+
+def _from_text(sheet, text):
+    power = powers.parse_power(text)
+    attack = power["attack"]
+    return {**power, **powers.power_numbers(sheet, power),
+            "vs": attack["vs"] if attack else None}
+
+
+def _item(character, sheet, source, index):
+    """What is being used, built from the sheet, never from the request."""
+    if source == "opportunity":  # a melee basic attack (p.20)
+        melee = powers.basic_attacks(sheet)[0]
+        bonus = encounter.trait_rules(sheet).get("opportunity", 0)
+        return {**melee, "name": "Opportunity attack", "action": "opportunity",
+                "attackBonus": melee["attackBonus"] + bonus, "gun": False, "range": ""}
+    if source == "basic":
+        found = powers.basic_attacks(sheet)
+    elif source == "power":
+        found = [p for p in rules.unlocked_powers(sheet) if p["kind"] != "Critical"]
+    else:
+        found = (_slots(character) if source == "alpha"
+                 else _cards(character.omega_tech))
+    if index >= len(found):
+        _refuse("There is nothing there to use.")
+    item = found[index]
+    if source == "basic":
+        return item
+    if source == "power":
+        return _from_text(sheet, item["text"])
+    if not item.get("name"):
+        _refuse("There is no card in that slot.")
+    text = item.get("text")
+    text = text if isinstance(text, str) and text else item["name"]
+    return {**_from_text(sheet, text), "name": item["name"], "used": bool(item.get("used"))}
+
+
+def attack(character, dice, source, index=0, targets=1, advantage=False,
+           invisible=False, target_bloodied=False, running=False,
+           conditions=(), situations=()):
+    """d20 per target (pp.18, 26). Using a readied card marks it used (p.70)."""
+    sheet = _living(character)
+    item = _item(character, sheet, source, index)
+    conditions = _conditions(sheet, conditions)
+    effects = _effects(sheet, conditions, situations, running)
+    _check_can_act(effects, item["action"])
+    if "attackBonus" not in item:
+        _refuse("That has no attack roll.")
+    if item.get("used"):
+        _refuse("That card was already used this encounter (p.70).")
+    if item.get("gun") and not character.has_ammo:
+        _refuse("Out of ammo (p.74).")
+    # close and area powers roll once per target (p.26)
+    multi = bool(re.search(r"^(close|area)\b", str(item.get("range", "")), re.I)
+                 or re.search(r"\b(close|area) (burst|blast|wall)", item.get("text", ""), re.I))
+    if targets > 1 and not multi:
+        _refuse("Only close and area powers attack several targets (p.26).")
+
+    modifier = effects["modifier"]
+    if target_bloodied:
+        modifier += encounter.trait_rules(sheet).get("vsBloodied", 0)
+    advantage = advantage or invisible
+    attacks = [encounter.roll_attack(item, advantage=advantage, modifier=modifier, dice=dice)
+               for _ in range(targets)]
+
+    crit = any(a["crit"] for a in attacks)
+    totals = ", ".join(f"{a['total']}{' (crit!)' if a['crit'] else ''}" for a in attacks)
+    lines = []
+    if invisible:
+        lines.append(_line("You attacked: no longer invisible."))
+    lines.append(_line(
+        f"{item['name']}: {totals} vs {item['vs'] or 'AC'}"
+        f"{' with combat advantage' if advantage else ''}", "crit" if crit else "roll"))
+    if any(a["fumble"] for a in attacks):
+        lines.append(_line(_FLUX, "flux"))
+
+    patch = {}
+    if source in _CARD_LISTS:
+        field = _CARD_LISTS[source]
+        cards = _cards(getattr(character, field))
+        cards += [decks.blank_alpha() for _ in range(index + 1 - len(cards))]
+        cards[index] = {**cards[index], "used": True}
+        patch = {field: cards}
+    result = {"name": item["name"], "action": item["action"], "vs": item["vs"] or "AC",
+              "attacks": attacks, "crit": crit, "lines": lines}
+    return result, patch, _combat_entry("actions", lines)
+
+
+def damage(character, dice, source, index=0, crit=False, surprise_round=False,
+           conditions=()):
+    """One damage roll for every target (p.26): on a hit, on a critical if one
+    was scored (pp.18, 34), and on a miss if the power has one (p.27)."""
+    sheet = _living(character)
+    item = _item(character, sheet, source, index)
+    if not item.get("damage"):
+        _refuse("That deals no damage.")
+    weakened = _effects(sheet, _conditions(sheet, conditions))["halfDamage"]  # p.85
+    bonus_dice = (encounter.trait_rules(sheet).get("surpriseDice", "")
+                  if surprise_round else "")
+
+    def rolled(critical):
+        result = encounter.roll_damage(
+            sheet, item, crit=critical, weakened=weakened, dice=dice)
+        return encounter.add_bonus_dice(result, bonus_dice, dice=dice)
+
+    hit = rolled(False)
+    critical = rolled(True) if crit else None
+    miss = None
+    if item.get("missHalf"):
+        full = sum(hit["rolls"]) + hit["flat"]
+        miss = {"total": encounter.halve(full, True, weakened)}
+
+    text = f"{item['name']} damage: {hit['total']} on a hit"
+    if critical:
+        text += f", {critical['total']} on the critical"
+    if miss:
+        text += f", {miss['total']} on a miss"
+    lines = [_line(text, "hit")]
+    result = {"name": item["name"], "hit": hit, "crit": critical, "miss": miss,
+              "lines": lines}
+    return result, {}, _combat_entry("actions", lines)
+
+
+# ---- hit points
+
+def _saving_throw(dice, sheet, situations, what):
+    """10 or higher ends it (p.17)."""
+    bonus = encounter.traits(sheet)["saves"] + sum(
+        c.get("saves", 0)
+        for c in encounter.active_conditional(sheet, situations=situations))
+    die = encounter.d20(dice=dice)
+    total, ok = die + bonus, die + bonus >= 10
+    detail = f" (d20 {die} +{bonus})" if bonus else ""
+    lines = [_line(f"Saving throw vs {what}: {total}{detail}, "
+                   f"{'it ends' if ok else 'it continues'}.", "heal" if ok else "roll")]
+    if die == 1:
+        lines.append(_line(_FLUX, "flux"))
+    return ok, lines
+
+
+def _hurt(dice, sheet, amount, kind, source="", attack_kind="", chosen="", situations=()):
+    """Apply one lot of damage to `sheet`: resistances, then temporary hit points
+    (p.22). Returns its log lines and any condition it gave you."""
+    trait_rules = encounter.trait_rules(sheet)
+    adjusted = encounter.adjust_damage(
+        sheet, amount, kind, attack_kind=attack_kind, chosen=chosen,
+        bloodied=encounter.hp_state(sheet) in ("bloodied", "dying"))
+    left = encounter.take_damage(sheet["hp"], sheet["temp"], adjusted["amount"])
+    half = rules.bloodied(sheet)
+    # nothing below dead matters; this only bounds what is stored
+    sheet["hp"], sheet["temp"] = max(left["hp"], -2 * rules.max_hp(sheet)), left["temp"]
+    notes = [f"{word} {adjusted[word]}" for word in ("resist", "vulnerable") if adjusted[word]]
+    lines = [_line(
+        f"Took {adjusted['amount']}{f' {kind}' if kind else ''}"
+        f"{f' {source}' if source else ''} damage"
+        f"{f' ({amount}, ' + ', '.join(notes) + ')' if notes else ''}: {sheet['hp']} HP left.",
+        "crit")]
+    if sheet["hp"] <= -half:  # p.23
+        lines.append(_line("Your character dies.", "crit"))
+    condition = None
+    if adjusted["amount"] and kind in trait_rules.get("dazeOn", []):
+        ok, saved = _saving_throw(dice, sheet, situations, f"being dazed by {kind}")
+        lines += saved
+        if not ok:
+            if "dazed" in trait_rules["immune"]:
+                lines.append(_line("Your origin makes you immune: you can't be dazed.", "heal"))
+            else:
+                condition = "dazed"
+                lines.append(_line("dazed (until end of my next turn): "
+                                   f"{encounter.CONDITIONS['dazed']['text']}"))
+    return lines, condition
+
+
+def _mend(sheet, amount, reason=""):
+    """Heal `sheet`: from 0 if dying, never above the maximum (pp.22-23)."""
+    sheet["hp"] = encounter.heal(sheet, amount)
+    lines = [_line(f"Healed {amount}{f' ({reason})' if reason else ''}: {sheet['hp']} HP.",
+                   "heal")]
+    penalty = encounter.trait_rules(sheet).get("healPenalty", 0)
+    if penalty:
+        lines.append(_line(f"Your origin: -{penalty} to all defenses until the end of "
+                           "your next turn.", "crit"))
+    return lines, penalty
+
+
+def _hp_patch(sheet):
+    return {"hp": sheet["hp"], "temp": str(sheet["temp"]) if sheet["temp"] else ""}
+
+
+def take_damage(character, dice, amount, type="", attack_kind="", chosen="", situations=()):
+    sheet = _living(character)
+    _max_hp_of(sheet)
+    lines, condition = _hurt(
+        dice, sheet, amount, type, attack_kind=attack_kind, chosen=chosen,
+        situations=situations)
+    patch = _hp_patch(sheet)
+    result = {**patch, "state": encounter.hp_state(sheet), "add_condition": condition,
+              "lines": lines}
+    return result, patch, _combat_entry("hp", lines)
+
+
+def heal(character, dice, amount=None, temporary=False, second_wind=False,
+         second_wind_used=False, conditions=()):
+    """Healing, temporary hit points (the higher of the two is kept) or your
+    second wind: your bloodied value, once per encounter (p.22)."""
+    sheet = _living(character)
+    _max_hp_of(sheet)
+    penalty = 0
+    if temporary:
+        sheet["temp"] = max(sheet["temp"], amount)
+        lines = [_line(f"Temporary hit points: {sheet['temp']}.", "heal")]
+        patch = {"temp": str(sheet["temp"])}
+    else:
+        reason = ""
+        if second_wind:
+            if second_wind_used:
+                _refuse("You already used your second wind this encounter (p.22).")
+            _check_can_act(_effects(sheet, _conditions(sheet, conditions)), "minor")
+            amount, reason = rules.bloodied(sheet), "second wind, +2 to all defenses"
+        lines, penalty = _mend(sheet, amount, reason)
+        patch = {"hp": sheet["hp"]}
+    result = {**patch, "state": encounter.hp_state(sheet), "heal_penalty": penalty,
+              "lines": lines}
+    return result, patch, _combat_entry("hp", lines)
+
+
+def start_turn(character, dice, ongoing=(), chosen="", situations=()):
+    """The start of your turn: ongoing damage, the highest of each type (pp.17,
+    27, 84), then any healing your traits give while you have 1 HP or more."""
+    sheet = _living(character)
+    _max_hp_of(sheet)
+    lines = [_line("Your turn: standard, move and minor actions ready.")]
+    condition, penalty = None, 0
+    for effect in encounter.ongoing_total(ongoing):
+        hurt, gave = _hurt(dice, sheet, effect["amount"], effect["type"], source="ongoing",
+                           chosen=chosen, situations=situations)
+        lines += hurt
+        condition = gave or condition
+    amount = encounter.start_heal(encounter.trait_rules(sheet), sheet["lvl"])
+    if amount and sheet["hp"] >= 1:
+        mended, penalty = _mend(sheet, amount, "start of turn")
+        lines += mended
+    patch = _hp_patch(sheet)
+    result = {**patch, "state": encounter.hp_state(sheet), "add_condition": condition,
+              "heal_penalty": penalty, "lines": lines}
+    return result, patch, _combat_entry("turn", lines)
+
+
+# ---- actions
+
+def pay(character, dice, action, spent, conditions=(), my_turn=True,
+        immediate_used=False, name="", run=False):
+    """Which action pays for this: trade down if need be (p.17); dazed gets only
+    one (p.84)."""
+    sheet = _living(character)
+    effects = _effects(sheet, _conditions(sheet, conditions))
+    _check_can_act(effects, action)
+    spent = dict(spent)
+    slot, lines = None, []
+    if action in ("standard", "move", "minor"):
+        if not my_turn:
+            _refuse("That is for your own turn (p.17).")
+        slot = encounter.pay_for(action, spent, dazed=effects["dazed"])
+        if not slot:
+            _refuse("No action left this turn (p.17).")
+        if effects["dazed"]:
+            spent = dict.fromkeys(spent, True)
+        else:
+            spent[slot] = True
+            if slot != action:
+                lines.append(_line(f"Used your {slot} action as a {action} action."))
+    elif action in ("immediate", "opportunity"):
+        if my_turn:
+            _refuse("Not on your turn (p.17).")
+        if action == "immediate":
+            if immediate_used:
+                _refuse("One immediate action per round (p.17).")
+            immediate_used = True
+    if run:
+        lines.append(_line("Running: -5 to attack rolls and you grant combat advantage "
+                           "until your next turn."))
+    elif name:
+        lines.append(_line(f"{name}."))
+    if not lines:
+        lines.append(_line(f"Used your {slot or action} action."))
+    result = {"slot": slot, "spent": spent, "immediate_used": immediate_used, "lines": lines}
+    return result, {}, _combat_entry("actions", lines)
