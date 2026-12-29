@@ -106,6 +106,9 @@
           <!-- Approaches -->
           <section class="arc-panel">
             <h3>Approaches</h3>
+            <div class="arc-roll">
+              <RollResult :entry="latest.approaches" />
+            </div>
             <p v-if="pendingHarm" class="arc-harm">
               Take {{ pendingHarm }} from your Approaches: use the − buttons.
               <a href="#" @click.prevent="pendingHarm = 0">Done</a>
@@ -123,9 +126,7 @@
                     icon
                     flat
                     :disabled="(c.healthy_approaches[a] || 0) >= maxRank"
-                    :title="`Raise for ${cost.approach(
-                      c.healthy_approaches[a] || 0
-                    )} XP`"
+                    :title="`Raise for ${c.derived.costs.approach[a]} XP`"
                     @click="raiseApproach(a)"
                   >
                     <v-icon>add</v-icon>
@@ -133,7 +134,7 @@
                 </div>
               </div>
             </div>
-            <div v-if="isFallen && !c.dead" class="arc-fallen">
+            <div v-if="c.derived.fallen && !c.dead" class="arc-fallen">
               <h4>Your hero falls (p.80)</h4>
               <p>
                 Live: revive after an in-story hour with your Approaches back,
@@ -239,7 +240,7 @@
                       :class="{ on: (c.skills[s] || 0) >= n }"
                       :title="
                         n === (c.skills[s] || 0) + 1
-                          ? `Raise for ${cost.skill(c.skills[s] || 0)} XP`
+                          ? `Raise for ${c.derived.costs.skill[s]} XP`
                           : `${s} +${n}`
                       "
                       @click="raiseSkill(s, n)"
@@ -363,6 +364,7 @@
           <!-- the Doomsday Clock and Omens (p.30-33) -->
           <section class="arc-panel arc-doom">
             <h3>Doomsday Clock</h3>
+            <div class="arc-roll"><RollResult :entry="latest.doom" /></div>
             <template v-if="!doom.moments">
               <p class="caption">Build it from how long you'll play (p.32).</p>
               <div class="arc-sheet__row">
@@ -407,7 +409,6 @@
                 {{ doom.moments - doom.used }} of {{ doom.moments }} moments
                 left. It advances every {{ doom.every }}.
               </p>
-              <div class="arc-roll"><RollResult :entry="latest.doom" /></div>
               <div class="arc-sheet__row">
                 <v-btn
                   small
@@ -442,7 +443,7 @@
                 :checked="o.resolved"
                 title="Resolved"
                 :aria-label="`Omen ${i + 1} resolved`"
-                @change="(e) => setOmen(i, { resolved: e.target.checked })"
+                @change="(e) => resolveOmen(i, e.target.checked)"
               />
               <input
                 class="arc-doom__text"
@@ -532,11 +533,11 @@
               </div>
               <div class="arc-sheet__gains">
                 <button
-                  v-for="[label, n, box] in gains"
+                  v-for="([label, n], g) in gains"
                   :key="label"
                   type="button"
                   :title="label"
-                  @click="gain(i, n, box)"
+                  @click="gain(i, g)"
                 >
                   +{{ n }}
                 </button>
@@ -548,7 +549,9 @@
                 >
                   Sacrifice
                 </button>
-                <span class="caption">{{ major(b.minor) }} major</span>
+                <span class="caption">
+                  {{ c.derived.major_levels[i] }} major
+                </span>
               </div>
             </div>
             <v-btn small flat class="arc-ghost" @click="addBond">
@@ -559,6 +562,7 @@
           <!-- XP -->
           <section class="arc-panel">
             <h3>XP</h3>
+            <div class="arc-roll"><RollResult :entry="latest.xp" /></div>
             <div class="arc-sheet__row">
               <label>
                 Total
@@ -587,7 +591,7 @@
             </p>
             <div v-for="t in tracks" :key="t" class="arc-sheet__row">
               <v-btn small flat class="arc-ghost" @click="raiseMod(t)">
-                {{ t }} modifier +1 ({{ cost.mod(c[`${t}_mod`]) }} XP)
+                {{ t }} modifier +1 ({{ c.derived.costs.mod[t] }} XP)
               </v-btn>
             </div>
           </section>
@@ -673,11 +677,6 @@ export default {
       initiative: arc.INITIATIVE,
       xpAwards: arc.XP_AWARDS,
       maxRank: arc.MAX_RANK,
-      cost: {
-        approach: arc.approachCost,
-        skill: arc.skillCost,
-        mod: arc.modCost,
-      },
     };
   },
   computed: {
@@ -725,7 +724,6 @@ export default {
       "arcCommand",
     ]),
     signed: arc.signed,
-    major: arc.majorLevels,
     int: (v) => Number(v) || 0,
     async save(patch) {
       const ok = await this.saveArcCharacter(patch);
@@ -847,51 +845,17 @@ export default {
     },
 
     // ---- XP (p.81)
-    spend(cost) {
-      if (this.c.xp_unspent < cost) {
-        this.note(
-          "",
-          `Needs ${cost} XP; you have ${this.c.xp_unspent}.`,
-          "fail"
-        );
-        return false;
-      }
-      return true;
-    },
     raiseApproach(a) {
-      // cost and cap use the healthy score, not a damaged one (p.80-81)
-      const h = this.c.healthy_approaches;
-      const v = h[a] || 0;
-      const cost = arc.approachCost(v);
-      if (v >= arc.MAX_RANK || !this.spend(cost)) return;
-      this.save({
-        approaches: {
-          ...this.c.approaches,
-          [a]: (this.c.approaches[a] || 0) + 1,
-        },
-        healthy_approaches: { ...h, [a]: v + 1 },
-        xp_unspent: this.c.xp_unspent - cost,
-      });
+      this.run("approaches", "advancements", { kind: "approach", name: a });
     },
     raiseSkill(s, n) {
-      const v = this.c.skills[s] || 0;
-      if (n !== v + 1) return; // only the next pip, bought with XP
-      const cost = arc.skillCost(v);
-      if (!this.spend(cost) || !confirm(`Raise ${s} to +${n} for ${cost} XP?`))
-        return;
-      this.save({
-        skills: { ...this.c.skills, [s]: n },
-        xp_unspent: this.c.xp_unspent - cost,
-      });
+      if (n !== (this.c.skills[s] || 0) + 1) return; // only the next pip
+      const cost = this.c.derived.costs.skill[s];
+      if (confirm(`Raise ${s} to +${n} for ${cost} XP?`))
+        this.run("check", "advancements", { kind: "skill", name: s });
     },
     raiseMod(t) {
-      const key = `${t}_mod`;
-      const cost = arc.modCost(this.c[key]);
-      if (!this.spend(cost)) return;
-      this.save({
-        [key]: this.c[key] + 1,
-        xp_unspent: this.c.xp_unspent - cost,
-      });
+      this.run("xp", "advancements", { kind: "mod", name: t });
     },
     award(n) {
       this.save({
@@ -906,25 +870,10 @@ export default {
     },
     buildClock() {
       const { sessions, hours } = this.plan;
-      this.saveDoom({
-        ...arc.buildClock(Math.max(1, sessions), Math.max(1, hours)),
-        used: 0,
-      });
+      this.run("doom", "clock-setups", { sessions, hours });
     },
     advance() {
-      const r = arc.advanceClock(this.doom);
-      this.saveDoom({ used: r.used });
-      const dice = r.dice.length ? ` Omen dice: ${r.dice.join(" ")}.` : "";
-      const more = r.extra ? ` ${r.extra} more consumed.` : "";
-      this.note(
-        "doom",
-        `The clock advances.${dice}${more} ${
-          r.doomed
-            ? "Every moment is gone: the Doom arrives."
-            : `${this.doom.moments - r.used} moments left.`
-        }`,
-        r.doomed ? "fail" : r.extra ? "harm" : ""
-      );
+      this.run("doom", "clock-advances");
     },
     newClock() {
       if (confirm("Start a new Doomsday Clock and Omens?"))
@@ -938,9 +887,11 @@ export default {
       });
     },
     addOmen() {
-      this.saveDoom({
-        omens: [...this.doom.omens, { text: "", resolved: false }],
-      });
+      this.run("doom", "omens", {});
+    },
+    resolveOmen(i, resolved) {
+      if (resolved) this.run("doom", "omen-resolves", { omen: i });
+      else this.setOmen(i, { resolved }); // no command reopens an Omen
     },
     removeOmen(i) {
       this.saveDoom({ omens: this.doom.omens.filter((_, j) => j !== i) });
@@ -964,36 +915,15 @@ export default {
       this.hits = 0;
       this.note("powers", `${p.name}: performed.`, "success");
     },
-    castEnhanced(p) {
-      const skill = this.powerSkill(p).toLowerCase();
-      const guts = this.info(p).guts || 0;
-      const target = arc.tn({
-        skill: this.c.skills[skill] || 0,
-        approach: this.c.approaches[this.approach] || 0,
+    async castEnhanced(p) {
+      const r = await this.run("powers", "power-rests", {
+        name: p.name,
+        approach: this.approach,
         difficulty: this.difficulty,
       });
-      const r = arc.skillCheck(target, (this.c.skills[skill] || 0) > 0);
+      if (!r) return;
       this.now = Date.now();
-      const rest_until = this.now + arc.ENHANCED_REST_MS; // p.86
-      this.save({
-        guts: this.c.guts - guts,
-        powers: this.c.powers.map((q) =>
-          q.name === p.name
-            ? { ...q, have: q.have - 1, rest_until: rest_until }
-            : q
-        ),
-      });
       this.hits = 0;
-      const ok = r.result !== "fail";
-      this.note(
-        "powers",
-        `${p.name} enhanced: spent ${guts} Guts, rolled ${
-          r.roll
-        } vs TN ${target}. ${
-          ok ? arc.RESULT_TEXT[r.result] : "It fizzles; the instance is used"
-        }. Not again for 15 real-time minutes.`,
-        r.result
-      );
     },
     ritual(p) {
       this.setPowers((q) => q.name === p.name && { ...q, have: q.max });
@@ -1007,24 +937,14 @@ export default {
       if (confirm(`Remove ${p.name}?`))
         this.save({ powers: this.c.powers.filter((q) => q.name !== p.name) });
     },
-    addPower() {
-      this.save({ powers: arc.addPower(this.c.powers, this.learn) });
-      this.learn = null;
+    async addPower() {
+      const name = this.learn.name;
+      if (await this.run("powers", "powers", { name })) this.learn = null;
     },
-    concentrate() {
-      this.hits++;
-      const target = arc.concentrationTn(this.hits);
-      const roll = arc.d6();
-      const ok = roll < target;
-      this.note(
-        "powers",
-        `Concentration (attack #${
-          this.hits
-        }): rolled ${roll} vs TN ${target}. ${
-          ok ? "Held." : "Lost; no instance used."
-        }`,
-        ok ? "success" : "fail"
-      );
+    async concentrate() {
+      const attack = this.hits + 1;
+      const r = await this.run("powers", "checks", { concentration: attack });
+      if (r) this.hits = attack;
     },
 
     // ---- inventory and bonds
@@ -1048,9 +968,8 @@ export default {
     removeBond(i) {
       this.save({ bonds: this.c.bonds.filter((_, j) => j !== i) });
     },
-    gain(i, levels, box) {
-      const b = this.c.bonds[i];
-      this.setBond(i, { minor: arc.gainBond(b.minor, levels, box) });
+    gain(i, gain) {
+      this.run("bonds", "bond-gains", { bond: i, gain });
     },
     sacrifice(i) {
       const b = this.c.bonds[i];
