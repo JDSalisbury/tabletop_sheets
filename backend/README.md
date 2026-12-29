@@ -22,7 +22,7 @@ View all Character sheets
 
 Game reference data (Gamma World origins, gear and cards; Mörk Borg classes,
 items, scrolls and random tables) lives in
-`app/core/fixtures/<game>/*.json`, one folder per game. It never includes
+`app/games/<game>/fixtures/*.json`, one folder per game. It never includes
 users or their characters.
 
 ```sh
@@ -34,7 +34,7 @@ Docker runs both on startup. After changing game data in the database,
 re-export the table you changed, e.g.:
 
 ```sh
-python manage.py dumpdata core.alphacard --indent 2 -o core/fixtures/gamma_world/alpha_cards.json
+python manage.py dumpdata gamma_world.alphacard --indent 2 -o games/gamma_world/fixtures/alpha_cards.json
 ```
 
 Rulebook PDFs stay local (`*.pdf` is gitignored).

@@ -4,14 +4,7 @@ from rest_framework import viewsets, permissions
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.exceptions import ValidationError
 from django.views.decorators.csrf import ensure_csrf_cookie
-from kernel.api import OwnedViewSet, reference
-
-
-class OriginsViewSet(viewsets.ReadOnlyModelViewSet):
-
-    serializer_class = serializers.OriginsSerializer
-    queryset = models.Origin.objects.all()
-    permission_classes = (permissions.AllowAny,)
+from kernel.api import OwnedViewSet
 
 
 class GammaCharacterSheetViewSet(OwnedViewSet):
@@ -58,19 +51,3 @@ class InventoryItemViewSet(SheetItemViewSet):
 class GearViewSet(SheetItemViewSet):
     serializer_class = serializers.GearSerializer
     queryset = models.Gear.objects.all()
-
-
-class QuickCharViewSet(OriginsViewSet):
-    queryset = models.Origin.objects.order_by('?')[:2]
-
-
-CatalogViewSet = reference(
-    models.CatalogItem,
-    "Rulebook gear catalog: armor, weapons, kits, gear and Ancient junk.",
-    name="Catalog")
-OmegaCardViewSet = reference(
-    models.OmegaCard,
-    "Omega Tech card checklist; the Game Master's deck to draw from.")
-AlphaCardViewSet = reference(
-    models.AlphaCard,
-    "Alpha Mutation card checklist; the Game Master's deck is the Base set.")

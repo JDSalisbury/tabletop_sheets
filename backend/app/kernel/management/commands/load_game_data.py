@@ -6,8 +6,8 @@ never users or their characters. Loading is safe to repeat: rows are
 matched by primary key and overwritten.
 
 Refresh the JSON after changing game data in the DB:
-    python manage.py dumpdata core.alphacard --indent 2 \
-        -o core/fixtures/gamma_world/alpha_cards.json
+    python manage.py dumpdata gamma_world.alphacard --indent 2 \
+        -o games/gamma_world/fixtures/alpha_cards.json
 """
 from pathlib import Path
 
