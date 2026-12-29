@@ -346,8 +346,8 @@ import { mapActions, mapGetters } from "vuex";
 import { createCharacter, randomName } from "./createGWC";
 import { portraitPrompt } from "../../config/roleplay.js";
 import RoleplayDetails from "../charactersheets/components/RoleplayDetails";
-import PictureInput from "../charactersheets/components/PictureInput";
-import PortraitPrompt from "../charactersheets/components/PortraitPrompt";
+import PictureInput from "../PictureInput";
+import PortraitPrompt from "../PortraitPrompt";
 import { abilityMod, setStartHP } from "../../config/config.js";
 import {
   defenses,
