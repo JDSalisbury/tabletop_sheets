@@ -1,10 +1,7 @@
 import Vue from "vue";
 import Router from "vue-router";
-import CreateGWC from "./views/CreateGWC.vue";
 import Login from "./views/Login.vue";
 import Home from "./views/Home.vue";
-import Play from "./views/Play.vue";
-import Characters from "./views/Characters.vue";
 import Signup from "./views/Signup.vue";
 
 Vue.use(Router);
@@ -26,7 +23,7 @@ const router = new Router({
     {
       path: "/characters",
       name: "characters",
-      component: Characters,
+      component: () => import("./views/Characters.vue"),
     },
     {
       path: "/signup",
@@ -36,13 +33,13 @@ const router = new Router({
     {
       path: "/create",
       name: "cgwc",
-      component: CreateGWC,
+      component: () => import("./views/CreateGWC.vue"),
     },
     {
       // under /characters so the nav's Gamma World tab stays lit
       path: "/characters/:id",
       name: "play",
-      component: Play,
+      component: () => import("./views/Play.vue"),
     },
     { path: "/play/:id", redirect: "/characters/:id" },
     // MÖRK BORG
