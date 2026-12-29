@@ -27,8 +27,7 @@ How you work:
   vectors, in the same PR.
 - Data the game ships with (classes, items, tables, cards) goes in fixtures.
   Write the JSON shape and hand it to the backend-engineer, or write it to
-  `backend/app/games/<game>/fixtures/` if the models already exist
-  (`core/fixtures/<game>/` until that game moves into its app).
+  `backend/app/games/<game>/fixtures/` if the models already exist.
 - Copyright: catalog facts and short effect lines only. Paraphrase features.
   No long prose, no flavor tables.
 
