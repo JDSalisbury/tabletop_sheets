@@ -205,11 +205,14 @@ def check(character, dice, skill=None, approach=None, difficulty=0, assist=0,
 def _concentrate(dice, attack_number):
     target = rules.concentration_tn(attack_number)
     roll = rules.d6(dice)
-    held = rules.outcome(roll, target, ranked=False) == "success"
+    # "like with Skill Checks" (p.76): a tie is the player's choice (p.71)
+    kind = rules.outcome(roll, target, ranked=False)
+    held = {"success": True, "tie": None, "fail": False}[kind]
     result = {"roll": roll, "target": target, "held": held}
-    text = (f"Concentration (attack #{attack_number}): rolled {roll} vs TN {target}. "
-            f"{'Held.' if held else 'Lost; no instance used.'}")
-    return result, {}, {"section": "powers", "kind": "success" if held else "fail",
+    said = {"success": "Held.", "fail": "Lost; no instance used.",
+            "tie": f"{rules.RESULT_TEXT['tie']}. If you fail, no instance is used."}[kind]
+    text = f"Concentration (attack #{attack_number}): rolled {roll} vs TN {target}. {said}"
+    return result, {}, {"section": "powers", "kind": kind,
                         "text": text, "data": {"concentration": result}}
 
 

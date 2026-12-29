@@ -78,9 +78,23 @@ class CommandTests(ApiCase):
         self.assertEqual(data["result"]["hit"], "for 4 damage.")  # no track, no bonus
         self.assertTrue(data["log"]["text"].endswith(" Hit for 4 damage."))
 
+    def test_an_upgraded_hit_below_tn_1_does_no_damage(self):
+        self.check([6], skill="weaponry", approach="concerted", attack=True,
+                   difficulty=-3, defense=20)
+        r = self.post("upgrades", {"track": "blood"})
+        self.assertEqual(r.data["result"]["result"], "tie")
+        self.assertTrue(r.data["log"]["text"].endswith(" hit for 0 blood damage."),
+                        r.data["log"]["text"])
+
+    def test_a_concentration_tie_is_the_players_choice(self):
+        r = self.post("checks", {"concentration": 1}, [6])
+        self.assertIsNone(r.data["result"]["held"])
+        self.assertLogged(r.data, "powers", "tie", "Concentration (attack #1): rolled 6 "
+                          f"vs TN 6. {TIE}. If you fail, no instance is used.")
+
     def test_concentration(self):
         for attack_number, face, kind, end in ((1, 5, "success", "TN 6. Held."),
-                                               (3, 4, "fail", "TN 4. Lost; no instance used.")):
+                                               (3, 5, "fail", "TN 4. Lost; no instance used.")):
             r = self.post("checks", {"concentration": attack_number}, [face])
             self.assertEqual(r.data["result"]["held"], kind == "success")
             self.assertLogged(r.data, "powers", kind,

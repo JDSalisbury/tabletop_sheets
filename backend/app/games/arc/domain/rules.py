@@ -143,7 +143,8 @@ def attack_tn(target, defense=0):
 
 def attack_damage(target, damage_bonus=0):
     """A hit deals the attack's TN plus the damage item's bonus (p.74)."""
-    return target + damage_bonus
+    # p.74 (book silent below TN 1; user ruling: floor at 0)
+    return max(0, target + damage_bonus)
 
 
 def concentration_tn(attack_number):
