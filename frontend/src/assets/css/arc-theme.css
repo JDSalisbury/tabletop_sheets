@@ -248,7 +248,8 @@ html.theme-arc-page body {
 }
 
 /* ARC pages in the other looks */
-.theme-clean .arc-page a {
+.theme-clean .arc-page a,
+.theme-gamma .arc-page a {
   color: var(--arc-teal);
 }
 .theme-gamma {
