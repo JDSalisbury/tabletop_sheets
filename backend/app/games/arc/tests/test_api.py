@@ -1,5 +1,5 @@
-"""ARC API tests (moved from chargen/tests/test_api.py; only imports changed)."""
-from chargen.tests.test_api import ApiCase, CharacterContract, PatchOnlySentFields
+"""ARC API tests (shared bases in kernel/tests/base.py)."""
+from kernel.tests.base import ApiCase, CharacterContract, PatchOnlySentFields
 from games.arc import models
 
 
