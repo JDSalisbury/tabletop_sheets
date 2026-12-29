@@ -2665,6 +2665,52 @@
       "size": "M",
       "owner": "sheet-builder",
       "status": "todo"
+    },
+    {
+      "id": "RF-133",
+      "epic": "E8",
+      "title": "Gamma World rules fixes (JS vs book)",
+      "why": "The parity ports (RF-077, RF-079) pin the JS where it may disagree with the book. The book wins, but not inside a parity PR. Each item below is a candidate to check against the PDF.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/",
+        "backend/app/games/gamma_world/fixtures/"
+      ],
+      "depends_on": [
+        "RF-077",
+        "RF-078",
+        "RF-080",
+        "RF-081"
+      ],
+      "acceptance": [
+        "Character (RF-077): abilityScores rolls STR, CON, INT, WIS, DEX, CHA; the book order is STR, CON, DEX, INT, WIS, CHA (p.59).",
+        "Character: overCharge keeps both origins' sources; only the primary's counts (p.34).",
+        "Character: the same origin picked twice is accepted; it should give Engineered Human, which has no row in origins.json (p.30, 34).",
+        "Character: UBER_FEATURES copies book text verbatim (p.33); paraphrasing needs a data migration, since characters store the whole string.",
+        "Character: setOverChargeMod has no book basis (p.34).",
+        "Character: the 20-result startingGearRolls cap is the app's own (p.75).",
+        "Character: addToCompareTwo concatenates strings (p.31).",
+        "Character: abilityScores keys by input case (p.59).",
+        "Character: the origin \"Choice\" skill is never counted (p.60).",
+        "Encounter (RF-079): Hemokinetic \"fast healing 3\" matches no trait rule (pp.35-57).",
+        "Encounter: power frequency is the first of at-will, encounter or daily found anywhere in the text (pp.35-57).",
+        "Encounter: \"con\" anywhere in a power line reads as the CON modifier (p.27).",
+        "Encounter: speed 0 reads as 6 (p.32).",
+        "Encounter: heal clamps HP that is above max (p.24).",
+        "Encounter: among +0 armor pieces the last one wins (p.73).",
+        "Encounter: negative damage stays negative (p.23).",
+        "Encounter: a duplicate trait rule counts once (pp.35-57).",
+        "Encounter: defenseBreakdown drops an Origins row of 0 (p.32).",
+        "Each item above is either fixed with a test citing the page, or closed as matching the book.",
+        "Golden vectors are regenerated where behavior changes."
+      ],
+      "tests": [
+        "games/gamma_world/domain/tests/"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
     }
   ]
 }

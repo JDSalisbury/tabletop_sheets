@@ -187,7 +187,8 @@ def set_over_charge_mod(oc_one, oc_two):
 
 
 def compare_three_skills(skill1, skill2, skill3):
-    """Two origin skills and one random skill, +4 each; repeats stack (p.60)."""
+    """Two origin skills and one random skill, +4 each; repeats stack (p.60).
+    Strings only."""
     out = {
         "skill1mod": 0,
         "skill2mod": 0,
@@ -242,7 +243,7 @@ def ability_scores(prime, second, *, dice: Dice):
 
 def over_charge(ob1, ob2):
     """The overcharge sources, listed once if both origins share one. The book
-    counts only the primary origin's (p.34); the JS keeps both."""
+    counts only the primary origin's (p.34); the JS keeps both. Strings only."""
     return {"overChargeBonus1": ob1, "overChargeBonus2": "" if ob1 == ob2 else ob2}
 
 
