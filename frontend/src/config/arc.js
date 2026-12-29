@@ -307,7 +307,8 @@ export const restingMs = (power, now = Date.now()) =>
 export const START_OMENS = 3; // 2 for games under 3 hours (p.31)
 // moments and how often the clock advances, from the play plan (p.32)
 export function buildClock(sessions, hoursEach) {
-  if (sessions <= 1) return { moments: 3 * hoursEach, every: "30 minutes" };
+  if (sessions <= 1)
+    return { moments: Math.ceil(3 * hoursEach), every: "30 minutes" };
   if (sessions <= 3)
     return { moments: Math.ceil(1.5 * sessions * hoursEach), every: "hour" };
   return { moments: Math.ceil(1.5 * sessions), every: "session" };

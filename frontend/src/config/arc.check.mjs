@@ -179,6 +179,7 @@ assert.deepEqual(done.healthy_approaches, {
 
 // the Doomsday Clock (p.32-33)
 assert.deepEqual(arc.buildClock(1, 4), { moments: 12, every: "30 minutes" });
+assert.equal(arc.buildClock(1, 2.5).moments, 8); // fractional hours round up
 assert.deepEqual(arc.buildClock(2, 5), { moments: 15, every: "hour" });
 assert.deepEqual(arc.buildClock(7, 4), { moments: 11, every: "session" });
 // 3 Omens open, rolls 2 5 5: one moment plus two more
