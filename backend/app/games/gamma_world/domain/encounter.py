@@ -159,6 +159,12 @@ ARMOR_TABLE = {
 def _best_armor(pieces):
     top = None
     for g in pieces:
+        # a tie between light and heavy goes to heavy (user ruling)
+        if top is not None and _num(_get(g, "ac_bonus")) == _num(_get(top, "ac_bonus")):
+            heavy = _get(g, "armor_type") == "heavy"
+            if heavy != (_get(top, "armor_type") == "heavy"):
+                top = g if heavy else top
+                continue
         beat = _get(top, "ac_bonus") if top is not None else _MISSING
         if _num(_get(g, "ac_bonus")) > _num(_or(beat, -1)):
             top = g
@@ -278,7 +284,8 @@ _TRAIT_RULES = tuple(
          r"start your turn and have at least 1 hit point, "
          r"you regain hit points equal to your LVL",
          lambda: {"startHeal": "level"}),
-        ("regeneration", r"regeneration (\d+)", lambda n: {"startHeal": n}),
+        # Hemokinetic's "fast healing 3" is regeneration 3 (user ruling)
+        ("regeneration", r"(?:regeneration|fast healing) (\d+)", lambda n: {"startHeal": n}),
         ("heal-penalty",
          r"whenever you regain hit points, you take a -(\d+) penalty to all defenses",
          lambda n: {"healPenalty": n}),
@@ -334,26 +341,31 @@ def _trait_texts(char):
 
 def trait_rules(char):
     """The situational and one-off origin rules found in the trait text, merged.
-    The same rule in two traits counts once (pp.35-57)."""
-    text = ". ".join(_trait_texts(char))
+    You gain the traits of both origins (p.34), and the same rule in two traits
+    stacks (user ruling)."""
     out = {"situations": [], "noCA": [], "immune": [], "notes": [], "conditional": []}
-    for rule_id, pattern, effect in _TRAIT_RULES:
-        m = pattern.search(text)
-        if not m:
-            continue
+    texts = _trait_texts(char)
+    matches = (
+        (rule_id, m, effect)
+        for rule_id, pattern, effect in _TRAIT_RULES
+        for m in filter(None, map(pattern.search, texts))
+    )
+    for rule_id, m, effect in matches:
         args = [int(x) if re.fullmatch("[0-9]+", x) else x for x in m.groups() if x is not None]
         e = effect(*args)
         if e.get("when"):
             out["conditional"].append({"id": rule_id, **e})
-            if e["when"] in SITUATIONS:
+            if e["when"] in SITUATIONS and e["when"] not in out["situations"]:
                 out["situations"].append(e["when"])
-        out["noCA"] += e.get("noCA", [])
-        out["immune"] += e.get("immune", [])
+        for k in ("noCA", "immune"):
+            out[k] += [x for x in e.get(k, []) if x not in out[k]]
         if e.get("note"):
             out["notes"].append(e["note"])
         for k in _RULE_KEYS:
             if k in e:
-                out[k] = out.get(k, 0) + e[k] if k == "omegaCharge" else e[k]
+                old, new = out.get(k), e[k]
+                both = isinstance(old, int) and isinstance(new, int) and not isinstance(new, bool)
+                out[k] = old + new if both else new
     return out
 
 

@@ -21,6 +21,12 @@ IN_SCOPE = (
     "ongoingTotal speedOf adjustDamage overchargeBonus activeConditional "
     "traits traitRules carrying"
 ).split()
+# Where the rulings differ from the frozen JS (RF-133), by index in
+# encounter_vectors.json
+DIVERGES = {
+    **dict.fromkeys((8, 203), "the same trait from both origins stacks"),
+    **dict.fromkeys((1390, 1391, 1424, 1477, 1478, 1511), "fast healing 3 is regeneration 3"),
+}
 CONSTANTS = ("WEAPON_TABLE", "ARMOR_TABLE", "CONDITIONS", "SITUATIONS")
 
 
@@ -115,7 +121,11 @@ class VectorTest(unittest.TestCase):
             with self.subTest(i=i, fn=fn):
                 floats = iter(v["random"])
                 out = call(fn, v["args"], Dice(lambda: next(floats)))
-                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
+                got = json.loads(json.dumps(out, allow_nan=False))
+                if i in DIVERGES:
+                    self.assertNotEqual(got, v["out"], "stale allowlist entry")
+                    continue
+                self.assertEqual(got, v["out"])
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(set(seen), set(IN_SCOPE))
         self.assertEqual(sum(seen.values()), 809)
@@ -234,6 +244,22 @@ class DefensesTest(unittest.TestCase):
                 self.assertEqual(row["total"], d[row["key"]], row["key"])
         heavy = e.defense_breakdown(cases[2])[0]
         self.assertTrue(any(p.get("note") == "not with heavy armor" for p in heavy["parts"]))
+
+
+class RulingsTest(unittest.TestCase):
+    def test_fast_healing_is_regeneration(self):  # user ruling
+        hemo = {"defense_ability1": ORIGINS["Hemokinetic"]["lvl_1"]}
+        self.assertEqual(e.trait_rules(hemo)["startHeal"], 3)
+
+    def test_heavy_wins_an_armor_tie(self):  # user ruling, p.72
+        light, heavy = LIGHT | {"ac_bonus": 0}, HEAVY | {"ac_bonus": 0}
+        for gear in ([light, heavy], [heavy, light]):
+            self.assertEqual(e.armor_of({"gear": gear})["type"], "heavy")
+
+    def test_duplicate_traits_stack(self):  # user ruling, p.34
+        char = {"defense_ability1": ORIGINS["Extraterrestrial"]["lvl_1"],
+                "defense_ability2": ORIGINS["Engineered Human"]["lvl_1"]}
+        self.assertEqual(e.trait_rules(char)["omegaCharge"], 4)
 
 
 class EngineeredHumanTest(unittest.TestCase):
