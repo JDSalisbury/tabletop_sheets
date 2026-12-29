@@ -13,10 +13,11 @@ Vue.config.productionTip = false;
 Vue.config.devtools = false;
 
 const mem = new Map();
+let loggedIn = true;
 globalThis.localStorage = {
   // the logged-in user, kept out of `mem` so key listings stay the same
   getItem: (k) =>
-    k === "userKey" ? '{"key":"abc123"}' : mem.has(k) ? mem.get(k) : null,
+    k === "userKey" ? (loggedIn ? '{"key":"abc123"}' : null) : mem.has(k) ? mem.get(k) : null,
   setItem: (k, v) => mem.set(k, String(v)),
   removeItem: (k) => mem.delete(k),
 };
@@ -46,6 +47,7 @@ let store;
 const g = (k) => JSON.parse(JSON.stringify(store.getters[k]));
 beforeEach(() => {
   calls = [];
+  loggedIn = true;
   reply = () => ({});
   mem.clear();
   store = new Vuex.Store({
@@ -88,6 +90,12 @@ test("reference GETs send no auth header", async () => {
     calls.map((c) => c.auth),
     [undefined, undefined]
   );
+});
+
+test("logged out, an authed call sends no authorization header", async () => {
+  loggedIn = false;
+  await store.dispatch("fetchArcCharacters");
+  assert.equal(calls[0].auth, undefined);
 });
 
 test("fetchArcCharacters GETs the list with the token and stores it", async () => {
