@@ -7,4 +7,9 @@ router.register('power', views.PowerViewSet)
 router.register('item', views.ItemViewSet)
 router.register('character', views.CharacterViewSet)
 
+# Plural routes (Q9); RF-029 removes the singular ones above.
+router.register('powers', views.PowerViewSet, basename='arc-powers')
+router.register('items', views.ItemViewSet, basename='arc-items')
+router.register('characters', views.CharacterViewSet, basename='arc-characters')
+
 urlpatterns = router.urls
