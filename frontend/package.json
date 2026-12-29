@@ -9,7 +9,7 @@
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint",
-    "test": "node --test --experimental-test-module-mocks --no-warnings \"src/**/*.test.mjs\" \"src/config/*.check.mjs\" && node --no-warnings src/config/arc.vectors.mjs --check && node --no-warnings src/config/morkborg.vectors.mjs --check && node --no-warnings src/config/gamma.vectors.mjs --check"
+    "test": "node --test --experimental-test-module-mocks --no-warnings \"src/**/*.test.mjs\" \"src/config/*.check.mjs\" && node --no-warnings src/config/arc.vectors.mjs --check && node --no-warnings src/config/morkborg.vectors.mjs --check && node --no-warnings src/config/gamma.vectors.mjs --check && node --no-warnings src/config/encounter.vectors.mjs --check"
   },
   "dependencies": {
     "axios": "^1.7.9",
