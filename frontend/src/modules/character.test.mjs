@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 afterEach(() => mock.timers.reset());
 
-const API = "http://localhost:8000/api";
+const API = "http://localhost:8000/api/gamma-world";
 const AUTH = "token abc123";
 const key = "abc123";
 const req = (method, url, data) => ({ method, url, data, auth: AUTH });
@@ -76,10 +76,10 @@ const sheet = () =>
 
 for (const [action, path, getter] of [
   ["fetchCatalog", "catalog", "catalog"],
-  ["fetchOmegaCatalog", "omegacard", "omegaCatalog"],
-  ["fetchAlphaCatalog", "alphacard", "alphaCatalog"],
+  ["fetchOmegaCatalog", "omega-cards", "omegaCatalog"],
+  ["fetchAlphaCatalog", "alpha-cards", "alphaCatalog"],
 ]) {
-  test(`${action} GETs /api/${path}/ without a token and stores it`, async () => {
+  test(`${action} GETs /api/gamma-world/${path}/ without a token and stores it`, async () => {
     reply = () => [{ id: 1 }];
     const got = await store.dispatch(action);
     assert.deepEqual(calls, [
@@ -116,7 +116,7 @@ for (const [action, path, getter] of [
 test("fetchCharacters GETs the list with the token and stores it", async () => {
   reply = () => [{ id: 1 }, { id: 2 }];
   await store.dispatch("fetchCharacters", key);
-  assert.deepEqual(calls, [req("get", `${API}/gammacharactersheet/`)]);
+  assert.deepEqual(calls, [req("get", `${API}/characters/`)]);
   assert.deepEqual(g("allCharacters"), [{ id: 1 }, { id: 2 }]);
 });
 
@@ -133,7 +133,7 @@ test("character sheet calls send Accept: application/json", async () => {
 test("fetchCharacter GETs one character with the token and stores it", async () => {
   reply = () => ({ id: 5, gear: [] });
   await store.dispatch("fetchCharacter", { key, id: 5 });
-  assert.deepEqual(calls, [req("get", `${API}/gammacharactersheet/5/`)]);
+  assert.deepEqual(calls, [req("get", `${API}/characters/5/`)]);
   assert.deepEqual(g("char"), { id: 5, gear: [] });
 });
 
@@ -153,9 +153,7 @@ test("fetchCharacter sets gearAc to the equipped gear's AC bonus", async () => {
 test("updateCharacter PUTs the whole sheet with the token", async () => {
   reply = () => ({ id: 5 });
   await store.dispatch("updateCharacter", { key, id: 5, data: { name: "Q" } });
-  assert.deepEqual(calls, [
-    req("put", `${API}/gammacharactersheet/5/`, { name: "Q" }),
-  ]);
+  assert.deepEqual(calls, [req("put", `${API}/characters/5/`, { name: "Q" })]);
 });
 
 test("updateCharacter replaces the character with the server copy", async () => {
@@ -207,7 +205,7 @@ test("a failed updateCharacter rejects and leaves the flag off", async () => {
 test("deleteCharacter DELETEs with the token and drops it from the list", async () => {
   store.commit("setCharacters", [{ id: 1 }, { id: 2 }]);
   await store.dispatch("deleteCharacter", { key, id: 1 });
-  assert.deepEqual(calls, [req("delete", `${API}/gammacharactersheet/1/`)]);
+  assert.deepEqual(calls, [req("delete", `${API}/characters/1/`)]);
   assert.deepEqual(g("allCharacters"), [{ id: 2 }]);
 });
 
@@ -216,7 +214,7 @@ test("deleteCharacter DELETEs with the token and drops it from the list", async 
 for (const { name, path, list, add, update, del, reset } of [
   {
     name: "inventory",
-    path: "inventoryitem",
+    path: "inventory-items",
     list: "inventory_items",
     add: "addInventory",
     update: "updateInventory",
@@ -234,7 +232,7 @@ for (const { name, path, list, add, update, del, reset } of [
   },
   {
     name: "weapon",
-    path: "weapon",
+    path: "weapons",
     list: "weapons",
     add: "addWeapon",
     update: "updateWeapon",
