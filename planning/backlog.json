@@ -2203,14 +2203,16 @@
       "scope": "both",
       "files": [
         "backend/app/games/gamma_world/models.py",
-        "backend/app/games/gamma_world/migrations/<next>_encounter.py",
+        "backend/app/games/gamma_world/migrations/0005_encounter.py",
         "backend/app/games/gamma_world/services.py",
         "backend/app/games/gamma_world/tests/test_encounter.py",
         "frontend/src/components/gamma/encounter/EncounterDialog.vue"
       ],
       "depends_on": [
         "RF-110",
-        "RF-130"
+        "RF-130",
+        "RF-134",
+        "RF-139"
       ],
       "acceptance": [
         "Encounter(user, character FK to the Gamma sheet, state JSON, updated) in games/gamma_world/models.py, one open encounter per sheet; encounter commands read and write it instead of taking state from the page; end-encounter deletes it.",
@@ -2764,7 +2766,7 @@
         {"item": 1, "status": "fixed", "page": "p.59", "note": "Rolls go STR, CON, DEX, INT, WIS, CHA."},
         {"item": 2, "status": "closed", "page": "p.34", "note": "overcharge_bonus() and the sheet card use only the primary's source; bonus2 is stored for reference."},
         {"item": 3, "status": "fixed", "page": "pp.30, 56", "note": "user ruling: reroll (deviates from p.30). create_character rerolls the secondary from `origins` until it differs and never produces Engineered Human; callers must pass the pool. Engineered Human overcharge as a secondary origin: n/a: EH never produced. The fixture row and its /quick-characters/ exclusion stay."},
-        {"item": 4, "status": "moved", "page": "p.33", "note": "Moved to a new task: UBER_FEATURES is stored whole on characters and compared by discard_alpha, so paraphrasing needs a data migration."},
+        {"item": 4, "status": "moved", "page": "p.33", "note": "Moved to RF-139: UBER_FEATURES is stored whole on characters and compared by discard_alpha, so paraphrasing needs a data migration."},
         {"item": 5, "status": "fixed", "page": "p.34", "note": "set_over_charge_mod removed from the domain."},
         {"item": 6, "status": "fixed", "page": "p.75", "note": "No cap: every 20 rolls twice more."},
         {"item": 7, "status": "fixed", "page": "p.31", "note": "Numbers are added, not joined."},
@@ -2782,8 +2784,8 @@
         {"item": 19, "status": "fixed", "page": "pp.16, 18, 85", "note": "Surprise dice are maxed on a critical, skipped on a miss, and halved with the whole total."},
         {"item": 20, "status": "fixed", "page": "p.85", "note": "defenses(ranged_nonadjacent=True) gives +2 while prone."},
         {"item": 21, "status": "fixed", "page": "pp.66, 68", "note": "7 is a minimum only. The sheet's frozen JS still caps at 7."},
-        {"item": 22, "status": "moved", "page": "p.66", "note": "Moved to a new task. user ruling: GM deck boosters will be a per-character setting."},
-        {"item": 23, "status": "moved", "page": "pp.67, 69", "note": "Moved to a new task with item 22 (by user ruling GM deck boosters will be a per-character setting): needs stored GM-deck discards."},
+        {"item": 22, "status": "moved", "page": "p.66", "note": "Moved to RF-134/RF-135. user ruling: GM deck boosters will be a per-character setting."},
+        {"item": 23, "status": "moved", "page": "pp.67, 69", "note": "Moved to RF-134/RF-135 with item 22 (by user ruling GM deck boosters will be a per-character setting): needs stored GM-deck discards."},
         {"item": 24, "status": "closed", "page": "p.67", "note": "user ruling: keep."},
         {"item": 25, "status": "fixed", "page": "p.67", "note": "refresh_alpha(gm_only=True) draws the new cards from the GM's deck (all slots at once)."},
         {"item": 26, "status": "fixed", "page": "pp.68-69", "note": "blind_draw needs a 7 card deck. The command must run omega_check first; GM draws need no passing check."},
@@ -2947,16 +2949,17 @@
         "backend/app/games/gamma_world/views.py",
         "backend/app/games/gamma_world/tests/test_commands.py",
         "backend/app/games/gamma_world/domain/tests/test_character.py",
-        "backend/app/games/gamma_world/domain/tests/vectors.json",
-        "frontend/src/config/config.js"
+        "backend/app/games/gamma_world/domain/tests/vectors.json"
       ],
       "depends_on": [
         "RF-109",
-        "RF-134"
+        "RF-131",
+        "RF-134",
+        "RF-136"
       ],
       "acceptance": [
         "The three Uber features are short paraphrases with the same mechanics (p.33): extra use of one origin expert power per encounter; one automatic Omega Charge success per encounter; keep one readied Alpha card past the end of the encounter.",
-        "Same strings, same order, in character.py and frontend config.js (the frozen JS must store what the server accepts); all index-based uses keep working.",
+        "Same strings, same order, in character.py; frontend config.js is frozen and not edited. All index-based uses keep working.",
         "A RunPython migration rewrites every saved uber_feature to its paraphrase, matched by a distinguishing phrase (\"expert power\", \"Omega Charge\", \"Alpha Mutation\") so the migration file holds no book text; reverse is a no-op. Characters with no or other values are untouched. User count unchanged.",
         "/api/gamma-world/rules/ includes UBER_FEATURES again; test_rules_tables_are_public updated.",
         "vectors.json Uber strings updated; npm test (gamma.vectors.mjs, leveling.check.mjs) and the domain replays stay green.",
@@ -2971,7 +2974,7 @@
       "size": "S",
       "owner": "rules-engineer",
       "status": "todo",
-      "notes": "test_commands.py is a cleared RF-109 file, so this starts after RF-109; migration after RF-134's 0003. views.py is also in RF-112 and config.js in RF-131 (both todo, RF-131 deletes config.js later)."
+      "notes": "test_commands.py is a cleared RF-109 file, so this starts after RF-109; migration after RF-134's 0003. RF-136 also edits test_commands.py, so this starts after it. views.py is also in RF-112 (todo). RF-131 (todo) deletes config.js; once it does, the paraphrase lives only on the server. config.js:221 cites p.34, but the list is on printed p.33 (checked in the PDF); that cite is left for RF-131 to remove."
     }
-]
+  ]
 }
