@@ -1,12 +1,3 @@
-export function diceRoll(numOfDice, sidesOnDice, mod) {
-  let total = 0;
-
-  for (let i = 1; i <= numOfDice; i++) {
-    total += Math.floor(Math.random() * sidesOnDice + 1);
-  }
-  return total + mod;
-}
-
 // Unassigned ability scores: roll 3d6 (Rulebook p.30)
 export function statsRoll(random = Math.random) {
   let total = 0;
