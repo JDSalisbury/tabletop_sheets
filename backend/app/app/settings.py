@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'core',
     'user',
+    'kernel',
     'chargen',
     'import_export',
 ]
