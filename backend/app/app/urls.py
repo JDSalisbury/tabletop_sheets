@@ -23,7 +23,6 @@ urlpatterns = [
     path('api/arc/', include('games.arc.urls')),
     path('api/mb/', include('games.mork_borg.urls')),
     path('api/', include('games.gamma_world.urls')),
-    path('api/', include('chargen.urls')),
     path('api/user/', include('user.urls')),
     path('api-auth/', include('rest_framework.urls')),
     path('rest-auth/', include('dj_rest_auth.urls')),

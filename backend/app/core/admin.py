@@ -1,15 +1,8 @@
 from django.contrib import admin
-from .models import(
-    User,
-    GammaCharacterSheet,
-    InventoryItem,
-    Gear,
-    Weapon,
-)
+from .models import User
 
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext as _
-from core import models
 # Register your models here.
 
 
@@ -34,10 +27,6 @@ class UserAdmin(BaseUserAdmin):
     )
 
 
-admin.site.register(Weapon)
-admin.site.register(Gear)
-admin.site.register(InventoryItem)
-admin.site.register(GammaCharacterSheet)
 admin.site.register(User, UserAdmin)
 
 # Register your models here.
