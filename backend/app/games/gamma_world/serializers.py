@@ -32,6 +32,11 @@ class GearSerializer(serializers.ModelSerializer):
     class Meta:
         model = Gear
         fields = "__all__"
+        extra_kwargs = {"name": {
+            "required": True, "allow_null": False, "allow_blank": False,
+            "error_messages": dict.fromkeys(
+                ("required", "null", "blank"), "Name is required."),
+        }}
 
 
 class WeaponSerializer(serializers.ModelSerializer):
@@ -46,6 +51,13 @@ class InventoryItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = InventoryItem
         fields = "__all__"
+
+    def to_internal_value(self, data):
+        # an empty quantity, or none on a new row, means one of it
+        if data.get("quantity", None if self.instance is None else 1) in ("", None):
+            data = data.copy()
+            data["quantity"] = 1
+        return super().to_internal_value(data)
 
 
 class GammaCharacterSheetSerializer(serializers.ModelSerializer):
