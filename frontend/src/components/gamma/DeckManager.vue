@@ -82,7 +82,7 @@ import {
   collectionOf,
   deckBlocker,
   rebuildDeck,
-} from "../../../config/omega.js";
+} from "../../config/omega.js";
 
 // The player's own deck and collection, shared by Omega Tech and Alpha
 // Mutations. Emits the whole owned list on every change.

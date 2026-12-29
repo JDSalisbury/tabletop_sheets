@@ -499,18 +499,18 @@
 </template>
 
 <script>
-import RollResult from "../../RollResult";
-import AlphaMutations from "../components/AlphaMutations";
-import OmegaTech from "../components/OmegaTech";
+import RollResult from "../RollResult";
+import AlphaMutations from "./AlphaMutations";
+import OmegaTech from "./OmegaTech";
 import EncounterActions from "./EncounterActions";
 import { mapGetters } from "vuex";
-import { fillAlpha, refreshAlpha } from "../../../config/alpha.js";
+import { fillAlpha, refreshAlpha } from "../../config/alpha.js";
 import {
   maxHP,
   bloodied,
   advancementFor,
   UBER_FEATURES,
-} from "../../../config/config.js";
+} from "../../config/config.js";
 import {
   d20,
   initiativeMod,
@@ -528,7 +528,7 @@ import {
   DAMAGE_TYPES,
   SITUATIONS,
   activeConditional,
-} from "../../../config/encounter.js";
+} from "../../config/encounter.js";
 
 const fresh = () => ({
   active: false,

@@ -12,7 +12,7 @@
       max-height="200px"
       contain
       alt="Vue logo"
-      :src="require('../../../assets/dogo.png')"
+      :src="require('../../assets/dogo.png')"
     ></v-img>
   </v-card-title>
 </template>

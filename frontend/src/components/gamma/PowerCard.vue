@@ -59,7 +59,7 @@
 </template>
 
 <script>
-import { describePower } from "../../../config/encounter.js";
+import { describePower } from "../../config/encounter.js";
 import AttackRoller from "./AttackRoller";
 
 export default {

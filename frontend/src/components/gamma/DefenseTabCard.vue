@@ -123,8 +123,8 @@ import {
   traitRules,
   ARMOR_TABLE,
   SITUATIONS,
-} from "../../../config/encounter.js";
-import { bloodied } from "../../../config/config.js";
+} from "../../config/encounter.js";
+import { bloodied } from "../../config/config.js";
 
 export default {
   props: ["char"],

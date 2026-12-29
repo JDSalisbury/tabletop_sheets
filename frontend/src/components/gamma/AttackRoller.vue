@@ -123,7 +123,7 @@ import {
   traits,
   parseDice,
   rollEach,
-} from "../../../config/encounter.js";
+} from "../../config/encounter.js";
 
 const halve = (total, times) =>
   times.reduce((t, h) => (h ? Math.floor(t / 2) : t), total);

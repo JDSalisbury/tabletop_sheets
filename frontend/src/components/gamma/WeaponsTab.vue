@@ -142,7 +142,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { WEAPON_TABLE } from "../../../config/encounter.js";
+import { WEAPON_TABLE } from "../../config/encounter.js";
 import CatalogPicker from "./CatalogPicker";
 
 const blank = () => ({

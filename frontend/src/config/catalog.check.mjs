@@ -32,7 +32,7 @@ console.log("catalog ok");
 
 import { carrying, speedOf } from "./encounter.js";
 import { randomPersonality, PERSONALITY, portraitPrompt, sheetPortraitPrompt } from "./roleplay.js";
-import { randomName } from "../components/createGWC/createGWC.js";
+import { randomName } from "../components/gamma/createGWC.js";
 {
   // carrying (p.77): normal load = STR x 10; lift 2x; drag 5x
   const c = { strength: 14, speed: 6, inventory_items: [{ weight: 20, quantity: 3 }, { weight: null, quantity: 9 }], gear: [{ weight: 25 }], weapons: [{ weight: 10 }] };

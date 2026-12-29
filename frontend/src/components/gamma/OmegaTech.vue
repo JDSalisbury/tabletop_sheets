@@ -206,9 +206,9 @@ import {
   drawFromGM,
   blindDraw,
   canSalvage,
-} from "../../../config/omega.js";
+} from "../../config/omega.js";
 import DeckManager from "./DeckManager";
-import { traits } from "../../../config/encounter.js";
+import { traits } from "../../config/encounter.js";
 
 export default {
   components: { DeckManager },

@@ -129,7 +129,7 @@ import {
   levelUpPick,
   maxHP,
   UBER_FEATURES,
-} from "../../../config/config.js";
+} from "../../config/config.js";
 
 import PowerCard from "./PowerCard";
 
