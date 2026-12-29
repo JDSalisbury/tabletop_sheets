@@ -1,6 +1,6 @@
 ---
 name: pr-issue-resolver
-description: Fixes the findings from the latest pr-reviewer review on a PR (number or URL), then commits and pushes to the PR's branch. Use when pr-reviewer says needs changes. Never merges or opens a new PR.
+description: Fixes the findings from the latest pr-reviewer review on a PR (number or URL), then commits and pushes to the PR's branch. Use when pr-reviewer says needs changes, or when a PR has merge conflicts with main. Never merges the PR or opens a new one.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
@@ -25,7 +25,13 @@ Read `CLAUDE.md` first, then:
 6. Post the fixed/skipped list on the PR (`gh pr comment <n>`) so the next
    review sees it. Then `git switch <starting branch>` by name.
 
-Never merge, force-push, rebase, open a new PR or push to `main`.
+**Merge conflicts.** If `gh pr view <n> --json mergeable -q .mergeable` says
+`CONFLICTING`, or you're asked to fix conflicts, run `git fetch origin` and
+`git merge origin/main` on the PR branch. Resolve each conflict by keeping both
+sides' intent. In `planning/backlog.json`, keep every task's newest status.
+Run the checks, commit the merge, and push. List the files you resolved.
+
+Never merge the PR, force-push, rebase, open a new PR or push to `main`.
 
 Keep the PR comment and your report terse, one line per finding:
 `1. fixed: <what changed>` or `2. skipped: <why, a few words>`, then the commit

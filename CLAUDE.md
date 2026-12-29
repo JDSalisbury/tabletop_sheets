@@ -86,3 +86,7 @@ user accounts. Tests use throwaway users.
 The user merges; never merge or push to `main`. Once they've merged, run
 `git switch main && git pull --ff-only && git branch -d <branch>`. If `-d`
 refuses (e.g. after a squash merge), ask before using `-D`.
+
+Backlog batches: `atc_agent` lands merged PRs and lists tasks cleared to start
+(at most 5 PRs and in-progress tasks at once, no shared files). Run each task in
+its own worktree.
