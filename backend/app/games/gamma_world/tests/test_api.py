@@ -1,10 +1,10 @@
-"""Gamma World API tests (moved from chargen/tests/test_api.py; only imports changed)."""
+"""Gamma World API tests (shared bases in kernel/tests/base.py)."""
 from io import StringIO
 
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
-from chargen.tests.test_api import ApiCase, CharacterContract
+from kernel.tests.base import ApiCase, CharacterContract
 from games.gamma_world import models
 
 ORIGIN_FIELDS = {

@@ -27,9 +27,8 @@ Conventions:
 - Reference data is read-only with AllowAny. Characters use
   TokenAuthentication on `OwnedViewSet`: filtered to `request.user`, user set on
   create, another user's character is a 404.
-- Game data goes in `games/<game>/fixtures/*.json` (`core/fixtures/<game>/`
-  until that game moves) with fixed pks, so `manage.py load_game_data` stays
-  idempotent. Never put user data in fixtures.
+- Game data goes in `games/<game>/fixtures/*.json` with
+  fixed pks, so `manage.py load_game_data` stays idempotent. Never put user data in fixtures.
 - Characters are test data during the rework: a game's move gets fresh
   migrations (no `db_table`, no `SeparateDatabaseAndState`). Never delete user
   accounts; they must still log in after every migration.
