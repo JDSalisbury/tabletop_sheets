@@ -99,6 +99,42 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         sheet = self.make(self.owner, "Sheet")
         return model.objects.create(gammaCharacterSheet=sheet, name="Rope")
 
+    def test_inventory_quantity_empty_or_missing_is_one(self):
+        sheet = self.make(self.owner, "Sheet")
+        client = self.as_(self.owner)
+        row = {"gammaCharacterSheet": sheet.id, "name": "Rope"}
+        for extra in ({}, {"quantity": ""}, {"quantity": None}):
+            r = client.post("/api/inventoryitem/", {**row, **extra}, format="json")
+            self.assertEqual((r.status_code, r.data.get("quantity")), (201, 1), extra)
+        r = client.post("/api/inventoryitem/", {**row, "quantity": ""})  # form encoded
+        self.assertEqual((r.status_code, r.data.get("quantity")), (201, 1))
+        url = f"/api/inventoryitem/{r.data['id']}/"
+        client.patch(url, {"quantity": 3}, format="json")
+        self.assertEqual(client.patch(url, {"name": "Net"}, format="json").data["quantity"], 3)
+        self.assertEqual(client.patch(url, {"quantity": ""}, format="json").data["quantity"], 1)
+
+    def test_gear_without_a_name_is_400_with_a_message(self):
+        sheet = self.make(self.owner, "Sheet")
+        client = self.as_(self.owner)
+        for extra in ({}, {"name": ""}, {"name": None}, {"name": "  "}):
+            r = client.post(
+                "/api/gear/", {"gammaCharacterSheet": sheet.id, **extra}, format="json")
+            self.assertEqual(
+                (r.status_code, r.data.get("name")), (400, ["Name is required."]), extra)
+        self.assertEqual(sheet.gear.count(), 0)
+
+    def test_inventory_non_object_body_is_400(self):
+        client = self.as_(self.owner)
+        for body in ([], "x", 5):
+            r = client.post("/api/inventoryitem/", body, format="json")
+            self.assertEqual(r.status_code, 400, body)
+
+    def test_gear_patch_without_name_keeps_it(self):
+        item = self.row(models.Gear)
+        r = self.as_(self.owner).patch(f"/api/gear/{item.id}/", {}, format="json")
+        item.refresh_from_db()
+        self.assertEqual((r.status_code, item.name), (200, "Rope"))
+
     def test_anonymous_item_read_is_401(self):
         for url in self.ITEMS:
             self.assertEqual(APIClient().get(url).status_code, 401, url)

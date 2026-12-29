@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 from rest_framework import serializers
 
 from games.gamma_world.models import Character, Gear, InventoryItem, Origin, Weapon
@@ -32,6 +34,11 @@ class GearSerializer(serializers.ModelSerializer):
     class Meta:
         model = Gear
         fields = "__all__"
+        extra_kwargs = {"name": {
+            "required": True, "allow_null": False, "allow_blank": False,
+            "error_messages": dict.fromkeys(
+                ("required", "null", "blank"), "Name is required."),
+        }}
 
 
 class WeaponSerializer(serializers.ModelSerializer):
@@ -47,8 +54,16 @@ class InventoryItemSerializer(serializers.ModelSerializer):
         model = InventoryItem
         fields = "__all__"
 
+    def to_internal_value(self, data):
+        # an empty quantity, or none on a new row, means one of it
+        if isinstance(data, Mapping) and data.get(
+                "quantity", None if self.instance is None else 1) in ("", None):
+            data = data.copy()
+            data["quantity"] = 1
+        return super().to_internal_value(data)
 
-class GammaCharacterSheetSerializer(serializers.ModelSerializer):
+
+class CharacterSerializer(serializers.ModelSerializer):
     gear = GearSerializer(many=True, read_only=True,)
     weapons = WeaponSerializer(many=True, read_only=True,)
     inventory_items = InventoryItemSerializer(many=True, read_only=True,)

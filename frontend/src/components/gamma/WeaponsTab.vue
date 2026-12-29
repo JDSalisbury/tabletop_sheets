@@ -128,6 +128,7 @@
           <v-text-field v-model="form.note" label="Note"></v-text-field>
         </v-flex>
       </v-layout>
+      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
       <v-btn
         type="submit"
         color="light-blue darken-3"
@@ -144,6 +145,7 @@
 import { mapGetters, mapActions } from "vuex";
 import { WEAPON_TABLE } from "../../config/encounter.js";
 import CatalogPicker from "./CatalogPicker";
+import { errorMessage } from "../../modules/user.js";
 
 const blank = () => ({
   category: "",
@@ -162,6 +164,7 @@ export default {
   data() {
     return {
       form: blank(),
+      error: "",
       categories: WEAPON_TABLE.map((w) => ({
         text: `${w.group}: ${w.name} (${w.pair} +${w.accuracy}, ${w.dice})`,
         value: w.key,
@@ -206,15 +209,20 @@ export default {
       });
     },
     async add() {
-      await this.addWeapon({
-        key: this.getKey.key,
-        data: {
-          ...this.form,
-          gammaCharacterSheet: this.char.id,
-          equipped: true,
-        },
-      });
-      this.form = blank();
+      this.error = "";
+      try {
+        await this.addWeapon({
+          key: this.getKey.key,
+          data: {
+            ...this.form,
+            gammaCharacterSheet: this.char.id,
+            equipped: true,
+          },
+        });
+        this.form = blank();
+      } catch (e) {
+        this.error = errorMessage(e);
+      }
     },
     update(weapon, patch) {
       this.updateWeapon({

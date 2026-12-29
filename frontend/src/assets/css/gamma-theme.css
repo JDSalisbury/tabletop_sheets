@@ -144,6 +144,10 @@ html.theme-gamma-page body {
     linear-gradient(160deg, #57504a, var(--scrap)) !important;
   color: var(--paper) !important;
 }
+/* light-blue on paper is 3.5:1 */
+.theme-gamma .portrait-prompt__head .v-btn {
+  color: var(--rust) !important;
+}
 .theme-gamma .light-blue.lighten-2 {
   /* irradiated concrete */
   background: linear-gradient(160deg, #8f9a6a, #6b7348) !important;
