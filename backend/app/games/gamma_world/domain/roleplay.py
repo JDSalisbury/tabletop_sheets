@@ -3,7 +3,7 @@ no Django. The portrait prompt and its placeholders stay in the frontend.
 """
 from kernel.domain.dice import Dice
 
-PERSONALITY = (  # p.65
+PERSONALITY = (  # p.64
     {
         "key": "trust",
         "question": "How trusting are you?",
@@ -68,7 +68,7 @@ def _v8_shuffle(items, dice):
 
 
 def random_personality(*, dice: Dice):
-    """Answers two or three of the six questions at random (p.65)."""
+    """Answers two or three of the six questions at random (p.64)."""
     shuffled = _v8_shuffle(PERSONALITY, dice)
     count = dice.pick((2, 3))
     return {q["key"]: dice.pick(q["answers"]) for q in shuffled[:count]}

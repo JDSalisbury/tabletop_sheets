@@ -99,7 +99,7 @@ def zero():
 
 
 class OmegaTest(unittest.TestCase):
-    def test_deck_is_seven_cards_p69(self):  # p.69
+    def test_deck_is_seven_cards_p68(self):  # p.68
         owned = seven()[:6] + [d.owned_from(omega(9, "Spare"), dice=fixed(0.9))]
         self.assertEqual((len(d.deck_of(owned)), len(d.collection_of(owned))), (6, 1))
         self.assertFalse(d.deck_ready(owned))
@@ -107,19 +107,19 @@ class OmegaTest(unittest.TestCase):
         self.assertTrue(d.deck_ready(seven()))
         self.assertIn("full", d.deck_blocker(seven(), "Anything"))
 
-    def test_two_copy_limit_p69(self):  # p.69
+    def test_two_copy_limit_p68(self):  # p.68
         two = [{"name": "Tangler", "in_deck": True}] * 2
         self.assertEqual(d.deck_blocker(two, "Tangler"), "No more than 2 copies of Tangler (p.69)")
 
-    def test_omega_check_10_plus_p70(self):  # p.70
+    def test_omega_check_10_plus_p69(self):  # p.69
         self.assertEqual(d.omega_check(dice=rolls((10, 20))), {"roll": 10, "ownDeckAllowed": True})
         self.assertEqual(d.omega_check(dice=rolls((9, 20))), {"roll": 9, "ownDeckAllowed": False})
 
-    def test_gm_draw_p70(self):  # p.70
+    def test_gm_draw_p69(self):  # p.69
         self.assertEqual(d.draw_from_gm([omega(1, "A"), omega(2, "B")], dice=fixed(0.6))["name"], "B")
         self.assertIsNone(d.draw_from_gm([], dice=fixed()))
 
-    def test_blind_draw_and_rebuild_p70(self):  # p.70
+    def test_blind_draw_and_rebuild_p69(self):  # p.69
         owned = seven()
         first = d.blind_draw(owned, dice=zero())
         after = [{**c, "drawn": True} if c is first else c for c in owned]
@@ -129,38 +129,38 @@ class OmegaTest(unittest.TestCase):
         rebuilt = d.rebuild_deck(spent, [d.readied_from(first, "deck", first["uid"])])
         self.assertEqual([c["uid"] for c in rebuilt if c["drawn"]], [first["uid"]])
 
-    def test_readied_keeps_catalog_facts_p70(self):  # p.70
+    def test_readied_keeps_catalog_facts_p69(self):  # p.69
         self.assertEqual(d.readied_from(omega(5, "Tangler", 4), "gm"), {
             "name": "Tangler", "text": "", "used": False, "salvaged": False, "card_id": 5,
             "origin": "Xi", "slot": "Head", "salvage_level": 4, "source": "gm",
             "owned_uid": None})
 
-    def test_salvage_level_p70(self):  # p.70
+    def test_salvage_level_p69(self):  # p.69
         self.assertFalse(d.can_salvage(3, {"salvage_level": 4}))
         self.assertTrue(d.can_salvage(3, {"salvage_level": 4}, 2))
         self.assertFalse(d.can_salvage(10, {"salvage_level": None}))
 
 
 class AlphaTest(unittest.TestCase):
-    def test_gm_deck_is_the_starter_set_p67(self):  # p.67
+    def test_gm_deck_is_the_starter_set_p66(self):  # p.66
         self.assertEqual([c["id"] for c in d.gm_deck(ALPHA)], [1, 2])
 
-    def test_gm_draw_skips_readied_p67(self):  # p.67
+    def test_gm_draw_skips_readied_p66(self):  # p.66
         got = d.draw_alpha([], ALPHA, [{"name": "Carapace"}], dice=zero())["card"]
         self.assertEqual((got["name"], got["source"]), ("Phasing", "gm"))
 
-    def test_full_deck_draws_your_own_p68(self):  # p.68
+    def test_full_deck_draws_your_own_p67(self):  # p.67
         got = d.draw_alpha(alpha_deck(), ALPHA, dice=zero())
         drawn = [c for c in got["owned"] if c["drawn"]]
         self.assertEqual((got["card"]["source"], got["card"]["owned_uid"]), ("deck", drawn[0]["uid"]))
         self.assertEqual(len(drawn), 1)
 
-    def test_short_or_dry_deck_uses_gm_p67(self):  # p.67
+    def test_short_or_dry_deck_uses_gm_p66(self):  # p.66
         dry = [{**c, "drawn": True} for c in alpha_deck()]
         for owned in (alpha_deck()[:6], dry):
             self.assertEqual(d.draw_alpha(owned, ALPHA, dice=zero())["card"]["source"], "gm")
 
-    def test_fill_only_empty_slots_p68(self):  # p.68
+    def test_fill_only_empty_slots_p67(self):  # p.67
         kept = {**d.blank_alpha(), "name": "Kept"}
         got = d.fill_alpha([kept, d.blank_alpha(), d.blank_alpha()], alpha_deck(), ALPHA,
                            dice=zero())
@@ -168,18 +168,18 @@ class AlphaTest(unittest.TestCase):
         self.assertEqual(names, ["Kept", "A0", "A1"])
         self.assertEqual(sum(c["drawn"] for c in got["owned"]), 2)
 
-    def test_flux_replaces_one_from_gm_p68(self):  # p.68
+    def test_flux_replaces_one_from_gm_p67(self):  # p.67
         hand = [{"name": "Kept"}, {"name": "A0"}, {"name": "A1"}]
         got = d.flux_alpha(hand, 1, alpha_deck(), ALPHA, dice=zero())
         self.assertEqual(([got[0], got[2]], got[1]["source"]), ([hand[0], hand[2]], "gm"))
 
-    def test_extended_rest_returns_cards_p68(self):  # p.68
+    def test_extended_rest_returns_cards_p67(self):  # p.67
         spent = [{**c, "drawn": True} for c in alpha_deck()]
         self.assertFalse(any(c["drawn"] for c in d.rebuild_deck(spent)))
         two = [{"name": "X", "in_deck": True}] * 2
         self.assertIn("p.67", d.deck_blocker(two, "X", 67))
 
-    def test_refresh_p68(self):  # p.68
+    def test_refresh_p67(self):  # p.67
         char = {"lvl": 4, "alpha_mutations": [{"name": "Carapace"}, {"name": "Phasing"}],
                 "alpha_cards": [{**c, "drawn": True} for c in alpha_deck()]}
         got = d.refresh_alpha(char, ALPHA, dice=zero())
@@ -217,7 +217,7 @@ class TodaysBehaviorTest(unittest.TestCase):
 
 
 class PersonalityTest(unittest.TestCase):
-    def test_two_or_three_answers_p65(self):  # p.65
+    def test_two_or_three_answers_p64(self):  # p.64
         low = r.random_personality(dice=Dice(lambda: 0))
         high = r.random_personality(dice=Dice(lambda: 0.999))
         self.assertEqual((len(low), len(high)), (2, 3))
