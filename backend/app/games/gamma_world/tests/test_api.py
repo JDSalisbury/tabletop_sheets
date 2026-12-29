@@ -20,6 +20,8 @@ class GammaWorldReferenceApiTests(ApiCase):
 
     def test_origins_are_public_with_72_rows(self):
         self.assertReference(self.origins, 72, ORIGIN_FIELDS)
+        pk = models.Origin.objects.first().pk
+        self.assertEqual(APIClient().get(f"{self.origins}{pk}/").status_code, 200)
 
     def test_origin_and_quickchar_writes_are_405(self):
         for url in (self.origins, self.quick):
@@ -48,6 +50,9 @@ class GammaWorldReferenceApiTests(ApiCase):
     def test_quick_char_returns_two_origins(self):
         r = APIClient().get(self.quick)
         self.assertEqual((r.status_code, len(r.data), set(r.data[0])), (200, 2, ORIGIN_FIELDS))
+        # the sliced queryset has no detail
+        pk = models.Origin.objects.first().pk
+        self.assertEqual(APIClient().get(f"{self.quick}{pk}/").status_code, 404)
 
     def test_reference_data_is_read_only(self):
         for url in (self.catalog, self.omega, self.alpha):
@@ -158,16 +163,18 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         self.assertEqual((r.status_code, item.name), (200, "Rope"))
 
     def test_anonymous_item_read_is_401(self):
-        for url in self.ITEMS:
-            self.assertEqual(APIClient().get(url).status_code, 401, url)
+        for url, (_, model) in self.ITEMS.items():
+            for u in (url, f"{url}{self.row(model).id}/"):
+                self.assertEqual(APIClient().get(u).status_code, 401, u)
 
     def test_item_list_holds_only_my_items(self):
         for url, (_, model) in self.ITEMS.items():
-            self.row(model)
+            mine = self.row(model)
             theirs = model.objects.create(
                 gammaCharacterSheet=self.make(self.other, "Theirs"), name="Net")
             r = self.as_(self.owner).get(url)
             self.assertEqual(len(r.data), 1, url)
+            self.assertEqual(self.as_(self.owner).get(f"{url}{mine.id}/").status_code, 200, url)
             self.assertEqual(self.as_(self.owner).get(f"{url}{theirs.id}/").status_code, 404, url)
 
     def test_item_cannot_go_on_another_users_sheet(self):

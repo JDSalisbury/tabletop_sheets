@@ -1,5 +1,5 @@
 from django.urls import include, path
-from rest_framework.routers import DefaultRouter, SimpleRouter
+from rest_framework.routers import SimpleRouter
 
 from games.gamma_world import views
 
@@ -17,7 +17,4 @@ for prefix, viewset in (
 ):
     router.register(prefix, viewset, basename=f'gamma-world-{prefix}')
 
-urlpatterns = [
-    *DefaultRouter().urls,  # keeps the /api/ root
-    path('gamma-world/', include(router.urls)),
-]
+urlpatterns = [path('gamma-world/', include(router.urls))]
