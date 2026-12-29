@@ -21,7 +21,7 @@ const config = {
 };
 
 // Turns a DRF error body ({field: ["msg"]}) into one readable line.
-function errorMessage(error) {
+export function errorMessage(error) {
   if (!error.response) return "Can't reach the server. Is the backend running?";
   const data = error.response.data;
   if (data && typeof data === "object") {
