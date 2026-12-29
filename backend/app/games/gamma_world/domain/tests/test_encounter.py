@@ -28,7 +28,7 @@ def load(name, key):
     return {r["fields"][key]: r["fields"] for r in json.loads((FIXTURES / name).read_text())}
 
 
-ORIGINS = load("origins.json", "origin")
+ORIGINS = load("origins.json", "origin") | load("engineered_human.json", "origin")
 CATALOG = load("catalog.json", "name")
 WEAPONS = {w["key"]: w for w in e.WEAPON_TABLE}
 

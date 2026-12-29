@@ -48,7 +48,9 @@ def load(name):
 
 
 CATALOG = load("catalog.json")
-ORIGINS = {o["origin"]: o for o in load("origins.json")}
+# Engineered Human (p.56) has its own file: the frozen JS vector exporters walk
+# every row of origins.json
+ORIGINS = {o["origin"]: o for o in load("origins.json") + load("engineered_human.json")}
 
 
 def snake(name):
