@@ -17,4 +17,5 @@ for prefix, viewset in (
 ):
     router.register(prefix, viewset, basename=f'gamma-world-{prefix}')
 
-urlpatterns = [path('gamma-world/', include(router.urls))]
+urlpatterns = [path('gamma-world/', include(
+    [path('rules/', views.rules_tables), *router.urls]))]
