@@ -1659,7 +1659,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "rules-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-076",
