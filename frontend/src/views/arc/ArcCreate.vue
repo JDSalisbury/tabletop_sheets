@@ -220,9 +220,7 @@
                 type="button"
                 class="arc-inv__add"
                 :disabled="!canBuy(e)"
-                :title="
-                  canBuy(e) ? 'Take it' : 'Not enough points, or one only'
-                "
+                :title="canBuy(e) ? 'Take it' : 'Not enough points'"
                 @click="pick(e, e.points)"
               >
                 +
@@ -570,6 +568,10 @@ export default {
       return e.bonuses
         .map((b) => `+${b.bonus} ${b.track} ${b.kind}`)
         .join(", ");
+    },
+    // a second Guts item is for the server to refuse (p.54)
+    canBuy(e) {
+      return e.points <= this.left;
     },
     pick(entry, cost, rolled) {
       this.picks.push({ entry, cost, rolled });
