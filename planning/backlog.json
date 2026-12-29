@@ -1,6 +1,6 @@
 {
   "goal": "Move each game into its own Django app (one bounded context per game, pure-Python domain behind server commands and a shared play log), share what the games repeat, and keep a thin frontend, behind a test net, so the app plays exactly as today and a new game is a short documented recipe.",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "principles": [
     "Safety net first: RF-006 and RF-001..RF-005 land before any refactor and stay green after every task; each game's golden vectors (E8) land before its rules are ported.",
     "A refactor task never changes behavior; a behavior task (epic E5, RF-019 URLs, RF-043 browser targets, RF-015/RF-016 roll log moving to the server, RF-111 encounter state, RF-022..RF-025 dropping test characters, RF-027/RF-029 API routes, all decided by the user) is never a refactor. Don't mix them in one PR. Moving a page onto commands is a refactor: same rolls, same log lines, same saves.",
@@ -2796,6 +2796,182 @@
         {"item": 33, "status": "fixed", "page": "p.24", "note": "'MoveAction' is read as a move action."},
         {"item": 34, "status": "fixed", "page": "pp.24, 74", "note": "power_numbers, fill_numbers and describe_power take weapon=index into basic_attacks; the UI still has to pass it."}
       ]
+    },
+    {
+      "id": "RF-134",
+      "epic": "E8",
+      "title": "Store GM Alpha boosters and GM discards on the Gamma character",
+      "why": "RF-133 items 22-23 moved here. The GM's Alpha deck is the core starter set plus any booster cards the GM adds (p.66); user ruling 2026-12-29: that is a per-character setting. GM draws are with replacement today because nothing stores the GM deck's discards (pp.67, 69). Character (models.py:93) has no field for either.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/models.py",
+        "backend/app/games/gamma_world/migrations/0003_gm_deck.py",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/tests/test_api.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Character gains `gm_alpha_boosters` (list of AlphaCard ids) and `gm_discards` ({\"alpha\": [card ids], \"omega\": [card ids]}), both JSONField with empty defaults; one migration; every saved character keeps its data and reads as no boosters, no discards.",
+        "Both come back on GET /api/gammacharactersheet/<id>/ and save through PATCH/PUT (CharacterSerializer is fields='__all__').",
+        "Validation at the API: gm_alpha_boosters accepts only existing AlphaCard ids whose set is not \"Core starter\" (p.66), no duplicates; gm_discards accepts only the two keys with lists of ints. Bad input is a 400.",
+        "manage.py makemigrations --check is clean after the migration."
+      ],
+      "tests": [
+        "backend/app/games/gamma_world/tests/test_api.py"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo",
+      "notes": "No file overlap with the cleared RF-103/106/109/015/123. serializers.py is also in RF-112 (todo): land in either order. Migration 0003 must land before RF-139's migration. Omega boosters (p.68) are not part of the ruling; not added."
+    },
+    {
+      "id": "RF-135",
+      "epic": "E8",
+      "title": "Use GM boosters and GM discards in the Gamma deck domain",
+      "why": "decks.py:144 gm_deck() returns only the core starter cards, and draw_alpha (decks.py:179), flux_alpha (211), refresh_alpha (223) and draw_from_gm (117) draw from the GM's deck with replacement, so a discarded GM card can come straight back (RF-133 items 22-23).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/decks.py",
+        "backend/app/games/gamma_world/domain/tests/test_decks.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "gm_deck(catalog, boosters=()) is the core starter cards plus the catalog cards whose ids are in boosters (p.66). The deck functions that take `char` read `gm_alpha_boosters` (list of AlphaCard ids) from it; the others take it as an argument.",
+        "A GM-sourced Alpha card that is discarded by refresh (p.67 step 4) or flux (p.67 step 5) is added to gm_discards.alpha, and later GM Alpha draws skip ids in that list; the functions return the new gm_discards beside their other results.",
+        "A rebuild (extended rest or new session, p.67 step 6) empties gm_discards.alpha.",
+        "draw_from_gm(catalog, discarded=()) skips Omega ids in gm_discards.omega (p.69); omega rebuild (p.69 step 5) empties that list via a small helper. Recording an Omega discard is the command's job (RF-136).",
+        "Item 24 stays: GM Alpha draws still skip names already readied. If every GM card is discarded or readied, draws fall back as today (repeat) rather than return nothing; a comment says the book is silent.",
+        "Pure Python, no Django; page cites in comments. Default arguments keep every current caller and the golden vector replays green."
+      ],
+      "tests": [
+        "backend/app/games/gamma_world/domain/tests/test_decks.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo",
+      "notes": "Field names are fixed by RF-134, so the two can run in parallel. decks.py is in no cleared task."
+    },
+    {
+      "id": "RF-136",
+      "epic": "E9",
+      "title": "Pass GM boosters and discards through the Gamma deck commands",
+      "why": "RF-109 adds the alpha-*/omega-* commands in services.py; they must read the character's boosters and discards and save the discards the domain returns, or RF-134/135 change nothing a player sees.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-109",
+        "RF-134",
+        "RF-135"
+      ],
+      "acceptance": [
+        "alpha-draw, alpha-fill, alpha-flux and alpha-refresh build the GM deck from the character's gm_alpha_boosters and save the returned gm_discards.",
+        "omega-draw skips gm_discards.omega; an Omega card from the GM's deck that is discarded (failed charge check, p.69 step 4) is added to it; omega-rebuild empties it (p.69 step 5).",
+        "Tests with fixed dice: a booster card can be drawn only when listed; a discarded GM card is not drawn again until a rebuild, for both decks."
+      ],
+      "tests": [
+        "backend/app/games/gamma_world/tests/test_commands.py"
+      ],
+      "risk": "medium",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo",
+      "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences."
+    },
+    {
+      "id": "RF-137",
+      "epic": "E10",
+      "title": "Pick the GM's Alpha booster cards on the Gamma sheet",
+      "why": "The per-character setting (RF-134) needs a control. DeckManager.vue (144 lines) already builds the player's deck from the catalog with CatalogPicker.vue.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/gamma/DeckManager.vue"
+      ],
+      "depends_on": [
+        "RF-128",
+        "RF-136"
+      ],
+      "acceptance": [
+        "The Alpha deck tab has a \"GM's deck boosters\" list: add or remove non-starter Alpha cards with the existing CatalogPicker; it saves gm_alpha_boosters through the character save already in use.",
+        "A short line explains the GM's deck is the core starter plus these cards (p.66).",
+        "No new component, no new store module.",
+        "qa-checker: add a booster, draw from the GM's deck until it appears (flux), reload and it is still listed; all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/character.test.mjs (kept green)"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "sheet-builder",
+      "status": "todo",
+      "notes": "components/gamma/ is also in RF-128/129/130/132; starts after RF-128 so the sheet draws through commands."
+    },
+    {
+      "id": "RF-138",
+      "epic": "E8",
+      "title": "Keep Reanimated's level heal when regeneration is also present",
+      "why": "Pre-existing bug: encounter.py:368 merges trait rules key by key and only adds when both values are ints. Reanimated's start-heal-level gives startHeal \"level\" (encounter.py:283-286) and Vampire's \"regeneration 1\" or Hemokinetic's \"fast healing 3\" gives startHeal N (encounter.py:288), so a hero with both gets startHeal N and the level heal is lost. Both are separate start-of-turn heals (Reanimated, Vampire, Hemokinetic traits, pp.35-57).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/encounter.py",
+        "backend/app/games/gamma_world/domain/tests/test_encounter.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Reanimated + Vampire heals level + 1 at the start of a turn with at least 1 HP; Reanimated + Hemokinetic heals level + 3; either alone is unchanged.",
+        "Shape: Reanimated's rule gives its own key (e.g. startHealLevel: True) and startHeal stays the int sum of regeneration sources; a small helper start_heal(rules, level) returns the amount. Tests updated to the new key.",
+        "Any encounter golden vector that now diverges is added to the replay allowlist with a reason; the frozen JS is not changed."
+      ],
+      "tests": [
+        "backend/app/games/gamma_world/domain/tests/test_encounter.py"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "rules-engineer",
+      "status": "todo",
+      "notes": "encounter.py is in no cleared task. RF-110 (todo) will read this shape when it moves encounter rolls to the server."
+    },
+    {
+      "id": "RF-139",
+      "epic": "E8",
+      "title": "Paraphrase the Uber features with a data migration",
+      "why": "RF-133 item 4: UBER_FEATURES (character.py:285-289, frontend config.js:221) copies the book's text verbatim (p.33), so views.py:110 keeps it out of the public /rules/. Characters store the whole string in uber_feature, discard_alpha compares it (character.py:376) and LevelUpSerializer accepts only these strings (serializers.py:90), so changing the text needs a data migration.",
+      "scope": "both",
+      "files": [
+        "backend/app/games/gamma_world/domain/character.py",
+        "backend/app/games/gamma_world/migrations/0004_paraphrase_uber.py",
+        "backend/app/games/gamma_world/views.py",
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "backend/app/games/gamma_world/domain/tests/test_character.py",
+        "backend/app/games/gamma_world/domain/tests/vectors.json",
+        "frontend/src/config/config.js"
+      ],
+      "depends_on": [
+        "RF-109",
+        "RF-134"
+      ],
+      "acceptance": [
+        "The three Uber features are short paraphrases with the same mechanics (p.33): extra use of one origin expert power per encounter; one automatic Omega Charge success per encounter; keep one readied Alpha card past the end of the encounter.",
+        "Same strings, same order, in character.py and frontend config.js (the frozen JS must store what the server accepts); all index-based uses keep working.",
+        "A RunPython migration rewrites every saved uber_feature to its paraphrase, matched by a distinguishing phrase (\"expert power\", \"Omega Charge\", \"Alpha Mutation\") so the migration file holds no book text; reverse is a no-op. Characters with no or other values are untouched. User count unchanged.",
+        "/api/gamma-world/rules/ includes UBER_FEATURES again; test_rules_tables_are_public updated.",
+        "vectors.json Uber strings updated; npm test (gamma.vectors.mjs, leveling.check.mjs) and the domain replays stay green.",
+        "qa-checker: level a throwaway hero to 10, pick each Uber feature, reload; the Keep card still stays after an encounter; all four looks."
+      ],
+      "tests": [
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "backend/app/games/gamma_world/domain/tests/test_character.py",
+        "src/config/leveling.check.mjs (kept green)"
+      ],
+      "risk": "medium",
+      "size": "S",
+      "owner": "rules-engineer",
+      "status": "todo",
+      "notes": "test_commands.py is a cleared RF-109 file, so this starts after RF-109; migration after RF-134's 0003. views.py is also in RF-112 and config.js in RF-131 (both todo, RF-131 deletes config.js later)."
     }
-  ]
+]
 }
