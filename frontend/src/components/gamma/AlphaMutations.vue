@@ -107,21 +107,17 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { advancementFor, UBER_FEATURES } from "../../../config/config.js";
-import { deckOf, deckReady } from "../../../config/omega.js";
+import { advancementFor, UBER_FEATURES } from "../../config/config.js";
+import { deckOf, deckReady } from "../../config/omega.js";
 import {
   blankAlpha as blank,
   ownedAlpha,
   drawAlpha,
   fillAlpha,
   fluxAlpha,
-} from "../../../config/alpha.js";
+} from "../../config/alpha.js";
 import DeckManager from "./DeckManager";
-import {
-  d20,
-  describePower,
-  overchargeBonus,
-} from "../../../config/encounter.js";
+import { d20, describePower, overchargeBonus } from "../../config/encounter.js";
 
 export default {
   components: { DeckManager },

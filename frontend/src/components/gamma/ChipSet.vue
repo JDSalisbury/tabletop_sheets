@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import Chip from "../../vuetify/chip";
+import Chip from "../vuetify/chip";
 import {
   defenses,
   initiativeMod,
@@ -25,7 +25,7 @@ import {
   armorOf,
   SITUATIONS,
   carrying,
-} from "../../../config/encounter.js";
+} from "../../config/encounter.js";
 
 export default {
   props: ["char"],

@@ -9,9 +9,9 @@ import { ROUTES, REDIRECTS } from "./lib/games.js";
 Vue.use(Router);
 
 const PAGES = {
-  characters: () => import("./views/Characters.vue"),
-  cgwc: () => import("./views/CreateGWC.vue"),
-  play: () => import("./views/Play.vue"),
+  characters: () => import("./views/gamma/GammaList.vue"),
+  cgwc: () => import("./views/gamma/GammaCreate.vue"),
+  play: () => import("./views/gamma/GammaSheet.vue"),
   mork: () => import("./views/mork/MorkList.vue"),
   "mork-new": () => import("./views/mork/MorkCreate.vue"),
   "mork-sheet": () => import("./views/mork/MorkSheet.vue"),

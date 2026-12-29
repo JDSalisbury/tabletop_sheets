@@ -75,9 +75,9 @@
 </template>
 
 <script>
-import { unlockedPowers } from "../../../config/config.js";
-import PowerCard from "../components/PowerCard";
-import AttackRoller from "../components/AttackRoller";
+import { unlockedPowers } from "../../config/config.js";
+import PowerCard from "./PowerCard";
+import AttackRoller from "./AttackRoller";
 import {
   parsePower,
   powerNumbers,
@@ -85,7 +85,7 @@ import {
   payFor,
   speedOf,
   traits,
-} from "../../../config/encounter.js";
+} from "../../config/encounter.js";
 
 const GROUPS = [
   { action: "standard", label: "Standard actions", hint: "1 per turn" },

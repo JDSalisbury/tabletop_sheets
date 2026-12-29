@@ -33,7 +33,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { junkRoll } from "../../../config/catalog.js";
+import { junkRoll } from "../../config/catalog.js";
 
 export default {
   props: {

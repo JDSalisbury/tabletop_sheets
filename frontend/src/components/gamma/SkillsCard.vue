@@ -25,7 +25,7 @@
 </template>
 
 <script>
-import { capString, skillTotals } from "../../../config/config.js";
+import { capString, skillTotals } from "../../config/config.js";
 export default {
   props: ["char"],
   computed: {

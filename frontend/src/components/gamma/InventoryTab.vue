@@ -195,7 +195,7 @@
 </style>
 <script>
 import CatalogPicker from "./CatalogPicker";
-import { carrying, traits } from "../../../config/encounter.js";
+import { carrying, traits } from "../../config/encounter.js";
 import { mapGetters, mapActions } from "vuex";
 export default {
   components: { CatalogPicker },

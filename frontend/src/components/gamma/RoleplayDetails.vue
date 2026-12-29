@@ -75,7 +75,7 @@ import {
   BACKGROUND,
   MANNERISM_IDEAS,
   randomPersonality,
-} from "../../../config/roleplay.js";
+} from "../../config/roleplay.js";
 
 export default {
   props: {

@@ -120,14 +120,10 @@
 </template>
 
 <script>
-import {
-  POWER_PICKS,
-  UBER_FEATURES,
-  pickPatch,
-} from "../../../config/config.js";
+import { POWER_PICKS, UBER_FEATURES, pickPatch } from "../../config/config.js";
 import PowerCard from "./PowerCard";
 import AttackRoller from "./AttackRoller";
-import { basicAttacks } from "../../../config/encounter.js";
+import { basicAttacks } from "../../config/encounter.js";
 
 export default {
   props: ["char"],

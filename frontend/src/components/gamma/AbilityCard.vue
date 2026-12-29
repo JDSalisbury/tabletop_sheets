@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import Ability from "../../vuetify/ability";
+import Ability from "../vuetify/ability";
 
 export default {
   props: ["char"],

@@ -143,7 +143,7 @@
 </style>
 <script>
 import { mapGetters, mapActions } from "vuex";
-import { ARMOR_TABLE } from "../../../config/encounter.js";
+import { ARMOR_TABLE } from "../../config/encounter.js";
 import CatalogPicker from "./CatalogPicker";
 
 export default {
