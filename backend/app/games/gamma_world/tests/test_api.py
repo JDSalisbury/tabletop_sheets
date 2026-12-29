@@ -54,6 +54,14 @@ class GammaWorldReferenceApiTests(ApiCase):
         pk = models.Origin.objects.first().pk
         self.assertEqual(APIClient().get(f"{self.quick}{pk}/").status_code, 404)
 
+    def test_quick_char_never_rolls_engineered_human(self):  # p.30
+        # two others left, so an unfiltered pick would show it 2 times in 3
+        models.Origin.objects.exclude(
+            origin__in=("Yeti", "Giant", "Engineered Human")).delete()
+        for _ in range(200):
+            names = {o["origin"] for o in APIClient().get(self.quick).data}
+            self.assertEqual(names, {"Yeti", "Giant"})
+
     def test_reference_data_is_read_only(self):
         for url in (self.catalog, self.omega, self.alpha):
             self.assertEqual(self.as_(self.owner).post(url, {}).status_code, 405, url)
