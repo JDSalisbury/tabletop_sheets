@@ -195,6 +195,16 @@ class GuardTests(EncounterCase):
                     format="json")
                 self.assertEqual(r.status_code, 401)
 
+    def test_salvage_with_a_5000_digit_trait_is_no_500(self):
+        card = models.OmegaCard.objects.create(name="Gizmo", salvage_level=4)
+        trait = ("your effective level is increased by " + "9" * 5000
+                 + " for the purposes of salvaging")
+        r = self.post("omega-salvages", {"index": 0, "rested": True}, sheet={
+            "defense1": trait,
+            "omega_tech": [{"name": "Gizmo", "card_id": card.pk, "discharged": True}]})
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertIn("needs level 4", r.data["detail"])
+
     def test_a_hostile_sheet_is_never_a_500(self):
         big, long = "9" * 1900, "1" * 9000
         models.Weapon.objects.all().update(

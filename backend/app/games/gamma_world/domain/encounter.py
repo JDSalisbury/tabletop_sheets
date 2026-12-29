@@ -84,11 +84,12 @@ _DICE = re.compile(r"([0-9]+)\s*d\s*([0-9]+)", re.IGNORECASE)
 # Sheet text is player-written: _DICE backtracks quadratically, and a huge number
 # would roll without end. Far above anything in the book.
 _MAX_TEXT = 2000
-_MAX_DICE, _MAX_SIDES, _MAX_NUMBER = 20, 100, 99
+_MAX_DICE, _MAX_SIDES, _MAX_NUMBER = 20, 100, 100
 
 
 def _capped(digits, top=_MAX_NUMBER):
-    """A run of digits from sheet text as an int, never above `top`."""
+    """A run of digits from sheet text as an int, never above `top`. Only six
+    digits are converted: int() refuses a run past 4300."""
     return min(int(digits[:6]), top)
 
 

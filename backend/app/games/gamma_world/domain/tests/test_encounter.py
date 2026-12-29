@@ -521,7 +521,11 @@ class SheetTextLimitTests(unittest.TestCase):
         self.assertEqual(e.parse_dice("999999999d999999999"),
                          {"count": 20, "sides": 100})
         t = e.traits({"defense1": "resist " + "9" * 5000 + " to fire"})
-        self.assertEqual(t["resist"][0]["amount"], 99)
+        self.assertEqual(t["resist"][0]["amount"], 100)
+
+    def test_a_5000_digit_salvage_level_is_no_bonus(self):
+        text = "effective level is increased by " + "9" * 5000 + " for the purposes of salvaging"
+        self.assertEqual(e.trait_rules({"defense1": text})["salvageLevel"], 0)
 
     def test_start_heal(self):
         self.assertEqual(e.start_heal({"startHeal": "level"}, 4), 4)
