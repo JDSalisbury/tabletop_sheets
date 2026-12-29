@@ -4,7 +4,6 @@ import "./plugins/vuetify";
 import App from "./App.vue";
 import router from "./router";
 import store from "./store";
-import "vuetify/dist/vuetify.min.css";
 import "./assets/css/item-cards.css";
 require("./assets/css/login.css");
 require("./assets/css/play.css");
