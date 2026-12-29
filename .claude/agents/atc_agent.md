@@ -15,7 +15,8 @@ Run from the main checkout at /Users/jeffsalisbury/Documents/Code/mono_app/table
    - Run `git pull --ff-only`.
    - For each local branch other than `main`: if
      `gh pr view <branch> --json state -q .state` says `MERGED`, run
-     `git branch -D <branch>`. Never delete a branch whose PR isn't merged.
+     `git branch -d <branch>` (never `-D`). If `-d` refuses, keep the branch
+     and list it: it holds commits that aren't on `main`.
    - For each worktree under `.claude/worktrees/`: if `git -C <path> status --porcelain`
      is empty, run `git worktree remove --force <path>`. If it isn't empty, leave
      it and list it. Then run `git worktree prune`. Delete each leftover

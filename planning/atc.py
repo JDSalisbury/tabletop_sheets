@@ -26,7 +26,7 @@ def task_id(text):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--inflight", default="")
+    ap.add_argument("--inflight", nargs="?", const="", default="")
     ap.add_argument("--cap", type=int, default=5)
     a = ap.parse_args()
 
