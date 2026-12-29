@@ -12,9 +12,9 @@ from kernel.domain.dice import Dice
 
 from .character import _MISSING, _add, _get, _num, _str, _truthy, discard_alpha
 
-DECK_SIZE = 7  # p.66, 68: the book's minimum; the app also makes it the maximum
+DECK_SIZE = 7  # p.66, 68: the minimum; there is no maximum
 MAX_COPIES = 2  # p.66, 68
-ALPHA_PAGE = 67
+ALPHA_PAGE = 66
 
 _BASE36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 
@@ -54,15 +54,13 @@ def collection_of(owned=()):
 
 
 def deck_ready(owned=()):
-    """Seven cards (p.66, 68)."""
-    return len(deck_of(owned)) == DECK_SIZE
+    """At least seven cards (p.66, 68)."""
+    return len(deck_of(owned)) >= DECK_SIZE
 
 
-def deck_blocker(owned, name, page=69):
+def deck_blocker(owned, name, page=68):
     """Why a card can't go into the deck right now, "" if it can (p.66, 68)."""
     deck = deck_of(owned)
-    if len(deck) >= DECK_SIZE:
-        return f"Your deck is full ({DECK_SIZE} cards)"
     if sum(_get(c, "name") == name for c in deck) >= MAX_COPIES:
         return f"No more than {MAX_COPIES} copies of {_str(name)} (p.{_str(page)})"
     return ""
@@ -122,7 +120,11 @@ def draw_from_gm(catalog, *, dice: Dice):
 
 
 def blind_draw(owned, *, dice: Dice):
-    """A random deck card not drawn since the last rebuild (p.69)."""
+    """A random deck card not drawn since the last rebuild (p.69). A deck of
+    fewer than 7 cards is not a deck (p.68). The caller makes the Omega check
+    first (omega_check)."""
+    if not deck_ready(owned):
+        return None
     pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
     return dice.pick(pool) if pool else None
 
@@ -175,7 +177,7 @@ def _readied(card, source, owned_uid=_MISSING):
 
 
 def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, dice: Dice):
-    """One card: from your own deck when it is full and has cards left, else from
+    """One card: from your own deck when it has 7 cards or more and has cards left, else from
     the GM's deck (p.66-67). GM draws skip names already readied, unless that
     leaves nothing. Returns the card and the owned list with it marked drawn."""
     pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
@@ -192,13 +194,13 @@ def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, dice: Dice):
     return {"card": _readied(dice.pick(choices), "gm") if choices else None, "owned": owned}
 
 
-def fill_alpha(cards, owned, catalog, *, dice: Dice):
+def fill_alpha(cards, owned, catalog, *, gm_only=False, dice: Dice):
     """Draw into every empty readied slot (p.67, step 1)."""
     out = [dict(c) if isinstance(c, dict) else {} for c in cards]
     for i in range(len(out)):
         if _truthy(_get(out[i], "name")):
             continue
-        drew = draw_alpha(owned, catalog, out, dice=dice)
+        drew = draw_alpha(owned, catalog, out, gm_only, dice=dice)
         if not drew["card"]:
             continue
         out[i] = drew["card"]
@@ -218,13 +220,19 @@ def flux_alpha(cards, index, owned, catalog, *, dice: Dice):
     return out
 
 
-def refresh_alpha(char, catalog, rebuild=False, *, dice: Dice):
+def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
     """End of an encounter or a rest: discard the readied cards (bar an Uber Keep
     card, p.33) and draw again (p.67, step 4). An extended rest or new session
-    first returns discarded cards to your deck (step 6)."""
+    first returns discarded cards to your deck (step 6).
+
+    At the end of an encounter you may take the new cards from the GM's deck
+    instead of yours (step 4): `gm_only`. After a rest they are drawn as in
+    step 1, from your own deck."""
     kept = discard_alpha(char)
     owned = _or(_get(char, "alpha_cards"), [])
     if rebuild:
         owned = rebuild_deck(owned, [c for c in kept if _truthy(_get(c, "name"))])
-    filled = fill_alpha(kept, owned, catalog, dice=dice)
+    filled = fill_alpha(
+        kept, owned, catalog, gm_only=_truthy(gm_only) and not _truthy(rebuild), dice=dice
+    )
     return {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]}
