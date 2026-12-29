@@ -41,7 +41,78 @@ class ApiCase(TestCase):
         self.assertEqual((len(r.data), set(r.data[0])), (count, fields))
 
 
-class GammaWorldApiTests(ApiCase):
+class CharacterContract:
+    """Owner-only character endpoints, the same today for every game."""
+    url = model = None
+    order = []  # list order of names made as "Bran" then "Ash"
+
+    def make(self, user, name, **kw):
+        return self.model.objects.create(user=user, name=name, **kw)
+
+    def test_characters_without_token_are_401(self):
+        self.assertEqual(APIClient().get(self.url).status_code, 401)
+
+    def test_list_holds_only_my_characters_in_order(self):
+        self.make(self.owner, "Bran")
+        self.make(self.owner, "Ash")
+        self.make(self.other, "Cid")
+        names = [c["name"] for c in self.as_(self.owner).get(self.url).data]
+        self.assertEqual(names, self.order)
+
+    def test_create_sets_the_caller_as_user(self):
+        r = self.as_(self.owner).post(
+            self.url, {"name": "New", "user": self.other.id}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(self.model.objects.get(pk=r.data["id"]).user, self.owner)
+
+    def test_another_users_character_is_404(self):
+        c = self.make(self.other, "Theirs")
+        self.assertEqual(self.as_(self.owner).get(f"{self.url}{c.id}/").status_code, 404)
+
+    def test_another_user_cannot_patch_my_character(self):
+        c = self.make(self.owner, "Mine")
+        r = self.as_(self.other).patch(f"{self.url}{c.id}/", {"name": "X"}, format="json")
+        self.assertEqual(r.status_code, 404)
+
+    def test_another_user_cannot_delete_my_character(self):
+        c = self.make(self.owner, "Mine")
+        r = self.as_(self.other).delete(f"{self.url}{c.id}/")
+        self.assertEqual(r.status_code, 404)
+
+    def test_delete_removes_my_character(self):
+        c = self.make(self.owner, "Mine")
+        self.assertEqual(self.as_(self.owner).delete(f"{self.url}{c.id}/").status_code, 204)
+        self.assertFalse(self.model.objects.filter(pk=c.id).exists())
+
+
+class PatchOnlySentFields:
+    """Mörk/ARC: PATCH changes only the fields it sends."""
+
+    def test_patch_changes_only_sent_fields(self):
+        c = self.make(self.owner, "Old", notes="keep me")
+        r = self.as_(self.owner).patch(f"{self.url}{c.id}/", {"name": "New"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        c.refresh_from_db()
+        self.assertEqual((c.name, c.notes), ("New", "keep me"))
+
+
+class GammaWorldApiTests(CharacterContract, ApiCase):
+    url = "/api/gammacharactersheet/"
+    model = models.GammaCharacterSheet
+    order = ["Bran", "Ash"]  # -name
+
+    def test_sheet_nests_gear_weapons_inventory_and_campaign(self):
+        s = self.make(self.owner, "Sheet")
+        r = self.as_(self.owner).get(f"{self.url}{s.id}/")
+        nested = {k: r.data[k] for k in ("gear", "weapons", "inventory_items", "campaign")}
+        self.assertEqual(nested, {"gear": [], "weapons": [], "inventory_items": [], "campaign": []})
+
+    def test_put_saves_my_sheet(self):
+        s = self.make(self.owner, "Old")
+        r = self.as_(self.owner).put(f"{self.url}{s.id}/", {"name": "New"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        s.refresh_from_db()
+        self.assertEqual(s.name, "New")
 
     # reference data
 
@@ -73,7 +144,10 @@ class GammaWorldApiTests(ApiCase):
         self.assertEqual(after, before)
 
 
-class MorkBorgApiTests(ApiCase):
+class MorkBorgApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
+    url = "/api/mb/character/"
+    model = models.MorkBorgCharacter
+    order = ["Ash", "Bran"]  # name
 
     def test_classes_are_public_with_7_rows(self):
         self.assertReference("/api/mb/class/", 7, {
@@ -95,7 +169,10 @@ class MorkBorgApiTests(ApiCase):
             self.assertEqual(self.as_(self.owner).post(url, {}).status_code, 405, url)
 
 
-class ArcApiTests(ApiCase):
+class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
+    url = "/api/arc/character/"
+    model = models.ArcCharacter
+    order = ["Ash", "Bran"]  # name
 
     def test_powers_are_public_with_40_rows(self):
         self.assertReference("/api/arc/power/", 40, {
