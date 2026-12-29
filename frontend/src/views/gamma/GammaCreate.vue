@@ -644,7 +644,7 @@ export default {
   .big {
     font-size: 26px;
     font-weight: bold;
-    color: #1a237e;
+    color: var(--gw-score, #1a237e);
   }
 }
 .numbers {

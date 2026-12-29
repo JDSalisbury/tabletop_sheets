@@ -25,6 +25,7 @@ html.theme-arc-page body {
   --arc-label: "Josefin Sans", "Futura", "Avenir", sans-serif;
 }
 .theme-arc {
+  --gw-score: var(--arc-pale); /* Gamma create ability scores */
   color: var(--arc-ink) !important;
   font-family: var(--arc-body) !important;
   font-size: 17px;
@@ -291,4 +292,15 @@ html.theme-arc-page body {
   --arc-display: var(--mb-black);
   --arc-body: var(--mb-type);
   --arc-label: var(--mb-type);
+}
+
+/* the long Resume encounter label wraps instead of clipping */
+.theme-arc .encounter-launch .v-btn {
+  letter-spacing: 1px;
+  height: auto;
+  min-height: 44px;
+}
+.theme-arc .encounter-launch .v-btn__content {
+  white-space: normal;
+  text-align: center;
 }

@@ -13,6 +13,7 @@ html.theme-mork-page body {
   --mb-type: "Special Elite", "Courier New", monospace;
 }
 .theme-mork {
+  --gw-score: var(--mb-yellow); /* Gamma create ability scores */
   color: var(--mb-bone) !important;
   font-family: var(--mb-type) !important;
   min-height: 100vh;
@@ -184,4 +185,10 @@ html.theme-mork-page body {
 /* Gamma World's black d20 placeholder on a black card: bone white */
 .theme-mork .char-card img[alt="altpic"] {
   filter: invert(0.92);
+}
+
+/* a disabled ARC button: Vuetify's 12%-white fill and 30%-white text vanish on black */
+.theme-mork .arc-page .v-btn.v-btn--disabled {
+  background: #2b2b2b !important;
+  color: var(--mb-bone) !important;
 }
