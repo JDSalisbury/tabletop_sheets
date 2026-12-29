@@ -1,0 +1,301 @@
+// Pins the Gamma World store (modules/character.js): URLs, token header and
+// how each call changes state.character, before RF-011..RF-014 rewrite it.
+// The API is stubbed at axios.defaults.adapter; setTimeout is mocked.
+import { test, beforeEach, afterEach, mock } from "node:test";
+import assert from "node:assert/strict";
+import Vue from "vue";
+import Vuex from "vuex";
+import axios from "axios";
+import Character from "./character.js";
+
+Vue.use(Vuex);
+Vue.config.productionTip = false;
+Vue.config.devtools = false;
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+  setItem: (k, v) => mem.set(k, String(v)),
+  removeItem: (k) => mem.delete(k),
+};
+
+// every request lands here; `reply(config)` returns the body or throws
+let calls, reply;
+axios.defaults.adapter = async (config) => {
+  calls.push({
+    method: config.method,
+    url: config.url,
+    data: config.data ? JSON.parse(config.data) : undefined,
+    auth: config.headers.authorization,
+  });
+  return { data: await reply(config), status: 200, headers: {}, config };
+};
+
+const initial = structuredClone(Character.state);
+// user.js imports the router, so a stub provides getKey
+const User = { getters: { getKey: () => ({ key: "abc123" }) } };
+let store;
+// a getter as plain data (Vue makes state reactive)
+const g = (k) => JSON.parse(JSON.stringify(store.getters[k]));
+beforeEach(() => {
+  calls = [];
+  reply = () => ({});
+  mock.timers.enable({ apis: ["setTimeout"] });
+  store = new Vuex.Store({
+    modules: {
+      User,
+      Character: { ...Character, state: () => structuredClone(initial) },
+    },
+  });
+});
+afterEach(() => mock.timers.reset());
+
+const API = "http://localhost:8000/api";
+const AUTH = "token abc123";
+const key = "abc123";
+const req = (method, url, data) => ({ method, url, data, auth: AUTH });
+// a character on the sheet with one of each list
+const sheet = () =>
+  store.commit("setCharacter", {
+    id: 1,
+    name: "Zed",
+    inventory_items: [{ id: 10, name: "rope" }],
+    gear: [{ id: 20, name: "shield", ac_bonus: 1, equipped: true }],
+    weapons: [{ id: 30, name: "club" }],
+  });
+
+// catalogs: fetched once, no token
+
+for (const [action, path, getter] of [
+  ["fetchCatalog", "catalog", "catalog"],
+  ["fetchOmegaCatalog", "omegacard", "omegaCatalog"],
+  ["fetchAlphaCatalog", "alphacard", "alphaCatalog"],
+]) {
+  test(`${action} GETs /api/${path}/ without a token and stores it`, async () => {
+    reply = () => [{ id: 1 }];
+    const got = await store.dispatch(action);
+    assert.deepEqual(calls, [
+      {
+        method: "get",
+        url: `${API}/${path}/`,
+        data: undefined,
+        auth: undefined,
+      },
+    ]);
+    assert.deepEqual(g(getter), [{ id: 1 }]);
+    assert.equal(got, store.getters[getter]);
+  });
+
+  test(`a second ${action} fires no request`, async () => {
+    reply = () => [{ id: 1 }];
+    await store.dispatch(action);
+    calls = [];
+    await store.dispatch(action);
+    assert.equal(calls.length, 0);
+  });
+
+  test(`an empty ${action} reply is fetched again next time`, async () => {
+    reply = () => [];
+    await store.dispatch(action);
+    await store.dispatch(action);
+    // pins current behavior: the cache test is `.length`, so an empty catalog is never cached
+    assert.equal(calls.length, 2);
+  });
+}
+
+// characters
+
+test("fetchCharacters GETs the list with the token and stores it", async () => {
+  reply = () => [{ id: 1 }, { id: 2 }];
+  await store.dispatch("fetchCharacters", key);
+  assert.deepEqual(calls, [req("get", `${API}/gammacharactersheet/`)]);
+  assert.deepEqual(g("allCharacters"), [{ id: 1 }, { id: 2 }]);
+});
+
+test("character sheet calls send Accept: application/json", async () => {
+  let accept;
+  reply = (c) => {
+    accept = c.headers.get("accept");
+    return [];
+  };
+  await store.dispatch("fetchCharacters", key);
+  assert.equal(accept, "application/json");
+});
+
+test("fetchCharacter GETs one character with the token and stores it", async () => {
+  reply = () => ({ id: 5, gear: [] });
+  await store.dispatch("fetchCharacter", { key, id: 5 });
+  assert.deepEqual(calls, [req("get", `${API}/gammacharactersheet/5/`)]);
+  assert.deepEqual(g("char"), { id: 5, gear: [] });
+});
+
+test("fetchCharacter sets gearAc to the equipped gear's AC bonus", async () => {
+  reply = () => ({
+    id: 5,
+    gear: [
+      { ac_bonus: 2, equipped: true },
+      { ac_bonus: 3, equipped: false },
+      { ac_bonus: 1, equipped: true },
+    ],
+  });
+  await store.dispatch("fetchCharacter", { key, id: 5 });
+  assert.equal(store.getters.gearAc, 3);
+});
+
+test("updateCharacter PUTs the whole sheet with the token", async () => {
+  reply = () => ({ id: 5 });
+  await store.dispatch("updateCharacter", { key, id: 5, data: { name: "Q" } });
+  assert.deepEqual(calls, [
+    req("put", `${API}/gammacharactersheet/5/`, { name: "Q" }),
+  ]);
+});
+
+test("updateCharacter replaces the character with the server copy", async () => {
+  sheet();
+  reply = () => ({ id: 1, name: "Q" });
+  const r = await store.dispatch("updateCharacter", { key, id: 1, data: {} });
+  assert.deepEqual(
+    [g("char"), r.data],
+    [
+      { id: 1, name: "Q" },
+      { id: 1, name: "Q" },
+    ]
+  );
+});
+
+test("updateCharacter leaves gearAc as it was", async () => {
+  store.commit("setGearAC", 4);
+  reply = () => ({ id: 1, gear: [] });
+  await store.dispatch("updateCharacter", { key, id: 1, data: {} });
+  // pins current behavior: only fetchCharacter recomputes gearAc, not a save
+  assert.equal(store.getters.gearAc, 4);
+});
+
+test("updateCharacter flags success for 2 seconds", async () => {
+  reply = () => ({ id: 5 });
+  await store.dispatch("updateCharacter", { key, id: 5, data: {} });
+  const during = g("editStatus");
+  mock.timers.tick(2000);
+  assert.deepEqual(
+    [during, g("editStatus")],
+    [
+      { id: 5, status: true },
+      { status: false, id: false },
+    ]
+  );
+});
+
+test("a failed updateCharacter rejects and leaves the flag off", async () => {
+  sheet();
+  reply = () => {
+    throw new Error("500");
+  };
+  await assert.rejects(
+    store.dispatch("updateCharacter", { key, id: 1, data: {} })
+  );
+  assert.deepEqual(g("editStatus"), { status: false, id: false });
+});
+
+test("deleteCharacter DELETEs with the token and drops it from the list", async () => {
+  store.commit("setCharacters", [{ id: 1 }, { id: 2 }]);
+  await store.dispatch("deleteCharacter", { key, id: 1 });
+  assert.deepEqual(calls, [req("delete", `${API}/gammacharactersheet/1/`)]);
+  assert.deepEqual(g("allCharacters"), [{ id: 2 }]);
+});
+
+// inventory, gear and weapons: same shape, different lists
+
+for (const { name, path, list, add, update, del, reset } of [
+  {
+    name: "inventory",
+    path: "inventoryitem",
+    list: "inventory_items",
+    add: "addInventory",
+    update: "updateInventory",
+    del: "deleteInventory",
+    reset: { status: false, id: 0 },
+  },
+  {
+    name: "gear",
+    path: "gear",
+    list: "gear",
+    add: "addGear",
+    update: "updateGear",
+    del: "deleteGear",
+    reset: { status: false, id: 0 },
+  },
+  {
+    name: "weapon",
+    path: "weapon",
+    list: "weapons",
+    add: "addWeapon",
+    update: "updateWeapon",
+    del: "deleteWeapon",
+    reset: null, // weapons don't touch the success flag
+  },
+]) {
+  const oldId = { inventory_items: 10, gear: 20, weapons: 30 }[list];
+
+  test(`${add} POSTs with the token and appends the server copy`, async () => {
+    sheet();
+    reply = () => ({ id: 99, name: "new" });
+    const r = await store.dispatch(add, { key, data: { name: "new" } });
+    assert.deepEqual(calls, [req("post", `${API}/${path}/`, { name: "new" })]);
+    assert.deepEqual(
+      g("char")[list].map((x) => x.id),
+      [oldId, 99]
+    );
+    assert.deepEqual(r.data, { id: 99, name: "new" });
+  });
+
+  test(`${update} PUTs with the token and swaps in the server copy`, async () => {
+    sheet();
+    reply = () => ({ id: oldId, name: "renamed" });
+    const r = await store.dispatch(update, {
+      key,
+      id: oldId,
+      data: { name: "renamed" },
+    });
+    assert.deepEqual(calls, [
+      req("put", `${API}/${path}/${oldId}/`, { name: "renamed" }),
+    ]);
+    assert.deepEqual(g("char")[list], [{ id: oldId, name: "renamed" }]);
+    assert.deepEqual(r.data, { id: oldId, name: "renamed" });
+  });
+
+  if (reset) {
+    test(`${update} flags success for 2 seconds`, async () => {
+      sheet();
+      reply = () => ({ id: oldId });
+      await store.dispatch(update, { key, id: oldId, data: {} });
+      const during = g("editStatus");
+      mock.timers.tick(2000);
+      assert.deepEqual(
+        [during, g("editStatus")],
+        [{ id: oldId, status: true }, reset]
+      );
+    });
+  } else {
+    test(`${update} leaves the success flag alone`, async () => {
+      sheet();
+      reply = () => ({ id: oldId });
+      await store.dispatch(update, { key, id: oldId, data: {} });
+      assert.deepEqual(g("editStatus"), { status: false });
+    });
+  }
+
+  test(`${del} DELETEs with the token and drops it from the ${name} list`, async () => {
+    sheet();
+    await store.dispatch(del, { key, id: oldId });
+    assert.deepEqual(calls, [req("delete", `${API}/${path}/${oldId}/`)]);
+    assert.deepEqual(g("char")[list], []);
+  });
+}
+
+test("deleting gear leaves gearAc as it was", async () => {
+  sheet();
+  store.commit("setGearAC", 1);
+  await store.dispatch("deleteGear", { key, id: 20 });
+  // pins current behavior: gearAc only changes on fetchCharacter
+  assert.equal(store.getters.gearAc, 1);
+});
