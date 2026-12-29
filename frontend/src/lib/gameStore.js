@@ -61,6 +61,29 @@ export default function gameStore({ path, name, ref, logKey }) {
         return false;
       }
     },
+    // one server command (the server rolls, applies and logs it). With an id
+    // the returned character replaces the stored one; without (rolls/,
+    // drafts/) nothing is stored and the reply comes back as sent. A failure
+    // returns false, after a refetch like a failed save.
+    async [`${low}Command`](
+      { commit, dispatch, state },
+      { id, command, body }
+    ) {
+      // is that character still the one on screen?
+      const shown = () => state[One] && state[One].id === Number(id);
+      const at = id === undefined ? "" : `${id}/`;
+      try {
+        const r = await api.post(`${API}/characters/${at}${command}/`, body);
+        if (id === undefined) return r.data;
+        const { result, dice, character, log } = r.data;
+        if (shown()) commit(`set${name}Character`, character);
+        return { result, dice, log };
+      } catch (e) {
+        if (shown())
+          await dispatch(`fetch${name}Character`, id).catch(() => {});
+        return false;
+      }
+    },
     async [`delete${name}Character`]({ commit }, id) {
       await api.delete(`${API}/characters/${id}/`);
       commit(`remove${name}Character`, id);
