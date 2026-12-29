@@ -62,6 +62,55 @@ class CharacterViewSet(OwnedViewSet):
         data = _validated(serializers.LevelUpSerializer, request)
         return commands.run(self, character, partial(services.level_up, **data))
 
+    def _command(self, request, service, body=None):
+        character = self.get_object()  # first: another user's is a 404
+        data = _validated(body, request) if body else {}
+        return commands.run(self, character, partial(service, **data))
+
+    @action(detail=True, methods=["post"], url_path="omega-checks")
+    def omega_checks(self, request, **kwargs):
+        return self._command(request, services.omega_check)
+
+    @action(detail=True, methods=["post"], url_path="omega-draws")
+    def omega_draws(self, request, **kwargs):
+        return self._command(request, services.omega_draw)
+
+    @action(detail=True, methods=["post"], url_path="omega-blind-draws")
+    def omega_blind_draws(self, request, **kwargs):
+        return self._command(request, services.omega_blind_draw)
+
+    @action(detail=True, methods=["post"], url_path="omega-rebuilds")
+    def omega_rebuilds(self, request, **kwargs):
+        return self._command(request, services.omega_rebuild)
+
+    @action(detail=True, methods=["post"], url_path="omega-salvages")
+    def omega_salvages(self, request, **kwargs):
+        return self._command(request, services.omega_salvage, serializers.ReadiedOmegaSerializer)
+
+    @action(detail=True, methods=["post"], url_path="alpha-draws")
+    def alpha_draws(self, request, **kwargs):
+        return self._command(request, services.alpha_draw, serializers.AlphaSlotSerializer)
+
+    @action(detail=True, methods=["post"], url_path="alpha-fills")
+    def alpha_fills(self, request, **kwargs):
+        return self._command(request, services.alpha_fill)
+
+    @action(detail=True, methods=["post"], url_path="alpha-fluxes")
+    def alpha_fluxes(self, request, **kwargs):
+        return self._command(request, services.alpha_flux, serializers.AlphaSlotSerializer)
+
+    @action(detail=True, methods=["post"], url_path="alpha-refreshes")
+    def alpha_refreshes(self, request, **kwargs):
+        return self._command(request, services.alpha_refresh, serializers.AlphaRefreshSerializer)
+
+    @action(detail=True, methods=["post"], url_path="alpha-discards")
+    def alpha_discards(self, request, **kwargs):
+        return self._command(request, services.alpha_discard, serializers.AlphaSlotSerializer)
+
+    @action(detail=True, methods=["post"], url_path="personality-rolls")
+    def personality_rolls(self, request, **kwargs):
+        return self._command(request, services.personality_roll)
+
 
 class SheetItemViewSet(viewsets.ModelViewSet):
     """Rows on a Gamma sheet: token required, only the sheet owner's rows
