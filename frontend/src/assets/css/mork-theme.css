@@ -91,6 +91,15 @@ html.theme-mork-page body {
 .theme-mork .v-menu__content .v-list__tile {
   color: var(--mb-bone);
 }
+.theme-mork .v-list__tile__sub-title {
+  color: var(--mb-bone) !important;
+  opacity: 0.75;
+}
+/* Gamma sheet's name header */
+.theme-mork .soft-info .v-toolbar {
+  background: var(--mb-box) !important;
+  border-bottom: 2px solid var(--mb-yellow);
+}
 .theme-mork .v-card,
 .theme-mork .v-tabs__bar,
 .theme-mork .v-table,
@@ -98,6 +107,12 @@ html.theme-mork-page body {
 .theme-mork .v-expansion-panel__container {
   background: #111 !important;
   color: var(--mb-bone) !important;
+}
+.theme-mork .v-stepper__label {
+  color: var(--mb-bone) !important;
+}
+.theme-mork .v-stepper__step--active .v-stepper__label {
+  color: var(--mb-yellow) !important;
 }
 .theme-mork .v-dialog .v-card {
   border: 2px solid var(--mb-yellow);

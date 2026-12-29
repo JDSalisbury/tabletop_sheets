@@ -110,6 +110,21 @@ html.theme-arc-page body {
 .theme-arc .v-menu__content .v-list__tile {
   color: var(--arc-ink);
 }
+.theme-arc .v-stepper__label {
+  color: var(--arc-ink) !important;
+}
+.theme-arc .v-stepper__step--active .v-stepper__label {
+  color: var(--arc-pale) !important;
+}
+.theme-arc .v-list__tile__sub-title {
+  color: var(--arc-ink) !important;
+  opacity: 0.75;
+}
+/* Gamma sheet's name header */
+.theme-arc .soft-info .v-toolbar {
+  background: var(--arc-box) !important;
+  border-bottom: 1px solid var(--arc-gold);
+}
 .theme-arc .v-card,
 .theme-arc .v-tabs__bar,
 .theme-arc .v-table,
@@ -233,6 +248,9 @@ html.theme-arc-page body {
 }
 
 /* ARC pages in the other looks */
+.theme-clean .arc-page a {
+  color: var(--arc-teal);
+}
 .theme-gamma {
   --arc-box: var(--paper);
   --arc-ink: var(--ink);
