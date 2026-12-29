@@ -70,6 +70,7 @@
                 v-model.number="amount"
                 type="number"
                 min="1"
+                max="100"
                 class="arc-num"
                 placeholder="dmg"
               />
@@ -188,6 +189,7 @@
                   v-model.number="assist"
                   type="number"
                   min="0"
+                  max="3"
                   class="arc-num"
                 />
               </label>
@@ -201,6 +203,7 @@
                     v-model.number="defense"
                     type="number"
                     min="0"
+                    max="20"
                     class="arc-num"
                   />
                 </label>
@@ -639,13 +642,6 @@ import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
 import rollLog from "../../lib/rolllog.js";
 
-const ATTACK = {
-  physique: "blood",
-  weaponry: "blood",
-  insight: "guts",
-  impose: "guts",
-};
-
 export default {
   name: "ArcSheet",
   components: { BondBoxes, PictureInput, PortraitPrompt, RollResult },
@@ -662,6 +658,7 @@ export default {
       pendingHarm: 0,
       hits: 0, // attacks taken while holding a Spell or Technique
       last: null, // the last skill check, for upgrading
+      busy: false, // one command at a time
       learn: null,
       now: Date.now(), // ticks so resting Spells & Techniques count down
       plan: { sessions: 1, hours: 3 },
@@ -703,9 +700,6 @@ export default {
     doom() {
       return { ...arc.blankDoom(), ...(this.c.doom || {}) };
     },
-    isFallen() {
-      return arc.fallen(this.c.approaches);
-    },
     prompt() {
       return arc.portraitPrompt(this.c);
     },
@@ -724,7 +718,12 @@ export default {
     clearInterval(this.timer);
   },
   methods: {
-    ...mapActions(["fetchArcRef", "fetchArcCharacter", "saveArcCharacter"]),
+    ...mapActions([
+      "fetchArcRef",
+      "fetchArcCharacter",
+      "saveArcCharacter",
+      "arcCommand",
+    ]),
     signed: arc.signed,
     major: arc.majorLevels,
     int: (v) => Number(v) || 0,
@@ -732,92 +731,73 @@ export default {
       const ok = await this.saveArcCharacter(patch);
       if (!ok) this.note("", "Couldn't save that change.", "fail");
     },
+    // the server rolls, applies and logs. A refusal shows in the section
+    // clicked and isn't saved to the log. Resolves to the reply, or null.
+    async run(section, command, body) {
+      if (this.busy) return null;
+      this.busy = true;
+      this.log = this.log.filter((e) => !e.local);
+      const r = await this.arcCommand({ id: this.c.id, command, body });
+      this.busy = false;
+      if (r.ok) {
+        this.mergeLog(r.log);
+        return r;
+      }
+      this.mergeLog({
+        id: `problem-${Date.now()}`,
+        local: true,
+        section,
+        kind: "fail",
+        text: r.problems.join(" ") || "That didn't go through. Try again.",
+      });
+      return null;
+    },
     verbs(g) {
       return arc.APPROACHES.map(
         (a, i) => `${a}: ${arc.APPROACH_VERBS[g][i]}`
       ).join("\n");
     },
+    // preview only: the server's TN wins
     tnFor(skill) {
-      const t = arc.tn({
-        skill: this.c.skills[skill] || 0,
-        approach: this.c.approaches[this.approach] || 0,
-        difficulty: this.difficulty,
-        assist: this.assist || 0,
-      });
-      return this.attacking ? arc.attackTn(t, this.defense || 0) : t;
+      const c = this.c;
+      const t =
+        (c.skills[skill] || 0) +
+        (c.approaches[this.approach] || 0) +
+        this.difficulty +
+        (this.assist || 0);
+      return this.attacking ? t - (this.defense || 0) : t;
     },
-    canUpgrade: arc.canUpgrade,
+    // which buttons to show; the server decides
+    canUpgrade: (check) =>
+      !!check && !check.upgraded && ["tie", "fail"].includes(check.result),
     bonus(track, kind) {
       return arc.bestBonus(this.c.inventory, track, kind);
     },
 
     // ---- skill checks and attacks (p.68-75)
-    check(skill) {
-      const target = this.tnFor(skill);
-      const r = arc.skillCheck(target, (this.c.skills[skill] || 0) > 0);
-      const dice = r.second ? `${r.roll}, then ${r.second}` : r.roll;
-      let text = `${this.approach} ${skill}: rolled ${dice} vs TN ${target}. ${
-        arc.RESULT_TEXT[r.result]
-      }.`;
-      const track = ATTACK[skill];
-      let hit = null;
-      if (this.attacking) {
-        const dmg = arc.attackDamage(
-          target,
-          track ? this.bonus(track, "damage") : 0
-        );
-        hit = `for ${dmg}${track ? ` ${track}` : ""} damage.`;
-      }
-      // kept on the check so an upgrade can show it (p.72)
-      this.last = { ...r, hit };
-      text += this.hitText(r.result);
-      this.note("check", text, r.result);
+    async check(skill) {
+      const r = await this.run("check", "checks", {
+        skill,
+        approach: this.approach,
+        difficulty: this.difficulty,
+        assist: this.assist || 0,
+        attack: this.attacking,
+        defense: this.defense || 0,
+      });
+      if (r) this.last = r.result;
     },
-    // a tie may be taken as success with a Consequence: still a hit (p.71, p.74)
-    hitText(result) {
-      const hit = this.last && this.last.hit;
-      if (!hit || !["tie", "success", "flawless"].includes(result)) return "";
-      return result === "tie"
-        ? ` If you take the success: hit ${hit}`
-        : ` Hit ${hit}`;
-    },
-    upgrade(track) {
-      if (this.c[track] < arc.UPGRADE_COST) {
-        this.note("check", `Not enough ${track} to upgrade.`, "fail");
-        return;
-      }
-      const result = arc.upgrade(this.last.result);
-      this.save({ [track]: this.c[track] - arc.UPGRADE_COST });
-      this.last = { ...this.last, result, upgraded: true };
-      this.note(
-        "check",
-        `Spent ${arc.UPGRADE_COST} ${track}: now ${
-          arc.RESULT_TEXT[result]
-        }.${this.hitText(result)}`,
-        result
-      );
+    async upgrade(track) {
+      const r = await this.run("check", "upgrades", { track });
+      if (r) this.last = r.result;
     },
 
     // ---- harm and healing (p.80-81)
-    hurt(track) {
-      const n = this.amount || 0;
-      if (n <= 0) return;
-      const { value, toApproaches } = arc.takeDamage(this.c[track], n);
-      if (toApproaches) {
-        this.pendingHarm += toApproaches;
-        this.note(
-          "health",
-          `${n} ${track} damage goes to your Approaches.`,
-          "harm"
-        );
-      } else {
-        this.save({ [track]: value });
-        this.note(
-          "health",
-          `Took ${n} ${track} damage (now ${value}).`,
-          "harm"
-        );
-      }
+    async hurt(track) {
+      const amount = this.amount || 0;
+      if (amount <= 0) return;
+      const r = await this.run("health", "damages", { track, amount });
+      if (!r) return;
+      this.pendingHarm += r.result.toApproaches;
       this.amount = null;
     },
     heal() {
@@ -831,22 +811,10 @@ export default {
       this.amount = null;
     },
     shortRest() {
-      const r = arc.shortRest(this.c);
-      this.save({ blood: r.blood, guts: r.guts });
-      this.note(
-        "health",
-        `Short rest: +${r.rolled[0]} Blood, +${r.rolled[1]} Guts.`,
-        "success"
-      );
+      this.run("health", "short-rests");
     },
     longRestRoll() {
-      const r = arc.rollHealth(this.c);
-      this.save(r);
-      this.note(
-        "health",
-        `Long rest: today's Blood ${r.blood}, Guts ${r.guts}.`,
-        "success"
-      );
+      this.run("health", "long-rest-rolls");
     },
     longRestHeal() {
       const b = prompt(
@@ -855,16 +823,10 @@ export default {
       );
       if (b === null) return;
       const blood = Math.max(0, Math.min(arc.LONG_REST_HEAL, Number(b) || 0));
-      const guts = arc.LONG_REST_HEAL - blood;
-      this.save({
-        blood: Math.min(this.c.blood_max, this.c.blood + blood),
-        guts: Math.min(this.c.guts_max, this.c.guts + guts),
+      this.run("health", "long-rest-heals", {
+        blood,
+        guts: arc.LONG_REST_HEAL - blood,
       });
-      this.note(
-        "health",
-        `Long rest: +${blood} Blood, +${guts} Guts.`,
-        "success"
-      );
     },
     lowerApproach(a) {
       const v = this.c.approaches[a] || 0;
@@ -873,21 +835,7 @@ export default {
       if (this.pendingHarm) this.pendingHarm--;
     },
     live() {
-      const n = arc.rollConsequence(this.c.consequences);
-      const consequences = [...this.c.consequences, n].sort();
-      const dead = consequences.length >= arc.FALLEN.length;
-      this.save({
-        approaches: { ...this.c.healthy_approaches },
-        consequences,
-        dead,
-      });
-      this.note(
-        "health",
-        dead
-          ? "The sixth consequence: your hero dies."
-          : `Revived. Rolled ${n}: ${arc.FALLEN[n - 1]}.`,
-        dead ? "fail" : "harm"
-      );
+      this.run("health", "falls");
     },
     die() {
       if (
