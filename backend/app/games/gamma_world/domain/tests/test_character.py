@@ -16,10 +16,29 @@ FIXTURES = HERE.parent.parent / "fixtures"
 # config.js, catalog.js and createGWC.js; the decks and roleplay are RF-078
 IN_SCOPE = (
     "statsRoll abilityMod setStartHP maxHP bloodied skillTotals compareTwo addToCompareTwo "
-    "setOverChargeMod compareThreeSkills abilityScores overCharge advancementFor pickPatch "
+    "compareThreeSkills abilityScores overCharge advancementFor pickPatch "
     "levelUpPick levelUpPatch unlockedPowers discardAlpha junkRoll startingGearRolls "
     "itemsForRolls isMelee isRanged randomName createCharacter"
 ).split()
+# setOverChargeMod is gone: its 8 or 4 has no book basis, the bonus is +2 (p.34)
+
+# Where the book and the frozen JS differ (RF-133), by index in vectors.json.
+# These roll DEX, INT and WIS in a different order (p.59): everything else must
+# still match, and so must the three values taken together.
+ABILITY_ORDER = {
+    19, 20, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 40, 42, 43, 44, 47, 48, 49, 50, 52, 53,
+    54, 111, 115, 116, 118, 119, 120, 121, 124, 125, 126, 127, 128, 131, 132, 133, 134, 135,
+    138, 139, 142, 143, 147, 148, 151, 152, 155, 156, 157, 158, 159, 160, 161, 163, 164,
+    167, 168, 169, 170, 177, 179, 180, 181, 182, 193,
+}
+ROLLED = ({"DEX", "INT", "WIS"}, {"dexterity", "intelligence", "wisdom"})
+DIVERGES = {
+    55: "lower-case ability names take the 18 and 16 (p.59)",
+    56: "lower-case ability names take the 18 and 16 (p.59)",
+    60: "a string modifier is added, not joined (p.31)",
+    194: "the same origin twice rerolls (user ruling, deviates from p.30)",
+    579: "a 20 rolls twice more with no cap on results (p.75)",
+}
 CONSTANTS = ("SKILLS", "ADVANCEMENT", "UBER_FEATURES", "POWER_PICKS")
 
 
@@ -29,7 +48,9 @@ def load(name):
 
 
 CATALOG = load("catalog.json")
-ORIGINS = {o["origin"]: o for o in load("origins.json")}
+# Engineered Human (p.56) has its own file: the frozen JS vector exporters walk
+# every row of origins.json
+ORIGINS = {o["origin"]: o for o in load("origins.json") + load("engineered_human.json")}
 
 
 def snake(name):
@@ -58,7 +79,7 @@ class VectorTest(unittest.TestCase):
                 floats = iter(v["random"])
                 args = json.loads(json.dumps(v["args"]))
                 if fn == "createCharacter":
-                    args = [ORIGINS[a] for a in args]
+                    args = [ORIGINS[a] for a in args] + [list(ORIGINS.values())]
                 elif fn == "itemsForRolls":
                     args = [CATALOG if a == "$catalog" else a for a in args]
                 elif fn == "startingGearRolls":
@@ -66,12 +87,25 @@ class VectorTest(unittest.TestCase):
                 f = getattr(c, snake(fn))
                 kw = {}
                 if "dice" in inspect.signature(f).parameters:
-                    kw["dice"] = Dice(lambda: next(floats))
+                    # a diverging run may draw more than the JS recorded
+                    spare = (0.5,) if i in DIVERGES else ()
+                    kw["dice"] = Dice(lambda: next(floats, *spare))
                 out = f(*args, **kw)
-                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
+                got, want = json.loads(json.dumps(out, allow_nan=False)), v["out"]
+                if i in DIVERGES:
+                    self.assertNotEqual(got, want, "stale allowlist entry")
+                    continue
+                if i in ABILITY_ORDER:
+                    self.assertNotEqual(got, want, "stale allowlist entry")
+                    keys = next(k for k in ROLLED if k <= got.keys())
+                    self.assertEqual(sorted(got[k] for k in keys),
+                                     sorted(want[k] for k in keys))
+                    got = {k: x for k, x in got.items() if k not in keys}
+                    want = {k: x for k, x in want.items() if k not in keys}
+                self.assertEqual(got, want)
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(set(seen), set(IN_SCOPE))
-        self.assertEqual(sum(seen.values()), 415)
+        self.assertEqual(sum(seen.values()), 411)
 
     def test_constants(self):
         js = next(v["out"] for v in VECTORS if v["fn"] == "constants")
@@ -104,9 +138,9 @@ class RollsTest(unittest.TestCase):
         self.assertEqual([i["name"] for i in c.items_for_rolls(r["results"], catalog)],
                          ["Board game", "Weed whacker", "Tent", "Fuel"])
 
-    def test_endless_20s_stop(self):  # app's cap, not in the book
-        r = c.starting_gear_rolls(dice=rolls((1, 4), *[(20, 20)] * 20))
-        self.assertEqual(len(r["results"]), 20)
+    def test_20s_are_not_capped_p75(self):  # p.75
+        r = c.starting_gear_rolls(dice=rolls((1, 4), *[(20, 20)] * 25, *[(5, 20)] * 27))
+        self.assertEqual(len(r["results"]), 52)
 
     def test_junk_roll_p81(self):  # p.81
         self.assertEqual(c.junk_roll(dice=rolls((8, 10), (4, 10))), "8-4")
@@ -122,6 +156,59 @@ HERO = {
     "expert_1": "exp A", "expert_2": "exp B",
 }
 CRIT, UTIL, _ = c.POWER_PICKS
+
+
+class AbilityTest(unittest.TestCase):
+    def test_rolled_in_book_order_p59(self):  # p.59
+        three = lambda face: ((face, 6),) * 3
+        got = c.ability_scores("STR", "CHA", dice=rolls(
+            *three(1), *three(2), *three(3), *three(4)))
+        self.assertEqual(got, {"STR": 18, "CON": 3, "DEX": 6, "INT": 9, "WIS": 12, "CHA": 16})
+
+    def test_names_in_any_case_p59(self):  # p.59
+        got = c.ability_scores("str", "Con", dice=fixed(*[0] * 12))
+        self.assertEqual(list(got), ["STR", "CON", "DEX", "INT", "WIS", "CHA"])
+        self.assertEqual((got["STR"], got["CON"]), (18, 16))
+
+    def test_better_modifier_plus_bonus_is_a_number_p31(self):  # p.31
+        self.assertEqual(c.add_to_compare_two(2, "3", 1), 4)
+        self.assertEqual(c.add_to_compare_two("0", -1, 10), 10)
+
+
+class EngineeredHumanTest(unittest.TestCase):
+    ROW = ORIGINS["Engineered Human"]
+
+    def test_same_origin_twice_rerolls(self):  # user ruling, deviates from p.30
+        yeti, giant = ORIGINS["Yeti"], ORIGINS["Giant"]
+        pool = [yeti, self.ROW, giant]
+        # three draws among three rows: Yeti, Engineered Human, then Giant
+        got = c.create_character(yeti, yeti, pool, dice=fixed(0, 0.5, 0.9, *[0] * 17))
+        self.assertEqual((got["origin1_first"], got["origin2_second"]), ("Yeti", "Giant"))
+        with self.assertRaises(ValueError):
+            c.create_character(yeti, yeti, [yeti, self.ROW], dice=fixed())
+
+    def test_engineered_human_is_never_produced(self):  # user ruling
+        yeti = ORIGINS["Yeti"]
+        got = c.create_character(
+            yeti, self.ROW, [ORIGINS["Giant"]], dice=fixed(0, *[0] * 17))
+        self.assertEqual(got["origin2_second"], "Giant")
+        with self.assertRaises(ValueError):
+            c.create_character(self.ROW, yeti, [yeti], dice=fixed())
+
+    def test_two_skills_p56(self):  # p.56, 60
+        char = {"lvl": 1, "origin2_second": "Engineered Human",
+                "skill1": "science", "skill1_mod": 4, "skill2": "interaction", "skill2_mod": 4}
+        bonus = {s["name"]: s["bonus"] for s in c.skill_totals(char)}
+        self.assertEqual((bonus["science"], bonus["interaction"]), (8, 4))
+
+
+class ChoiceSkillTest(unittest.TestCase):
+    def test_picked_skill_gets_the_bonus(self):  # user ruling, p.60
+        char = {"lvl": 1, "skill1": "Choice", "skill1_mod": 4, "skill2": "science", "skill2_mod": 4}
+        bonus = {s["name"]: s["bonus"] for s in c.skill_totals(char, choice_skill="Stealth")}
+        self.assertEqual((bonus["stealth"], bonus["science"], bonus["nature"]), (4, 4, 0))
+        stacked = c.skill_totals(char, choice_skill="science")
+        self.assertEqual(sum(s["bonus"] for s in stacked), 8)
 
 
 class LevelTest(unittest.TestCase):
@@ -190,18 +277,6 @@ class LevelTest(unittest.TestCase):
 
 class TodaysBehaviorTest(unittest.TestCase):
     """What the JS does with odd or missing values, each confirmed with node."""
-
-    def test_string_concatenates_before_number(self):
-        self.assertEqual(c.add_to_compare_two(2, "3", 1), 31)
-
-    def test_ability_names_keep_their_case(self):
-        got = c.ability_scores("str", "STR", dice=fixed(*[0] * 18))
-        self.assertEqual((got["str"], got["STR"]), (20, 3))
-
-    def test_rolls_go_int_wis_before_dex(self):  # book order differs, p.59
-        floats = [f for face in (1, 2, 3, 4) for f in [(face - 0.5) / 6] * 3]
-        got = c.ability_scores("STR", "CON", dice=fixed(*floats))
-        self.assertEqual((got["INT"], got["WIS"], got["DEX"], got["CHA"]), (3, 6, 9, 12))
 
     def test_choice_skill_is_not_counted(self):
         got = c.skill_totals({"lvl": 1, "skill1": "choice", "skill1_mod": 4})

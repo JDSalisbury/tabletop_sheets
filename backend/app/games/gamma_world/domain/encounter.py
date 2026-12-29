@@ -26,6 +26,7 @@ from games.gamma_world.domain.character import (
     _truthy,
     ability_mod,
     bloodied as bloodied_value,
+    is_engineered_human,
     max_hp,
     unlocked_powers,
 )
@@ -111,7 +112,9 @@ def roll_dice(spec, maximum=False, *, dice: Dice):
 
 
 def roll_each(spec, maximum=False, *, dice: Dice):
-    """Each die of {count, sides} (p.18, 27)."""
+    """Each die of {count, sides} (p.18, 27). No spec, no dice: a flat hit."""
+    if not _truthy(spec):
+        return []
     count = int(_n0(_get(spec, "count")))
     return [_json(f) for f in _faces(spec, count, maximum, dice)]
 
@@ -156,6 +159,12 @@ ARMOR_TABLE = {
 def _best_armor(pieces):
     top = None
     for g in pieces:
+        # a tie between light and heavy goes to heavy (user ruling)
+        if top is not None and _num(_get(g, "ac_bonus")) == _num(_get(top, "ac_bonus")):
+            heavy = _get(g, "armor_type") == "heavy"
+            if heavy != (_get(top, "armor_type") == "heavy"):
+                top = g if heavy else top
+                continue
         beat = _get(top, "ac_bonus") if top is not None else _MISSING
         if _num(_get(g, "ac_bonus")) > _num(_or(beat, -1)):
             top = g
@@ -275,7 +284,8 @@ _TRAIT_RULES = tuple(
          r"start your turn and have at least 1 hit point, "
          r"you regain hit points equal to your LVL",
          lambda: {"startHeal": "level"}),
-        ("regeneration", r"regeneration (\d+)", lambda n: {"startHeal": n}),
+        # Hemokinetic's "fast healing 3" is regeneration 3 (user ruling)
+        ("regeneration", r"(?:regeneration|fast healing) (\d+)", lambda n: {"startHeal": n}),
         ("heal-penalty",
          r"whenever you regain hit points, you take a -(\d+) penalty to all defenses",
          lambda n: {"healPenalty": n}),
@@ -331,26 +341,31 @@ def _trait_texts(char):
 
 def trait_rules(char):
     """The situational and one-off origin rules found in the trait text, merged.
-    The same rule in two traits counts once (pp.35-57)."""
-    text = ". ".join(_trait_texts(char))
+    You gain the traits of both origins (p.34), and the same rule in two traits
+    stacks (user ruling)."""
     out = {"situations": [], "noCA": [], "immune": [], "notes": [], "conditional": []}
-    for rule_id, pattern, effect in _TRAIT_RULES:
-        m = pattern.search(text)
-        if not m:
-            continue
+    texts = _trait_texts(char)
+    matches = (
+        (rule_id, m, effect)
+        for rule_id, pattern, effect in _TRAIT_RULES
+        for m in filter(None, map(pattern.search, texts))
+    )
+    for rule_id, m, effect in matches:
         args = [int(x) if re.fullmatch("[0-9]+", x) else x for x in m.groups() if x is not None]
         e = effect(*args)
         if e.get("when"):
             out["conditional"].append({"id": rule_id, **e})
-            if e["when"] in SITUATIONS:
+            if e["when"] in SITUATIONS and e["when"] not in out["situations"]:
                 out["situations"].append(e["when"])
-        out["noCA"] += e.get("noCA", [])
-        out["immune"] += e.get("immune", [])
+        for k in ("noCA", "immune"):
+            out[k] += [x for x in e.get(k, []) if x not in out[k]]
         if e.get("note"):
             out["notes"].append(e["note"])
         for k in _RULE_KEYS:
             if k in e:
-                out[k] = out.get(k, 0) + e[k] if k == "omegaCharge" else e[k]
+                old, new = out.get(k), e[k]
+                both = isinstance(old, int) and isinstance(new, int) and not isinstance(new, bool)
+                out[k] = old + new if both else new
     return out
 
 
@@ -550,11 +565,15 @@ def initiative_mod(char):
     return _out(_mod(char, "dexterity") + _lvl(char) + traits(char)["initiative"])
 
 
-def defenses(char, *, second_wind=False, conditions=(), situations=(), heal_penalty=0):
+def defenses(
+    char, *, second_wind=False, conditions=(), situations=(), heal_penalty=0,
+    ranged_nonadjacent=False,
+):
     """10 + level + the better modifier of each pair; AC adds armor and shield,
     and DEX/INT only without heavy armor (p.31, 72). The stored ac, fort, ref
     and will are already 10 + the origin bonuses. Second wind +2 (p.22),
-    unconscious -5 (p.85)."""
+    unconscious -5 (p.85). Prone is +2 against ranged attacks from nonadjacent
+    enemies (p.85): say so with `ranged_nonadjacent`."""
     lvl = _lvl(char)
 
     def best(a, b):
@@ -564,6 +583,7 @@ def defenses(char, *, second_wind=False, conditions=(), situations=(), heal_pena
     bonus = (
         (2 if _truthy(second_wind) else 0)
         - _num(heal_penalty)
+        + (2 if _truthy(ranged_nonadjacent) and "prone" in conditions else 0)  # p.85
         + sum(_condition(c).get("defenses", 0) for c in conditions)
     )
     extra = {"AC": 0, "FORT": 0, "REF": 0, "WILL": 0}
@@ -690,9 +710,10 @@ def _need_amount(amount):
 
 
 def take_damage(hp, temp, amount):
-    """Temporary hit points go first (p.22)."""
+    """Temporary hit points go first. Damage only ever reduces (p.22), so less
+    than 0 counts as 0."""
     _need_amount(amount)
-    temp, amount = _n0(temp), _num(amount)
+    temp, amount = _n0(temp), _max(0, _num(amount))
     from_temp = _min(temp, amount)
     return {"hp": _out(_num(hp) - (amount - from_temp)), "temp": _out(temp - from_temp)}
 
@@ -762,6 +783,10 @@ def halve(total, *flags):
     return total
 
 
+def _total_of(faces):
+    return sum(math.nan if f is None else f for f in faces)
+
+
 def roll_damage(char, item, *, crit=False, miss=False, weakened=False, dice: Dice):
     """A critical hit maxes the power's dice and rolls the extra dice from
     critical benefits (p.18, 34). "Miss: Half damage" (p.27) and weakened
@@ -779,10 +804,7 @@ def roll_damage(char, item, *, crit=False, miss=False, weakened=False, dice: Dic
         else []
     )
 
-    def total_of(faces):
-        return sum(math.nan if f is None else f for f in faces)
-
-    full = _add(_add(total_of(rolls), flat), sum(total_of(e["rolls"]) for e in extra))
+    full = _add(_add(_total_of(rolls), flat), sum(_total_of(e["rolls"]) for e in extra))
     out = {
         "dice": spec,
         "rolls": rolls,
@@ -797,18 +819,21 @@ def roll_damage(char, item, *, crit=False, miss=False, weakened=False, dice: Dic
 
 
 def add_bonus_dice(result, bonus_dice, *, weakened=False, dice: Dice):
-    """Add a trait's surprise round dice to a damage result (pp.35-57). As in
-    AttackRoller.vue they are halved apart from the rest when weakened (p.85),
-    and are not maxed on a critical hit."""
+    """Add a trait's surprise round dice to a damage result (pp.35-57). They are
+    part of the hit's damage: none on a miss, maxed on a critical hit (p.18), and
+    weakened halves the whole total once (p.16, 85)."""
     spec = parse_dice(bonus_dice)
-    if not spec:
+    if not spec or _truthy(result.get("halved")):
         return result
-    rolls = roll_each(spec, dice=dice)
-    return {
-        **result,
-        "extra": [*result["extra"], {"dice": spec, "rolls": rolls, "text": "surprise round"}],
-        "total": _json(_add(result.get("total"), halve(sum(rolls), weakened))),
-    }
+    rolls = roll_each(spec, result.get("crit"), dice=dice)
+    extra = [*result["extra"], {"dice": spec, "rolls": rolls, "text": "surprise round"}]
+    full = _add(
+        _add(_total_of(result["rolls"]), result.get("flat", _MISSING)),
+        sum(_total_of(e["rolls"]) for e in extra),
+    )
+    weakened = _truthy(weakened) or _truthy(result.get("weakened"))
+    return {**result, "extra": extra, "weakened": weakened,
+            "total": _json(halve(full, weakened))}
 
 
 def adjust_damage(char, amount, type=None, *, bloodied=False, attack_kind="", chosen=""):
@@ -852,7 +877,9 @@ def adjust_damage(char, amount, type=None, *, bloodied=False, attack_kind="", ch
 
 def overcharge_bonus(char, keywords=()):
     """+2 to overcharge Alpha powers sharing the primary origin's power source
-    (p.34)."""
+    (p.34). A primary Engineered Human has no source but +2 to all (p.56)."""
+    if is_engineered_human(char, "origin1_first"):
+        return 2
     source = _lower(_or(_get(char, "overcharge_bonus1"), ""))
     return 2 if source and any(_lower(k) == source for k in keywords) else 0
 

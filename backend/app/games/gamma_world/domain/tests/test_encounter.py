@@ -21,6 +21,12 @@ IN_SCOPE = (
     "ongoingTotal speedOf adjustDamage overchargeBonus activeConditional "
     "traits traitRules carrying"
 ).split()
+# Where the rulings differ from the frozen JS (RF-133), by index in
+# encounter_vectors.json
+DIVERGES = {
+    **dict.fromkeys((8, 203), "the same trait from both origins stacks"),
+    **dict.fromkeys((1390, 1391, 1424, 1477, 1478, 1511), "fast healing 3 is regeneration 3"),
+}
 CONSTANTS = ("WEAPON_TABLE", "ARMOR_TABLE", "CONDITIONS", "SITUATIONS")
 
 
@@ -28,7 +34,7 @@ def load(name, key):
     return {r["fields"][key]: r["fields"] for r in json.loads((FIXTURES / name).read_text())}
 
 
-ORIGINS = load("origins.json", "origin")
+ORIGINS = load("origins.json", "origin") | load("engineered_human.json", "origin")
 CATALOG = load("catalog.json", "name")
 WEAPONS = {w["key"]: w for w in e.WEAPON_TABLE}
 
@@ -115,7 +121,11 @@ class VectorTest(unittest.TestCase):
             with self.subTest(i=i, fn=fn):
                 floats = iter(v["random"])
                 out = call(fn, v["args"], Dice(lambda: next(floats)))
-                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
+                got = json.loads(json.dumps(out, allow_nan=False))
+                if i in DIVERGES:
+                    self.assertNotEqual(got, v["out"], "stale allowlist entry")
+                    continue
+                self.assertEqual(got, v["out"])
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(set(seen), set(IN_SCOPE))
         self.assertEqual(sum(seen.values()), 809)
@@ -157,6 +167,9 @@ class ActionsTest(unittest.TestCase):
 
 
 class HitPointsTest(unittest.TestCase):
+    def test_negative_damage_is_nothing_p22(self):  # p.22
+        self.assertEqual(e.take_damage(10, 2, -5), {"hp": 10, "temp": 2})
+
     def test_temporary_hit_points_go_first_p22(self):  # p.22
         self.assertEqual(e.take_damage(20, 5, 8), {"hp": 17, "temp": 0})
         self.assertEqual(e.take_damage(20, 10, 8), {"hp": 20, "temp": 2})
@@ -183,6 +196,14 @@ class HitPointsTest(unittest.TestCase):
 
 
 class DefensesTest(unittest.TestCase):
+    def test_prone_against_far_ranged_attacks_p85(self):  # p.85
+        char = {"lvl": 1, "ac": 10, "fort": 10, "ref": 10, "will": 10}
+        base = e.defenses(char)
+        far = e.defenses(char, conditions=["prone"], ranged_nonadjacent=True)
+        self.assertEqual({k: far[k] - base[k] for k in base}, dict.fromkeys(base, 2))
+        self.assertEqual(e.defenses(char, conditions=["prone"]), base)
+        self.assertEqual(e.defenses(char, ranged_nonadjacent=True), base)
+
     def test_stats_p31(self):  # p.31
         self.assertEqual(
             e.defenses(ellan(ref=14)), {"AC": 18, "FORT": 22, "REF": 22, "WILL": 19}
@@ -223,6 +244,34 @@ class DefensesTest(unittest.TestCase):
                 self.assertEqual(row["total"], d[row["key"]], row["key"])
         heavy = e.defense_breakdown(cases[2])[0]
         self.assertTrue(any(p.get("note") == "not with heavy armor" for p in heavy["parts"]))
+
+
+class RulingsTest(unittest.TestCase):
+    def test_fast_healing_is_regeneration(self):  # user ruling
+        hemo = {"defense_ability1": ORIGINS["Hemokinetic"]["lvl_1"]}
+        self.assertEqual(e.trait_rules(hemo)["startHeal"], 3)
+
+    def test_heavy_wins_an_armor_tie(self):  # user ruling, p.72
+        light, heavy = LIGHT | {"ac_bonus": 0}, HEAVY | {"ac_bonus": 0}
+        for gear in ([light, heavy], [heavy, light]):
+            self.assertEqual(e.armor_of({"gear": gear})["type"], "heavy")
+
+    def test_duplicate_traits_stack(self):  # user ruling, p.34
+        char = {"defense_ability1": ORIGINS["Extraterrestrial"]["lvl_1"],
+                "defense_ability2": ORIGINS["Engineered Human"]["lvl_1"]}
+        self.assertEqual(e.trait_rules(char)["omegaCharge"], 4)
+
+
+class EngineeredHumanTest(unittest.TestCase):
+    def test_overcharge_p56(self):  # p.34, 56
+        self.assertEqual(
+            e.overcharge_bonus({"origin1_first": "Engineered Human"}, ["Psi"]), 2)
+        self.assertEqual(e.overcharge_bonus(
+            {"origin2_second": "Engineered Human", "overcharge_bonus1": "Bio"}, ["Psi"]), 0)
+
+    def test_traits_p56(self):  # p.56
+        row = ORIGINS["Engineered Human"]
+        self.assertEqual(e.trait_rules({"defense_ability2": row["lvl_1"]})["omegaCharge"], 2)
 
 
 class AttackTest(unittest.TestCase):
@@ -271,13 +320,24 @@ class AttackTest(unittest.TestCase):
         self.assertEqual(e.halve(15, True, True), 3)
         self.assertEqual(e.halve(15, False, False), 15)
 
-    def test_bonus_dice_halved_apart_when_weakened_p85(self):  # p.85; AttackRoller.vue
-        hit = {"extra": [], "total": 9}
-        out = e.add_bonus_dice(hit, "1d12", weakened=True, dice=rolls((7, 12)))
-        self.assertEqual(out["total"], 12)
-        self.assertEqual(out["extra"][0]["rolls"], [7])
-        self.assertEqual(e.add_bonus_dice(hit, "1d12", dice=rolls((7, 12)))["total"], 16)
+    def test_bonus_dice_are_part_of_the_damage_p18(self):  # p.16, 18, 85
+        item = {"damage": {"dice": {"count": 1, "sides": 8}, "flat": 0}}
+        hit = e.roll_damage({"lvl": 1}, item, dice=rolls((5, 8)))
+        weak = e.add_bonus_dice(hit, "1d12", weakened=True, dice=rolls((7, 12)))
+        self.assertEqual((weak["total"], weak["weakened"]), (6, True))  # (5 + 7) // 2
+        weak_hit = e.roll_damage({"lvl": 1}, item, weakened=True, dice=rolls((5, 8)))
+        again = e.add_bonus_dice(weak_hit, "1d12", dice=rolls((7, 12)))
+        self.assertEqual(again["total"], 6)
+        self.assertEqual(e.add_bonus_dice(hit, "1d12", dice=rolls((7, 12)))["total"], 12)
+        crit = e.roll_damage({"lvl": 1}, item, crit=True, dice=rolls())
+        self.assertEqual(e.add_bonus_dice(crit, "1d12", dice=rolls())["total"], 20)
+        miss = e.roll_damage({"lvl": 1}, item, miss=True, dice=rolls((5, 8)))
+        self.assertIs(e.add_bonus_dice(miss, "1d12", dice=rolls()), miss)
         self.assertIs(e.add_bonus_dice(hit, "", dice=rolls()), hit)
+
+    def test_flat_hit_rolls_nothing(self):  # p.27
+        item = {"damage": {"flat": 7}}
+        self.assertEqual(e.roll_damage({}, item, dice=rolls())["total"], 7)
 
 
 class TraitTest(unittest.TestCase):

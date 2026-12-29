@@ -22,6 +22,15 @@ IN_SCOPE = (
 ).split()
 
 
+# Where the book and the frozen JS differ (RF-133), by index in vectors.json
+DIVERGES = {
+    **dict.fromkeys(range(75, 81), "no blind draw from a deck under 7 cards (p.68)"),
+    196: "a 7 card deck is not full, 7 is the minimum (p.66, 68)",
+    197: "the Omega copy limit is on p.68",
+    211: "an 8 card deck is ready (p.66, 68)",
+}
+
+
 def frozen_clock():
     """The vectors were recorded with Date.now() at 0."""
     return mock.patch.object(d.time, "time", return_value=0)
@@ -60,6 +69,10 @@ class VectorTest(unittest.TestCase):
                     kw["dice"] = Dice(lambda: next(floats))
                 with frozen_clock():
                     out = f(*args, **kw)
+                if i in DIVERGES:
+                    self.assertNotEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"],
+                                        "stale allowlist entry")
+                    continue
                 self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(seen, Counter(v["fn"] for v in VECTORS if v["fn"] in IN_SCOPE))
@@ -68,8 +81,8 @@ class VectorTest(unittest.TestCase):
 
     def test_constants(self):
         js = next(v["out"] for v in VECTORS if v["fn"] == "constants")
-        for module, name in ((d, "DECK_SIZE"), (d, "MAX_COPIES"), (d, "ALPHA_PAGE"),
-                             (r, "PERSONALITY")):
+        # ALPHA_PAGE is 66 here, 67 in the JS: the copy limit is on p.66
+        for module, name in ((d, "DECK_SIZE"), (d, "MAX_COPIES"), (r, "PERSONALITY")):
             with self.subTest(name):
                 self.assertEqual(json.loads(json.dumps(getattr(module, name))), js[name])
 
@@ -99,17 +112,20 @@ def zero():
 
 
 class OmegaTest(unittest.TestCase):
-    def test_deck_is_seven_cards_p68(self):  # p.68
+    def test_deck_is_at_least_seven_cards_p68(self):  # p.66, 68
         owned = seven()[:6] + [d.owned_from(omega(9, "Spare"), dice=fixed(0.9))]
         self.assertEqual((len(d.deck_of(owned)), len(d.collection_of(owned))), (6, 1))
         self.assertFalse(d.deck_ready(owned))
         self.assertEqual(d.deck_blocker(owned, "Card 0"), "")
         self.assertTrue(d.deck_ready(seven()))
-        self.assertIn("full", d.deck_blocker(seven(), "Anything"))
+        eight = seven() + [d.owned_from(omega(9, "Spare"), True, dice=fixed(0.9))]
+        self.assertTrue(d.deck_ready(eight))
+        self.assertEqual(d.deck_blocker(eight, "Anything"), "")
+        self.assertIsNone(d.blind_draw(owned, dice=fixed()))  # six is no deck
 
     def test_two_copy_limit_p68(self):  # p.68
         two = [{"name": "Tangler", "in_deck": True}] * 2
-        self.assertEqual(d.deck_blocker(two, "Tangler"), "No more than 2 copies of Tangler (p.69)")
+        self.assertEqual(d.deck_blocker(two, "Tangler"), "No more than 2 copies of Tangler (p.68)")
 
     def test_omega_check_10_plus_p69(self):  # p.69
         self.assertEqual(d.omega_check(dice=rolls((10, 20))), {"roll": 10, "ownDeckAllowed": True})
@@ -177,14 +193,19 @@ class AlphaTest(unittest.TestCase):
         spent = [{**c, "drawn": True} for c in alpha_deck()]
         self.assertFalse(any(c["drawn"] for c in d.rebuild_deck(spent)))
         two = [{"name": "X", "in_deck": True}] * 2
-        self.assertIn("p.67", d.deck_blocker(two, "X", 67))
+        self.assertIn("p.66", d.deck_blocker(two, "X", d.ALPHA_PAGE))
 
     def test_refresh_p67(self):  # p.67
         char = {"lvl": 4, "alpha_mutations": [{"name": "Carapace"}, {"name": "Phasing"}],
                 "alpha_cards": [{**c, "drawn": True} for c in alpha_deck()]}
         got = d.refresh_alpha(char, ALPHA, dice=zero())
         self.assertEqual([c["source"] for c in got["alpha_mutations"]], ["gm", "gm"])
-        got = d.refresh_alpha(char, ALPHA, rebuild=True, dice=zero())
+        ready = {**char, "alpha_cards": alpha_deck()}
+        got = d.refresh_alpha(ready, ALPHA, dice=zero())
+        self.assertEqual([c["source"] for c in got["alpha_mutations"]], ["deck", "deck"])
+        got = d.refresh_alpha(ready, ALPHA, gm_only=True, dice=zero())  # p.67, step 4
+        self.assertEqual([c["source"] for c in got["alpha_mutations"]], ["gm", "gm"])
+        got = d.refresh_alpha(char, ALPHA, rebuild=True, gm_only=True, dice=zero())
         self.assertEqual([c["source"] for c in got["alpha_mutations"]], ["deck", "deck"])
         self.assertEqual(sum(c["drawn"] for c in got["alpha_cards"]), 2)
 

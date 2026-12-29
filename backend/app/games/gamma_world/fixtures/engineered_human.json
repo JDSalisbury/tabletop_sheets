@@ -1,0 +1,22 @@
+[
+  {
+    "model": "gamma_world.origin",
+    "pk": 73,
+    "fields": {
+      "origin": "Engineered Human",
+      "ability": "INT",
+      "skill": "Interaction",
+      "bonus": "",
+      "ac": 0,
+      "fort": 1,
+      "ref": 1,
+      "will": 1,
+      "defense": "Fort, Ref, and Will +1",
+      "lvl_1": "You gain a +2 bonus to Omega Charge checks, +4 to Interaction and Science checks, and +2 to all overcharge rolls.",
+      "lvl_2_or_6": "When you score a critical hit, the attack deals 1d10 extra DMG and the target grants combat advantage until the end of your next turn.",
+      "novice": "BOLD ATTACK - At-Will Physical Weapon Standard Action Melee or Ranged weapon TARGET: One creature. ATTACK: LVL + 4 + weapon accuracy VS AC. HIT: 1[W] + LVL physical DMG, and an ally within 5 squares makes a basic attack as a free action.",
+      "utility": "TOUGH AS NAILS - Encounter Healing Minor Action Personal EFFECT: You regain HP equal to 5 + LVL and make a saving throw with a +5 bonus.",
+      "expert": "TACTICAL ASSAULT - Encounter Physical Weapon Standard Action Melee or Ranged weapon TARGET: One creature. ATTACK: LVL + 4 + weapon accuracy VS AC. HIT: 3[W] + INT-MOD + LVL physical DMG. EFFECT: Before the attack, each ally within 10 squares can shift 2 squares as a free action."
+    }
+  }
+]

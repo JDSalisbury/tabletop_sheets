@@ -27,7 +27,8 @@ class OriginsViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class QuickCharViewSet(OriginsViewSet):
-    queryset = models.Origin.objects.order_by('?')[:2]
+    # Engineered Human is never rolled, only a doubled origin gives it (p.30)
+    queryset = models.Origin.objects.exclude(origin="Engineered Human").order_by('?')[:2]
 
 
 CatalogViewSet = reference(

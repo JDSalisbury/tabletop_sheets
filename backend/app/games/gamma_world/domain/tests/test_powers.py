@@ -7,7 +7,7 @@ from collections import Counter
 
 from games.gamma_world.domain import powers as p
 from games.gamma_world.domain.tests.test_character import snake
-from games.gamma_world.domain.tests.test_encounter import VECTORS, resolve
+from games.gamma_world.domain.tests.test_encounter import ORIGINS, VECTORS, resolve
 
 IN_SCOPE = "parsePower basicAttacks powerNumbers fillNumbers describePower".split()
 
@@ -28,6 +28,34 @@ PUNCH = (
 )
 
 
+# Where the book and the frozen JS differ (RF-133), by index in
+# encounter_vectors.json. Only the named keys may differ.
+FREQUENCY = ({"frequency"}, "the first keyword says how often (p.24)")
+FIXED = ({"attack", "attackBonus"}, "a fixed attack bonus is added (p.18)")
+MISS = ({"missHalf"}, '"Half DMG" on a miss is half damage (p.27)')
+HIT = ({"hit", "damage", "sections"},
+       'flat hits, a modifier without "+", 1(W) and [1W] get numbers (p.27)')
+SECOND = ({"hit2", "damage2"}, "a second Hit line gets its own numbers (p.27)")
+MOVE = ({"action", "actionLabel", "range", "keywords"}, '"MoveAction" is a move action (p.24)')
+DIVERGES = {
+    index: rules
+    for indices, rules in (
+        ((403, 801), (FREQUENCY,)),
+        ((423, 491, 543, 555, 569, 573, 577, 597, 621, 669, 677, 693, 701, 813, 881, 933,
+          945, 959, 963, 967, 987, 1011, 1059, 1067, 1083, 1091), (FIXED,)),
+        ((435, 487, 531, 559, 583, 595, 825, 877, 921, 949, 973, 985), (MISS,)),
+        ((465, 855), (HIT, SECOND)),
+        ((661, 1051), (SECOND,)),
+        ((477, 501, 533, 537, 605, 665, 689, 867, 891, 923, 927, 995, 1055, 1079),
+         (HIT,)),
+        ((551, 941), (HIT, FIXED)),
+        ((602, 666, 992), (MOVE,)),
+        ((629, 1019), (MOVE, HIT)),
+    )
+    for index in indices
+}
+
+
 def labels(parts):
     return [f"{x['label']}={x['value']}" for x in parts if "label" in x]
 
@@ -45,7 +73,13 @@ class VectorTest(unittest.TestCase):
                 while args and args[-1] is None:
                     args.pop()
                 out = getattr(p, snake(fn))(*args)
-                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
+                got, want = json.loads(json.dumps(out, allow_nan=False)), v["out"]
+                if i in DIVERGES:
+                    self.assertNotEqual(got, want, "stale allowlist entry")
+                    keys = set().union(*(keys for keys, _ in DIVERGES[i]))
+                    got = {k: x for k, x in got.items() if k not in keys}
+                    want = {k: x for k, x in want.items() if k not in keys}
+                self.assertEqual(got, want)
                 self.assertEqual(v["random"], [], "power text rolls nothing")
         self.assertEqual(set(seen), set(IN_SCOPE))
         self.assertEqual(sum(seen.values()), 702)
@@ -111,6 +145,67 @@ class ParseTest(unittest.TestCase):
                 p.parse_power(bad)
         with self.assertRaises(TypeError):
             p.fill_numbers(ELLAN, None)
+
+
+class BookTest(unittest.TestCase):
+    """Where the frozen JS differs from the book (RF-133)."""
+
+    def test_first_keyword_is_the_frequency_p24(self):  # p.24
+        power = p.parse_power("A - Daily Standard Action Effect: once this encounter.")
+        self.assertEqual(power["frequency"], "daily")
+
+    def test_move_action_without_a_space_p24(self):  # p.24
+        power = p.parse_power("B - Encounter MoveAction Personal Effect: a free action.")
+        self.assertEqual(power["action"], "move")
+        self.assertEqual(p.describe_power(ELLAN, power["text"])["range"], "Personal")
+
+    def test_fixed_attack_bonus_p18(self):  # p.18, 56
+        power = p.parse_power("C - At-Will Attack: CON + LVL + 2 VS AC.")
+        self.assertEqual(p.power_numbers(ELLAN, power), {"attackBonus": 12})  # 4 + 6 + 2
+        level_only = p.parse_power(
+            "D - At-Will Weapon Standard Action Attack: Your level + 4 + weapon accuracy vs. AC")
+        self.assertEqual(p.power_numbers(ELLAN, level_only), {"attackBonus": 13})  # 6+4+3
+
+    def test_hits_without_dice_or_plus_p27(self):  # p.27
+        for text, damage in (
+            ("Hit: CHA-MOD psychic DMG.", {"flat": -1, "dice": None}),
+            ("Hit: Your level physical damage.", {"flat": 6, "dice": None}),
+            ("Hit: Constitution modifier plus your level damage.", {"flat": 10, "dice": None}),
+            ("Hit: 1d10 CON-MOD + 2x LVL radiation DMG.",
+             {"flat": 16, "dice": {"count": 1, "sides": 10}}),
+            ("Hit:(one attack) 1d6 + DEX-MOD damage.",
+             {"flat": 2, "dice": {"count": 1, "sides": 6}}),
+            ("Hit: 1(W) + STR-MOD damage.", {"flat": 3, "dice": {"count": 1, "sides": 4}}),
+            ("Hit: [2W] + LVL damage.", {"flat": 6, "dice": {"count": 2, "sides": 4}}),
+        ):
+            with self.subTest(text):
+                self.assertEqual(p.power_numbers(ELLAN, p.parse_power(text))["damage"], damage)
+        self.assertEqual(labels(p.fill_numbers(ELLAN, "1(W) and [2W]")),
+                         ["1[W]=1d4", "2[W]=2d4"])
+
+    def test_second_hit_line_p27(self):  # p.27
+        power = p.parse_power(ORIGINS["Felinoid"]["novice"])
+        got = p.power_numbers(ELLAN, power)
+        self.assertEqual(got["damage"], {"dice": {"count": 1, "sides": 6}, "flat": 14})
+        self.assertEqual(got["damage2"], {"dice": {"count": 2, "sides": 6}, "flat": 14})
+        self.assertEqual(p.describe_power(ELLAN, power["text"])["damage2"], got["damage2"])
+        self.assertNotIn("hit2", p.parse_power(PULSE))
+
+    def test_effect_modifier_is_not_damage_p27(self):  # p.27
+        power = p.parse_power("Hit: 1d6 damage and a penalty equal to your CON-MOD.")
+        self.assertIsNone(power["hit"]["ability"])
+
+    def test_half_dmg_on_a_miss_p27(self):  # p.27
+        self.assertTrue(p.parse_power("MISS: Half DMG.")["missHalf"])
+
+    def test_choice_of_weapon_p74(self):  # p.24, 74
+        power = p.parse_power("E - At-Will Weapon Standard Action Hit: 1[W] damage.")
+        powerful = p.power_numbers(ELLAN, power, weapon=1)
+        self.assertEqual(powerful["damage"]["dice"], {"count": 1, "sides": 8})
+        self.assertEqual(labels(p.fill_numbers(ELLAN, "[W] accuracy", weapon=1)),
+                         ["1[W]=1d8", "ACC=2"])
+        described = p.describe_power(ELLAN, power["text"], weapon=1)
+        self.assertEqual(described["damage"], powerful["damage"])
 
 
 class NumbersTest(unittest.TestCase):
