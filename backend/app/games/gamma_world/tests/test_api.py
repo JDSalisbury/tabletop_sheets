@@ -18,8 +18,8 @@ class GammaWorldReferenceApiTests(ApiCase):
     catalog = "/api/gamma-world/catalog/"
     omega, alpha = "/api/gamma-world/omega-cards/", "/api/gamma-world/alpha-cards/"
 
-    def test_origins_are_public_with_72_rows(self):
-        self.assertReference(self.origins, 72, ORIGIN_FIELDS)
+    def test_origins_are_public_with_73_rows(self):
+        self.assertReference(self.origins, 73, ORIGIN_FIELDS)
         pk = models.Origin.objects.first().pk
         self.assertEqual(APIClient().get(f"{self.origins}{pk}/").status_code, 200)
 

@@ -144,6 +144,16 @@ SKILLS = (
 )
 
 
+# The second origin when both rolls match (p.30, 34). Its row holds one of its
+# two +4 skills (Interaction); the other is added by skill_totals (p.56, 60).
+ENGINEERED_HUMAN = "Engineered Human"
+
+
+def is_engineered_human(char, *fields):
+    return any(_get(char, f) == ENGINEERED_HUMAN for f in fields or
+               ("origin1_first", "origin2_second"))
+
+
 def skill_totals(char):
     """Level + key ability modifier + every bonus to that skill (p.60).
     An origin's "Choice" skill matches no row, so it counts for nothing."""
@@ -155,6 +165,8 @@ def skill_totals(char):
             if _lower_trim(name if _truthy(name) else "") == skill["name"]:
                 mod = _get(char, f"skill{n}_mod")
                 bonus += _num(mod) if _truthy(mod) else 0
+        if skill["name"] == "science" and is_engineered_human(char):  # p.56
+            bonus += 4
         score = (_num(_get(char, skill["ability"])) - 10) / 2
         mod = math.floor(score) if math.isfinite(score) else score
         total = _num(_get(char, "lvl")) + mod + bonus
@@ -175,15 +187,8 @@ def compare_two(a, b):
 
 
 def add_to_compare_two(a, b, c):
-    """Better of a and b, plus c (p.31). As in the JS, a string is concatenated
-    before Number(), so (2, "3", 1) is 31."""
-    return _out(_num(_add(compare_two(a, b), c)))
-
-
-def set_over_charge_mod(oc_one, oc_two):
-    """8 if either overcharge source is blank, else 4. No page: the book gives a
-    +2 bonus from the primary origin's source only (p.34)."""
-    return 8 if oc_one == "" or oc_two == "" else 4
+    """Better of a and b, plus c (p.31). Numbers are added, never joined."""
+    return _out(_num(compare_two(a, b)) + _num(c))
 
 
 def compare_three_skills(skill1, skill2, skill3):
@@ -222,20 +227,18 @@ def compare_three_skills(skill1, skill2, skill3):
 
 def ability_scores(prime, second, *, dice: Dice):
     """18 in the primary origin's ability, 16 in the secondary's, 20 if they are
-    the same; the rest are 3d6 (p.59).
-
-    As in the JS: names are compared upper-cased but used as written, and the
-    rolls go STR, CON, INT, WIS, DEX, CHA (the book says STR, CON, DEX, INT,
-    WIS, CHA)."""
+    the same; the rest are 3d6, rolled in the order STR, CON, DEX, INT, WIS,
+    CHA (p.59). Names are read in any case."""
     abilities = dict.fromkeys(("STR", "CON", "DEX", "INT", "WIS", "CHA"), 0)
     if not (isinstance(prime, str) and isinstance(second, str)):
         raise TypeError("ability names must be strings")
-    if prime.upper() == second.upper():
+    prime, second = prime.upper(), second.upper()
+    if prime == second:
         abilities[prime] = 20
     else:
         abilities[prime] = 18
         abilities[second] = 16
-    for name in ("STR", "CON", "INT", "WIS", "DEX", "CHA"):
+    for name in ("STR", "CON", "DEX", "INT", "WIS", "CHA"):  # p.59
         if abilities[name] == 0:
             abilities[name] = stats_roll(dice=dice)
     return abilities
@@ -392,12 +395,11 @@ def junk_roll(*, dice: Dice):
 
 def starting_gear_rolls(trade_kit=False, *, dice: Dice):
     """1d4 + 1 rolls on Starting Gear, +1 for trading in the explorer's kit. A 1
-    is two Ancient Junk rolls, a 20 rolls twice more (p.75). The stop after 20
-    results is the app's, not the book's."""
+    is two Ancient Junk rolls, a 20 rolls twice more (p.75)."""
     rolls = dice.die(4) + 1 + (1 if trade_kit else 0)
     results = []
     pending = rolls
-    while pending > 0 and len(results) < 20:
+    while pending > 0:
         pending -= 1
         d20 = dice.die(20)
         if d20 == 20:
@@ -471,10 +473,18 @@ def random_name(*, dice: Dice):
     return dice.pick(NAMES)
 
 
-def create_character(primary, secondary, *, dice: Dice):
+def create_character(primary, secondary, engineered_human=None, *, dice: Dice):
     """A level 1 character from two origin rows (p.30). Draws the name, then the
     random +4 skill (p.60), then the ability scores. Defenses are 10 plus the
-    origin bonuses; level and ability modifiers are not stored (p.31)."""
+    origin bonuses; level and ability modifiers are not stored (p.31).
+
+    The same origin twice makes the second one Engineered Human (p.30, 34):
+    pass its row as `engineered_human`."""
+    origin = _get(primary, "origin")
+    if _truthy(origin) and origin == _get(secondary, "origin"):
+        if not engineered_human:
+            raise ValueError("the same origin twice needs the Engineered Human row (p.30)")
+        secondary = engineered_human
     name = random_name(dice=dice)
     skill = dice.pick(SKILLS)["name"]
     skills = compare_three_skills(

@@ -225,6 +225,18 @@ class DefensesTest(unittest.TestCase):
         self.assertTrue(any(p.get("note") == "not with heavy armor" for p in heavy["parts"]))
 
 
+class EngineeredHumanTest(unittest.TestCase):
+    def test_overcharge_p56(self):  # p.34, 56
+        self.assertEqual(
+            e.overcharge_bonus({"origin1_first": "Engineered Human"}, ["Psi"]), 2)
+        self.assertEqual(e.overcharge_bonus(
+            {"origin2_second": "Engineered Human", "overcharge_bonus1": "Bio"}, ["Psi"]), 0)
+
+    def test_traits_p56(self):  # p.56
+        row = ORIGINS["Engineered Human"]
+        self.assertEqual(e.trait_rules({"defense_ability2": row["lvl_1"]})["omegaCharge"], 2)
+
+
 class AttackTest(unittest.TestCase):
     def test_max_dice_p18(self):  # p.18
         self.assertEqual(e.roll_dice({"count": 2, "sides": 8}, True, dice=rolls()), 16)

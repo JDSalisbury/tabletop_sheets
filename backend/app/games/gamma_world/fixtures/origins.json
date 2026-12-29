@@ -1438,5 +1438,25 @@
     "utility": "DUAL NATURE - Encounter • Bio Immediate Reaction Personal Trigger: You discard one or more readied mutations. Effect: Until you use this power again, you become humanoid or canine. Canine: Your Drag Down The Prey power's damage increases to 2d8, and your speed increases by 2. You cannot use weapons, but can still wear armor if you have some appropriate to your new form. You cannot speak, or perform delicate tasks that require, well, thumbs. Humanoid: Your Drag Down The Prey power becomes a weapon power, dealing 1[W] instead of 2d4, and you lose the benefit of your Lupine Senses trait. However, you gain a +4 to Interaction checks and a +2 to Omega Charge checks.",
     "expert": "CALL OF THE WILD - Encounter • Bio, Sonic, Psychic, Fear, Charm Standard Action Close burst 3 Target: Each enemy in burst Effect: You pull each ally who is not in the burst 3 squares. Attack: Constitution + your level vs. Will Hit: 2d6 + Constitution modifier + twice your level sonic and psychic damage, and you push the target up to the 3 squares. The target takes a -2 penalty to attack rolls (save ends). Miss: 1d6 + Constitution modifier + your level sonic damage. Effect: Each ally in burst may make a saving throw."
   }
+},
+{
+  "model": "gamma_world.origin",
+  "pk": 73,
+  "fields": {
+    "origin": "Engineered Human",
+    "ability": "INT",
+    "skill": "Interaction",
+    "bonus": "",
+    "ac": 0,
+    "fort": 1,
+    "ref": 1,
+    "will": 1,
+    "defense": "Fort, Ref, and Will +1",
+    "lvl_1": "You gain a +2 bonus to Omega Charge checks, +4 to Interaction and Science checks, and +2 to all overcharge rolls.",
+    "lvl_2_or_6": "When you score a critical hit, the attack deals 1d10 extra DMG and the target grants combat advantage until the end of your next turn.",
+    "novice": "BOLD ATTACK - At-Will Physical Weapon Standard Action Melee or Ranged weapon TARGET: One creature. ATTACK: LVL + 4 + weapon accuracy VS AC. HIT: 1[W] + LVL physical DMG, and an ally within 5 squares makes a basic attack as a free action.",
+    "utility": "TOUGH AS NAILS - Encounter Healing Minor Action Personal EFFECT: You regain HP equal to 5 + LVL and make a saving throw with a +5 bonus.",
+    "expert": "TACTICAL ASSAULT - Encounter Physical Weapon Standard Action Melee or Ranged weapon TARGET: One creature. ATTACK: LVL + 4 + weapon accuracy VS AC. HIT: 3[W] + INT-MOD + LVL physical DMG. EFFECT: Before the attack, each ally within 10 squares can shift 2 squares as a free action."
+  }
 }
 ]

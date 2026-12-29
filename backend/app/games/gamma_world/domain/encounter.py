@@ -26,6 +26,7 @@ from games.gamma_world.domain.character import (
     _truthy,
     ability_mod,
     bloodied as bloodied_value,
+    is_engineered_human,
     max_hp,
     unlocked_powers,
 )
@@ -852,7 +853,9 @@ def adjust_damage(char, amount, type=None, *, bloodied=False, attack_kind="", ch
 
 def overcharge_bonus(char, keywords=()):
     """+2 to overcharge Alpha powers sharing the primary origin's power source
-    (p.34)."""
+    (p.34). A primary Engineered Human has no source but +2 to all (p.56)."""
+    if is_engineered_human(char, "origin1_first"):
+        return 2
     source = _lower(_or(_get(char, "overcharge_bonus1"), ""))
     return 2 if source and any(_lower(k) == source for k in keywords) else 0
 
