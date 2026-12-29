@@ -6,8 +6,7 @@ Page numbers are the book's printed ones (PDF page = printed + 1).
 
 Same conventions as encounter.py: today's behavior is kept even where it differs
 from the book (see RF-133), JS NaN comes back as None, a JS TypeError is a
-TypeError and returned dicts keep the JS key names. Unlike the JS, a None
-levelTimes or weaponTimes in a hand-built power raises instead of counting 0.
+TypeError and returned dicts keep the JS key names.
 """
 import math
 import re
@@ -82,13 +81,11 @@ def _signed(n):
     return f"+{_js(n)}" if n >= 0 else _js(n)
 
 
-def _required(v):
-    if v is None:
-        raise TypeError("a number is required")
-    return math.nan if not isinstance(v, (int, float, str)) else _num(v)
-
-
 # ---- power text (p.24, 26-27) ----
+
+# Some of these patterns backtrack quadratically, so parse_power and fill_numbers
+# cut their input to this length (the longest fixture field is 802 chars)
+_MAX_TEXT = 2000
 
 _NAME_SPLIT = _re(r"\s+-\s+")
 _AT_WILL = _re(r"at-?will")
@@ -114,8 +111,8 @@ _DEFENSES = {"ac": "AC", "for": "FORT", "ref": "REF", "wil": "WILL"}
 
 def parse_power(text=None):
     """Reads a power's text: name, frequency (p.24), action type (p.17, 24),
-    attack (p.26) and hit (p.27)."""
-    t = _text(text) if _truthy(text) else ""
+    attack (p.26) and hit (p.27). Text past _MAX_TEXT chars is dropped."""
+    t = _text(text)[:_MAX_TEXT] if _truthy(text) else ""
     name = _strip(_NAME_SPLIT.split(t)[0])
     if _AT_WILL.search(t):
         frequency = "at-will"
@@ -263,11 +260,11 @@ def power_numbers(char, power):
         dice = _get(hit, "dice")
         # [W]: the weapon's dice, that many times (p.27)
         if dice == "weapon":
-            times = _required(_get(hit, "weaponTimes"))
+            times = _num(_get(hit, "weaponTimes"))
             dice = {"count": _out(weapon["count"] * times), "sides": weapon["sides"]}
         ability = _get(hit, "ability")
         flat = _mod(char, ability) if _truthy(ability) else 0
-        damage = {"flat": _out(flat + lvl * _required(_get(hit, "levelTimes")))}
+        damage = {"flat": _out(flat + lvl * _num(_get(hit, "levelTimes")))}
         if "dice" in hit or dice is None:
             damage["dice"] = dice
         out["damage"] = damage
@@ -300,10 +297,11 @@ _ACCURACY = _re("^accuracy$")
 
 def fill_numbers(char, line):
     """A rules line as plain text and {text, value, label} pieces holding this
-    character's numbers."""
+    character's numbers. Text past _MAX_TEXT chars is dropped."""
+    line = _text(line)[:_MAX_TEXT]
     lvl = _num(_get(char, "lvl"))
     out, last = [], 0
-    for m in _TOKEN.finditer(_text(line)):
+    for m in _TOKEN.finditer(line):
         if m.start() > last:
             out.append({"text": line[last : m.start()]})
         whole = m[0]

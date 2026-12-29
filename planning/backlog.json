@@ -2747,7 +2747,7 @@
         "Power text: an ability modifier with no \"+\" before it is left out of damage, e.g. Radiation Eyes in origins.json, where the book has the \"+\" (p.27, 50).",
         "Power text: missHalf matches only \"half damage\"; origins.json writes \"MISS: Half DMG\", so those powers, e.g. Power Dive, deal nothing on a miss (p.27, 44).",
         "Power text: a fixed attack bonus such as \"+ 2 VS AC\" is not added to the attack (p.18).",
-        "Power text: \"MoveAction\" with no space reads as a standard action (Hoofed novice in origins.json) (p.24).",
+        "Power text: \"MoveAction\" with no space is not read as an action type in origins.json, so Trample (Hoofed novice) and Shell Frenzy (Chelonian utility) read as free from \"as a free action\" in their effect text, and Shadowalk (Shadoweaver utility) reads as move from \"the move action\"; all three lose actionLabel and range, and \"MoveAction\" lands in keywords (p.24).",
         "Power text: weapon powers always use the first equipped weapon, or the quick unarmed attack, for [W] and accuracy, with no choice of weapon (p.27, 74).",
         "Each item above is either fixed with a test citing the page, or closed as matching the book.",
         "Golden vectors are regenerated where behavior changes."

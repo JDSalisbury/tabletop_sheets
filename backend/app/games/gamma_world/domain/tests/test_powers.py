@@ -1,6 +1,7 @@
 """Gamma World power text: golden-vector replay (RF-079) plus branch tests ported
 from encounter.check.mjs. Pages are the book's printed ones."""
 import json
+import time
 import unittest
 from collections import Counter
 
@@ -94,6 +95,16 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(p.parse_power("A\ufeff-\xa0Daily")["name"], "A")
         self.assertEqual(p.parse_power("A\x1c-\x1cDaily")["name"], "A\x1c-\x1cDaily")
 
+    def test_long_text_is_cut_and_fast(self):
+        n = 100_000
+        for text in ("hit:" + "1" * n, "attack:" + "a" * n, "hit:" + " " * n, " " * n):
+            for call in (p.parse_power, lambda t: p.fill_numbers(ELLAN, t)):
+                with self.subTest(text=text[:8]):
+                    start = time.perf_counter()
+                    call(text)
+                    self.assertLess(time.perf_counter() - start, 0.05)
+        self.assertEqual(len(p.parse_power("a" * n)["text"]), 2000)
+
     def test_not_a_string(self):
         for bad in (5, ["x"]):
             with self.assertRaises(TypeError):
@@ -111,10 +122,10 @@ class NumbersTest(unittest.TestCase):
         self.assertEqual(got["attackBonus"], 12)
         self.assertEqual(got["damage"], {"dice": {"count": 1, "sides": 4}, "flat": 9})
 
-    def test_missing_number_raises(self):
-        hit = {"dice": None, "ability": None, "levelTimes": None}
-        with self.assertRaises(TypeError):
-            p.power_numbers(ELLAN, {"hit": hit})
+    def test_none_multiplier_counts_zero(self):  # JS: lvl * null
+        hit = {"dice": "weapon", "weaponTimes": None, "ability": None, "levelTimes": None}
+        got = p.power_numbers(ELLAN, {"hit": hit})["damage"]
+        self.assertEqual(got, {"flat": 0, "dice": {"count": 0, "sides": 4}})
 
     def test_missing_keys(self):
         self.assertEqual(p.power_numbers(ELLAN, {}), {})
