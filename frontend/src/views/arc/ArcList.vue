@@ -63,7 +63,8 @@ export default {
     },
   },
   async created() {
-    await Promise.all([this.fetchArcRef(), this.fetchArcCharacters()]);
+    this.fetchArcRef(); // only names the card stats: don't hold the list on it
+    await this.fetchArcCharacters();
     this.loaded = true;
   },
   methods: {

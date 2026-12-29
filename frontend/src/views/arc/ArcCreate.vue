@@ -423,9 +423,8 @@ export default {
     },
     budget() {
       if (!this.check) return 0;
-      return this.invMode === "points"
-        ? this.check.point_budget
-        : this.check.dice_budget;
+      const { point_budget = 0, dice_budget = 0 } = this.check;
+      return this.invMode === "points" ? point_budget : dice_budget;
     },
     spent() {
       return this.picks.reduce((a, p) => a + p.cost, 0);
@@ -497,6 +496,7 @@ export default {
         : {
             ...this.check,
             valid: false,
+            unchecked: true,
             problems: r.problems.length
               ? r.problems
               : ["Couldn't check the hero. Is the backend running?"],
@@ -506,10 +506,12 @@ export default {
       return this.problems.filter((p) => p.startsWith(`Step ${n}:`));
     },
     stepOk(n) {
-      return !!this.check && !this.stepProblems(n).length;
+      const c = this.check;
+      return !!c && !c.unchecked && !this.stepProblems(n).length;
     },
     stepNote(n, done = "✓ Done") {
       if (!this.check) return "Checking…";
+      if (this.check.unchecked) return "Not checked";
       return this.stepProblems(n).join(" ") || done;
     },
     // the server's roll, or null with the reason shown under `step`
