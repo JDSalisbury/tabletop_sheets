@@ -336,8 +336,8 @@ const powers = [
   "HOP - Encounter • Bio Move Action Personal Effect: You jump.",
   "BE GOOD - Encounter Dark Psychic Minor Action Ranged 5",
   "SHOUT - At-Will Free Action Personal",
-  // pins current behavior: with no frequency keyword, "encounter" or "daily"
-  // anywhere in the text sets it
+  // pins current behavior: frequency is the first of at-will, encounter, daily
+  // found anywhere in the text, keyword or not (encounter.js:95)
   "PLAIN - Standard Action Effect: lasts until the end of the encounter.",
   "DAILY BUT - Daily Standard Action Effect: once this encounter.",
   "NOTHING - Standard Action",
