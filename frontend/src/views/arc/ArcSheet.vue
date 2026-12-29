@@ -637,6 +637,7 @@ import BondBoxes from "./BondBoxes.vue";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
+import rollLog from "../../lib/rolllog.js";
 
 const ATTACK = {
   physique: "blood",
@@ -648,6 +649,7 @@ const ATTACK = {
 export default {
   name: "ArcSheet",
   components: { BondBoxes, PictureInput, PortraitPrompt, RollResult },
+  mixins: [rollLog("arc")],
   data() {
     return {
       ref: null,
@@ -664,10 +666,6 @@ export default {
       now: Date.now(), // ticks so resting Spells & Techniques count down
       plan: { sessions: 1, hours: 3 },
       newItem: "",
-      // the rolls survive a reload (this browser only)
-      log: JSON.parse(
-        localStorage.getItem(`arc-log-${this.$route.params.id}`) || "[]"
-      ),
       tracks: ["blood", "guts"],
       approaches: arc.APPROACHES,
       groups: arc.SKILL_GROUPS,
@@ -708,22 +706,8 @@ export default {
     isFallen() {
       return arc.fallen(this.c.approaches);
     },
-    latest() {
-      const out = {};
-      for (const e of this.log)
-        if (e.section && !out[e.section]) out[e.section] = e;
-      return out;
-    },
     prompt() {
       return arc.portraitPrompt(this.c);
-    },
-  },
-  watch: {
-    log(log) {
-      localStorage.setItem(
-        `arc-log-${this.$route.params.id}`,
-        JSON.stringify(log)
-      );
     },
   },
   async created() {
@@ -747,11 +731,6 @@ export default {
     async save(patch) {
       const ok = await this.saveArcCharacter(patch);
       if (!ok) this.note("", "Couldn't save that change.", "fail");
-    },
-    // every roll goes in the log, and shows in its own section too
-    note(section, text, kind = "") {
-      this.log.unshift({ id: Date.now() + Math.random(), section, text, kind });
-      this.log.splice(30);
     },
     verbs(g) {
       return arc.APPROACHES.map(
