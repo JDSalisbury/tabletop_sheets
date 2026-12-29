@@ -1,5 +1,5 @@
 import api from "../lib/api.js";
-import router from "../router";
+import router from "../router.js";
 
 function readCookie(name) {
   var nameEQ = name + "=";
@@ -74,8 +74,9 @@ const actions = {
     commit("setUserKey", {});
     router.push("/");
     // best effort: the local token is already gone either way
-    await axios
-      .post(`/rest-auth/logout/`, null, {
+    await api
+      .post("/rest-auth/logout/", null, {
+        public: true, // the store is already cleared, so pass the old token
         headers: { authorization: "token " + key },
       })
       .catch(() => {});
