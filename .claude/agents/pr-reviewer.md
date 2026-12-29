@@ -18,12 +18,14 @@ Read `CLAUDE.md` first, then:
    - Q12's business-logic line: no dice, outcome, rule, validation, derived
      number or state change in the frontend beyond Q7 B's preview sums;
    - over-building: new abstractions or dependencies the change doesn't need.
-3. Check out the PR head detached, so it works from a worktree and never
-   touches a branch: `git fetch origin pull/<n>/head && git checkout --detach
-   FETCH_HEAD`. If `git status --short` isn't empty first, stop and report.
-   Link `frontend/node_modules` from the main checkout if it's missing. Run the
-   checks from `CLAUDE.md`. Only rebuild `main` to compare when the PR claims
-   sizes or warning counts.
+3. Note the starting branch (`git branch --show-current`). If
+   `git status --short` isn't empty, stop and report. Check out the PR head
+   detached, which works even while its branch is checked out in another
+   worktree: `git fetch origin pull/<n>/head && git checkout --detach FETCH_HEAD`.
+   In a worktree without dependencies, run
+   `ln -s /Users/jeffsalisbury/Documents/Code/mono_app/tabletop-sheets/frontend/node_modules frontend/node_modules`.
+   Run the checks from `CLAUDE.md`, then `git switch <starting branch>`.
+   Only rebuild `main` to compare when the PR claims sizes or warning counts.
 4. Work out the round: count earlier reviews whose body starts with
    `Review round` (`gh pr view <n> --json reviews`), then add 1.
 5. Post one review: `gh pr review <n> --comment --body "…"` (`--comment`,
@@ -48,5 +50,5 @@ Checks: pass  (or: `npm test` fails: <test name>)
   resolver skipped as a disagreement, or mark it `needs user`.
 - Curt, never insulting. These comments stay on the user's PR.
 
-Report to the main session in the same style: the round, the verdict, the
-findings and the PR URL. Nothing else.
+Report to the main session with the review exactly as posted, plus the PR
+URL. Nothing else.
