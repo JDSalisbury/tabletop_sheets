@@ -18,6 +18,7 @@
 <script>
 import { mapGetters } from "vuex";
 import Navbar from "@/components/navigation/Nav.vue";
+import { GAMES, gameFor } from "@/lib/games.js";
 export default {
   name: "App",
   components: { Navbar },
@@ -30,11 +31,9 @@ export default {
         arc: "◷ ARC",
         clean: "◻ Clean",
       },
-      themes: {
-        gamma: localStorage.getItem("gw-theme") || "gamma",
-        mork: localStorage.getItem("mb-theme") || "mork",
-        arc: localStorage.getItem("arc-theme") || "arc",
-      },
+      themes: Object.fromEntries(
+        GAMES.map((g) => [g.id, localStorage.getItem(g.lookKey) || g.look])
+      ),
     };
   },
   computed: {
@@ -42,12 +41,7 @@ export default {
     // the game this page belongs to; shared pages (Home, About) keep the
     // last game you were in, so the nav and look don't drop out of it
     game() {
-      const p = this.$route.path;
-      if (p.startsWith("/mork-borg")) return "mork";
-      if (p.startsWith("/arc")) return "arc";
-      if (["/characters", "/create"].some((g) => p.startsWith(g)))
-        return "gamma";
-      return this.lastGame;
+      return gameFor(this.$route.path, this.lastGame);
     },
     // each game remembers its own look, defaulting to its own style
     theme() {
@@ -72,9 +66,8 @@ export default {
       immediate: true,
       handler(theme) {
         const html = document.documentElement.classList;
-        html.toggle("theme-gamma-page", theme === "gamma");
-        html.toggle("theme-mork-page", theme === "mork");
-        html.toggle("theme-arc-page", theme === "arc");
+        for (const { look } of GAMES)
+          html.toggle(`theme-${look}-page`, theme === look);
       },
     },
   },
@@ -82,8 +75,9 @@ export default {
     toggleTheme() {
       const game = this.game || "gamma";
       this.themes[game] = this.nextTheme;
-      const key = { mork: "mb-theme", arc: "arc-theme" }[game] || "gw-theme";
-      localStorage.setItem(key, this.theme);
+      // an unknown game saves under gamma's key, as before
+      const byId = (id) => GAMES.find((g) => g.id === id);
+      localStorage.setItem((byId(game) || byId("gamma")).lookKey, this.theme);
     },
   },
 };
