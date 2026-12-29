@@ -143,3 +143,23 @@ class AddPowerSerializer(serializers.Serializer):
 class PowerRestSerializer(AddPowerSerializer):
     approach = serializers.ChoiceField(rules.APPROACHES)
     difficulty = serializers.ChoiceField([n for n, _ in rules.DIFFICULTY], default=0)
+
+
+class ClockSetupSerializer(serializers.Serializer):
+    sessions = serializers.IntegerField(min_value=1, max_value=services.MAX_SESSIONS)
+    hours = serializers.FloatField(min_value=1, max_value=services.MAX_HOURS)  # each
+    softer = serializers.BooleanField(required=False)  # p.33
+
+    def validate_hours(self, value):
+        if value != value:  # NaN passes min and max
+            raise serializers.ValidationError("A valid number is required.")
+        return value
+
+
+class OmenSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=services.MAX_OMEN_TEXT, allow_blank=True, default="")
+
+
+class OmenResolveSerializer(serializers.Serializer):
+    omen = serializers.IntegerField(  # its place in `doom.omens`
+        min_value=0, max_value=services.MAX_OMENS - 1)

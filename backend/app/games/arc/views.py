@@ -107,6 +107,28 @@ class CharacterViewSet(OwnedViewSet):
         data = _validated(serializers.PowerRestSerializer, request)
         return commands.run(self, character, partial(services.power_rest, **data))
 
+    @action(detail=True, methods=["post"], url_path="clock-setups")
+    def clock_setups(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.ClockSetupSerializer, request)
+        return commands.run(self, character, partial(services.clock_setup, **data))
+
+    @action(detail=True, methods=["post"], url_path="clock-advances")
+    def clock_advances(self, request, **kwargs):
+        return commands.run(self, self.get_object(), services.clock_advance)
+
+    @action(detail=True, methods=["post"])
+    def omens(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.OmenSerializer, request)
+        return commands.run(self, character, partial(services.omen_add, **data))
+
+    @action(detail=True, methods=["post"], url_path="omen-resolves")
+    def omen_resolves(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.OmenResolveSerializer, request)
+        return commands.run(self, character, partial(services.omen_resolve, **data))
+
 
 @api_view()
 @authentication_classes([])
