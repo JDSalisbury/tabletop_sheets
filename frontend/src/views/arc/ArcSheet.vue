@@ -295,7 +295,7 @@
                   v-if="info(p).effect"
                   small
                   class="arc-btn"
-                  :disabled="!p.have"
+                  :disabled="!p.have || resting(p) > 0"
                   @click="castBase(p)"
                 >
                   Perform
@@ -304,11 +304,16 @@
                   v-if="info(p).enhanced"
                   small
                   class="arc-btn--ember arc-btn"
-                  :disabled="!p.have || c.guts < (info(p).guts || 0)"
+                  :disabled="
+                    !p.have || c.guts < (info(p).guts || 0) || resting(p) > 0
+                  "
                   @click="castEnhanced(p)"
                 >
                   Enhanced
                 </v-btn>
+                <span v-if="resting(p)" class="caption">
+                  Resting: ready in {{ Math.ceil(resting(p) / 60000) }} min
+                </span>
                 <v-btn small flat class="arc-ghost" @click="ritual(p)">
                   Ritual done
                 </v-btn>
@@ -352,6 +357,112 @@
         </div>
 
         <div class="arc-sheet__side">
+          <!-- the Doomsday Clock and Omens (p.30-33) -->
+          <section class="arc-panel arc-doom">
+            <h3>Doomsday Clock</h3>
+            <template v-if="!doom.moments">
+              <p class="caption">Build it from how long you'll play (p.32).</p>
+              <div class="arc-sheet__row">
+                <label>
+                  Sessions
+                  <input
+                    v-model.number="plan.sessions"
+                    type="number"
+                    min="1"
+                    class="arc-num"
+                  />
+                </label>
+                <label>
+                  Hours each
+                  <input
+                    v-model.number="plan.hours"
+                    type="number"
+                    min="1"
+                    class="arc-num"
+                  />
+                </label>
+                <v-btn small class="arc-btn" @click="buildClock">Build</v-btn>
+              </div>
+            </template>
+            <template v-else>
+              <div class="arc-doom__moments">
+                <button
+                  v-for="n in doom.moments"
+                  :key="n"
+                  type="button"
+                  class="arc-pip"
+                  :class="{ on: n <= doom.used }"
+                  :title="`Moment ${n}`"
+                  :aria-label="`Moment ${n}`"
+                  @click="saveDoom({ used: n === doom.used ? n - 1 : n })"
+                ></button>
+              </div>
+              <p v-if="doom.used >= doom.moments" class="arc-doom__end">
+                The Doom arrives.
+              </p>
+              <p v-else class="caption">
+                {{ doom.moments - doom.used }} of {{ doom.moments }} moments
+                left. It advances every {{ doom.every }}.
+              </p>
+              <div class="arc-roll"><RollResult :entry="latest.doom" /></div>
+              <div class="arc-sheet__row">
+                <v-btn
+                  small
+                  class="arc-btn--ember arc-btn"
+                  :disabled="doom.used >= doom.moments"
+                  @click="advance"
+                >
+                  Advance
+                </v-btn>
+                <label class="caption" title="At most one extra moment (p.33)">
+                  <input
+                    type="checkbox"
+                    :checked="doom.softer"
+                    @change="(e) => saveDoom({ softer: e.target.checked })"
+                  />
+                  Softer risks
+                </label>
+                <v-btn small flat class="arc-ghost" @click="newClock">
+                  New clock
+                </v-btn>
+              </div>
+            </template>
+            <h4>Omens</h4>
+            <div
+              v-for="(o, i) in doom.omens"
+              :key="i"
+              class="arc-doom__omen"
+              :class="{ resolved: o.resolved }"
+            >
+              <input
+                type="checkbox"
+                :checked="o.resolved"
+                title="Resolved"
+                :aria-label="`Omen ${i + 1} resolved`"
+                @change="(e) => setOmen(i, { resolved: e.target.checked })"
+              />
+              <input
+                class="arc-doom__text"
+                :value="o.text"
+                placeholder="An Omen…"
+                @change="(e) => setOmen(i, { text: e.target.value })"
+              />
+              <button
+                type="button"
+                title="Remove this Omen"
+                :aria-label="`Remove Omen ${i + 1}`"
+                @click="removeOmen(i)"
+              >
+                <v-icon small>close</v-icon>
+              </button>
+            </div>
+            <a href="#" @click.prevent="addOmen">Add an Omen</a>
+            <p class="caption">
+              Each advance uses a moment, then rolls a d6 per open Omen: every 5
+              or 6 uses one more (p.33).
+            </p>
+          </section>
+
           <!-- Inventory -->
           <section class="arc-panel">
             <h3>Inventory</h3>
@@ -550,6 +661,8 @@ export default {
       hits: 0, // attacks taken while holding a Spell or Technique
       last: null, // the last skill check, for upgrading
       learn: null,
+      now: Date.now(), // ticks so resting Spells & Techniques count down
+      plan: { sessions: 1, hours: 3 },
       newItem: "",
       // the rolls survive a reload (this browser only)
       log: JSON.parse(
@@ -589,6 +702,9 @@ export default {
         consequences: c.consequences || [],
       };
     },
+    doom() {
+      return { ...arc.blankDoom(), ...(this.c.doom || {}) };
+    },
     isFallen() {
       return arc.fallen(this.c.approaches);
     },
@@ -616,6 +732,12 @@ export default {
       this.fetchArcCharacter(this.$route.params.id),
     ]);
     this.ref = ref;
+  },
+  mounted() {
+    this.timer = setInterval(() => (this.now = Date.now()), 15000);
+  },
+  beforeDestroy() {
+    clearInterval(this.timer);
   },
   methods: {
     ...mapActions(["fetchArcRef", "fetchArcCharacter", "saveArcCharacter"]),
@@ -851,7 +973,56 @@ export default {
       });
     },
 
+    // ---- the Doomsday Clock and Omens (p.30-33)
+    saveDoom(patch) {
+      this.save({ doom: { ...this.doom, ...patch } });
+    },
+    buildClock() {
+      const { sessions, hours } = this.plan;
+      this.saveDoom({
+        ...arc.buildClock(Math.max(1, sessions), Math.max(1, hours)),
+        used: 0,
+      });
+    },
+    advance() {
+      const r = arc.advanceClock(this.doom);
+      this.saveDoom({ used: r.used });
+      const dice = r.dice.length ? ` Omen dice: ${r.dice.join(" ")}.` : "";
+      const more = r.extra ? ` ${r.extra} more consumed.` : "";
+      this.note(
+        "doom",
+        `The clock advances.${dice}${more} ${
+          r.doomed
+            ? "Every moment is gone: the Doom arrives."
+            : `${this.doom.moments - r.used} moments left.`
+        }`,
+        r.doomed ? "fail" : r.extra ? "harm" : ""
+      );
+    },
+    newClock() {
+      if (confirm("Start a new Doomsday Clock and Omens?"))
+        this.save({ doom: arc.blankDoom() });
+    },
+    setOmen(i, patch) {
+      this.saveDoom({
+        omens: this.doom.omens.map((o, j) =>
+          j === i ? { ...o, ...patch } : o
+        ),
+      });
+    },
+    addOmen() {
+      this.saveDoom({
+        omens: [...this.doom.omens, { text: "", resolved: false }],
+      });
+    },
+    removeOmen(i) {
+      this.saveDoom({ omens: this.doom.omens.filter((_, j) => j !== i) });
+    },
+
     // ---- Spells & Techniques (p.86-87)
+    resting(p) {
+      return arc.restingMs(p, this.now);
+    },
     info(p) {
       return (this.ref && this.ref.powers.find((r) => r.name === p.name)) || {};
     },
@@ -875,10 +1046,14 @@ export default {
         difficulty: this.difficulty,
       });
       const r = arc.skillCheck(target, (this.c.skills[skill] || 0) > 0);
+      this.now = Date.now();
+      const rest_until = this.now + arc.ENHANCED_REST_MS; // p.86
       this.save({
         guts: this.c.guts - guts,
         powers: this.c.powers.map((q) =>
-          q.name === p.name ? { ...q, have: q.have - 1 } : q
+          q.name === p.name
+            ? { ...q, have: q.have - 1, rest_until: rest_until }
+            : q
         ),
       });
       this.hits = 0;
@@ -1140,6 +1315,41 @@ export default {
 .arc-skill__roll:hover {
   color: var(--arc-teal);
   text-decoration: underline;
+}
+.arc-doom h4 {
+  margin-top: 14px;
+}
+.arc-doom__moments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+.arc-doom__end {
+  font-family: var(--arc-display);
+  font-size: 24px;
+  color: var(--arc-ember);
+}
+.arc-doom__omen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.arc-doom__omen.resolved .arc-doom__text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.arc-doom__text {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  border-bottom: 1px solid var(--arc-line);
+  color: var(--arc-ink);
+  font: inherit;
+}
+.arc-doom__omen .v-icon {
+  color: var(--arc-ink) !important;
 }
 .arc-power {
   margin-top: 10px;
