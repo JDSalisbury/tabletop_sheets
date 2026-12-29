@@ -14,8 +14,9 @@ ORIGIN_FIELDS = {
 
 
 class GammaWorldReferenceApiTests(ApiCase):
-    origins, quick = "/api/origin/", "/api/quickChar/"
-    catalog, omega, alpha = "/api/catalog/", "/api/omegacard/", "/api/alphacard/"
+    origins, quick = "/api/gamma-world/origins/", "/api/gamma-world/quick-characters/"
+    catalog = "/api/gamma-world/catalog/"
+    omega, alpha = "/api/gamma-world/omega-cards/", "/api/gamma-world/alpha-cards/"
 
     def test_origins_are_public_with_72_rows(self):
         self.assertReference(self.origins, 72, ORIGIN_FIELDS)
@@ -58,30 +59,23 @@ class GammaWorldReferenceApiTests(ApiCase):
         after = models.CatalogItem.objects.count(), models.Origin.objects.count()
         self.assertEqual(after, before)
 
-    def test_old_and_new_reference_routes_answer_alike(self):
-        o = models.Origin.objects.first()
-        for old, new in (("origin", "origins"), (f"origin/{o.pk}", f"origins/{o.pk}"),
-                         ("catalog", "catalog"), ("omegacard", "omega-cards"),
-                         ("alphacard", "alpha-cards")):
-            with self.subTest(new):
-                self.assertSameResponse(
-                    APIClient(), f"/api/{old}/", f"/api/gamma-world/{new}/", 200)
-        # quickChar's list is random (the suite above checks its shape) and its
-        # sliced queryset has no detail: 404 on both routes.
-        self.assertSameResponse(APIClient(), f"/api/quickChar/{o.pk}/",
-                                f"/api/gamma-world/quick-characters/{o.pk}/", 404)
-
-
-class GammaWorldSlugReferenceApiTests(GammaWorldReferenceApiTests):
-    """The whole suite again on the plural routes."""
-    origins, quick = "/api/gamma-world/origins/", "/api/gamma-world/quick-characters/"
-    catalog = "/api/gamma-world/catalog/"
-    omega, alpha = "/api/gamma-world/omega-cards/", "/api/gamma-world/alpha-cards/"
+    def test_old_routes_are_404(self):
+        for url in (
+            "/api/origin/",
+            "/api/quickChar/",
+            "/api/catalog/",
+            "/api/omegacard/",
+            "/api/alphacard/",
+            "/api/gear/",
+            "/api/weapon/",
+            "/api/inventoryitem/",
+            "/api/gammacharactersheet/",
+        ):
+            self.assertEqual(self.as_(self.owner).get(url).status_code, 404, url)
 
 
 class GammaWorldApiTests(CharacterContract, ApiCase):
-    url = old_url = "/api/gammacharactersheet/"
-    new_url = "/api/gamma-world/characters/"
+    url = "/api/gamma-world/characters/"
     model = models.Character
     order = ["Bran", "Ash"]  # -name
 
@@ -114,9 +108,9 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
     # gear, weapons and inventory rows
 
     ITEMS = {
-        "/api/gear/": ("gear", models.Gear),
-        "/api/weapon/": ("weapons", models.Weapon),
-        "/api/inventoryitem/": ("inventory_items", models.InventoryItem),
+        "/api/gamma-world/gear/": ("gear", models.Gear),
+        "/api/gamma-world/weapons/": ("weapons", models.Weapon),
+        "/api/gamma-world/inventory-items/": ("inventory_items", models.InventoryItem),
     }
 
     def row(self, model):
@@ -128,11 +122,13 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         client = self.as_(self.owner)
         row = {"gammaCharacterSheet": sheet.id, "name": "Rope"}
         for extra in ({}, {"quantity": ""}, {"quantity": None}):
-            r = client.post("/api/inventoryitem/", {**row, **extra}, format="json")
+            r = client.post(
+                "/api/gamma-world/inventory-items/", {**row, **extra}, format="json")
             self.assertEqual((r.status_code, r.data.get("quantity")), (201, 1), extra)
-        r = client.post("/api/inventoryitem/", {**row, "quantity": ""})  # form encoded
+        # form encoded
+        r = client.post("/api/gamma-world/inventory-items/", {**row, "quantity": ""})
         self.assertEqual((r.status_code, r.data.get("quantity")), (201, 1))
-        url = f"/api/inventoryitem/{r.data['id']}/"
+        url = f"/api/gamma-world/inventory-items/{r.data['id']}/"
         client.patch(url, {"quantity": 3}, format="json")
         self.assertEqual(client.patch(url, {"name": "Net"}, format="json").data["quantity"], 3)
         self.assertEqual(client.patch(url, {"quantity": ""}, format="json").data["quantity"], 1)
@@ -142,7 +138,8 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         client = self.as_(self.owner)
         for extra in ({}, {"name": ""}, {"name": None}, {"name": "  "}):
             r = client.post(
-                "/api/gear/", {"gammaCharacterSheet": sheet.id, **extra}, format="json")
+                "/api/gamma-world/gear/", {"gammaCharacterSheet": sheet.id, **extra},
+                format="json")
             self.assertEqual(
                 (r.status_code, r.data.get("name")), (400, ["Name is required."]), extra)
         self.assertEqual(sheet.gear.count(), 0)
@@ -150,12 +147,13 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
     def test_inventory_non_object_body_is_400(self):
         client = self.as_(self.owner)
         for body in ([], "x", 5):
-            r = client.post("/api/inventoryitem/", body, format="json")
+            r = client.post("/api/gamma-world/inventory-items/", body, format="json")
             self.assertEqual(r.status_code, 400, body)
 
     def test_gear_patch_without_name_keeps_it(self):
         item = self.row(models.Gear)
-        r = self.as_(self.owner).patch(f"/api/gear/{item.id}/", {}, format="json")
+        url = f"/api/gamma-world/gear/{item.id}/"
+        r = self.as_(self.owner).patch(url, {}, format="json")
         item.refresh_from_db()
         self.assertEqual((r.status_code, item.name), (200, "Rope"))
 
@@ -228,28 +226,3 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
             item = self.row(model)
             self.assertEqual(self.as_(self.other).delete(f"{url}{item.id}/").status_code, 404, url)
             self.assertTrue(model.objects.filter(pk=item.id).exists(), url)
-
-    def test_old_and_new_item_routes_answer_alike(self):
-        for old, new, model in (("gear", "gear", models.Gear),
-                                ("weapon", "weapons", models.Weapon),
-                                ("inventoryitem", "inventory-items", models.InventoryItem)):
-            with self.subTest(new):
-                mine = self.row(model)
-                theirs = model.objects.create(
-                    gammaCharacterSheet=self.make(self.other, "Theirs"), name="Net")
-                old, new = f"/api/{old}/", f"/api/gamma-world/{new}/"
-                for tail in ("", f"{mine.id}/"):
-                    self.assertSameResponse(APIClient(), old + tail, new + tail, 401)
-                    self.assertSameResponse(self.as_(self.owner), old + tail, new + tail, 200)
-                self.assertSameResponse(
-                    self.as_(self.owner), f"{old}{theirs.id}/", f"{new}{theirs.id}/", 404)
-
-
-class GammaWorldSlugApiTests(GammaWorldApiTests):
-    """The whole suite again on the plural routes."""
-    url = "/api/gamma-world/characters/"
-    ITEMS = {
-        "/api/gamma-world/gear/": ("gear", models.Gear),
-        "/api/gamma-world/weapons/": ("weapons", models.Weapon),
-        "/api/gamma-world/inventory-items/": ("inventory_items", models.InventoryItem),
-    }

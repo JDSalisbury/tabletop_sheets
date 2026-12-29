@@ -1,15 +1,13 @@
 """Mork Borg API tests (shared bases in kernel/tests/base.py)."""
-from rest_framework.test import APIClient
 
 from kernel.tests.base import ApiCase, CharacterContract, PatchOnlySentFields
 from games.mork_borg import models
 
 
 class MorkBorgApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
-    url = old_url = "/api/mb/character/"
-    new_url = "/api/mork-borg/characters/"
-    classes, items = "/api/mb/class/", "/api/mb/item/"
-    scrolls, tables = "/api/mb/scroll/", "/api/mb/table/"
+    url = "/api/mork-borg/characters/"
+    classes, items = "/api/mork-borg/classes/", "/api/mork-borg/items/"
+    scrolls, tables = "/api/mork-borg/scrolls/", "/api/mork-borg/tables/"
     model = models.Character
     order = ["Ash", "Bran"]  # name
 
@@ -32,16 +30,12 @@ class MorkBorgApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
         for url in (self.classes, self.items, self.scrolls, self.tables):
             self.assertEqual(self.as_(self.owner).post(url, {}).status_code, 405, url)
 
-    def test_old_and_new_reference_routes_answer_alike(self):
-        for old, new in (("class", "classes"), ("item", "items"),
-                         ("scroll", "scrolls"), ("table", "tables")):
-            with self.subTest(new):
-                self.assertSameResponse(
-                    APIClient(), f"/api/mb/{old}/", f"/api/mork-borg/{new}/", 200)
-
-
-class MorkBorgSlugApiTests(MorkBorgApiTests):
-    """The whole suite again on the plural routes."""
-    url = "/api/mork-borg/characters/"
-    classes, items = "/api/mork-borg/classes/", "/api/mork-borg/items/"
-    scrolls, tables = "/api/mork-borg/scrolls/", "/api/mork-borg/tables/"
+    def test_old_routes_are_404(self):
+        for url in (
+            "/api/mb/character/",
+            "/api/mb/class/",
+            "/api/mb/item/",
+            "/api/mb/scroll/",
+            "/api/mb/table/",
+        ):
+            self.assertEqual(self.as_(self.owner).get(url).status_code, 404, url)

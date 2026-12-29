@@ -1,5 +1,5 @@
 // MÖRK BORG rules (page numbers are the book's). The reference data
-// (classes, items, scrolls, random tables) comes from /api/mb/.
+// (classes, items, scrolls, random tables) comes from /api/mork-borg/.
 
 export const ABILITIES = ["strength", "agility", "presence", "toughness"];
 export const ABILITY_USE = {

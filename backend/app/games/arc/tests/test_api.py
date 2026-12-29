@@ -1,14 +1,12 @@
 """ARC API tests (shared bases in kernel/tests/base.py)."""
-from rest_framework.test import APIClient
 
 from kernel.tests.base import ApiCase, CharacterContract, PatchOnlySentFields
 from games.arc import models
 
 
 class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
-    url = old_url = "/api/arc/character/"
-    new_url = "/api/arc/characters/"
-    powers, items = "/api/arc/power/", "/api/arc/item/"
+    url = "/api/arc/characters/"
+    powers, items = "/api/arc/powers/", "/api/arc/items/"
     model = models.Character
     order = ["Ash", "Bran"]  # name
 
@@ -33,13 +31,10 @@ class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
         for url in (self.powers, self.items):
             self.assertEqual(self.as_(self.owner).post(url, {}).status_code, 405, url)
 
-    def test_old_and_new_reference_routes_answer_alike(self):
-        for old, new in (("power", "powers"), ("item", "items")):
-            with self.subTest(new):
-                self.assertSameResponse(APIClient(), f"/api/arc/{old}/", f"/api/arc/{new}/", 200)
-
-
-class ArcSlugApiTests(ArcApiTests):
-    """The whole suite again on the plural routes."""
-    url = "/api/arc/characters/"
-    powers, items = "/api/arc/powers/", "/api/arc/items/"
+    def test_old_routes_are_404(self):
+        for url in (
+            "/api/arc/character/",
+            "/api/arc/power/",
+            "/api/arc/item/",
+        ):
+            self.assertEqual(self.as_(self.owner).get(url).status_code, 404, url)
