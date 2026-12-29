@@ -2,7 +2,7 @@
   <div class="mork-page">
     <div class="mork-list__head">
       <h1>Mörk Borg</h1>
-      <v-btn class="mb-btn" to="/mork-borg/new">
+      <v-btn class="mb-btn" to="/mork-borg/characters/new">
         <v-icon left>casino</v-icon>Create a wretch
       </v-btn>
     </div>

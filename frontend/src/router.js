@@ -4,7 +4,21 @@ import Login from "./views/Login.vue";
 import Home from "./views/Home.vue";
 import Signup from "./views/Signup.vue";
 
+import { ROUTES, REDIRECTS } from "./lib/games.js";
+
 Vue.use(Router);
+
+const PAGES = {
+  characters: () => import("./views/Characters.vue"),
+  cgwc: () => import("./views/CreateGWC.vue"),
+  play: () => import("./views/Play.vue"),
+  mork: () => import("./views/mork/MorkList.vue"),
+  "mork-new": () => import("./views/mork/MorkCreate.vue"),
+  "mork-sheet": () => import("./views/mork/MorkSheet.vue"),
+  arc: () => import("./views/arc/ArcList.vue"),
+  "arc-new": () => import("./views/arc/ArcCreate.vue"),
+  "arc-sheet": () => import("./views/arc/ArcSheet.vue"),
+};
 
 const router = new Router({
   mode: "history",
@@ -21,61 +35,13 @@ const router = new Router({
       component: Home,
     },
     {
-      path: "/characters",
-      name: "characters",
-      component: () => import("./views/Characters.vue"),
-    },
-    {
       path: "/signup",
       name: "signup",
       component: Signup,
     },
-    {
-      path: "/create",
-      name: "cgwc",
-      component: () => import("./views/CreateGWC.vue"),
-    },
-    {
-      // under /characters so the nav's Gamma World tab stays lit
-      path: "/characters/:id",
-      name: "play",
-      component: () => import("./views/Play.vue"),
-    },
-    { path: "/play/:id", redirect: "/characters/:id" },
-    // MÖRK BORG
-    { path: "/mork-borg", redirect: "/mork-borg/characters" },
-    {
-      path: "/mork-borg/characters",
-      name: "mork",
-      component: () => import("./views/mork/MorkList.vue"),
-    },
-    {
-      path: "/mork-borg/new",
-      name: "mork-new",
-      component: () => import("./views/mork/MorkCreate.vue"),
-    },
-    {
-      path: "/mork-borg/characters/:id",
-      name: "mork-sheet",
-      component: () => import("./views/mork/MorkSheet.vue"),
-    },
-    // ARC
-    { path: "/arc", redirect: "/arc/heroes" },
-    {
-      path: "/arc/heroes",
-      name: "arc",
-      component: () => import("./views/arc/ArcList.vue"),
-    },
-    {
-      path: "/arc/new",
-      name: "arc-new",
-      component: () => import("./views/arc/ArcCreate.vue"),
-    },
-    {
-      path: "/arc/heroes/:id",
-      name: "arc-sheet",
-      component: () => import("./views/arc/ArcSheet.vue"),
-    },
+    // every game: /<slug>/characters, .../new, .../:id (see lib/games.js)
+    ...ROUTES.map((r) => ({ ...r, component: PAGES[r.name] })),
+    ...REDIRECTS.map((r) => ({ path: r.from, redirect: r.to })),
     {
       path: "/about",
       name: "about",

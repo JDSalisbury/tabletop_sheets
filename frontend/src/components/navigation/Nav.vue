@@ -6,7 +6,12 @@
         <v-tabs show-arrows grow>
           <v-tab to="/home">Home</v-tab>
           <!-- each game's own pages -->
-          <v-tab v-for="tab in tabs" :key="tab.to" :to="tab.to">
+          <v-tab
+            v-for="tab in tabs"
+            :key="tab.to"
+            :to="tab.to"
+            :exact="tab.exactNow"
+          >
             {{ tab.label }}
           </v-tab>
           <v-tab to="/about">About</v-tab>
@@ -19,7 +24,7 @@
 
 <script>
 import { mapActions } from "vuex";
-import { GAMES } from "@/lib/games.js";
+import { GAMES, tabExact } from "@/lib/games.js";
 
 export default {
   // which game's tabs to show; App works it out from the route
@@ -27,7 +32,12 @@ export default {
   computed: {
     tabs() {
       const entry = GAMES.find((g) => g.id === this.game);
-      return entry ? entry.tabs : [];
+      if (!entry) return [];
+      const path = this.$route.path;
+      return entry.tabs.map((t) => ({
+        ...t,
+        exactNow: tabExact(entry, t, path),
+      }));
     },
   },
   methods: mapActions(["logout"]),

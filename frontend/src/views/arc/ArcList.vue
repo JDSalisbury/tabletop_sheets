@@ -2,7 +2,7 @@
   <div class="arc-page">
     <div class="arc-list__head">
       <h1>ARC</h1>
-      <v-btn class="arc-btn" to="/arc/new">
+      <v-btn class="arc-btn" to="/arc/characters/new">
         <v-icon left>add</v-icon>A hero rises
       </v-btn>
     </div>
@@ -14,7 +14,7 @@
       <router-link
         v-for="c in arcCharacters"
         :key="c.id"
-        :to="`/arc/heroes/${c.id}`"
+        :to="`/arc/characters/${c.id}`"
         class="arc-card"
         :class="{ dead: c.dead }"
       >

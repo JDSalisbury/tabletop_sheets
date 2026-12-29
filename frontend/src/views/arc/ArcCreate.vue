@@ -511,7 +511,7 @@ export default {
       this.error = "";
       try {
         const c = await this.createArcCharacter(arc.finishHero(this.hero));
-        this.$router.push(`/arc/heroes/${c.id}`);
+        this.$router.push(`/arc/characters/${c.id}`);
       } catch (e) {
         const data = e.response && e.response.data;
         this.error = data
