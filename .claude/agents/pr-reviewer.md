@@ -14,6 +14,8 @@ Read `CLAUDE.md` first, then:
    - house rules: rules cite the rulebook page, every look still reads
      (colors come from variables), no copied long prose, no PDFs or user
      data committed;
+   - Q12's business-logic line: no dice, outcome, rule, validation, derived
+     number or state change in the frontend beyond Q7 B's preview sums;
    - over-building: new abstractions or dependencies the change doesn't need.
 3. Note the starting branch (`git branch --show-current`). If
    `git status --short` isn't empty, stop and report: don't check out over

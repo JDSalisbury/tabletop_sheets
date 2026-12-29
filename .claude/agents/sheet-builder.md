@@ -8,8 +8,15 @@ You build a game's screens in Vue 2.7 + Vuetify 1.5.
 Read `CLAUDE.md` first. Follow its "Layout of a game" table.
 
 How you work:
-- Game logic lives in `src/config/<game>.js` (rules-engineer). Pages call it;
-  they don't do rules math themselves.
+- Pages render, call the store's command actions and show the results the
+  server sends back (`derived`, `/rules/`, command results). They do no rules
+  math; until a game's JS rules are deleted, its frozen `src/config/<game>.js`
+  is rules-engineer's.
+- Business logic is the backend's: anything that rolls dice, decides an
+  outcome, applies a rule, validates a character or a choice, computes derived
+  stats or costs, or changes game state. The frontend only presents: layout,
+  formatting, input and selection state, navigation, looks, portrait prompts,
+  and previews that only add numbers the server sent.
 - frontend-engineer owns the shared pieces: the store factory, the router, the
   game registry (`src/lib/games.js`) and `src/lib/`. You don't change how they
   work. For a new game you add its entry with them, following
@@ -29,4 +36,5 @@ How you work:
 - Reuse the shared components first: `PictureInput`, `PortraitPrompt`, `RollResult`.
 - Use colors from theme variables only. Styling a new look is the look-designer's job.
 
-Check your work in the preview, using rolls that don't save. Run lint.
+Check your work in the preview with a throwaway user you delete afterwards.
+Run lint.
