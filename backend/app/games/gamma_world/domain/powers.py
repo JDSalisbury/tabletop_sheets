@@ -88,38 +88,47 @@ def _signed(n):
 _MAX_TEXT = 2000
 
 _NAME_SPLIT = _re(r"\s+-\s+")
-_AT_WILL = _re(r"at-?will")
-_ENCOUNTER = _re(r"en[c]?ounter")
-_DAILY = _re(r"daily")
+_FREQUENCY = _re("at-?will|en[c]?ounter|daily")
+_ABILITY_WORD = (
+    "STR|CON|DEX|INT|WIS|CHA"
+    "|Strength|Constitution|Dexterity|Intelligence|Wisdom|Charisma"
+)
 _ACTION = _re(
-    r"\b(standard|move|minor|free)\s+action"
+    r"\b(standard|move|minor|free)\s*action"
     r"|immediate\s+(reaction|interrupt)"
     r"|opportunity\s+action"
 )
 _WEAPON = _re(r"\bweapon\b")
 _ATTACK = _re(r"attack:\s*([a-z]+)[^.]*?vs\.?\s*([a-z]+)")
-_ATTACK_LEVEL = _re(r"attack:[^.]*?(\+\s*(lvl|your level))")
+_ATTACK_LEVEL = _re(r"attack:(?:\s*|[^.]*?\+\s*)(lvl|your level)")
+_ATTACK_BONUS = _re(r"attack:[^.]*?\+\s*(\d+)(?=\s*(?:\+|vs))")  # "your level + 6" (p.18)
 _ATTACK_ACCURACY = _re(r"attack:[^.]*?accuracy[^.]*?vs")
-_HIT = _re(r"hit:\s*(\d+\s*d\s*\d+|\d*\s*\[w\])([^.]*)")
-_W = _re(r"\[w\]")
-_HIT_ABILITY = _re(r"\+\s*([a-z]+)[\s-]*mod")
+# [W] is the weapon's damage die (p.27); the data also writes 1(W) and [1W]
+_WEAPON_DIE = r"\d*\s*\[w\]|\d*\s*\(w\)|\[\d*\s*w\]"
+# dice, or a flat hit that starts with an ability modifier or the level (p.27)
+_HIT = _re(
+    r"hit:\s*(?:\([^)]*\)\s*)?"
+    rf"(?:(\d+\s*d\s*\d+|{_WEAPON_DIE})|(?=(?:{_ABILITY_WORD})[\s-]*mod|your level|lvl\b))"
+    r"([^.]*)"
+)
+_W = _re(_WEAPON_DIE)
+# a term is added with "+", "=", "plus", or directly after the dice
+_TERM = r"(?:^\s*|[+=]\s*|\bplus\s+)"
+_HIT_ABILITY = _re(_TERM + r"([a-z]+)[\s-]*mod")
 _HIT_LEVEL_TIMES = _re(r"(\d)\s*x\s*(lvl|your level)|twice your level")
-_HIT_LEVEL = _re(r"\+\s*(lvl|your level)")
-_MISS_HALF = _re(r"miss:\s*half damage")
+_HIT_LEVEL = _re(_TERM + r"(lvl|your level)")
+_MISS_HALF = _re(r"miss:\s*half (?:damage|dmg)")
 _DEFENSES = {"ac": "AC", "for": "FORT", "ref": "REF", "wil": "WILL"}
 
 
 def parse_power(text=None):
-    """Reads a power's text: name, frequency (p.24), action type (p.17, 24),
+    """Reads a power's text: name, frequency (the first keyword, p.24), action type (p.17, 24),
     attack (p.26) and hit (p.27). Text past _MAX_TEXT chars is dropped."""
     t = _text(text)[:_MAX_TEXT] if _truthy(text) else ""
     name = _strip(_NAME_SPLIT.split(t)[0])
-    if _AT_WILL.search(t):
-        frequency = "at-will"
-    elif _ENCOUNTER.search(t):
-        frequency = "encounter"
-    else:
-        frequency = "daily" if _DAILY.search(t) else "at-will"
+    often = _FREQUENCY.search(_NAME_SPLIT.split(t, maxsplit=1)[-1])
+    word = often[0][:2].lower() if often else "at"
+    frequency = {"at": "at-will", "en": "encounter", "da": "daily"}[word]
     act = _ACTION.search(t)
     # the Weapon keyword (before the action type) adds weapon accuracy (p.24)
     weapon_keyword = bool(act and _WEAPON.search(t[: act.start()]))
@@ -132,7 +141,8 @@ def parse_power(text=None):
 
     attack = None
     atk = _ATTACK.search(t)
-    if atk and _ability(atk[1]):
+    # some attacks are "your level + N" with no ability (p.18)
+    if atk and (_ability(atk[1]) or atk[1].lower() in ("your", "lvl")):
         attack = {
             "ability": _ability(atk[1]),
             "level": bool(_ATTACK_LEVEL.search(t)),
@@ -140,6 +150,9 @@ def parse_power(text=None):
             "accuracy": weapon_keyword or bool(_ATTACK_ACCURACY.search(t)),
             "vs": _DEFENSES.get(atk[2].lower()[:3]) or atk[2],
         }
+        fixed = _ATTACK_BONUS.search(t)
+        if fixed:
+            attack["bonus"] = int(fixed[1])
 
     hit = None
     h = _HIT.search(t)
@@ -147,14 +160,14 @@ def parse_power(text=None):
         rest = h[2]
         abil = _HIT_ABILITY.search(rest)
         mult = _HIT_LEVEL_TIMES.search(rest)
-        weapon = bool(_W.search(h[1]))  # [W] is the weapon's damage die (p.27)
+        weapon = bool(h[1] and _W.search(h[1]))
         if mult:
             level_times = int(mult[1] or 0) or 2
         else:
             level_times = 1 if _HIT_LEVEL.search(rest) else 0
         hit = {
             "dice": "weapon" if weapon else parse_dice(h[1]),
-            "weaponTimes": (int(re.match("[0-9]*", h[1])[0] or 0) or 1) if weapon else 0,
+            "weaponTimes": (int(re.sub("[^0-9]", "", h[1]) or 0) or 1) if weapon else 0,
             "ability": _ability(abil[1]) if abil else None,
             "levelTimes": level_times,
         }
@@ -237,31 +250,33 @@ def basic_attacks(char):
     return out
 
 
-def _first_attack(char):
-    """What weapon powers use: the first equipped weapon, else the quick
-    unarmed attack."""
-    return basic_attacks(char)[0]
+def _weapon_attack(char, weapon=0):
+    """What a weapon power is delivered with (p.24, 74): `weapon` picks one of
+    basic_attacks(char), the equipped weapons or else the two unarmed attacks."""
+    return basic_attacks(char)[weapon]
 
 
-def power_numbers(char, power):
-    """Attack bonus and damage numbers for a parsed power (p.26-27, 31)."""
+def power_numbers(char, power, weapon=0):
+    """Attack bonus and damage numbers for a parsed power (p.18, 26-27, 31)."""
     lvl = _num(_get(char, "lvl"))
     out = {}
     attack = _get(power, "attack")
     if _truthy(attack):
-        total = _mod(char, _get(attack, "ability"))
+        ability = _get(attack, "ability")
+        total = _mod(char, ability) if _truthy(ability) else 0
+        total += _n0(_get(attack, "bonus"))
         total += lvl if _truthy(_get(attack, "level")) else 0
         if _truthy(_get(attack, "accuracy")):
-            total += _num(_first_attack(char)["accuracy"])
+            total += _num(_weapon_attack(char, weapon)["accuracy"])
         out["attackBonus"] = _out(total)
     hit = _get(power, "hit")
     if _truthy(hit):
-        weapon = _first_attack(char)["damage"]["dice"]
         dice = _get(hit, "dice")
         # [W]: the weapon's dice, that many times (p.27)
         if dice == "weapon":
+            die = _weapon_attack(char, weapon)["damage"]["dice"]
             times = _num(_get(hit, "weaponTimes"))
-            dice = {"count": _out(weapon["count"] * times), "sides": weapon["sides"]}
+            dice = {"count": _out(die["count"] * times), "sides": die["sides"]}
         ability = _get(hit, "ability")
         flat = _mod(char, ability) if _truthy(ability) else 0
         damage = {"flat": _out(flat + lvl * _num(_get(hit, "levelTimes")))}
@@ -273,10 +288,6 @@ def power_numbers(char, power):
 
 # ---- numbers filled into the text ----
 
-_ABILITY_WORD = (
-    "STR|CON|DEX|INT|WIS|CHA"
-    "|Strength|Constitution|Dexterity|Intelligence|Wisdom|Charisma"
-)
 # Pieces of rules text that stand for one of the character's numbers
 _TOKEN = _re(
     "|".join(
@@ -287,7 +298,7 @@ _TOKEN = _re(
             rf"\b({_ABILITY_WORD})\b",  # CON in "CON + LVL" is the modifier (p.26)
             r"\baccuracy\b",  # weapon accuracy (p.31)
             r"\bLVL\b|your level",
-            r"(\d*)\s*\[W\]",  # weapon dice (p.27)
+            r"(\d*)\s*(?:\[W\]|\(W\))|\[(\d+)\s*W\]",  # weapon dice (p.27)
         )
     )
 )
@@ -295,7 +306,7 @@ _TWICE = _re("^twice")
 _ACCURACY = _re("^accuracy$")
 
 
-def fill_numbers(char, line):
+def fill_numbers(char, line, weapon=0):
     """A rules line as plain text and {text, value, label} pieces holding this
     character's numbers. Text past _MAX_TEXT chars is dropped."""
     line = _text(line)[:_MAX_TEXT]
@@ -305,7 +316,7 @@ def fill_numbers(char, line):
         if m.start() > last:
             out.append({"text": line[last : m.start()]})
         whole = m[0]
-        times, mod_word, bare_word, weapon_times = m.groups()
+        times, mod_word, bare_word, before_w, inside_w = m.groups()
         word = mod_word or bare_word
         if times or _TWICE.search(whole):
             n = int(times or 0) or 2
@@ -314,10 +325,10 @@ def fill_numbers(char, line):
             name = _ability(word)
             piece = {"label": name[:3].upper(), "value": _mod(char, name), "signed": True}
         elif _ACCURACY.search(whole):
-            piece = {"label": "ACC", "value": _first_attack(char)["accuracy"], "signed": True}
+            piece = {"label": "ACC", "value": _weapon_attack(char, weapon)["accuracy"], "signed": True}
         elif _W.search(whole):
-            n = int(weapon_times or 0) or 1
-            dice = _first_attack(char)["damage"]["dice"]
+            n = int(before_w or inside_w or 0) or 1
+            dice = _weapon_attack(char, weapon)["damage"]["dice"]
             value = f"{_js(n * dice['count'])}d{dice['sides']}"
             piece = {"label": f"{n}[W]", "value": value}
         else:
@@ -337,11 +348,10 @@ _SECTION = _re(
 )
 _NUMBERED = ("attack", "hit", "miss")
 _SPACES = _re(r"\s+")
-_FREQUENCY = _re("at-?will|en[c]?ounter|daily")
 _SEPARATORS = re.compile("[•,]")
 
 
-def describe_power(char, text=None):
+def describe_power(char, text=None, weapon=0):
     """A power's text broken into a header and labeled sections for display."""
     power = parse_power(text)
     t = power["text"]
@@ -352,7 +362,7 @@ def describe_power(char, text=None):
         label = _SPACES.sub(" ", m[1]).lower()
         end = marks[i + 1].start() if i + 1 < len(marks) else len(t)
         body = _strip(t[m.end() : end]).removesuffix(".")
-        parts = fill_numbers(char, body) if label in _NUMBERED else [{"text": body}]
+        parts = fill_numbers(char, body, weapon) if label in _NUMBERED else [{"text": body}]
         sections.append({"label": label, "parts": parts})
 
     # header: "NAME - Encounter • Bio, Physical Standard Action Close burst 2"
@@ -363,7 +373,7 @@ def describe_power(char, text=None):
 
     return {
         **power,
-        **power_numbers(char, power),
+        **power_numbers(char, power, weapon),
         "name": power["name"] or head,
         "actionLabel": action[0] if action else "",
         "keywords": [k for k in _SPACES.split(keywords) if k],
