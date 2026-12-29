@@ -14,7 +14,7 @@ HERE = Path(__file__).parent
 VECTORS = json.loads((HERE / "encounter_vectors.json").read_text())
 FIXTURES = HERE.parent.parent / "fixtures"
 
-# power text is RF-081
+# power text lives in test_powers.py
 IN_SCOPE = (
     "parseDice d20 rollDice rollEach initiativeMod defenses defenseBreakdown payFor "
     "takeDamage heal hpState rollAttack critExtras rollDamage armorOf attackEffects "
