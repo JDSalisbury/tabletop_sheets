@@ -6,6 +6,7 @@ ItemViewSet = reference(models.Item)
 
 
 class CharacterViewSet(OwnedViewSet):
+    game = "arc"
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     ordering = ("name",)

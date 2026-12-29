@@ -30,6 +30,7 @@ AlphaCardViewSet = reference(
 
 
 class CharacterViewSet(OwnedViewSet):
+    game = "gamma-world"
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     ordering = ('-name',)
