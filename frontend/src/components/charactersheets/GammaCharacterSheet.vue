@@ -380,7 +380,6 @@ export default {
     };
     this.fetchCharacter(info);
     this.fetchAlphaCatalog(); // rests and encounters redraw Alpha cards
-    console.log(this.gearAc);
   },
 };
 </script>
