@@ -42,8 +42,8 @@ const entry = (id, section = "check") => ({
 });
 
 // the mixin on a bare object, as Vue would run it
-function page() {
-  const mixin = rollLog("arc");
+function page(...args) {
+  const mixin = rollLog(...(args.length ? args : ["arc"]));
   const vm = { $route: { params: { id: "7" } } };
   Object.assign(vm, mixin.data.call(vm));
   for (const [k, f] of Object.entries(mixin.methods)) vm[k] = f.bind(vm);
@@ -115,6 +115,14 @@ test("the local log is imported once, oldest first, then removed", async () => {
   assert.equal(mem.has("arc-log-7"), false);
   assert.deepEqual(texts(a.log), ["t0.2", "t0.1"]);
   assert.deepEqual(texts(b.log), ["t0.2", "t0.1"]);
+});
+
+test("logKey names the old local log when it differs from the slug", async () => {
+  mem.set("mb-log-7", JSON.stringify([entry(0.1)]));
+  await page("mork-borg", "mb").open();
+  assert.deepEqual(texts(server), ["t0.1"]);
+  assert.equal(calls[0][1], "/api/mork-borg/characters/7/log/");
+  assert.equal(mem.has("mb-log-7"), false);
 });
 
 test("a failed import keeps what wasn't sent, and still shows it", async () => {

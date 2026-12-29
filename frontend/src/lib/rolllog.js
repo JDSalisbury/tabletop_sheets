@@ -16,7 +16,7 @@ export function latest(log) {
 }
 
 // One request at a time, so the server keeps the order rolled in, a load
-// sees the notes before it, and the import can't run twice at once.
+// sees the notes before it, and the import can't run twice at once (per tab).
 let queue = Promise.resolve();
 const next = (job) => (queue = queue.then(job).catch(() => {}));
 
@@ -43,15 +43,16 @@ async function importLocal(url, key) {
   localStorage.removeItem(key);
 }
 
-// Mixin for a sheet at /<game>/characters/:id. `path` is the game's API slug.
-export default function rollLog(path) {
+// Mixin for a sheet at /<game>/characters/:id. `path` is the game's API slug;
+// `logKey` is the prefix of the old localStorage log (Mörk Borg's is "mb").
+export default function rollLog(path, logKey = path) {
   return {
     data() {
       const id = this.$route.params.id;
       return {
         log: [],
         logUrl: `/api/${path}/characters/${id}/log/`,
-        logKey: `${path}-log-${id}`,
+        logKey: `${logKey}-log-${id}`,
       };
     },
     computed: {
@@ -80,6 +81,8 @@ export default function rollLog(path) {
         if (entry) this.log = add(this.log, entry);
       },
       // a roll made in the page: show it now, then save it
+      // ponytail: notes still POST after a failed import, so the retried old
+      // entries land as newest on the server. Accepted.
       note(section, text, kind = "") {
         const entry = { section, text, kind };
         this.mergeLog({ id: Date.now() + Math.random(), ...entry });
