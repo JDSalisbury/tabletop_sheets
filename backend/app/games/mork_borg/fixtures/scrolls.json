@@ -1,6 +1,6 @@
 [
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 1,
     "fields": {
       "name": "Palms Open the Southern Gate",
@@ -10,7 +10,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 2,
     "fields": {
       "name": "Tongue of Eris",
@@ -20,7 +20,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 3,
     "fields": {
       "name": "Te-le-kin-esis",
@@ -30,7 +30,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 4,
     "fields": {
       "name": "Lucy-fires Levitation",
@@ -40,7 +40,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 5,
     "fields": {
       "name": "Daemon of Capillaries",
@@ -50,7 +50,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 6,
     "fields": {
       "name": "Nine Violet Signs Unknot the Storm",
@@ -60,7 +60,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 7,
     "fields": {
       "name": "Metzhuotl Blind Your Eye",
@@ -70,7 +70,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 8,
     "fields": {
       "name": "Foul Psychopomp",
@@ -80,7 +80,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 9,
     "fields": {
       "name": "Eyelid Blinds the Mind",
@@ -90,7 +90,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 10,
     "fields": {
       "name": "Death",
@@ -100,7 +100,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 11,
     "fields": {
       "name": "Grace of a Dead Saint",
@@ -110,7 +110,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 12,
     "fields": {
       "name": "Grace for a Sinner",
@@ -120,7 +120,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 13,
     "fields": {
       "name": "Whispers Pass the Gate",
@@ -130,7 +130,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 14,
     "fields": {
       "name": "Aegis of Sorrow",
@@ -140,7 +140,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 15,
     "fields": {
       "name": "Unmet Fate",
@@ -150,7 +150,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 16,
     "fields": {
       "name": "Bestial Speech",
@@ -160,7 +160,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 17,
     "fields": {
       "name": "False Dawn/Night's Chariot",
@@ -170,7 +170,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 18,
     "fields": {
       "name": "Hermetic Step",
@@ -180,7 +180,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 19,
     "fields": {
       "name": "Roskoe's Consuming Glare",
@@ -190,7 +190,7 @@
     }
   },
   {
-    "model": "core.morkborgscroll",
+    "model": "mork_borg.scroll",
     "pk": 20,
     "fields": {
       "name": "Enochian Syntax",

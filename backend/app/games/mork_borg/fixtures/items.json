@@ -1,6 +1,6 @@
 [
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 1,
     "fields": {
       "name": "Battle axe",
@@ -13,7 +13,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 2,
     "fields": {
       "name": "Bow",
@@ -26,7 +26,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 3,
     "fields": {
       "name": "Club",
@@ -39,7 +39,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 4,
     "fields": {
       "name": "Crossbow",
@@ -52,7 +52,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 5,
     "fields": {
       "name": "Flail",
@@ -65,7 +65,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 6,
     "fields": {
       "name": "Femur",
@@ -78,7 +78,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 7,
     "fields": {
       "name": "Handaxe",
@@ -91,7 +91,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 8,
     "fields": {
       "name": "Knife",
@@ -104,7 +104,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 9,
     "fields": {
       "name": "Mace",
@@ -117,7 +117,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 10,
     "fields": {
       "name": "Shortbow",
@@ -130,7 +130,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 11,
     "fields": {
       "name": "Shortsword",
@@ -143,7 +143,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 12,
     "fields": {
       "name": "Sling",
@@ -156,7 +156,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 13,
     "fields": {
       "name": "Staff",
@@ -169,7 +169,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 14,
     "fields": {
       "name": "Sword",
@@ -182,7 +182,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 15,
     "fields": {
       "name": "Warhammer",
@@ -195,7 +195,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 16,
     "fields": {
       "name": "Whip",
@@ -208,7 +208,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 17,
     "fields": {
       "name": "Zweihänder",
@@ -221,7 +221,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 18,
     "fields": {
       "name": "No armor",
@@ -234,7 +234,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 19,
     "fields": {
       "name": "Light armor",
@@ -247,7 +247,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 20,
     "fields": {
       "name": "Medium armor",
@@ -260,7 +260,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 21,
     "fields": {
       "name": "Heavy armor",
@@ -273,7 +273,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 22,
     "fields": {
       "name": "Shield",
@@ -286,7 +286,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 23,
     "fields": {
       "name": "20 arrows",
@@ -299,7 +299,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 24,
     "fields": {
       "name": "10 bolts",
@@ -312,7 +312,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 25,
     "fields": {
       "name": "Backpack",
@@ -325,7 +325,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 26,
     "fields": {
       "name": "Bear trap",
@@ -338,7 +338,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 27,
     "fields": {
       "name": "Blanket",
@@ -351,7 +351,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 28,
     "fields": {
       "name": "Caltrops",
@@ -364,7 +364,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 29,
     "fields": {
       "name": "Chalk",
@@ -377,7 +377,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 30,
     "fields": {
       "name": "Chewing tobacco",
@@ -390,7 +390,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 31,
     "fields": {
       "name": "Crowbar",
@@ -403,7 +403,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 32,
     "fields": {
       "name": "Crucifix, silver",
@@ -416,7 +416,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 33,
     "fields": {
       "name": "Crucifix, wood",
@@ -429,7 +429,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 34,
     "fields": {
       "name": "Dried food",
@@ -442,7 +442,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 35,
     "fields": {
       "name": "Exquisite perfume",
@@ -455,7 +455,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 36,
     "fields": {
       "name": "Firesteel",
@@ -468,7 +468,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 37,
     "fields": {
       "name": "Grappling hook",
@@ -481,7 +481,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 38,
     "fields": {
       "name": "Hammer",
@@ -494,7 +494,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 39,
     "fields": {
       "name": "Heavy chain",
@@ -507,7 +507,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 40,
     "fields": {
       "name": "Iron nails",
@@ -520,7 +520,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 41,
     "fields": {
       "name": "Ladder",
@@ -533,7 +533,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 42,
     "fields": {
       "name": "Lantern oil",
@@ -546,7 +546,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 43,
     "fields": {
       "name": "Lard",
@@ -559,7 +559,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 44,
     "fields": {
       "name": "Large iron hook",
@@ -572,7 +572,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 45,
     "fields": {
       "name": "Lockpicks",
@@ -585,7 +585,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 46,
     "fields": {
       "name": "Magnesium strip",
@@ -598,7 +598,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 47,
     "fields": {
       "name": "Manacles",
@@ -611,7 +611,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 48,
     "fields": {
       "name": "Mattress",
@@ -624,7 +624,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 49,
     "fields": {
       "name": "Meat cleaver",
@@ -637,7 +637,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 50,
     "fields": {
       "name": "Medicine box",
@@ -650,7 +650,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 51,
     "fields": {
       "name": "Metal file",
@@ -663,7 +663,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 52,
     "fields": {
       "name": "Mirror",
@@ -676,7 +676,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 53,
     "fields": {
       "name": "Muzzle",
@@ -689,7 +689,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 54,
     "fields": {
       "name": "Noose",
@@ -702,7 +702,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 55,
     "fields": {
       "name": "Oil lamp",
@@ -715,7 +715,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 56,
     "fields": {
       "name": "Poison (black)",
@@ -728,7 +728,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 57,
     "fields": {
       "name": "Poison (red)",
@@ -741,7 +741,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 58,
     "fields": {
       "name": "Preserved corpse",
@@ -754,7 +754,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 59,
     "fields": {
       "name": "Rope",
@@ -767,7 +767,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 60,
     "fields": {
       "name": "Sack",
@@ -780,7 +780,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 61,
     "fields": {
       "name": "Salt",
@@ -793,7 +793,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 62,
     "fields": {
       "name": "Scissors",
@@ -806,7 +806,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 63,
     "fields": {
       "name": "Scroll",
@@ -819,7 +819,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 64,
     "fields": {
       "name": "Sharp needle",
@@ -832,7 +832,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 65,
     "fields": {
       "name": "Small wagon",
@@ -845,7 +845,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 66,
     "fields": {
       "name": "Tent",
@@ -858,7 +858,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 67,
     "fields": {
       "name": "Toolbox",
@@ -871,7 +871,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 68,
     "fields": {
       "name": "Torch",
@@ -884,7 +884,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 69,
     "fields": {
       "name": "Waterskin",
@@ -897,7 +897,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 70,
     "fields": {
       "name": "Dog (trained)",
@@ -910,7 +910,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 71,
     "fields": {
       "name": "Dog (wild)",
@@ -923,7 +923,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 72,
     "fields": {
       "name": "Horse",
@@ -936,7 +936,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 73,
     "fields": {
       "name": "Mule",
@@ -949,7 +949,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 74,
     "fields": {
       "name": "Rat (tame)",
@@ -962,7 +962,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 75,
     "fields": {
       "name": "Night in hospice",
@@ -975,7 +975,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 76,
     "fields": {
       "name": "Drink",
@@ -988,7 +988,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 77,
     "fields": {
       "name": "Steady meal",
@@ -1001,7 +1001,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 78,
     "fields": {
       "name": "Bribe, guard",
@@ -1014,7 +1014,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 79,
     "fields": {
       "name": "Bribe, clerk",
@@ -1027,7 +1027,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 80,
     "fields": {
       "name": "Bribe, rabble",
@@ -1040,7 +1040,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 81,
     "fields": {
       "name": "Repair armor, tier 1 to 2",
@@ -1053,7 +1053,7 @@
     }
   },
   {
-    "model": "core.morkborgitem",
+    "model": "mork_borg.item",
     "pk": 82,
     "fields": {
       "name": "Repair armor, tier 2 to 3",

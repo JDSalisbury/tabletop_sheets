@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'kernel',
     'chargen',
     'games.arc',
+    'games.mork_borg',
     'import_export',
 ]
 

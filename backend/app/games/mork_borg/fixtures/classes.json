@@ -1,6 +1,6 @@
 [
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 1,
     "fields": {
       "name": "Classless",
@@ -17,7 +17,7 @@
     }
   },
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 2,
     "fields": {
       "name": "Fanged Deserter",
@@ -69,7 +69,7 @@
     }
   },
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 3,
     "fields": {
       "name": "Gutterborn Scum",
@@ -119,7 +119,7 @@
     }
   },
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 4,
     "fields": {
       "name": "Esoteric Hermit",
@@ -170,7 +170,7 @@
     }
   },
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 5,
     "fields": {
       "name": "Wretched Royalty",
@@ -218,7 +218,7 @@
     }
   },
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 6,
     "fields": {
       "name": "Heretical Priest",
@@ -269,7 +269,7 @@
     }
   },
   {
-    "model": "core.morkborgclass",
+    "model": "mork_borg.characterclass",
     "pk": 7,
     "fields": {
       "name": "Occult Herbmaster",

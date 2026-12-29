@@ -77,18 +77,3 @@ OmegaCardViewSet = reference(
 AlphaCardViewSet = reference(
     models.AlphaCard,
     "Alpha Mutation card checklist; the Game Master's deck is the Base set.")
-
-
-# MÖRK BORG: the book's reference data is read-only and public; characters
-# belong to the logged-in player.
-
-MorkBorgClassViewSet = reference(models.MorkBorgClass)
-MorkBorgItemViewSet = reference(models.MorkBorgItem)
-MorkBorgScrollViewSet = reference(models.MorkBorgScroll)
-MorkBorgTableViewSet = reference(models.MorkBorgTableEntry)
-
-
-class MorkBorgCharacterViewSet(OwnedViewSet):
-    serializer_class = serializers.MorkBorgCharacterSerializer
-    queryset = models.MorkBorgCharacter.objects.all()
-    ordering = ("name",)
