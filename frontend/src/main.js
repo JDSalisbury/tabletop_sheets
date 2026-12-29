@@ -1,5 +1,4 @@
 import Vue from "vue";
-import axios from "axios";
 import api from "./lib/api";
 import "./plugins/vuetify";
 import App from "./App.vue";
@@ -42,8 +41,6 @@ const on401 = [
     return Promise.reject(error);
   },
 ];
-// Gamma still uses global axios until RF-012
-axios.interceptors.response.use(...on401);
 api.interceptors.response.use(...on401);
 
 new Vue({

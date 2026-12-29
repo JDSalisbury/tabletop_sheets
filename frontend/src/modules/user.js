@@ -1,7 +1,5 @@
-import axios from "axios";
-import router from "../router";
-
-const API = "http://localhost:8000";
+import api from "../lib/api.js";
+import router from "../router.js";
 
 function readCookie(name) {
   var nameEQ = name + "=";
@@ -13,7 +11,9 @@ function readCookie(name) {
   }
   return null;
 }
+// public: login and signup never carry a token
 const config = {
+  public: true,
   headers: {
     "X-CSRFToken": readCookie("csrftoken"),
     "Content-Type": "application/json",
@@ -52,11 +52,7 @@ const actions = {
   async login({ commit }, data) {
     commit("API_DATA_FAILURE", "");
     try {
-      const response = await axios.post(
-        `${API}/rest-auth/login/`,
-        data,
-        config
-      );
+      const response = await api.post("/rest-auth/login/", data, config);
       commit("setUserKey", response.data);
       router.push("/home");
     } catch (error) {
@@ -66,7 +62,7 @@ const actions = {
   async signup({ commit, dispatch }, data) {
     commit("API_DATA_FAILURE", "");
     try {
-      await axios.post(`${API}/api/user/create/`, data, config);
+      await api.post("/api/user/create/", data, config);
     } catch (error) {
       commit("API_DATA_FAILURE", errorMessage(error));
       return;
@@ -78,8 +74,9 @@ const actions = {
     commit("setUserKey", {});
     router.push("/");
     // best effort: the local token is already gone either way
-    await axios
-      .post(`${API}/rest-auth/logout/`, null, {
+    await api
+      .post("/rest-auth/logout/", null, {
+        public: true, // the store is already cleared, so pass the old token
         headers: { authorization: "token " + key },
       })
       .catch(() => {});
