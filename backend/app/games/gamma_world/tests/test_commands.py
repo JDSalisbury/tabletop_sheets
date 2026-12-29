@@ -308,24 +308,34 @@ class DeckTests(ApiCase):
 
     def test_salvage_uses_the_catalog_level(self):
         card = models.OmegaCard.objects.filter(salvage_level=4).first()
-        entry = {"name": "x", "card_id": card.pk, "salvage_level": 1}
-        body = {"index": 0}
+        entry = {"name": "x", "card_id": card.pk, "salvage_level": 1, "discharged": True}
+        body = {"index": 0, "rested": True}
+        for charged in ({}, {"discharged": False}, {"discharged": "yes"}):
+            bad = {**entry, **charged}
+            if not charged:
+                del bad["discharged"]
+            self.refused("Only a discharged item", "omega-salvages", body=body,
+                         omega_tech=[bad], lvl=10)
+        self.refused("short rest", "omega-salvages", body={"index": 0, "rested": False},
+                     omega_tech=[entry])
+        self.assertEqual(self.post("omega-salvages", body={"index": 0}).status_code, 400)
         self.refused("needs level 4", "omega-salvages", body=body, omega_tech=[entry], lvl=3)
-        # the origin trait adds 2 however large a PATCHed sentence says (pp.35-57)
-        trait = "your effective level is increased by 99 for the purposes of salvaging"
+        # an origin trait adds to your level; the book gives no cap
+        trait = "your effective level is increased by 2 for the purposes of salvaging"
         self.refused("needs level 4", "omega-salvages", body=body, lvl=1, defense1=trait)
         # unreadable numbers are no bonus, not a crash
         for n in ("Infinity", "9" * 400):
             self.refused("needs level 4", "omega-salvages", body=body, lvl=2,
-                         defense1=trait.replace("99", n))
+                         defense1=trait.replace("2", n))
         self.ok("omega-salvages", body=body, lvl=2, defense1=trait)
         self.assertTrue(self.hero.omega_tech[0]["salvaged"])
         self.assertLogged("omega", f"{card.name}: salvaged.")
         self.refused("already salvaged", "omega-salvages", body=body)
-        self.refused("no readied card", "omega-salvages", body={"index": 1})
-        for bad in ({"name": "hand"}, {"card_id": 10**30}, {"card_id": [1]}, "junk"):
+        self.refused("no readied card", "omega-salvages", body={"index": 1, "rested": True})
+        for bad in ({"name": "hand"}, {"card_id": 10**30}, {"card_id": [1]}):
             self.refused("can't be salvaged", "omega-salvages", body=body,
-                         omega_tech=[bad], lvl=10**9)
+                         omega_tech=[{**bad, "discharged": True}],
+                         lvl=10**9)
         for bad in ({}, {"index": -1}, {"index": 1000}):
             self.assertEqual(self.post("omega-salvages", body=bad).status_code, 400)
 
@@ -344,7 +354,7 @@ class DeckTests(ApiCase):
                          (gm[0].name, "gm"))
         self.assertLogged("alpha", f"Drew {gm[0].name}.")
         self.refused("already holds", "alpha-draws", body={"index": 0})
-        self.refused("slot is full", "alpha-fills")
+        self.refused("waiting for a draw", "alpha-fills")
         # level 10**9 is level 10: three slots, never more
         self.ok("alpha-fills", 0, 0, lvl=10**9, alpha_cards=self.deck(*self.SEVEN))
         self.assertEqual([c["name"] for c in self.hero.alpha_mutations], [gm[0].name, "A", "B"])
@@ -365,8 +375,14 @@ class DeckTests(ApiCase):
         self.assertLogged("alpha", f"Alpha flux: discarded Old, drew {gm[0].name} "
                                    "from the GM's deck.")
         self.ok("alpha-discards", body=body)
-        self.assertEqual(self.hero.alpha_mutations, [decks.blank_alpha()])
+        self.assertEqual(self.hero.alpha_mutations,
+                         [{**decks.blank_alpha(), "discarded": True}])
         self.assertLogged("alpha", f"Discarded {gm[0].name}.")
+        # no free redraw until the encounter ends (p.67)
+        self.refused("no new draw", "alpha-draws", body=body)
+        self.refused("waiting for a draw", "alpha-fills")
+        self.ok("alpha-refreshes", 0)
+        self.assertTrue(self.hero.alpha_mutations[0]["name"])
 
     def test_alpha_refresh(self):
         drawn = [{**c, "drawn": True} for c in self.deck(*self.SEVEN)]

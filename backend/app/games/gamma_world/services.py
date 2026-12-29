@@ -17,7 +17,6 @@ ABILITIES = ("strength", "constitution", "dexterity", "intelligence", "wisdom", 
 MIN_ABILITY, MAX_ABILITY = 3, 20
 MAX_LEVEL = rules.ADVANCEMENT[-1]["level"]  # p.32
 MAX_SKILL_BONUS = 12  # +4 three times on one skill (p.60)
-MAX_SALVAGE_BONUS = 2  # Prehistoric's trait adds 2; that origin is not in this rulebook
 
 
 # ---------------------------------------------------------------- the sheet
@@ -240,24 +239,29 @@ def omega_rebuild(character, dice):
     return patch, patch, {"section": "omega", "text": "Rebuilt your Omega Tech deck."}
 
 
-def omega_salvage(character, dice, index):
-    """Make a readied item permanent, if your level reaches its salvage level (p.69)."""
+def omega_salvage(character, dice, index, rested):
+    """Make a discharged item permanent with a short rest, if your level reaches
+    its salvage level (pp.69, 77). The sheet has no rest flag, so `rested` is
+    the player's word; a card that failed its charge check is `discharged`."""
     readied = _cards(character.omega_tech)
     if index >= len(readied):
         _refuse("There is no readied card there.")
     card = readied[index]
     if card.get("salvaged"):
         _refuse("That item is already salvaged.")
+    if card.get("discharged") is not True:
+        _refuse("Only a discharged item can be salvaged (p.69).")
+    if not rested:
+        _refuse("Take a short rest to salvage it (p.77).")
     # the catalog's salvage level, never the sheet's copy
     pk = card.get("card_id")
     known = type(pk) is int and 0 < pk < 2**31 and models.OmegaCard.objects.filter(pk=pk).first()
     if not known or known.salvage_level is None:
         _refuse("That card can't be salvaged (p.69).")
     bonus = encounter.traits(model_to_dict(character))["rules"].get("salvageLevel", 0)
-    bonus = max(0, min(bonus, MAX_SALVAGE_BONUS))
     if not decks.can_salvage(_level(character), model_to_dict(known), bonus):
         _refuse(f"Salvaging {known.name} needs level {known.salvage_level} (p.69).")
-    readied[index] = {**card, "salvaged": True}
+    readied[index] = {**card, "salvaged": True, "discharged": False}
     return ({"card": readied[index]}, {"omega_tech": readied},
             {"section": "omega", "kind": "heal", "text": f"{known.name}: salvaged."})
 
@@ -290,6 +294,8 @@ def alpha_draw(character, dice, index):
     cards = _slots(character)
     if _slot(cards, index).get("name"):
         _refuse("That slot already holds a card.")
+    if cards[index].get("discarded"):
+        _refuse("A discard opens no new draw; wait for the next refresh (p.67).")
     drew = decks.draw_alpha(
         _owned(character.alpha_cards, 66), _catalog_of(models.AlphaCard), cards, dice=dice)
     if not drew["card"]:
@@ -302,8 +308,8 @@ def alpha_draw(character, dice, index):
 def alpha_fill(character, dice):
     """Draw into every empty slot (p.67, step 1)."""
     cards = _slots(character)
-    if all(c.get("name") for c in cards):
-        _refuse("Every Alpha card slot is full.")
+    if all(c.get("name") or c.get("discarded") for c in cards):
+        _refuse("No Alpha card slot is waiting for a draw (p.67).")
     filled = decks.fill_alpha(
         cards, _owned(character.alpha_cards, 66), _catalog_of(models.AlphaCard), dice=dice)
     patch = _alpha_patch(filled["cards"], filled["owned"])
@@ -342,12 +348,14 @@ def alpha_refresh(character, dice, rebuild=False, gm_only=False):
 
 
 def alpha_discard(character, dice, index):
-    """Empty one readied slot; a deck card stays out until the rebuild (p.67)."""
+    """Empty one readied slot; a deck card stays out until the rebuild. The slot
+    stays empty until the next refresh: the book only draws at the start, at an
+    encounter's end, or with a flux (p.67, steps 1 and 4-6)."""
     cards = _slots(character)
     old = _slot(cards, index).get("name")
     if not old:
         _refuse("There is no card in that slot.")
-    cards[index] = decks.blank_alpha()
+    cards[index] = {**decks.blank_alpha(), "discarded": True}
     return ({"alpha_mutations": cards}, {"alpha_mutations": cards},
             _alpha_entry(f"Discarded {old}.", ""))
 

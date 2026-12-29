@@ -104,6 +104,7 @@ class AlphaRefreshSerializer(serializers.Serializer):
 class ReadiedOmegaSerializer(serializers.Serializer):
     # no book limit on readied Omega cards (p.69); this only bounds the number
     index = serializers.IntegerField(min_value=0, max_value=999)
+    rested = serializers.BooleanField()  # a short rest (p.77)
 
 
 class RollSerializer(serializers.Serializer):
