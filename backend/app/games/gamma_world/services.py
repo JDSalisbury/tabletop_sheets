@@ -479,10 +479,40 @@ def _from_text(sheet, text):
             "vs": attack["vs"] if attack else None}
 
 
+def _is_melee(weapon):
+    """By its Weapons table row; a hand-made weapon is melee if it has no range."""
+    category = weapon["category"] or ""
+    return "ranged" not in category and (
+        "melee" in category or (weapon["range"] or "").strip().lower() in ("", "melee"))
+
+
+# a melee or ranged power's own words for more than one target (p.25)
+_SEVERAL = re.compile(
+    r"targets?\s*:\s*(each|all|one, two,? (?:or|and) three|one or two|up to (?:two|three)"
+    r"|two|three)\b|attack against each\b", re.IGNORECASE)
+
+
+def _most_targets(item):
+    """How many targets an attack may roll against (p.25); 12 is "no stated limit"."""
+    text = item.get("text", "")
+    if (re.search(r"^(close|area)\b", str(item.get("range", "")), re.I)
+            or re.search(r"\b(close|area) (burst|blast|wall)", text, re.I)):
+        return 12
+    found = _SEVERAL.search(text)
+    if not found:
+        return 1
+    words = (found[1] or "").lower()
+    return 3 if "three" in words else 2 if "two" in words else 12
+
+
 def _item(character, sheet, source, index):
     """What is being used, built from the sheet, never from the request."""
-    if source == "opportunity":  # a melee basic attack (p.20)
-        melee = powers.basic_attacks(sheet)[0]
+    if source == "opportunity":  # a melee basic attack (pp.17, 20)
+        held = [w for w in sheet["weapons"] if w["equipped"]]
+        armed = [w for w in held if _is_melee(w)]
+        if held and not armed:
+            _refuse("An opportunity attack needs a melee weapon (p.20).")
+        melee = powers.basic_attacks({**sheet, "weapons": armed})[0]  # none held: unarmed
         bonus = encounter.trait_rules(sheet).get("opportunity", 0)
         return {**melee, "name": "Opportunity attack", "action": "opportunity",
                 "attackBonus": melee["attackBonus"] + bonus, "gun": False, "range": ""}
@@ -522,11 +552,9 @@ def attack(character, dice, source, index=0, targets=1, advantage=False,
         _refuse("That card was already used this encounter (p.69).")
     if item.get("gun") and not character.has_ammo:
         _refuse("Out of ammo (p.74).")
-    # close and area powers roll once per target (p.25)
-    multi = bool(re.search(r"^(close|area)\b", str(item.get("range", "")), re.I)
-                 or re.search(r"\b(close|area) (burst|blast|wall)", item.get("text", ""), re.I))
-    if targets > 1 and not multi:
-        _refuse("Only close and area powers attack several targets (p.25).")
+    # one attack roll per target (p.25)
+    if targets > _most_targets(item):
+        _refuse("That can't attack so many targets (p.25).")
 
     modifier = effects["modifier"]
     if target_bloodied:

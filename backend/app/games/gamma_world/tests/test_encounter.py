@@ -77,6 +77,36 @@ class AttackTests(EncounterCase):
         self.assertIn("Alpha flux", self.texts(data)[1])
         self.assertEqual(PlayLog.objects.get().kind, "flux")
 
+    def test_melee_and_ranged_powers_take_the_targets_their_text_allows(self):
+        judgment = ("Judgment - Encounter Psi Standard Action Ranged 10 TARGET: One, two, "
+                    "or three creatures. ATTACK: CHA + LVL VS Ref. HIT: 2d6 damage.")
+        food = ("Worm Food - Encounter Bio Standard Action Melee 1 TARGET: Each creature "
+                "in burst. ATTACK: CON + LVL VS Fort. HIT: 3d6 damage.")
+        body = {"source": "power", "targets": 3}
+        data = self.ok("attacks", body, rolls=faces(20, 5, 6, 7), sheet={"novice_1": judgment})
+        self.assertEqual(len(data["result"]["attacks"]), 3)
+        PlayLog.objects.all().delete()
+        self.refused("attacks", {**body, "targets": 4})
+        data = self.ok("attacks", {**body, "targets": 4}, rolls=faces(20, 5, 6, 7, 8),
+                       sheet={"novice_1": food})
+        self.assertEqual(len(data["result"]["attacks"]), 4)
+
+    def test_an_opportunity_attack_is_melee(self):
+        models.Weapon.objects.all().delete()
+        for name, category in (("Rifle", "light-ranged-2h-gun"), ("Pipe", "heavy-melee-1h")):
+            models.Weapon.objects.create(
+                gammaCharacterSheet=self.hero, name=name, dice="1d8", accuracy=2,
+                ability_modifier="Str", equipped=True, category=category)
+        body = {"source": "opportunity"}
+        data = self.ok("damage-rolls", body, rolls=faces(8, 6))
+        self.assertEqual(data["result"]["name"], "Opportunity attack")
+        data = self.ok("attacks", body, rolls=faces(20, 11))
+        self.assertEqual(data["result"]["attacks"][0]["total"], 17)  # Str 3 + 1 + 2 + 11
+        PlayLog.objects.all().delete()
+        models.Weapon.objects.filter(name="Pipe").delete()
+        self.refused("attacks", body)
+        self.refused("damage-rolls", body)
+
     def test_a_card_is_marked_used_and_works_once(self):
         cards = {"omega_tech": [{"name": "Laser", "text": FLARE}]}
         data = self.ok("attacks", {"source": "omega"}, rolls=faces(20, 5), sheet=cards)
