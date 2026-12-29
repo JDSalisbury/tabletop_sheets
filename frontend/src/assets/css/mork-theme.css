@@ -189,6 +189,6 @@ html.theme-mork-page body {
 
 /* a disabled ARC button: Vuetify's 12%-white fill and 30%-white text vanish on black */
 .theme-mork .arc-page .v-btn.v-btn--disabled {
-  background: #2b2b2b !important;
+  background: var(--arc-line) !important;
   color: var(--mb-bone) !important;
 }

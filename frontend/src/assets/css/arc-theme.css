@@ -258,6 +258,7 @@ html.theme-arc-page body {
 }
 .theme-gamma {
   --arc-link: #1d544d;
+  --gw-score: #1a237e; /* Gamma create ability scores */
   --arc-box: var(--paper);
   --arc-ink: var(--ink);
   --arc-gold: #8a6510;
@@ -272,6 +273,7 @@ html.theme-arc-page body {
   border: 3px solid var(--scrap);
 }
 .theme-clean {
+  --gw-score: #1a237e; /* Gamma create ability scores */
   --arc-box: #fff;
   --arc-ink: #222;
   --arc-gold: #8a6510;
