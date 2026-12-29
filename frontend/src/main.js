@@ -10,6 +10,7 @@ require("./assets/css/login.css");
 require("./assets/css/play.css");
 require("./assets/css/gamma-theme.css");
 require("./assets/css/mork-theme.css");
+require("./assets/css/arc-theme.css");
 
 Vue.config.productionTip = false;
 

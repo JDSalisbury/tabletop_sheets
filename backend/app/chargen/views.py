@@ -139,3 +139,14 @@ class MorkBorgCharacterViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+
+# ARC: same split as Mörk Borg.
+
+ArcPowerViewSet = _reference(models.ArcPower, serializers.ArcPowerSerializer)
+ArcItemViewSet = _reference(models.ArcItem, serializers.ArcItemSerializer)
+
+
+class ArcCharacterViewSet(MorkBorgCharacterViewSet):
+    serializer_class = serializers.ArcCharacterSerializer
+    queryset = models.ArcCharacter.objects.all()

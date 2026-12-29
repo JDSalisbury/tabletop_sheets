@@ -1,6 +1,6 @@
 # Tabletop character app
 
-One app, several games (D&D Gamma World 2010, Mörk Borg, more to come).
+One app, several games (D&D Gamma World 2010, Mörk Borg, ARC: Doom, more to come).
 A player picks a game on Home (`src/views/Home.vue`) and stays in it.
 
 ## Repos
@@ -9,11 +9,13 @@ One repo, two apps:
 - `frontend/`: Vue 2.7 + Vuetify 1.5, Vue CLI 5, Vuex. `src/…` paths below are under `frontend/`.
 - `backend/`: Django 6 + DRF on SQLite, project in `backend/app/`.
   Python is `../.venv/bin/python` from `backend/app/`.
-- Rulebook PDFs sit in the repo root (gitignored).
+- Rulebook PDFs sit in `rulebooks/` (gitignored). Read them with `pypdf` from
+  `backend/requirements-dev.txt` (app deps + PDF tools; Docker uses only
+  `requirements.txt`). Render a page with `sips -s format png page.pdf`.
 
 ## House rules
 
-- **The rulebook wins.** Mechanics follow the PDF in the repo root; cite the
+- **The rulebook wins.** Mechanics follow the PDF in `rulebooks/`; cite the
   page (`// p.48`) next to the rule. If wording and the book disagree, the book wins.
 - **Copyright:** store catalog facts (names, numbers, dice, short effect
   lines). Paraphrase features. Never copy long prose or flavor tables.
@@ -39,7 +41,7 @@ and `createGWC/`, routes `/characters`, `/characters/:id`, `/create`.
 
 ## Looks (themes)
 
-- `src/App.vue` has `looks` (gamma, mork, clean). Each game remembers its own
+- `src/App.vue` has `looks` (gamma, mork, arc, clean). Each game remembers its own
   look in localStorage and starts in its own. The app root gets `.theme-<look>`.
 - CSS per look: `src/assets/css/<look>-theme.css`, imported in `src/main.js`.
   Scope every rule under `.theme-<look>`.

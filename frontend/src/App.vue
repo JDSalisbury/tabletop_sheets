@@ -24,10 +24,16 @@ export default {
   data() {
     return {
       lastGame: localStorage.getItem("last-game") || "",
-      looks: { gamma: "☢ Gamma", mork: "✠ Mörk", clean: "◻ Clean" },
+      looks: {
+        gamma: "☢ Gamma",
+        mork: "✠ Mörk",
+        arc: "◷ ARC",
+        clean: "◻ Clean",
+      },
       themes: {
         gamma: localStorage.getItem("gw-theme") || "gamma",
         mork: localStorage.getItem("mb-theme") || "mork",
+        arc: localStorage.getItem("arc-theme") || "arc",
       },
     };
   },
@@ -38,6 +44,7 @@ export default {
     game() {
       const p = this.$route.path;
       if (p.startsWith("/mork-borg")) return "mork";
+      if (p.startsWith("/arc")) return "arc";
       if (["/characters", "/create"].some((g) => p.startsWith(g)))
         return "gamma";
       return this.lastGame;
@@ -67,6 +74,7 @@ export default {
         const html = document.documentElement.classList;
         html.toggle("theme-gamma-page", theme === "gamma");
         html.toggle("theme-mork-page", theme === "mork");
+        html.toggle("theme-arc-page", theme === "arc");
       },
     },
   },
@@ -74,10 +82,8 @@ export default {
     toggleTheme() {
       const game = this.game || "gamma";
       this.themes[game] = this.nextTheme;
-      localStorage.setItem(
-        game === "mork" ? "mb-theme" : "gw-theme",
-        this.theme
-      );
+      const key = { mork: "mb-theme", arc: "arc-theme" }[game] || "gw-theme";
+      localStorage.setItem(key, this.theme);
     },
   },
 };

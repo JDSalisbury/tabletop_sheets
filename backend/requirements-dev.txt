@@ -1,0 +1,10 @@
+# Local development: the app's requirements plus tools for reading the
+# rulebook PDFs in ../rulebooks (text, images, AES-encrypted files).
+# Install: .venv/bin/python -m pip install -r requirements-dev.txt
+-r requirements.txt
+
+pypdf==7.4.2
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12
+pillow==13.0.0

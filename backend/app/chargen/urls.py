@@ -19,6 +19,10 @@ router.register('mb/scroll', views.MorkBorgScrollViewSet)
 router.register('mb/table', views.MorkBorgTableViewSet)
 router.register('mb/character', views.MorkBorgCharacterViewSet)
 
+router.register('arc/power', views.ArcPowerViewSet)
+router.register('arc/item', views.ArcItemViewSet)
+router.register('arc/character', views.ArcCharacterViewSet)
+
 router.register('skill', views.SkillsViewSet)
 router.register('origin', views.OriginsViewSet)
 router.register('quickChar', views.QuickCharViewSet, basename='quickChar')
