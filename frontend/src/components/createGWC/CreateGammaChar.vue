@@ -670,7 +670,9 @@ export default {
   .roll {
     padding: 2px 8px;
     border-radius: 10px;
-    background: #e0f2f1;
+    border: 1px solid var(--arc-line);
+    background: var(--arc-box);
+    color: var(--arc-ink);
     font-size: 13px;
   }
 }
@@ -682,8 +684,9 @@ export default {
 }
 .loot-item {
   padding: 6px 10px;
-  border-left: 3px solid #00897b;
-  background: #fafbfc;
+  border-left: 3px solid var(--arc-teal);
+  background: var(--arc-box);
+  color: var(--arc-ink);
   font-size: 14px;
 }
 .summary {
