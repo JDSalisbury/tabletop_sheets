@@ -73,6 +73,7 @@ class ChecksTest(unittest.TestCase):
 
     def test_attacks_p74_76(self):
         self.assertEqual(rules.attack_damage(4, 2), 6)
+        self.assertEqual(rules.attack_damage(-18), 0)
         self.assertEqual(rules.attack_tn(5, 2), 3)
         self.assertEqual(rules.concentration_tn(1), 6)
         self.assertEqual(rules.concentration_tn(3), 4)

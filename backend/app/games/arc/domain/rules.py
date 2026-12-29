@@ -70,6 +70,7 @@ EXTRA_POINTS = 9  # per shortfall, or 3d6 (p.53)
 MINOR_PER_MAJOR = 4  # a box has four quadrants (p.60)
 MAX_MINOR = 12  # three boxes
 MAX_RANK = 3  # approaches and skills run +0 to +3 (p.43, p.50)
+MAX_ITEM_BONUS = 3  # items run +0 to +3 (p.54)
 LONG_REST_HEAL = 7  # a long rest heals 7 points split as you like (p.81)
 START_OMENS = 3  # 2 for games under 3 hours (p.31)
 ENHANCED_REST_MS = 15 * 60 * 1000  # p.86
@@ -142,7 +143,8 @@ def attack_tn(target, defense=0):
 
 def attack_damage(target, damage_bonus=0):
     """A hit deals the attack's TN plus the damage item's bonus (p.74)."""
-    return target + damage_bonus
+    # p.74 (book silent below TN 1; user ruling: floor at 0)
+    return max(0, target + damage_bonus)
 
 
 def concentration_tn(attack_number):

@@ -1,10 +1,16 @@
 from rest_framework import serializers
 
+from games.arc import services
 from games.arc.domain import rules
 from games.arc.models import Character
 
 
 class CharacterSerializer(serializers.ModelSerializer):
+    derived = serializers.SerializerMethodField()
+
+    def get_derived(self, character):
+        return services.derived(character)
+
     class Meta:
         model = Character
         fields = "__all__"
@@ -71,3 +77,28 @@ class DraftSerializer(serializers.Serializer):
         if len(value) > len(rules.SKILLS):
             raise serializers.ValidationError("Too many skills.")
         return value
+
+
+# Commands (kernel/commands.py).
+class CheckSerializer(serializers.Serializer):
+    """A skill check or attack, or with `concentration` (which attack this is
+    while holding a power) a concentration roll. Ranked comes from the sheet."""
+    skill = serializers.ChoiceField(rules.SKILLS, required=False)
+    approach = serializers.ChoiceField(rules.APPROACHES, required=False)
+    difficulty = serializers.ChoiceField([n for n, _ in rules.DIFFICULTY], default=0)
+    assist = serializers.IntegerField(  # one ally's major Bond levels (p.70)
+        min_value=0, max_value=rules.MAX_MINOR // rules.MINOR_PER_MAJOR, default=0)
+    attack = serializers.BooleanField(default=False)
+    defense = serializers.IntegerField(min_value=0, max_value=20, default=0)
+    concentration = serializers.IntegerField(min_value=1, max_value=20, required=False)
+
+    def validate(self, data):
+        if "concentration" not in data:
+            missing = {k: "This field is required." for k in ("skill", "approach") if k not in data}
+            if missing:
+                raise serializers.ValidationError(missing)
+        return data
+
+
+class UpgradeSerializer(serializers.Serializer):
+    track = serializers.ChoiceField(["blood", "guts"])

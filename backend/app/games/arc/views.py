@@ -1,3 +1,5 @@
+from functools import partial
+
 from rest_framework import permissions
 from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
 from rest_framework.exceptions import ValidationError
@@ -5,6 +7,7 @@ from rest_framework.response import Response
 
 from games.arc import models, serializers, services
 from games.arc.domain import rules
+from kernel import commands
 from kernel.api import OwnedViewSet, reference
 from kernel.domain.dice import Dice
 
@@ -43,6 +46,18 @@ class CharacterViewSet(OwnedViewSet):
     @action(detail=False, methods=["post"])
     def drafts(self, request):
         return Response(services.check_draft(_validated(serializers.DraftSerializer, request)))
+
+    @action(detail=True, methods=["post"])
+    def checks(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.CheckSerializer, request)
+        return commands.run(self, character, partial(services.check, **data))
+
+    @action(detail=True, methods=["post"])
+    def upgrades(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.UpgradeSerializer, request)
+        return commands.run(self, character, partial(services.upgrade, **data))
 
 
 @api_view()
