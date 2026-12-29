@@ -390,7 +390,7 @@ def personality_roll(character, dice):
 _MAX_ACCURACY = _MAX_WEAPON_BONUS = 10
 _MAX_TEMP = 999  # the book sets no limit on temporary hit points (p.22)
 _FLUX = ("Natural 1: Alpha flux! After this action, press Alpha flux on one readied "
-         "card to swap it for a GM draw (p.68).")  # the dialog's words; the rule is printed p.67
+         "card to swap it for a GM draw (p.67).")
 
 
 def _line(text, kind=""):
@@ -510,7 +510,7 @@ def _item(character, sheet, source, index):
 def attack(character, dice, source, index=0, targets=1, advantage=False,
            invisible=False, target_bloodied=False, running=False,
            conditions=(), situations=()):
-    """d20 per target (pp.18, 26). Using a readied card marks it used (p.69)."""
+    """d20 per target (pp.18, 25). Using a readied card marks it used (p.69)."""
     sheet = _living(character)
     item = _item(character, sheet, source, index)
     conditions = _conditions(sheet, conditions)
@@ -522,11 +522,11 @@ def attack(character, dice, source, index=0, targets=1, advantage=False,
         _refuse("That card was already used this encounter (p.69).")
     if item.get("gun") and not character.has_ammo:
         _refuse("Out of ammo (p.74).")
-    # close and area powers roll once per target (p.26)
+    # close and area powers roll once per target (p.25)
     multi = bool(re.search(r"^(close|area)\b", str(item.get("range", "")), re.I)
                  or re.search(r"\b(close|area) (burst|blast|wall)", item.get("text", ""), re.I))
     if targets > 1 and not multi:
-        _refuse("Only close and area powers attack several targets (p.26).")
+        _refuse("Only close and area powers attack several targets (p.25).")
 
     modifier = effects["modifier"]
     if target_bloodied:
@@ -560,7 +560,7 @@ def attack(character, dice, source, index=0, targets=1, advantage=False,
 
 def damage(character, dice, source, index=0, crit=False, surprise_round=False,
            conditions=()):
-    """One damage roll for every target (p.26): on a hit, on a critical if one
+    """One damage roll for every target (p.25): on a hit, on a critical if one
     was scored (pp.18, 34), and on a miss if the power has one (p.27)."""
     sheet = _living(character)
     item = _item(character, sheet, source, index)
