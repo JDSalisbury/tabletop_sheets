@@ -2948,8 +2948,7 @@
         "backend/app/games/gamma_world/migrations/0004_paraphrase_uber.py",
         "backend/app/games/gamma_world/views.py",
         "backend/app/games/gamma_world/tests/test_commands.py",
-        "backend/app/games/gamma_world/domain/tests/test_character.py",
-        "backend/app/games/gamma_world/domain/tests/vectors.json"
+        "backend/app/games/gamma_world/domain/tests/test_character.py"
       ],
       "depends_on": [
         "RF-109",
@@ -2962,7 +2961,7 @@
         "Same strings, same order, in character.py; frontend config.js is frozen and not edited. All index-based uses keep working.",
         "A RunPython migration rewrites every saved uber_feature to its paraphrase, matched by a distinguishing phrase (\"expert power\", \"Omega Charge\", \"Alpha Mutation\") so the migration file holds no book text; reverse is a no-op. Characters with no or other values are untouched. User count unchanged.",
         "/api/gamma-world/rules/ includes UBER_FEATURES again; test_rules_tables_are_public updated.",
-        "vectors.json Uber strings updated; npm test (gamma.vectors.mjs, leveling.check.mjs) and the domain replays stay green.",
+        "vectors.json and the JS exporters stay unchanged. The new Uber strings go in the domain tests' DIVERGES allowlist, keyed with reason \"user-approved paraphrase, p.33\", each with an assertNotEqual stale check (as RF-133 did). npm test (gamma.vectors.mjs, leveling.check.mjs) and the domain replays stay green against the frozen JS.",
         "qa-checker: level a throwaway hero to 10, pick each Uber feature, reload; the Keep card still stays after an encounter; all four looks."
       ],
       "tests": [
@@ -2974,7 +2973,7 @@
       "size": "S",
       "owner": "rules-engineer",
       "status": "todo",
-      "notes": "test_commands.py is a cleared RF-109 file, so this starts after RF-109; migration after RF-134's 0003. RF-136 also edits test_commands.py, so this starts after it. views.py is also in RF-112 (todo). RF-131 (todo) deletes config.js; once it does, the paraphrase lives only on the server. config.js:221 cites p.34, but the list is on printed p.33 (checked in the PDF); that cite is left for RF-131 to remove."
+      "notes": "Until RF-131 deletes config.js, the JS keeps the old Uber text and the DIVERGES entries cover the gap; once RF-131 deletes it, the paraphrase lives only on the server. test_commands.py is a cleared RF-109 file, so this starts after RF-109; migration after RF-134's 0003. RF-136 also edits test_commands.py, so this starts after it. views.py is also in RF-112 (todo). RF-131 (todo) deletes config.js; once it does, the paraphrase lives only on the server. config.js:221 cites p.34, but the list is on printed p.33 (checked in the PDF); that cite is left for RF-131 to remove."
     }
   ]
 }
