@@ -611,7 +611,7 @@
       "risk": "low",
       "size": "S",
       "owner": "frontend-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-020",
@@ -1782,7 +1782,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "rules-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-079",
@@ -1907,7 +1907,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-101",
@@ -2022,7 +2022,7 @@
       "risk": "low",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-105",
@@ -2735,6 +2735,14 @@
         "Encounter: defenseBreakdown drops an Origins row of 0 (p.31).",
         "Encounter (RF-080): surprise round bonus dice are not maxed on a critical hit and are halved apart from the rest when weakened, which can lose 1 damage (p.16, 18; add_bonus_dice).",
         "Encounter (RF-080): prone gives no +2 to defenses against ranged attacks from nonadjacent enemies; only the condition text says so (p.85).",
+        "Decks (RF-078): the deck is capped at exactly 7 cards; the book gives 7 as the minimum (pp.66, 68).",
+        "Decks: the GM's Alpha deck is the core starter only; the GM may add booster cards (p.66).",
+        "Decks: GM draws are with replacement, so a discarded GM card can be drawn again before a rebuild, even by the refresh or flux that discarded it (pp.67, 69).",
+        "Decks: GM Alpha draws skip names already readied (and repeat one when all are), which the book does not say (p.67).",
+        "Decks: a refresh always draws from your own deck while it can; the book lets you choose your deck or the GM's (p.67).",
+        "Decks: blind_draw and draw_from_gm do not require an Omega check, and blind_draw works with fewer than 7 cards; the caller must enforce both (pp.68-69).",
+        "Roleplay (RF-078): randomPersonality picks questions with a biased random-comparator sort (p.64).",
+        "Decks: the copy-limit message cites p.69/p.67; the printed pages are p.68/p.66.",
         "Each item above is either fixed with a test citing the page, or closed as matching the book.",
         "Golden vectors are regenerated where behavior changes."
       ],

@@ -1,0 +1,230 @@
+"""Gamma World decks and personality: golden-vector replay plus branch tests
+ported from omega.check.mjs and alpha.check.mjs."""
+import inspect
+import json
+import unittest
+from collections import Counter
+from unittest import mock
+
+from games.gamma_world.domain import decks as d
+from games.gamma_world.domain import roleplay as r
+from games.gamma_world.domain.tests.test_character import VECTORS, fixed, load, rolls, snake
+from kernel.domain.dice import Dice
+
+CARDS = {"$alpha": load("alpha_cards.json"), "$omega": load("omega_cards.json")}
+# functions whose card argument a vector may give by name
+BY_NAME = {"ownedFrom": "$omega", "readiedFrom": "$omega", "canSalvage": "$omega",
+           "ownedAlpha": "$alpha"}
+IN_SCOPE = (
+    "uid deckOf collectionOf deckReady deckBlocker ownedFrom readiedFrom omegaCheck drawFromGM "
+    "blindDraw rebuildDeck canSalvage gmDeck ownedAlpha blankAlpha drawAlpha fillAlpha "
+    "fluxAlpha refreshAlpha randomPersonality"
+).split()
+
+
+def frozen_clock():
+    """The vectors were recorded with Date.now() at 0."""
+    return mock.patch.object(d.time, "time", return_value=0)
+
+
+def resolve(fn, args):
+    args = json.loads(json.dumps(args))
+    args = [CARDS.get(a, a) if isinstance(a, str) else a for a in args]
+    if fn in BY_NAME:
+        i = 1 if fn == "canSalvage" else 0
+        if isinstance(args[i], str):
+            args[i] = next(c for c in CARDS[BY_NAME[fn]] if c["name"] == args[i])
+    if fn == "deckBlocker" and args[0] is None:  # argument left out
+        args[0] = []
+    return args
+
+
+class VectorTest(unittest.TestCase):
+    def test_every_vector(self):
+        seen = Counter()
+        for i, v in enumerate(VECTORS):
+            fn = v["fn"]
+            if fn not in IN_SCOPE:
+                continue
+            seen[fn] += 1
+            with self.subTest(i=i, fn=fn):
+                floats = iter(v["random"])
+                args = resolve(fn, v["args"])
+                kw = {}
+                if fn == "drawAlpha" and len(args) == 4:
+                    kw["gm_only"] = args.pop()["gmOnly"]
+                elif fn == "refreshAlpha" and len(args) == 3:
+                    kw["rebuild"] = args.pop()["rebuild"]
+                f = getattr(r if fn == "randomPersonality" else d, snake(fn))
+                if "dice" in inspect.signature(f).parameters:
+                    kw["dice"] = Dice(lambda: next(floats))
+                with frozen_clock():
+                    out = f(*args, **kw)
+                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
+                self.assertEqual(list(floats), [], "unconsumed floats")
+        self.assertEqual(seen, Counter(v["fn"] for v in VECTORS if v["fn"] in IN_SCOPE))
+        self.assertEqual(set(seen), set(IN_SCOPE))
+        self.assertEqual(sum(seen.values()), 231)
+
+    def test_constants(self):
+        js = next(v["out"] for v in VECTORS if v["fn"] == "constants")
+        for module, name in ((d, "DECK_SIZE"), (d, "MAX_COPIES"), (d, "ALPHA_PAGE"),
+                             (r, "PERSONALITY")):
+            with self.subTest(name):
+                self.assertEqual(json.loads(json.dumps(getattr(module, name))), js[name])
+
+
+def omega(i, name, salvage_level=None):
+    return {"id": i, "name": name, "origin": "Xi", "slot": "Head", "salvage_level": salvage_level}
+
+
+def seven():
+    return [d.owned_from(omega(i, f"Card {i}"), True, dice=fixed(i / 100)) for i in range(7)]
+
+
+ALPHA = [
+    {"id": 1, "name": "Carapace", "energy": "Bio", "set": "Core starter"},
+    {"id": 2, "name": "Phasing", "energy": "Dark", "set": "Core starter"},
+    {"id": 3, "name": "Wings", "energy": "Bio", "set": "Booster"},
+]
+
+
+def alpha_deck():
+    return [d.owned_alpha({"id": 10 + i, "name": f"A{i}"}, True, dice=fixed(i / 100))
+            for i in range(7)]
+
+
+def zero():
+    return Dice(lambda: 0)
+
+
+class OmegaTest(unittest.TestCase):
+    def test_deck_is_seven_cards_p68(self):  # p.68
+        owned = seven()[:6] + [d.owned_from(omega(9, "Spare"), dice=fixed(0.9))]
+        self.assertEqual((len(d.deck_of(owned)), len(d.collection_of(owned))), (6, 1))
+        self.assertFalse(d.deck_ready(owned))
+        self.assertEqual(d.deck_blocker(owned, "Card 0"), "")
+        self.assertTrue(d.deck_ready(seven()))
+        self.assertIn("full", d.deck_blocker(seven(), "Anything"))
+
+    def test_two_copy_limit_p68(self):  # p.68
+        two = [{"name": "Tangler", "in_deck": True}] * 2
+        self.assertEqual(d.deck_blocker(two, "Tangler"), "No more than 2 copies of Tangler (p.69)")
+
+    def test_omega_check_10_plus_p69(self):  # p.69
+        self.assertEqual(d.omega_check(dice=rolls((10, 20))), {"roll": 10, "ownDeckAllowed": True})
+        self.assertEqual(d.omega_check(dice=rolls((9, 20))), {"roll": 9, "ownDeckAllowed": False})
+
+    def test_gm_draw_p69(self):  # p.69
+        self.assertEqual(d.draw_from_gm([omega(1, "A"), omega(2, "B")], dice=fixed(0.6))["name"], "B")
+        self.assertIsNone(d.draw_from_gm([], dice=fixed()))
+
+    def test_blind_draw_and_rebuild_p69(self):  # p.69
+        owned = seven()
+        first = d.blind_draw(owned, dice=zero())
+        after = [{**c, "drawn": True} if c is first else c for c in owned]
+        self.assertNotEqual(d.blind_draw(after, dice=zero())["uid"], first["uid"])
+        spent = [{**c, "drawn": True} for c in owned]
+        self.assertIsNone(d.blind_draw(spent, dice=fixed()))
+        rebuilt = d.rebuild_deck(spent, [d.readied_from(first, "deck", first["uid"])])
+        self.assertEqual([c["uid"] for c in rebuilt if c["drawn"]], [first["uid"]])
+
+    def test_readied_keeps_catalog_facts_p69(self):  # p.69
+        self.assertEqual(d.readied_from(omega(5, "Tangler", 4), "gm"), {
+            "name": "Tangler", "text": "", "used": False, "salvaged": False, "card_id": 5,
+            "origin": "Xi", "slot": "Head", "salvage_level": 4, "source": "gm",
+            "owned_uid": None})
+
+    def test_salvage_level_p69(self):  # p.69
+        self.assertFalse(d.can_salvage(3, {"salvage_level": 4}))
+        self.assertTrue(d.can_salvage(3, {"salvage_level": 4}, 2))
+        self.assertFalse(d.can_salvage(10, {"salvage_level": None}))
+
+
+class AlphaTest(unittest.TestCase):
+    def test_gm_deck_is_the_starter_set_p66(self):  # p.66
+        self.assertEqual([c["id"] for c in d.gm_deck(ALPHA)], [1, 2])
+
+    def test_gm_draw_skips_readied_p66(self):  # p.66
+        got = d.draw_alpha([], ALPHA, [{"name": "Carapace"}], dice=zero())["card"]
+        self.assertEqual((got["name"], got["source"]), ("Phasing", "gm"))
+
+    def test_full_deck_draws_your_own_p67(self):  # p.67
+        got = d.draw_alpha(alpha_deck(), ALPHA, dice=zero())
+        drawn = [c for c in got["owned"] if c["drawn"]]
+        self.assertEqual((got["card"]["source"], got["card"]["owned_uid"]), ("deck", drawn[0]["uid"]))
+        self.assertEqual(len(drawn), 1)
+
+    def test_short_or_dry_deck_uses_gm_p66(self):  # p.66
+        dry = [{**c, "drawn": True} for c in alpha_deck()]
+        for owned in (alpha_deck()[:6], dry):
+            self.assertEqual(d.draw_alpha(owned, ALPHA, dice=zero())["card"]["source"], "gm")
+
+    def test_fill_only_empty_slots_p67(self):  # p.67
+        kept = {**d.blank_alpha(), "name": "Kept"}
+        got = d.fill_alpha([kept, d.blank_alpha(), d.blank_alpha()], alpha_deck(), ALPHA,
+                           dice=zero())
+        names = [c["name"] for c in got["cards"]]
+        self.assertEqual(names, ["Kept", "A0", "A1"])
+        self.assertEqual(sum(c["drawn"] for c in got["owned"]), 2)
+
+    def test_flux_replaces_one_from_gm_p67(self):  # p.67
+        hand = [{"name": "Kept"}, {"name": "A0"}, {"name": "A1"}]
+        got = d.flux_alpha(hand, 1, alpha_deck(), ALPHA, dice=zero())
+        self.assertEqual(([got[0], got[2]], got[1]["source"]), ([hand[0], hand[2]], "gm"))
+
+    def test_extended_rest_returns_cards_p67(self):  # p.67
+        spent = [{**c, "drawn": True} for c in alpha_deck()]
+        self.assertFalse(any(c["drawn"] for c in d.rebuild_deck(spent)))
+        two = [{"name": "X", "in_deck": True}] * 2
+        self.assertIn("p.67", d.deck_blocker(two, "X", 67))
+
+    def test_refresh_p67(self):  # p.67
+        char = {"lvl": 4, "alpha_mutations": [{"name": "Carapace"}, {"name": "Phasing"}],
+                "alpha_cards": [{**c, "drawn": True} for c in alpha_deck()]}
+        got = d.refresh_alpha(char, ALPHA, dice=zero())
+        self.assertEqual([c["source"] for c in got["alpha_mutations"]], ["gm", "gm"])
+        got = d.refresh_alpha(char, ALPHA, rebuild=True, dice=zero())
+        self.assertEqual([c["source"] for c in got["alpha_mutations"]], ["deck", "deck"])
+        self.assertEqual(sum(c["drawn"] for c in got["alpha_cards"]), 2)
+
+
+class TodaysBehaviorTest(unittest.TestCase):
+    """What the JS does with odd or missing values, each confirmed with node."""
+
+    def test_flux_past_the_end_leaves_holes(self):
+        got = d.flux_alpha([{"name": "x"}], 3, [], ALPHA, dice=zero())
+        self.assertEqual((len(got), got[1], got[2], got[3]["source"]), (4, None, None, "gm"))
+        self.assertEqual(d.flux_alpha([{"name": "x"}], -1, [], ALPHA, dice=zero()), [{"name": "x"}])
+
+    def test_missing_keys_are_dropped(self):
+        with frozen_clock():
+            self.assertEqual(d.owned_from({}, dice=zero()),
+                             {"uid": "00", "in_deck": False, "drawn": False})
+        got = d.draw_alpha([], [{"set": "Core starter"}], dice=zero())["card"]
+        self.assertNotIn("name", got)
+        self.assertFalse(d.can_salvage(10, {}))
+
+    def test_uid_starts_with_the_time(self):
+        with mock.patch.object(d.time, "time", return_value=1.0):
+            self.assertEqual(d.uid(dice=zero()), "rs0")  # 1000 ms
+
+    def test_type_errors(self):
+        for call in (lambda: d.deck_of(None), lambda: d.draw_from_gm(None, dice=fixed()),
+                     lambda: d.refresh_alpha(None, [], dice=fixed())):
+            with self.assertRaises(TypeError):
+                call()
+
+
+class PersonalityTest(unittest.TestCase):
+    def test_two_or_three_answers_p64(self):  # p.64
+        low = r.random_personality(dice=Dice(lambda: 0))
+        high = r.random_personality(dice=Dice(lambda: 0.999))
+        self.assertEqual((len(low), len(high)), (2, 3))
+        answers = {q["key"]: q["answers"] for q in r.PERSONALITY}
+        for key, answer in high.items():
+            self.assertIn(answer, answers[key])
+
+
+if __name__ == "__main__":
+    unittest.main()

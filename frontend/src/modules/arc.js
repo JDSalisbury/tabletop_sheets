@@ -4,6 +4,6 @@ import gameStore from "../lib/gameStore.js";
 export default gameStore({
   path: "arc",
   name: "Arc",
-  ref: { powers: "power", items: "item" },
+  ref: { powers: "powers", items: "items" },
   logKey: "arc-log",
 });

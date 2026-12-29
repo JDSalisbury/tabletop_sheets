@@ -10,6 +10,7 @@ TableViewSet = reference(models.TableEntry)
 
 
 class CharacterViewSet(OwnedViewSet):
+    game = "mork-borg"
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     ordering = ("name",)

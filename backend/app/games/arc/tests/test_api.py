@@ -12,6 +12,15 @@ class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
     model = models.Character
     order = ["Ash", "Bran"]  # name
 
+    def test_create_sets_the_caller_as_user(self):
+        """As the shared contract, with a draft that passes the creation checks."""
+        hero = {"name": "New", "user": self.other.id,
+                "approaches": {"creative": 2, "careful": 1, "concerted": 0},
+                "skills": {"academic": 2, "guile": 2, "focus": 1, "trade": 1, "observe": 1}}
+        r = self.as_(self.owner).post(self.url, hero, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(self.model.objects.get(pk=r.data["id"]).user, self.owner)
+
     def test_powers_are_public_with_40_rows(self):
         self.assertReference(self.powers, 40, {
             "id", "as_player", "complexity", "effect", "enhanced", "guts", "kind",
