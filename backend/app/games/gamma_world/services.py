@@ -1,6 +1,8 @@
 """Gamma World command handlers, creation rolls and the sheet's derived numbers.
 Nothing here saves a row; a command handler returns (result, patch, log entry)
 to `kernel.commands.run`. Pages are the printed ones."""
+import math
+
 from django.forms.models import model_to_dict
 from rest_framework.exceptions import ValidationError
 
@@ -26,11 +28,13 @@ def derived(c):
     sheet = model_to_dict(c)
     sheet["lvl"] = _clamp(c.lvl, 1, MAX_LEVEL)
     for a in ABILITIES:
-        sheet[a] = _clamp(sheet[a], MIN_ABILITY, MAX_ABILITY)
+        # unset (0 or missing) is NaN to the domain, so all that uses it is None
+        sheet[a] = _clamp(sheet[a], MIN_ABILITY, MAX_ABILITY) if sheet[a] else math.nan
+    mods = {a: rules.ability_mod(sheet[a]) for a in ABILITIES}
     for n in (1, 2, 3):
         sheet[f"skill{n}_mod"] = _clamp(sheet[f"skill{n}_mod"], 0, MAX_SKILL_BONUS)
     return {
-        "ability_mods": {a: int(rules.ability_mod(sheet[a])) for a in ABILITIES},
+        "ability_mods": {a: m if m is None else int(m) for a, m in mods.items()},
         "max_hp": rules.max_hp(sheet),
         "bloodied": rules.bloodied(sheet),
         "skills": rules.skill_totals(sheet),
@@ -57,6 +61,11 @@ def level_up(character, dice, rested, pick=None, choice=None, uber=None):
         _refuse(f"Level {row['level']} needs {row['xp']} XP (p.32).")
     if con is None or not MIN_ABILITY <= con <= MAX_ABILITY:
         _refuse(f"Constitution must be {MIN_ABILITY} to {MAX_ABILITY} (p.59).")
+    # three failed death saves, or HP down to minus the bloodied value (p.23)
+    if character.death_fails >= 3 or (
+            character.hp is not None
+            and character.hp <= -rules.bloodied(model_to_dict(character))):
+        _refuse("This hero is dead.")
     if not rested:
         _refuse("Take an extended rest before levelling up (p.23).")
 
@@ -77,6 +86,7 @@ def level_up(character, dice, rested, pick=None, choice=None, uber=None):
         _refuse(f"Choose an Uber feature at level {MAX_LEVEL}, and only then (p.33).")
 
     patch = rules.level_up_patch(sheet, chosen, uber)
+    patch["death_fails"] = 0  # any rest clears failed death saves (p.23)
     text = f"Level up to {patch['lvl']}: {row['benefit']}. HP {patch['hp']}."
     if due:
         # options are (first origin's, second origin's)

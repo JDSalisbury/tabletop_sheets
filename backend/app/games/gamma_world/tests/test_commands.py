@@ -48,7 +48,7 @@ class LevelUpTests(ApiCase):
         self.assertEqual(r.status_code, 200, r.data)
         result = r.data["result"]
         self.assertEqual(result, {
-            "lvl": 2, "hp": 31, "critical_choice_lvl_2": "claws",
+            "lvl": 2, "hp": 31, "death_fails": 0, "critical_choice_lvl_2": "claws",
             "benefit": "Critical hit benefit"})
         self.hero.refresh_from_db()
         for field in ("lvl", "hp", "critical_choice_lvl_2"):
@@ -61,6 +61,32 @@ class LevelUpTests(ApiCase):
             "level", "Level up to 2: Critical hit benefit. HP 31. "
                      "Critical hit benefit from Hawkoid.", self.hero.pk))
         self.assertEqual(r.data["log"]["id"], entry.id)
+
+    def test_level_up_clears_failed_death_saves(self):
+        r = self.level({"pick": "Critical hit benefit", "choice": "critical1"}, death_fails=2)
+        self.assertEqual(r.data["character"]["death_fails"], 0)
+        self.hero.refresh_from_db()
+        self.assertEqual(self.hero.death_fails, 0)
+
+    def test_the_dead_cannot_level(self):
+        choice = {"pick": "Critical hit benefit", "choice": "critical1"}
+        # level 1, Constitution 14: bloodied is 13
+        for sheet in ({"death_fails": 3, "hp": 3}, {"death_fails": 0, "hp": -13}):
+            with self.subTest(sheet=sheet):
+                r = self.level(choice, **sheet)
+                self.assertRefused(r)
+                self.assertEqual(r.data["detail"], "This hero is dead.")
+                self.hero.refresh_from_db()
+                self.assertEqual((self.hero.lvl, self.hero.hp, self.hero.death_fails),
+                                 (1, sheet["hp"], sheet["death_fails"]))
+        self.assertEqual(self.level(choice, death_fails=2, hp=-12).status_code, 200)
+
+    def test_derived_is_none_where_an_ability_is_unset(self):
+        models.Character.objects.filter(pk=self.hero.pk).update(constitution=0, strength=None)
+        derived = self.as_(self.owner).get(self.url).data["derived"]
+        self.assertEqual((derived["max_hp"], derived["bloodied"]), (None, None))
+        self.assertEqual(set(derived["ability_mods"].values()), {None})
+        self.assertEqual({(s["mod"], s["total"]) for s in derived["skills"]}, {(None, None)})
 
     def test_the_second_pick_arrives_without_a_choice(self):
         r = self.level(lvl=6, xp=5000, utility_choice_lvl_3="DIG - b")
@@ -110,7 +136,7 @@ class LevelUpTests(ApiCase):
     def test_derived_bounds_a_patched_sheet(self):
         self.as_(self.owner).patch(
             self.url, {"lvl": 10**9, "constitution": 10**9, "skill1": "stealth",
-                       "skill1_mod": 10**9, "derived": {"max_hp": 1}}, format="json")
+                       "skill1_mod": 10**9, "dexterity": 1, "derived": {"max_hp": 1}}, format="json")
         derived = self.as_(self.owner).get(self.url).data["derived"]
         self.assertEqual((derived["max_hp"], derived["bloodied"]), (77, 38))
         self.assertEqual(derived["ability_mods"]["constitution"], 5)
@@ -172,4 +198,6 @@ class RollTests(ApiCase):
     def test_rules_tables_are_public(self):
         r = APIClient().get("/api/gamma-world/rules/")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(set(r.data), {"SKILLS", "ADVANCEMENT", "UBER_FEATURES", "POWER_PICKS"})
+        self.assertEqual(set(r.data), {"SKILLS", "ADVANCEMENT", "POWER_PICKS"})
+        for text in rules.UBER_FEATURES:
+            self.assertNotIn(text, r.content.decode())
