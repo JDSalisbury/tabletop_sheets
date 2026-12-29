@@ -6,18 +6,9 @@
         <v-tabs show-arrows grow>
           <v-tab to="/home">Home</v-tab>
           <!-- each game's own pages -->
-          <template v-if="game === 'mork'">
-            <v-tab to="/mork-borg/characters">Mörk Borg</v-tab>
-            <v-tab to="/mork-borg/new">Create</v-tab>
-          </template>
-          <template v-else-if="game === 'arc'">
-            <v-tab to="/arc/heroes">ARC</v-tab>
-            <v-tab to="/arc/new">Create</v-tab>
-          </template>
-          <template v-else-if="game === 'gamma'">
-            <v-tab to="/characters">Gamma World</v-tab>
-            <v-tab to="/create">Create</v-tab>
-          </template>
+          <v-tab v-for="tab in tabs" :key="tab.to" :to="tab.to">
+            {{ tab.label }}
+          </v-tab>
           <v-tab to="/about">About</v-tab>
           <v-tab @click="logout">Logout</v-tab>
         </v-tabs>
@@ -28,10 +19,17 @@
 
 <script>
 import { mapActions } from "vuex";
+import { GAMES } from "@/lib/games.js";
 
 export default {
   // which game's tabs to show; App works it out from the route
   props: { game: { type: String, default: "" } },
+  computed: {
+    tabs() {
+      const entry = GAMES.find((g) => g.id === this.game);
+      return entry ? entry.tabs : [];
+    },
+  },
   methods: mapActions(["logout"]),
 };
 </script>
