@@ -1,0 +1,82 @@
+import api from "./api.js";
+
+// One game's store module: the book's reference data (`ref`: key -> API
+// kind) and the player's characters. `name` is the Pascal-case prefix
+// ("Arc" -> fetchArcRef); `logKey` is the localStorage key prefix of the
+// per-character roll log, cleared on delete.
+export default function gameStore({ path, name, ref, logKey }) {
+  const API = `/api/${path}`;
+  const low = name[0].toLowerCase() + name.slice(1);
+  const R = `${low}Ref`;
+  const C = `${low}Characters`;
+  const One = `${low}Character`;
+
+  const state = { [R]: null, [C]: [], [One]: null };
+
+  const getters = {
+    [R]: (s) => s[R],
+    [C]: (s) => s[C],
+    [One]: (s) => s[One],
+  };
+
+  const actions = {
+    // loaded once; it's the same for everyone
+    async [`fetch${name}Ref`]({ commit, state }) {
+      if (state[R]) return state[R];
+      const keys = Object.keys(ref);
+      const lists = await Promise.all(
+        keys.map((k) =>
+          api.get(`${API}/${ref[k]}/`, { public: true }).then((r) => r.data)
+        )
+      );
+      const data = Object.fromEntries(keys.map((k, i) => [k, lists[i]]));
+      commit(`set${name}Ref`, data);
+      return data;
+    },
+    async [`fetch${name}Characters`]({ commit }) {
+      const r = await api.get(`${API}/character/`);
+      commit(`set${name}Characters`, r.data);
+    },
+    async [`fetch${name}Character`]({ commit, state }, id) {
+      if (state[One] && state[One].id !== Number(id))
+        commit(`set${name}Character`, null);
+      const r = await api.get(`${API}/character/${id}/`);
+      commit(`set${name}Character`, r.data);
+    },
+    async [`create${name}Character`](_, data) {
+      const r = await api.post(`${API}/character/`, data);
+      return r.data;
+    },
+    // saves only the changed fields; the sheet updates right away and goes
+    // back to the server's copy if the save fails
+    async [`save${name}Character`]({ commit, dispatch, state }, patch) {
+      const id = state[One].id;
+      commit(`patch${name}Character`, patch);
+      try {
+        const r = await api.patch(`${API}/character/${id}/`, patch);
+        commit(`patch${name}Character`, r.data);
+        return true;
+      } catch (e) {
+        await dispatch(`fetch${name}Character`, id).catch(() => {});
+        return false;
+      }
+    },
+    async [`delete${name}Character`]({ commit }, id) {
+      await api.delete(`${API}/character/${id}/`);
+      commit(`remove${name}Character`, id);
+      localStorage.removeItem(`${logKey}-${id}`);
+    },
+  };
+
+  const mutations = {
+    [`set${name}Ref`]: (s, v) => (s[R] = v),
+    [`set${name}Characters`]: (s, list) => (s[C] = list),
+    [`set${name}Character`]: (s, c) => (s[One] = c),
+    [`patch${name}Character`]: (s, patch) =>
+      (s[One] = { ...s[One], ...patch }),
+    [`remove${name}Character`]: (s, id) =>
+      (s[C] = s[C].filter((c) => c.id !== id)),
+  };
+
+  return { state, getters, actions, mutations };
+}
