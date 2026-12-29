@@ -1090,8 +1090,15 @@ export default {
 .encounter-launch {
   margin-bottom: 4px;
 }
+/* the long Resume encounter label wraps instead of clipping */
 .encounter-launch .v-btn {
   margin: 0;
+  height: auto;
+  min-height: 44px;
+}
+.encounter-launch .v-btn__content {
+  white-space: normal;
+  text-align: center;
 }
 .encounter-body {
   background: #f5f7f9;
