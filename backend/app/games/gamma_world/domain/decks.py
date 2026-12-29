@@ -220,7 +220,7 @@ def flux_alpha(cards, index, owned, catalog, *, dice: Dice):
 
 def refresh_alpha(char, catalog, rebuild=False, *, dice: Dice):
     """End of an encounter or a rest: discard the readied cards (bar an Uber Keep
-    card, p.33) and draw again (p.68, step 4). An extended rest or new session
+    card, p.34) and draw again (p.68, step 4). An extended rest or new session
     first returns discarded cards to your deck (step 6)."""
     kept = discard_alpha(char)
     owned = _or(_get(char, "alpha_cards"), [])
