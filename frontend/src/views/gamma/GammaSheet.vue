@@ -259,25 +259,25 @@ import {
   bloodied,
 } from "../../config/config.js";
 import { refreshAlpha } from "../../config/alpha.js";
-import AlphaMutations from "../charactersheets/components/AlphaMutations";
-import ProfileImage from "../charactersheets/components/ProfileImage";
-import DefenseTabCard from "../charactersheets/components/DefenseTabCard";
-import PowersTab from "../charactersheets/components/PowersTab";
-import LevelUp from "../charactersheets/components/LevelUp";
-import EncounterDialog from "../charactersheets/encounter/EncounterDialog";
-import OmegaTech from "../charactersheets/components/OmegaTech";
+import AlphaMutations from "@/components/gamma/AlphaMutations";
+import ProfileImage from "@/components/gamma/ProfileImage";
+import DefenseTabCard from "@/components/gamma/DefenseTabCard";
+import PowersTab from "@/components/gamma/PowersTab";
+import LevelUp from "@/components/gamma/LevelUp";
+import EncounterDialog from "@/components/gamma/EncounterDialog";
+import OmegaTech from "@/components/gamma/OmegaTech";
 import { rebuildDeck } from "../../config/omega.js";
-import RoleplayDetails from "../charactersheets/components/RoleplayDetails";
-import PictureInput from "../PictureInput";
-import PortraitPrompt from "../PortraitPrompt";
+import RoleplayDetails from "@/components/gamma/RoleplayDetails";
+import PictureInput from "@/components/PictureInput";
+import PortraitPrompt from "@/components/PortraitPrompt";
 import { sheetPortraitPrompt } from "../../config/roleplay.js";
-import AbilityCard from "../charactersheets/components/AbilityCard";
-import ChipSet from "../charactersheets/components/ChipSet";
-import SkillsCard from "../charactersheets/components/SkillsCard";
-import OverChargeCard from "../charactersheets/components/OverChargeCard";
-import InventoryTab from "../charactersheets/components/InventoryTab";
-import GearTab from "../charactersheets/components/GearTab";
-import WeaponTab from "../charactersheets/components/WeaponsTab";
+import AbilityCard from "@/components/gamma/AbilityCard";
+import ChipSet from "@/components/gamma/ChipSet";
+import SkillsCard from "@/components/gamma/SkillsCard";
+import OverChargeCard from "@/components/gamma/OverChargeCard";
+import InventoryTab from "@/components/gamma/InventoryTab";
+import GearTab from "@/components/gamma/GearTab";
+import WeaponTab from "@/components/gamma/WeaponsTab";
 //(Ability Score – 10) / 2
 
 export default {

@@ -343,11 +343,11 @@
 <script>
 import api from "../../lib/api";
 import { mapActions, mapGetters } from "vuex";
-import { createCharacter, randomName } from "./createGWC";
+import { createCharacter, randomName } from "@/components/gamma/createGWC";
 import { portraitPrompt } from "../../config/roleplay.js";
-import RoleplayDetails from "../charactersheets/components/RoleplayDetails";
-import PictureInput from "../PictureInput";
-import PortraitPrompt from "../PortraitPrompt";
+import RoleplayDetails from "@/components/gamma/RoleplayDetails";
+import PictureInput from "@/components/PictureInput";
+import PortraitPrompt from "@/components/PortraitPrompt";
 import { abilityMod, setStartHP } from "../../config/config.js";
 import {
   defenses,
