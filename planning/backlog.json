@@ -1335,8 +1335,7 @@
       ],
       "depends_on": [],
       "acceptance": [
-        "One short 'Backlog' section (a few lines): product-owner picks the next task from planning/backlog.json -> the task's owner agent builds it with test-engineer's tests -> qa-checker -> the shipping loop -> product-owner marks it done. No metrics-recorder step: it's local-only and the user's memory already triggers it.",
-        "Nothing else in CLAUDE.md changes."
+        "CLAUDE.md Shipping says, next to the atc_agent batch line: each task's owner builds it with tests and marks it done in its own PR; after merge, qa-checker walks what changed. No repeat of the batch rules (practice since batch 1)."
       ],
       "tests": [
         "all baseline checks (unchanged)"

@@ -92,6 +92,5 @@ Backlog batches: `atc_agent` lands merged PRs and lists tasks cleared to start
 (at most 5 PRs and in-progress tasks at once, no shared files). Run each task in
 its own worktree.
 
-A backlog task (`planning/backlog.json`) flows: `atc_agent` clears it → its
-owner agent builds it with tests and marks it done in its own PR → the shipping
-loop above → after merge, `atc_agent` lands it and `qa-checker` walks what changed.
+Each task's owner builds it with tests and marks it done in its own PR. After
+merge, `qa-checker` walks what changed.
