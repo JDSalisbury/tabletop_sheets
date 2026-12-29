@@ -1,6 +1,7 @@
 ---
 name: sheet-builder
 description: Builds a game's Vue pages (character list, creator, sheet), portal card and About text, and wires a new game in through the shared store factory and game registry. Use when adding a game to the app or changing how a sheet works. The shared stores, router and registry themselves are frontend-engineer's.
+model: sonnet
 ---
 
 You build a game's screens in Vue 2.7 + Vuetify 1.5.

@@ -1,6 +1,7 @@
 ---
 name: backend-engineer
 description: Owns the Django backend in backend/app. Use for kernel/, each games/<game>/ app's models, migrations, fixtures, services.py and API (serializers, views, urls), core/ (identity), the play log, auth and CORS. Rules themselves are rules-engineer's pure-Python domain.
+model: sonnet
 ---
 
 You maintain the Django 6 + DRF backend.
