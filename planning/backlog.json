@@ -1213,7 +1213,7 @@
       "id": "RF-051",
       "epic": "E6",
       "title": "Remove dead frontend code and unused images",
-      "why": "config.js:1 diceRoll is unused; the gearAc getter, setGearAC mutation and the total computed in fetchCharacter (character.js:73-77) had only the console.log as a reader; abstract.png (1.2 MB), space.jpg (585 KB), cato.png, familiar.png, fuse.png, logo.png and logo.svg are imported nowhere; App.vue keeps commented-out CSS. (RF-010 no longer touches config.js under Q6, so it isn't a dependency.)",
+      "why": "config.js:1 diceRoll is unused; the unused gearAc mapGetters entry in GammaCharacterSheet.vue was dead, but the gearAc state, setGearAC mutation and the fetchCharacter total in character.js stay: they are live and RF-004 pins them as a bug to decide when Gamma moves to commands (RF-128+); abstract.png (1.2 MB), space.jpg (585 KB), cato.png, familiar.png, fuse.png, logo.png and logo.svg are imported nowhere; App.vue keeps commented-out CSS. (RF-010 no longer touches config.js under Q6, so it isn't a dependency.)",
       "scope": "frontend",
       "files": [
         "frontend/src/config/config.js",
@@ -1228,7 +1228,7 @@
       ],
       "acceptance": [
         "Each removal is backed by a grep showing no remaining reference (listed in the PR).",
-        "src/modules/character.test.mjs is updated only to drop the gearAc assertion, if it had one.",
+        "src/modules/character.test.mjs is not touched; character.js keeps gearAc state, setGearAC and the fetchCharacter total (see why).",
         "All checks and build pass; bundle size unchanged or smaller."
       ],
       "tests": [
