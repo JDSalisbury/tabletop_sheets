@@ -229,6 +229,7 @@ def _specialties(c):
 
 def reroll_specialties(character, dice, name=None):
     """One by name, or both: once for each time the Scum got better after the first (p.48)."""
+    _alive(sheet(character))
     cls = _cls(character)
     last = PlayLog.objects.filter(  # `data` is server-only, so it can't be forged
         game="mork-borg", character_id=character.pk, data__has_key="reroll").first()

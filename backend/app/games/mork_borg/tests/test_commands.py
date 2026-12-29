@@ -292,6 +292,17 @@ class BetterAndPowerTests(Base):
         self.command("specialty-rerolls", {}, [], picks=[(3, 4), (0, 3)])
         self.assertEqual(self.names(), ["D", "A"])
 
+    def test_dead_scum_cannot_reroll(self):
+        self.scum("A", "B")
+        self.patch(max_hp=100)
+        r = self.command("improvements", {}, better(1, gain=()))
+        self.assertTrue(r["result"]["can_reroll"])
+        self.patch(hp=-1)
+        before = PlayLog.objects.count()
+        self.assertEqual(self.post("specialty-rerolls", {"name": "A"}).status_code, 400)
+        self.assertEqual(PlayLog.objects.count(), before)
+        self.assertEqual(self.names(), ["A", "B"])
+
     def test_daily_powers(self):
         self.patch(presence=1000)
         r = self.command("daily-powers", {}, [(1, 4)])
