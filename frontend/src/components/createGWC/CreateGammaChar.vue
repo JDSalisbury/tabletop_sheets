@@ -703,7 +703,7 @@ export default {
 .create .v-messages__message {
   font-size: 12px !important;
   margin-bottom: 0;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--arc-ink); /* set in every look; dark on paper, light on dark */
   font-weight: normal;
 }
 </style>

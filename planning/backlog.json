@@ -1141,6 +1141,36 @@
       "status": "todo"
     },
     {
+      "id": "RF-032",
+      "epic": "E5",
+      "title": "Make Gamma World's pages read in the Mörk and ARC looks",
+      "why": "Behavior fix found by qa-checker: Gamma create and sheet had unreadable text in the Mörk and ARC looks (stepper labels, select hints, catalog picker, menu sub-titles, blue name header), two style blocks were typed `scope`, and ARC's Add an Omen link is default blue in the clean look.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css",
+        "frontend/src/components/createGWC/CreateGammaChar.vue",
+        "frontend/src/components/charactersheets/components/CatalogPicker.vue",
+        "frontend/src/components/charactersheets/components/GearTab.vue",
+        "frontend/src/components/charactersheets/components/InventoryTab.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Gamma create reads in all four looks: inactive stepper labels and select hints meet WCAG AA.",
+        "Gamma sheet reads in Mörk and ARC: catalog picker, menu sub-titles and name header use theme variables, no hard-coded hex.",
+        "GearTab and InventoryTab use `<style scoped>`; their table rules no longer leak.",
+        "ARC sheet's Add an Omen link uses the ARC teal in the clean look.",
+        "looks.test.mjs passes."
+      ],
+      "tests": [
+        "frontend/src/assets/css/looks.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
+      "status": "done"
+    },
+    {
       "id": "RF-050",
       "epic": "E6",
       "title": "Move Gamma World files into the game layout",
