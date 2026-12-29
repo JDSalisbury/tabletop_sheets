@@ -36,7 +36,7 @@ DIVERGES = {
     55: "lower-case ability names take the 18 and 16 (p.59)",
     56: "lower-case ability names take the 18 and 16 (p.59)",
     60: "a string modifier is added, not joined (p.31)",
-    194: "the same origin twice needs Engineered Human (p.30, 34)",
+    194: "the same origin twice rerolls (user ruling, deviates from p.30)",
     579: "a 20 rolls twice more with no cap on results (p.75)",
 }
 CONSTANTS = ("SKILLS", "ADVANCEMENT", "UBER_FEATURES", "POWER_PICKS")
@@ -75,13 +75,11 @@ class VectorTest(unittest.TestCase):
             if fn not in IN_SCOPE:
                 continue
             seen[fn] += 1
-            if i in DIVERGES:
-                continue
             with self.subTest(i=i, fn=fn):
                 floats = iter(v["random"])
                 args = json.loads(json.dumps(v["args"]))
                 if fn == "createCharacter":
-                    args = [ORIGINS[a] for a in args]
+                    args = [ORIGINS[a] for a in args] + [list(ORIGINS.values())]
                 elif fn == "itemsForRolls":
                     args = [CATALOG if a == "$catalog" else a for a in args]
                 elif fn == "startingGearRolls":
@@ -89,9 +87,14 @@ class VectorTest(unittest.TestCase):
                 f = getattr(c, snake(fn))
                 kw = {}
                 if "dice" in inspect.signature(f).parameters:
-                    kw["dice"] = Dice(lambda: next(floats))
+                    # a diverging run may draw more than the JS recorded
+                    spare = (0.5,) if i in DIVERGES else ()
+                    kw["dice"] = Dice(lambda: next(floats, *spare))
                 out = f(*args, **kw)
                 got, want = json.loads(json.dumps(out, allow_nan=False)), v["out"]
+                if i in DIVERGES:
+                    self.assertNotEqual(got, want, "stale allowlist entry")
+                    continue
                 if i in ABILITY_ORDER:
                     self.assertNotEqual(got, want, "stale allowlist entry")
                     keys = next(k for k in ROLLED if k <= got.keys())
@@ -175,26 +178,37 @@ class AbilityTest(unittest.TestCase):
 class EngineeredHumanTest(unittest.TestCase):
     ROW = ORIGINS["Engineered Human"]
 
-    def test_same_origin_twice_p30(self):  # p.30, 34
-        yeti = ORIGINS["Yeti"]
-        got = c.create_character(yeti, yeti, self.ROW, dice=fixed(*[0] * 17))
-        self.assertEqual(
-            (got["origin1_first"], got["origin2_second"]), ("Yeti", "Engineered Human"))
-        self.assertEqual((got["strength"], got["intelligence"]), (18, 16))
-        self.assertEqual((got["ac"], got["fort"], got["ref"], got["will"]), (11, 11, 11, 11))
+    def test_same_origin_twice_rerolls(self):  # user ruling, deviates from p.30
+        yeti, giant = ORIGINS["Yeti"], ORIGINS["Giant"]
+        pool = [yeti, self.ROW, giant]
+        # three draws among three rows: Yeti, Engineered Human, then Giant
+        got = c.create_character(yeti, yeti, pool, dice=fixed(0, 0.5, 0.9, *[0] * 17))
+        self.assertEqual((got["origin1_first"], got["origin2_second"]), ("Yeti", "Giant"))
         with self.assertRaises(ValueError):
-            c.create_character(yeti, yeti, dice=fixed(0, 0))
+            c.create_character(yeti, yeti, [yeti, self.ROW], dice=fixed())
 
-    def test_row_is_not_used_for_two_origins_p30(self):  # p.30
+    def test_engineered_human_is_never_produced(self):  # user ruling
+        yeti = ORIGINS["Yeti"]
         got = c.create_character(
-            ORIGINS["Yeti"], ORIGINS["Giant"], self.ROW, dice=fixed(*[0] * 17))
+            yeti, self.ROW, [ORIGINS["Giant"]], dice=fixed(0, *[0] * 17))
         self.assertEqual(got["origin2_second"], "Giant")
+        with self.assertRaises(ValueError):
+            c.create_character(self.ROW, yeti, [yeti], dice=fixed())
 
     def test_two_skills_p56(self):  # p.56, 60
         char = {"lvl": 1, "origin2_second": "Engineered Human",
                 "skill1": "science", "skill1_mod": 4, "skill2": "interaction", "skill2_mod": 4}
         bonus = {s["name"]: s["bonus"] for s in c.skill_totals(char)}
         self.assertEqual((bonus["science"], bonus["interaction"]), (8, 4))
+
+
+class ChoiceSkillTest(unittest.TestCase):
+    def test_picked_skill_gets_the_bonus(self):  # user ruling, p.60
+        char = {"lvl": 1, "skill1": "Choice", "skill1_mod": 4, "skill2": "science", "skill2_mod": 4}
+        bonus = {s["name"]: s["bonus"] for s in c.skill_totals(char, choice_skill="Stealth")}
+        self.assertEqual((bonus["stealth"], bonus["science"], bonus["nature"]), (4, 4, 0))
+        stacked = c.skill_totals(char, choice_skill="science")
+        self.assertEqual(sum(s["bonus"] for s in stacked), 8)
 
 
 class LevelTest(unittest.TestCase):

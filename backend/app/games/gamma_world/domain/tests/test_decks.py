@@ -56,8 +56,6 @@ class VectorTest(unittest.TestCase):
             if fn not in IN_SCOPE:
                 continue
             seen[fn] += 1
-            if i in DIVERGES:
-                continue
             with self.subTest(i=i, fn=fn):
                 floats = iter(v["random"])
                 args = resolve(fn, v["args"])
@@ -71,6 +69,10 @@ class VectorTest(unittest.TestCase):
                     kw["dice"] = Dice(lambda: next(floats))
                 with frozen_clock():
                     out = f(*args, **kw)
+                if i in DIVERGES:
+                    self.assertNotEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"],
+                                        "stale allowlist entry")
+                    continue
                 self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(seen, Counter(v["fn"] for v in VECTORS if v["fn"] in IN_SCOPE))

@@ -144,8 +144,9 @@ SKILLS = (
 )
 
 
-# The second origin when both rolls match (p.30, 34). Its row holds one of its
-# two +4 skills (Interaction); the other is added by skill_totals (p.56, 60).
+# p.30 makes a doubled origin Engineered Human; by user ruling create_character
+# rerolls instead. Sheets that already hold it keep its rules: the row has one of
+# its two +4 skills (Interaction), skill_totals adds the other (p.56, 60).
 ENGINEERED_HUMAN = "Engineered Human"
 
 
@@ -154,15 +155,19 @@ def is_engineered_human(char, *fields):
                ("origin1_first", "origin2_second"))
 
 
-def skill_totals(char):
+def skill_totals(char, choice_skill=None):
     """Level + key ability modifier + every bonus to that skill (p.60).
-    An origin's "Choice" skill matches no row, so it counts for nothing."""
+    An origin's "Choice" skill (A.I.) goes to `choice_skill`, the one the player
+    picked (user ruling); without it, it counts for nothing."""
     out = []
     for skill in SKILLS:
         bonus = 0
         for n in (1, 2, 3):
             name = _get(char, f"skill{n}")
-            if _lower_trim(name if _truthy(name) else "") == skill["name"]:
+            name = _lower_trim(name if _truthy(name) else "")
+            if name == "choice":
+                name = _lower_trim(choice_skill or "")
+            if name == skill["name"]:
                 mod = _get(char, f"skill{n}_mod")
                 bonus += _num(mod) if _truthy(mod) else 0
         if skill["name"] == "science" and is_engineered_human(char):  # p.56
@@ -473,18 +478,26 @@ def random_name(*, dice: Dice):
     return dice.pick(NAMES)
 
 
-def create_character(primary, secondary, engineered_human=None, *, dice: Dice):
+def create_character(primary, secondary, origins=(), *, dice: Dice):
     """A level 1 character from two origin rows (p.30). Draws the name, then the
     random +4 skill (p.60), then the ability scores. Defenses are 10 plus the
     origin bonuses; level and ability modifiers are not stored (p.31).
 
-    The same origin twice makes the second one Engineered Human (p.30, 34):
-    pass its row as `engineered_human`."""
+    User ruling, deviates from p.30: the same origin twice rerolls the second
+    from `origins` until it differs. Engineered Human is never produced."""
     origin = _get(primary, "origin")
-    if _truthy(origin) and origin == _get(secondary, "origin"):
-        if not engineered_human:
-            raise ValueError("the same origin twice needs the Engineered Human row (p.30)")
-        secondary = engineered_human
+    if origin == ENGINEERED_HUMAN:
+        raise ValueError("Engineered Human is never produced")
+
+    def rejected(row):
+        name = _get(row, "origin")
+        return name == ENGINEERED_HUMAN or (_truthy(origin) and name == origin)
+
+    if rejected(secondary):
+        if all(map(rejected, origins)):
+            raise ValueError("a doubled origin needs other origins to reroll from")
+        while rejected(secondary):
+            secondary = dice.pick(origins)
     name = random_name(dice=dice)
     skill = dice.pick(SKILLS)["name"]
     skills = compare_three_skills(
