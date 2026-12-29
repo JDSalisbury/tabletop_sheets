@@ -313,7 +313,7 @@ export default {
     portrait() {
       return sheetPortraitPrompt(this.char);
     },
-    ...mapGetters(["getKey", "editStatus", "char", "gearAc", "alphaCatalog"]),
+    ...mapGetters(["getKey", "editStatus", "char", "alphaCatalog"]),
   },
   methods: {
     ...mapActions(["fetchCharacter", "updateCharacter", "fetchAlphaCatalog"]),

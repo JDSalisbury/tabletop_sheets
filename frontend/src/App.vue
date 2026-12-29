@@ -95,8 +95,6 @@ export default {
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
-
-  // margin-top: 3%;
 }
 // ponytail: no <v-app>, so Vuetify's theme colors aren't injected; only error is needed so far
 .error--text {
@@ -113,10 +111,4 @@ export default {
     }
   }
 }
-// @media (prefers-color-scheme: dark) {
-//   body {
-//     background-color: black;
-//     color: #ccc;
-//   }
-// }
 </style>
