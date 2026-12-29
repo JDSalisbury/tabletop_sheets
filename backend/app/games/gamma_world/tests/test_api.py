@@ -123,6 +123,18 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
                 (r.status_code, r.data.get("name")), (400, ["Name is required."]), extra)
         self.assertEqual(sheet.gear.count(), 0)
 
+    def test_inventory_non_object_body_is_400(self):
+        client = self.as_(self.owner)
+        for body in ([], "x", 5):
+            r = client.post("/api/inventoryitem/", body, format="json")
+            self.assertEqual(r.status_code, 400, body)
+
+    def test_gear_patch_without_name_keeps_it(self):
+        item = self.row(models.Gear)
+        r = self.as_(self.owner).patch(f"/api/gear/{item.id}/", {}, format="json")
+        item.refresh_from_db()
+        self.assertEqual((r.status_code, item.name), (200, "Rope"))
+
     def test_anonymous_item_read_is_401(self):
         for url in self.ITEMS:
             self.assertEqual(APIClient().get(url).status_code, 401, url)

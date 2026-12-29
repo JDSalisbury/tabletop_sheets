@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 from rest_framework import serializers
 
 from games.gamma_world.models import Character, Gear, InventoryItem, Origin, Weapon
@@ -54,7 +56,8 @@ class InventoryItemSerializer(serializers.ModelSerializer):
 
     def to_internal_value(self, data):
         # an empty quantity, or none on a new row, means one of it
-        if data.get("quantity", None if self.instance is None else 1) in ("", None):
+        if isinstance(data, Mapping) and data.get(
+                "quantity", None if self.instance is None else 1) in ("", None):
             data = data.copy()
             data["quantity"] = 1
         return super().to_internal_value(data)

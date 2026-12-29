@@ -102,11 +102,15 @@ export default {
   caret-color: #ff5252 !important;
 }
 // its own pale box, so it reads in every look
+:root {
+  --error-bg: #ffebee;
+  --error-ink: #b71c1c;
+}
 .form-error {
   padding: 6px 10px;
   border-radius: 4px;
-  background: #ffebee;
-  color: #b71c1c;
+  background: var(--error-bg);
+  color: var(--error-ink);
   text-align: left;
 }
 #nav {
