@@ -514,8 +514,8 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import * as mb from "../../config/morkborg.js";
-import PictureInput from "../../components/charactersheets/components/PictureInput";
-import PortraitPrompt from "../../components/charactersheets/components/PortraitPrompt";
+import PictureInput from "../../components/PictureInput";
+import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
 
 const ARMOR_DIE = [null, "d2", "d4", "d6"];

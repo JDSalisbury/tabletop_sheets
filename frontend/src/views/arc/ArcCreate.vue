@@ -339,8 +339,8 @@
 import { mapActions } from "vuex";
 import * as arc from "../../config/arc.js";
 import BondBoxes from "./BondBoxes.vue";
-import PictureInput from "../../components/charactersheets/components/PictureInput";
-import PortraitPrompt from "../../components/charactersheets/components/PortraitPrompt";
+import PictureInput from "../../components/PictureInput";
+import PortraitPrompt from "../../components/PortraitPrompt";
 
 export default {
   name: "ArcCreate",
