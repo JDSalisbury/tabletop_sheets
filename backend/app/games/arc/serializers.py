@@ -20,7 +20,7 @@ class CharacterSerializer(serializers.ModelSerializer):
 # Bounds on everything a client sends to the creation endpoints, so no request
 # can make the server roll or count without limit.
 class RollSerializer(serializers.Serializer):
-    kind = serializers.ChoiceField(["approaches", "mods", "skills", "list"])
+    kind = serializers.ChoiceField(["approaches", "mods", "skills", "list", "bonds"])
     list = serializers.IntegerField(min_value=1, max_value=5, required=False)
     dice = serializers.IntegerField(min_value=1, max_value=3, required=False)
     owned = serializers.ListField(

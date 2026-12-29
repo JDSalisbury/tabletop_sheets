@@ -20,27 +20,14 @@ def roll(kind, dice, list_no=None, count=None, owned=()):
         return rules.roll_mods(dice)
     if kind == "skills":
         return rules.roll_skills(dice)
+    if kind == "bonds":
+        return rules.nd6(3, dice)  # levels to share among allies (p.61)
     if list_no in POWER_LISTS:
         rows = models.Power.objects.filter(kind=POWER_LISTS[list_no])
     else:
         rows = models.Item.objects.filter(list_no=list_no)
     return rules.roll_on_list([model_to_dict(r) for r in rows], count,
                               [{"name": n} for n in owned], dice=dice)
-
-
-def infer_rolls(draft):
-    """A draft that isn't a book assignment but could have been rolled counts
-    as rolled (p.44, p.46, p.51), unless it says how it was made.
-    ponytail: today's create page doesn't say; drop this once it does (RF-123)."""
-    out = dict(draft)
-    approaches, skills = draft["approaches"], draft["skills"]
-    if not rules.approaches_valid(approaches) and 1 <= sum(approaches.values()) <= 6:
-        out.setdefault("approach_pool", sum(approaches.values()))
-    if 1 <= draft["blood_mod"] <= 6 and 1 <= draft["guts_mod"] <= 6:
-        out.setdefault("mods_rolled", True)
-    if not rules.skills_valid(skills) and 2 <= sum(skills.values()) <= 12:
-        out.setdefault("skill_pool", sum(skills.values()))
-    return out
 
 
 def _inventory(draft):

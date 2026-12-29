@@ -57,6 +57,8 @@ class CreationTests(ApiCase):
             self.assertEqual(self.roll(kind="mods")["result"], {"blood_mod": 5, "guts_mod": 2})
         with fixed(1, 2, 1, 1, 6, 6):
             self.assertEqual(self.roll(kind="skills")["result"], {"academic": 2, "focus": 1})
+        with fixed(6, 2, 3):
+            self.assertEqual(self.roll(kind="bonds"), {"result": 11, "dice": [6, 2, 3]})
 
     def test_list_rolls_use_the_reference_rows(self):
         for list_no in (1, 2, 3, 4, 5):
@@ -135,7 +137,7 @@ class CreationTests(ApiCase):
 
     def test_rolls_and_drafts_save_nothing(self):
         before = models.Character.objects.count()
-        for kind in ("approaches", "mods", "skills"):
+        for kind in ("approaches", "mods", "skills", "bonds"):
             self.roll(kind=kind)
         self.roll(kind="list", list=1, dice=1)
         self.assertTrue(self.draft(**HERO)["valid"])
@@ -159,12 +161,24 @@ class CreationTests(ApiCase):
         self.assertEqual(r.data["healthy_approaches"], HERO["approaches"])
         self.assertEqual((r.data["name"], r.data["skills"]), ("Ash", SKILLS))
 
-    def test_create_accepts_a_rolled_hero_that_does_not_say_so(self):
-        """Today's create page sends no pools."""
-        r = self.post(CHARACTERS, {**HERO, "blood_mod": 6, "guts_mod": 5,
-                                   "approaches": {"creative": 3, "careful": 3, "concerted": 0},
-                                   "skills": {"focus": 3, "trade": 1}})
-        self.assertEqual(r.status_code, 201, r.data)
+    def test_create_counts_as_rolled_only_what_says_so(self):
+        """Unflagged means assigned: p.44, p.46 (mods sum to 6), p.50."""
+        before = models.Character.objects.count()
+        rolled = (
+            ({"blood_mod": 6, "guts_mod": 6}, {"mods_rolled": True}, "Step 2"),
+            ({"approaches": {"creative": 3, "careful": 3, "concerted": 0}},
+             {"approach_pool": 6}, "Step 1"),
+            ({"skills": {"focus": 3, "trade": 1}}, {"skill_pool": 4}, "Step 3"),
+        )
+        for values, flag, step in rolled:
+            with self.subTest(step):
+                r = self.post(CHARACTERS, {**HERO, **values})
+                self.assertEqual(r.status_code, 400, r.data)
+                self.assertIn(step, " ".join(r.data["problems"]))
+        self.assertEqual(models.Character.objects.count(), before)
+        for values, flag, step in rolled:
+            r = self.post(CHARACTERS, {**HERO, **values, **flag})
+            self.assertEqual(r.status_code, 201, r.data)
 
     def test_anonymous(self):
         for url, data in ((ROLLS, {"kind": "mods"}), (DRAFTS, HERO), (CHARACTERS, HERO)):
