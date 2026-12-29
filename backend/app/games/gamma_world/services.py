@@ -390,7 +390,7 @@ def personality_roll(character, dice):
 _MAX_ACCURACY = _MAX_WEAPON_BONUS = 10
 _MAX_TEMP = 999  # the book sets no limit on temporary hit points (p.22)
 _FLUX = ("Natural 1: Alpha flux! After this action, press Alpha flux on one readied "
-         "card to swap it for a GM draw (p.68).")  # the dialog's words
+         "card to swap it for a GM draw (p.68).")  # the dialog's words; the rule is printed p.67
 
 
 def _line(text, kind=""):
@@ -510,7 +510,7 @@ def _item(character, sheet, source, index):
 def attack(character, dice, source, index=0, targets=1, advantage=False,
            invisible=False, target_bloodied=False, running=False,
            conditions=(), situations=()):
-    """d20 per target (pp.18, 26). Using a readied card marks it used (p.70)."""
+    """d20 per target (pp.18, 26). Using a readied card marks it used (p.69)."""
     sheet = _living(character)
     item = _item(character, sheet, source, index)
     conditions = _conditions(sheet, conditions)
@@ -519,7 +519,7 @@ def attack(character, dice, source, index=0, targets=1, advantage=False,
     if "attackBonus" not in item:
         _refuse("That has no attack roll.")
     if item.get("used"):
-        _refuse("That card was already used this encounter (p.70).")
+        _refuse("That card was already used this encounter (p.69).")
     if item.get("gun") and not character.has_ammo:
         _refuse("Out of ammo (p.74).")
     # close and area powers roll once per target (p.26)
