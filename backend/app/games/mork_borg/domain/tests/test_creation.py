@@ -175,6 +175,9 @@ class CreateTest(unittest.TestCase):
                 self.assertEqual(len(c["features"]), k["features_count"])
                 self.assertEqual(len({f["name"] for f in c["features"]}), len(c["features"]))
                 self.assertEqual(len(c["traits"]["terrible"]), 2)
+                self.assertTrue(c["traits"]["body"] and c["traits"]["habit"] and c["traits"]["tale"])
+                self.assertTrue(c["weapons"][0]["damage"])
+                self.assertIn(c["armor"]["tier"], (0, 1, 2, 3))
                 self.assertFalse(any("Presence+" in e["name"] for e in c["equipment"]))
 
     def test_missing_class_keys_read_as_js_undefined(self):
@@ -182,8 +185,10 @@ class CreateTest(unittest.TestCase):
         is 0, features_count undefined picks none, and the id is dropped from the JSON."""
         bare = {}
         d = Dice(lambda: 0.5)
-        with self.assertRaises(TypeError):  # JS: cls.abilities[a] on undefined
+        with self.assertRaises(TypeError):  # JS: weapon row .text on undefined
             creation.create_character(REF, bare, dice=d)
+        with self.assertRaises(TypeError):  # dice but no abilities: JS reads undefined.strength
+            creation.create_character(REF, {"weapon_die": "d6", "armor_die": "d2"}, dice=d)
         c = creation.create_character(REF, {"abilities": {}, "weapon_die": "d6", "armor_die": "d2"},
                                       dice=Dice(lambda: 0.5))
         self.assertNotIn("mb_class", c)

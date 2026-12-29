@@ -4,7 +4,9 @@ Pure Python, no Django. Page numbers are the book's. Reference data is plain
 lists/dicts (what /api/mork-borg/ serves): `ref` = {classes, items, scrolls,
 tables}, a class is one row of `classes`. A missing key reads as None, which
 is JS `undefined` (the JS tests a missing `rules` as the text "undefined",
-which no pattern here matches, so None and "" behave the same).
+which no pattern here matches, so None and "" behave the same). One gap: a scroll
+row without `effect` gives "effect": None where JS drops the key; fixtures can't
+hit it (the column is NOT NULL).
 """
 import math
 import re
@@ -153,6 +155,8 @@ def create_character(ref, cls, *, dice):
     best = _pick_distinct(ABILITIES, 2 if classless else 0, dice)
     abilities = {}
     class_abilities = cls.get("abilities")
+    if class_abilities is None:
+        raise TypeError("class has no abilities")  # JS: cls.abilities[a] on undefined
     for a in ABILITIES:
         if a in best:
             rolled = sorted(dice.die(6) for _ in range(4))
