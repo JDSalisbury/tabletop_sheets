@@ -575,7 +575,7 @@ export default {
           )
         );
         await Promise.all(posts);
-        this.$router.push(`/characters/${sheet.id}`);
+        this.$router.push(`/gamma-world/characters/${sheet.id}`);
       } catch (e) {
         this.error = "Couldn't save the character. Is the backend running?";
       } finally {

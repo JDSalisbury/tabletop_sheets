@@ -11,10 +11,10 @@
           the book.
         </p>
         <div class="portal__actions">
-          <v-btn color="light-blue darken-3" dark to="/characters">
+          <v-btn color="light-blue darken-3" dark to="/gamma-world/characters">
             My characters
           </v-btn>
-          <v-btn flat to="/create">New character</v-btn>
+          <v-btn flat to="/gamma-world/characters/new">New character</v-btn>
         </div>
       </section>
 
@@ -26,8 +26,10 @@
           A doomed world, a calendar running out. Scum, scrolls and miseries.
         </p>
         <div class="portal__actions">
-          <v-btn class="portal__mork-btn" to="/mork-borg">My characters</v-btn>
-          <v-btn flat class="portal__mork-flat" to="/mork-borg/new">
+          <v-btn class="portal__mork-btn" to="/mork-borg/characters"
+            >My characters</v-btn
+          >
+          <v-btn flat class="portal__mork-flat" to="/mork-borg/characters/new">
             New character
           </v-btn>
         </div>
@@ -44,8 +46,10 @@
           and bonds.
         </p>
         <div class="portal__actions">
-          <v-btn class="portal__arc-btn" to="/arc">My heroes</v-btn>
-          <v-btn flat class="portal__arc-flat" to="/arc/new">New hero</v-btn>
+          <v-btn class="portal__arc-btn" to="/arc/characters">My heroes</v-btn>
+          <v-btn flat class="portal__arc-flat" to="/arc/characters/new"
+            >New hero</v-btn
+          >
         </div>
       </section>
     </div>

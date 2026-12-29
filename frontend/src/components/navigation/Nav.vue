@@ -6,7 +6,12 @@
         <v-tabs show-arrows grow>
           <v-tab to="/home">Home</v-tab>
           <!-- each game's own pages -->
-          <v-tab v-for="tab in tabs" :key="tab.to" :to="tab.to">
+          <v-tab
+            v-for="tab in tabs"
+            :key="tab.to"
+            :to="tab.to"
+            :exact="tab.exact"
+          >
             {{ tab.label }}
           </v-tab>
           <v-tab to="/about">About</v-tab>
