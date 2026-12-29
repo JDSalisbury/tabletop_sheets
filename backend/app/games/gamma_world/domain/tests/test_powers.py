@@ -7,7 +7,7 @@ from collections import Counter
 
 from games.gamma_world.domain import powers as p
 from games.gamma_world.domain.tests.test_character import snake
-from games.gamma_world.domain.tests.test_encounter import VECTORS, resolve
+from games.gamma_world.domain.tests.test_encounter import ORIGINS, VECTORS, resolve
 
 IN_SCOPE = "parsePower basicAttacks powerNumbers fillNumbers describePower".split()
 
@@ -35,6 +35,7 @@ FIXED = ({"attack", "attackBonus"}, "a fixed attack bonus is added (p.18)")
 MISS = ({"missHalf"}, '"Half DMG" on a miss is half damage (p.27)')
 HIT = ({"hit", "damage", "sections"},
        'flat hits, a modifier without "+", 1(W) and [1W] get numbers (p.27)')
+SECOND = ({"hit2", "damage2"}, "a second Hit line gets its own numbers (p.27)")
 MOVE = ({"action", "actionLabel", "range", "keywords"}, '"MoveAction" is a move action (p.24)')
 DIVERGES = {
     index: rules
@@ -43,7 +44,9 @@ DIVERGES = {
         ((423, 491, 543, 555, 569, 573, 577, 597, 621, 669, 677, 693, 701, 813, 881, 933,
           945, 959, 963, 967, 987, 1011, 1059, 1067, 1083, 1091), (FIXED,)),
         ((435, 487, 531, 559, 583, 595, 825, 877, 921, 949, 973, 985), (MISS,)),
-        ((465, 477, 501, 533, 537, 605, 665, 689, 855, 867, 891, 923, 927, 995, 1055, 1079),
+        ((465, 855), (HIT, SECOND)),
+        ((661, 1051), (SECOND,)),
+        ((477, 501, 533, 537, 605, 665, 689, 867, 891, 923, 927, 995, 1055, 1079),
          (HIT,)),
         ((551, 941), (HIT, FIXED)),
         ((602, 666, 992), (MOVE,)),
@@ -179,6 +182,14 @@ class BookTest(unittest.TestCase):
                 self.assertEqual(p.power_numbers(ELLAN, p.parse_power(text))["damage"], damage)
         self.assertEqual(labels(p.fill_numbers(ELLAN, "1(W) and [2W]")),
                          ["1[W]=1d4", "2[W]=2d4"])
+
+    def test_second_hit_line_p27(self):  # p.27
+        power = p.parse_power(ORIGINS["Felinoid"]["novice"])
+        got = p.power_numbers(ELLAN, power)
+        self.assertEqual(got["damage"], {"dice": {"count": 1, "sides": 6}, "flat": 14})
+        self.assertEqual(got["damage2"], {"dice": {"count": 2, "sides": 6}, "flat": 14})
+        self.assertEqual(p.describe_power(ELLAN, power["text"])["damage2"], got["damage2"])
+        self.assertNotIn("hit2", p.parse_power(PULSE))
 
     def test_effect_modifier_is_not_damage_p27(self):  # p.27
         power = p.parse_power("Hit: 1d6 damage and a penalty equal to your CON-MOD.")

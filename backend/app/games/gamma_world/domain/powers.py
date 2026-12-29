@@ -10,6 +10,7 @@ TypeError and returned dicts keep the JS key names.
 """
 import math
 import re
+from itertools import islice
 
 from games.gamma_world.domain.character import _get, _num, _out, _str, _truthy
 from games.gamma_world.domain.encounter import _json, _mod, _n0, _or, parse_dice
@@ -121,9 +122,29 @@ _MISS_HALF = _re(r"miss:\s*half (?:damage|dmg)")
 _DEFENSES = {"ac": "AC", "for": "FORT", "ref": "REF", "wil": "WILL"}
 
 
+def _parse_hit(h):
+    rest = h[2]
+    abil = _HIT_ABILITY.search(rest)
+    mult = _HIT_LEVEL_TIMES.search(rest)
+    weapon = bool(h[1] and _W.search(h[1]))
+    if mult:
+        level_times = int(mult[1] or 0) or 2
+    else:
+        level_times = 1 if _HIT_LEVEL.search(rest) else 0
+    hit = {
+        "dice": "weapon" if weapon else parse_dice(h[1]),
+        "weaponTimes": (int(re.sub("[^0-9]", "", h[1]) or 0) or 1) if weapon else 0,
+        "ability": _ability(abil[1]) if abil else None,
+        "levelTimes": level_times,
+    }
+    if abil and not hit["ability"]:
+        del hit["ability"]  # "LUCK-MOD": undefined in the JS
+    return hit
+
+
 def parse_power(text=None):
     """Reads a power's text: name, frequency (the first keyword, p.24), action type (p.17, 24),
-    attack (p.26) and hit (p.27). Text past _MAX_TEXT chars is dropped."""
+    attack (p.26) and hit (p.27); a second Hit line is "hit2". Text past _MAX_TEXT chars is dropped."""
     t = _text(text)[:_MAX_TEXT] if _truthy(text) else ""
     name = _strip(_NAME_SPLIT.split(t)[0])
     often = _FREQUENCY.search(_NAME_SPLIT.split(t, maxsplit=1)[-1])
@@ -154,25 +175,7 @@ def parse_power(text=None):
         if fixed:
             attack["bonus"] = int(fixed[1])
 
-    hit = None
-    h = _HIT.search(t)
-    if h:
-        rest = h[2]
-        abil = _HIT_ABILITY.search(rest)
-        mult = _HIT_LEVEL_TIMES.search(rest)
-        weapon = bool(h[1] and _W.search(h[1]))
-        if mult:
-            level_times = int(mult[1] or 0) or 2
-        else:
-            level_times = 1 if _HIT_LEVEL.search(rest) else 0
-        hit = {
-            "dice": "weapon" if weapon else parse_dice(h[1]),
-            "weaponTimes": (int(re.sub("[^0-9]", "", h[1]) or 0) or 1) if weapon else 0,
-            "ability": _ability(abil[1]) if abil else None,
-            "levelTimes": level_times,
-        }
-        if abil and not hit["ability"]:
-            del hit["ability"]  # "LUCK-MOD": undefined in the JS
+    hits = [_parse_hit(h) for h in islice(_HIT.finditer(t), 2)]
     # half damage on a miss (p.27)
     miss_half = bool(_MISS_HALF.search(t))
     return {
@@ -180,9 +183,10 @@ def parse_power(text=None):
         "frequency": frequency,
         "action": action,
         "attack": attack,
-        "hit": hit,
+        "hit": hits[0] if hits else None,
         "missHalf": miss_half,
         "text": t,
+        **({"hit2": hits[1]} if len(hits) > 1 else {}),
     }
 
 
@@ -256,6 +260,21 @@ def _weapon_attack(char, weapon=0):
     return basic_attacks(char)[weapon]
 
 
+def _damage(char, hit, lvl, weapon):
+    dice = _get(hit, "dice")
+    # [W]: the weapon's dice, that many times (p.27)
+    if dice == "weapon":
+        die = _weapon_attack(char, weapon)["damage"]["dice"]
+        times = _num(_get(hit, "weaponTimes"))
+        dice = {"count": _out(die["count"] * times), "sides": die["sides"]}
+    ability = _get(hit, "ability")
+    flat = _mod(char, ability) if _truthy(ability) else 0
+    damage = {"flat": _out(flat + lvl * _num(_get(hit, "levelTimes")))}
+    if "dice" in hit or dice is None:
+        damage["dice"] = dice
+    return damage
+
+
 def power_numbers(char, power, weapon=0):
     """Attack bonus and damage numbers for a parsed power (p.18, 26-27, 31)."""
     lvl = _num(_get(char, "lvl"))
@@ -269,20 +288,10 @@ def power_numbers(char, power, weapon=0):
         if _truthy(_get(attack, "accuracy")):
             total += _num(_weapon_attack(char, weapon)["accuracy"])
         out["attackBonus"] = _out(total)
-    hit = _get(power, "hit")
-    if _truthy(hit):
-        dice = _get(hit, "dice")
-        # [W]: the weapon's dice, that many times (p.27)
-        if dice == "weapon":
-            die = _weapon_attack(char, weapon)["damage"]["dice"]
-            times = _num(_get(hit, "weaponTimes"))
-            dice = {"count": _out(die["count"] * times), "sides": die["sides"]}
-        ability = _get(hit, "ability")
-        flat = _mod(char, ability) if _truthy(ability) else 0
-        damage = {"flat": _out(flat + lvl * _num(_get(hit, "levelTimes")))}
-        if "dice" in hit or dice is None:
-            damage["dice"] = dice
-        out["damage"] = damage
+    for key, out_key in (("hit", "damage"), ("hit2", "damage2")):
+        hit = _get(power, key)
+        if _truthy(hit):
+            out[out_key] = _damage(char, hit, lvl, weapon)
     return out
 
 
