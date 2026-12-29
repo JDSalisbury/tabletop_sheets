@@ -341,7 +341,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import api from "../../lib/api";
 import { mapActions, mapGetters } from "vuex";
 import { createCharacter, randomName } from "./createGWC";
 import { portraitPrompt } from "../../config/roleplay.js";
@@ -361,7 +361,7 @@ import {
   isRanged,
 } from "../../config/catalog.js";
 
-const API = "http://localhost:8000/api";
+const API = "/api";
 
 export default {
   name: "CreateGammaChar",
@@ -500,7 +500,7 @@ export default {
     ...mapActions(["fetchCatalog"]),
     async rollOrigins() {
       const rolls = await Promise.all(
-        [0, 1, 2].map(() => axios.get(`${API}/quickChar/`))
+        [0, 1, 2].map(() => api.get(`${API}/quickChar/`, { public: true }))
       );
       this.pairs = rolls.map((r) => r.data);
       this.chosen = null;
@@ -540,50 +540,38 @@ export default {
     async create() {
       this.saving = true;
       this.error = "";
-      const config = { headers: { authorization: "token " + this.getKey.key } };
       try {
-        const { data: sheet } = await axios.post(
-          `${API}/gammacharactersheet/`,
-          { ...this.sheet, hp: this.hp },
-          config
-        );
+        const { data: sheet } = await api.post(`${API}/gammacharactersheet/`, {
+          ...this.sheet,
+          hp: this.hp,
+        });
         const posts = [];
         [this.armor, this.shield].filter(Boolean).forEach((g) =>
           posts.push(
-            axios.post(
-              `${API}/gear/`,
-              {
-                gammaCharacterSheet: sheet.id,
-                name: g.name,
-                note: g.description,
-                armor_type: g.armor_type,
-                ac_bonus: g.ac_bonus,
-                equipped: true,
-              },
-              config
-            )
+            api.post(`${API}/gear/`, {
+              gammaCharacterSheet: sheet.id,
+              name: g.name,
+              note: g.description,
+              armor_type: g.armor_type,
+              ac_bonus: g.ac_bonus,
+              equipped: true,
+            })
           )
         );
         [this.melee, this.ranged]
           .filter(Boolean)
           .forEach((w) =>
-            posts.push(
-              axios.post(`${API}/weapon/`, this.weaponData(w, sheet.id), config)
-            )
+            posts.push(api.post(`${API}/weapon/`, this.weaponData(w, sheet.id)))
           );
         this.inventory.forEach((item) =>
           posts.push(
-            axios.post(
-              `${API}/inventoryitem/`,
-              {
-                gammaCharacterSheet: sheet.id,
-                name: item.name,
-                note: item.description || "",
-                quantity: item.quantity,
-                cost: "",
-              },
-              config
-            )
+            api.post(`${API}/inventoryitem/`, {
+              gammaCharacterSheet: sheet.id,
+              name: item.name,
+              note: item.description || "",
+              quantity: item.quantity,
+              cost: "",
+            })
           )
         );
         await Promise.all(posts);

@@ -1,4 +1,7 @@
-import axios from "axios";
+import api from "../lib/api.js";
+
+// the gamma calls (not weapons) always asked for JSON
+const ACCEPT = { headers: { Accept: "application/json" } };
 
 const state = {
   character: [],
@@ -25,48 +28,33 @@ const getters = {
 const actions = {
   async fetchAlphaCatalog({ commit, state }) {
     if (state.alphaCatalog.length) return state.alphaCatalog;
-    const response = await axios.get("http://localhost:8000/api/alphacard/");
+    const response = await api.get("/api/alphacard/", { public: true });
     commit("setAlphaCatalog", response.data);
     return response.data;
   },
   async fetchOmegaCatalog({ commit, state }) {
     if (state.omegaCatalog.length) return state.omegaCatalog;
-    const response = await axios.get("http://localhost:8000/api/omegacard/");
+    const response = await api.get("/api/omegacard/", { public: true });
     commit("setOmegaCatalog", response.data);
     return response.data;
   },
   // loaded once; the catalog is the same for everyone
   async fetchCatalog({ commit, state }) {
     if (state.catalog.length) return state.catalog;
-    const response = await axios.get("http://localhost:8000/api/catalog/");
+    const response = await api.get("/api/catalog/", { public: true });
     commit("setCatalog", response.data);
     return response.data;
   },
 
-  async fetchCharacters({ commit }, key) {
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + key,
-      },
-    };
-    await axios
-      .get("http://localhost:8000/api/gammacharactersheet/", config)
-      .then((response) => {
-        commit("setCharacters", response.data);
-      });
+  async fetchCharacters({ commit }) {
+    await api.get("/api/gammacharactersheet/", ACCEPT).then((response) => {
+      commit("setCharacters", response.data);
+    });
   },
 
   async fetchCharacter({ commit }, info) {
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-
-    await axios
-      .get(`http://localhost:8000/api/gammacharactersheet/${info.id}/`, config)
+    await api
+      .get(`/api/gammacharactersheet/${info.id}/`, ACCEPT)
       .then((response) => {
         commit("setCharacter", response.data);
         let totalAc = 0;
@@ -78,16 +66,7 @@ const actions = {
   },
 
   async deleteCharacter({ commit }, info) {
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios.delete(
-      `http://localhost:8000/api/gammacharactersheet/${info.id}/`,
-      config
-    );
+    await api.delete(`/api/gammacharactersheet/${info.id}/`, ACCEPT);
     commit("removeCharacter", info.id);
   },
 
@@ -95,18 +74,8 @@ const actions = {
     commit("updateSuccess", { status: false, id: false });
 
     let callBack;
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios
-      .put(
-        `http://localhost:8000/api/gammacharactersheet/${info.id}/`,
-        info.data,
-        config
-      )
+    await api
+      .put(`/api/gammacharactersheet/${info.id}/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("editCharacter", response.data);
@@ -124,14 +93,8 @@ const actions = {
 
   async addInventory({ commit }, info) {
     let callBack;
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios
-      .post(`http://localhost:8000/api/inventoryitem/`, info.data, config)
+    await api
+      .post(`/api/inventoryitem/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("addToInventory", response.data);
@@ -140,16 +103,7 @@ const actions = {
   },
 
   async deleteInventory({ commit }, info) {
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios.delete(
-      `http://localhost:8000/api/inventoryitem/${info.id}/`,
-      config
-    );
+    await api.delete(`/api/inventoryitem/${info.id}/`, ACCEPT);
     commit("removeFromInventory", info.id);
   },
 
@@ -157,18 +111,8 @@ const actions = {
     commit("updateSuccess", { status: false, id: 0 });
 
     let callBack;
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios
-      .put(
-        `http://localhost:8000/api/inventoryitem/${info.id}/`,
-        info.data,
-        config
-      )
+    await api
+      .put(`/api/inventoryitem/${info.id}/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("editInventoryItem", response.data);
@@ -186,56 +130,32 @@ const actions = {
 
   async addGear({ commit }, info) {
     let callBack;
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios
-      .post(`http://localhost:8000/api/gear/`, info.data, config)
-      .then((response) => {
-        callBack = response;
-        commit("addToGear", response.data);
-      });
+    await api.post(`/api/gear/`, info.data, ACCEPT).then((response) => {
+      callBack = response;
+      commit("addToGear", response.data);
+    });
     return callBack;
   },
 
   async deleteGear({ commit }, info) {
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios.delete(`http://localhost:8000/api/gear/${info.id}/`, config);
+    await api.delete(`/api/gear/${info.id}/`, ACCEPT);
     commit("removeFromGear", info.id);
   },
 
   async addWeapon({ commit }, info) {
-    const response = await axios.post(
-      "http://localhost:8000/api/weapon/",
-      info.data,
-      { headers: { authorization: "token " + info.key } }
-    );
+    const response = await api.post("/api/weapon/", info.data);
     commit("addToWeapons", response.data);
     return response;
   },
 
   async updateWeapon({ commit }, info) {
-    const response = await axios.put(
-      `http://localhost:8000/api/weapon/${info.id}/`,
-      info.data,
-      { headers: { authorization: "token " + info.key } }
-    );
+    const response = await api.put(`/api/weapon/${info.id}/`, info.data);
     commit("editWeapon", response.data);
     return response;
   },
 
   async deleteWeapon({ commit }, info) {
-    await axios.delete(`http://localhost:8000/api/weapon/${info.id}/`, {
-      headers: { authorization: "token " + info.key },
-    });
+    await api.delete(`/api/weapon/${info.id}/`);
     commit("removeFromWeapons", info.id);
   },
 
@@ -243,14 +163,8 @@ const actions = {
     commit("updateSuccess", { status: false, id: 0 });
 
     let callBack;
-    let config = {
-      headers: {
-        Accept: "application/json",
-        authorization: "token " + info.key,
-      },
-    };
-    await axios
-      .put(`http://localhost:8000/api/gear/${info.id}/`, info.data, config)
+    await api
+      .put(`/api/gear/${info.id}/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("editGearItem", response.data);
