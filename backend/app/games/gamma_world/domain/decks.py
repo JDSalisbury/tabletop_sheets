@@ -1,0 +1,230 @@
+"""Gamma World Omega Tech (pp.68-69) and Alpha Mutation (pp.66-67) decks, ported
+from the frozen JS (omega.js, alpha.js). Pure Python, no Django.
+
+Same conventions as character.py: a `dice: Dice` where the JS takes `random`,
+today's behavior kept (including where it differs from the book, see RF-133), and
+a key the JS would leave undefined is left out.
+"""
+import math
+import time
+
+from kernel.domain.dice import Dice
+
+from .character import _MISSING, _add, _get, _num, _str, _truthy, discard_alpha
+
+DECK_SIZE = 7  # p.66, 68: the book's minimum; the app also makes it the maximum
+MAX_COPIES = 2  # p.66, 68
+ALPHA_PAGE = 67
+
+_BASE36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def _base36(n):
+    out = ""
+    while n:
+        n, r = divmod(n, 36)
+        out = _BASE36[r] + out
+    return out or "0"
+
+
+def _or(*values):
+    """a || b || ...: the last value if none is truthy."""
+    return next((v for v in values if _truthy(v)), values[-1])
+
+
+def _defined(d):
+    """The object without its undefined keys."""
+    return {k: v for k, v in d.items() if v is not _MISSING}
+
+
+# ---- shared deck helpers (p.66, 68) ----
+
+
+def uid(*, dice: Dice):
+    """An owned card's id: the time in ms and a random number, both base 36."""
+    return _base36(int(time.time() * 1000)) + _base36(math.floor(dice.random() * 1e9))
+
+
+def deck_of(owned=()):
+    return [c for c in owned if _truthy(_get(c, "in_deck"))]
+
+
+def collection_of(owned=()):
+    return [c for c in owned if not _truthy(_get(c, "in_deck"))]
+
+
+def deck_ready(owned=()):
+    """Seven cards (p.66, 68)."""
+    return len(deck_of(owned)) == DECK_SIZE
+
+
+def deck_blocker(owned, name, page=69):
+    """Why a card can't go into the deck right now, "" if it can (p.66, 68)."""
+    deck = deck_of(owned)
+    if len(deck) >= DECK_SIZE:
+        return f"Your deck is full ({DECK_SIZE} cards)"
+    if sum(_get(c, "name") == name for c in deck) >= MAX_COPIES:
+        return f"No more than {MAX_COPIES} copies of {_str(name)} (p.{_str(page)})"
+    return ""
+
+
+def rebuild_deck(owned, readied=()):
+    """Extended rest or session end: discarded cards return to the deck, readied
+    ones stay out (p.67, 69)."""
+    out = {u for u in (_get(r, "owned_uid") for r in readied) if _truthy(u)}
+    return [{**c, "drawn": _get(c, "uid") in out} for c in owned]
+
+
+# ---- Omega Tech (pp.68-69) ----
+
+
+def owned_from(card, in_deck=False, *, dice: Dice):
+    """A catalog card as one the player owns (p.68)."""
+    return _defined({
+        "uid": uid(dice=dice),
+        "card_id": _get(card, "id"),
+        "name": _get(card, "name"),
+        "origin": _get(card, "origin"),
+        "slot": _get(card, "slot"),
+        "salvage_level": _get(card, "salvage_level"),
+        "in_deck": in_deck,
+        "drawn": False,
+    })
+
+
+def readied_from(card, source, owned_uid=None):
+    """A card in the readied area; any number can be readied (p.69). `source` is
+    "gm", "deck" or "collection"."""
+    level = _get(card, "salvage_level")
+    return _defined({
+        "name": _get(card, "name"),
+        "text": "",
+        "used": False,
+        "salvaged": False,
+        "card_id": _or(_get(card, "card_id"), _get(card, "id"), None),
+        "origin": _or(_get(card, "origin"), ""),
+        "slot": _or(_get(card, "slot"), ""),
+        "salvage_level": None if level is _MISSING else level,
+        "source": source,
+        "owned_uid": owned_uid,
+    })
+
+
+def omega_check(*, dice: Dice):
+    """d20 on finding a cache: 10+ may draw from your own deck (p.69)."""
+    roll = dice.die(20)
+    return {"roll": roll, "ownDeckAllowed": roll >= 10}
+
+
+def draw_from_gm(catalog, *, dice: Dice):
+    """A card from the GM's deck (p.68-69)."""
+    return dice.pick(catalog) if len(catalog) else None
+
+
+def blind_draw(owned, *, dice: Dice):
+    """A random deck card not drawn since the last rebuild (p.69)."""
+    pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
+    return dice.pick(pool) if pool else None
+
+
+def can_salvage(level, card, bonus=0):
+    """Your level plus any origin bonus must reach the card's salvage level; a
+    card without one can't be salvaged (p.69)."""
+    needed = _get(card, "salvage_level")
+    if needed is None or needed is _MISSING:
+        return False
+    return _num(_add(_num(level), bonus)) >= _num(needed)
+
+
+# ---- Alpha Mutations (pp.66-67) ----
+
+
+def gm_deck(catalog=()):
+    """The core starter set's Alpha cards (p.66)."""
+    return [c for c in catalog if _get(c, "set") == "Core starter"]
+
+
+def owned_alpha(card, in_deck=False, *, dice: Dice):
+    """A catalog card as one the player owns (p.66)."""
+    return _defined({
+        "uid": uid(dice=dice),
+        "card_id": _get(card, "id"),
+        "name": _get(card, "name"),
+        "energy": _or(_get(card, "energy"), ""),
+        "keywords": _or(_get(card, "keywords"), ""),
+        "in_deck": in_deck,
+        "drawn": False,
+    })
+
+
+def blank_alpha():
+    """An empty readied slot (p.67)."""
+    return {"name": "", "text": "", "used": False, "keep": False, "overcharged": False}
+
+
+def _readied(card, source, owned_uid=_MISSING):
+    return _defined({
+        **blank_alpha(),
+        "name": _get(card, "name"),
+        "energy": _or(_get(card, "energy"), ""),
+        "keywords": _or(_get(card, "keywords"), ""),
+        "card_id": _or(_get(card, "card_id"), _get(card, "id"), None),
+        "source": source,  # "deck" or "gm"
+        "owned_uid": None if owned_uid is _MISSING else owned_uid,
+    })
+
+
+def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, dice: Dice):
+    """One card: from your own deck when it is full and has cards left, else from
+    the GM's deck (p.66-67). GM draws skip names already readied, unless that
+    leaves nothing. Returns the card and the owned list with it marked drawn."""
+    pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
+    if not gm_only and deck_ready(owned) and pool:
+        card = dice.pick(pool)
+        drawn = _get(card, "uid")
+        return {
+            "card": _readied(card, "deck", drawn),
+            "owned": [{**o, "drawn": True} if _get(o, "uid") == drawn else o for o in owned],
+        }
+    names = {_get(r, "name") for r in readied_now}
+    gm = gm_deck(catalog)
+    choices = [g for g in gm if _get(g, "name") not in names] or gm
+    return {"card": _readied(dice.pick(choices), "gm") if choices else None, "owned": owned}
+
+
+def fill_alpha(cards, owned, catalog, *, dice: Dice):
+    """Draw into every empty readied slot (p.67, step 1)."""
+    out = [dict(c) if isinstance(c, dict) else {} for c in cards]
+    for i in range(len(out)):
+        if _truthy(_get(out[i], "name")):
+            continue
+        drew = draw_alpha(owned, catalog, out, dice=dice)
+        if not drew["card"]:
+            continue
+        out[i] = drew["card"]
+        owned = drew["owned"]
+    return {"cards": out, "owned": owned}
+
+
+def flux_alpha(cards, index, owned, catalog, *, dice: Dice):
+    """Alpha flux: swap one readied card for a draw from the GM's deck (p.67,
+    step 5). A discarded deck card stays out until the deck is rebuilt."""
+    rest = [c for i, c in enumerate(cards) if i != index]
+    drew = draw_alpha(owned, catalog, rest, gm_only=True, dice=dice)
+    out = [dict(c) if isinstance(c, dict) else {} for c in cards]
+    if drew["card"] and index >= 0:  # past the end, JS grows the list with holes
+        out += [None] * (index + 1 - len(out))
+        out[index] = drew["card"]
+    return out
+
+
+def refresh_alpha(char, catalog, rebuild=False, *, dice: Dice):
+    """End of an encounter or a rest: discard the readied cards (bar an Uber Keep
+    card, p.33) and draw again (p.67, step 4). An extended rest or new session
+    first returns discarded cards to your deck (step 6)."""
+    kept = discard_alpha(char)
+    owned = _or(_get(char, "alpha_cards"), [])
+    if rebuild:
+        owned = rebuild_deck(owned, [c for c in kept if _truthy(_get(c, "name"))])
+    filled = fill_alpha(kept, owned, catalog, dice=dice)
+    return {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]}
