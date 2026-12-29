@@ -1,7 +1,7 @@
 """Characterization tests: pin today's chargen API before the games move apps.
 
 One TestCase per game. Tests build their own users in Django's test DB.
-Lines marked `# pins current behavior:` are known gaps (RF-030/RF-031).
+Lines marked `# pins current behavior:` are known gaps (RF-031).
 """
 from io import StringIO
 
@@ -114,22 +114,18 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         s.refresh_from_db()
         self.assertEqual(s.name, "New")
 
-    def test_patch_with_another_user_id_moves_my_sheet(self):
-        # pins current behavior: GammaCharacterSheetSerializer leaves `user`
-        # writable, so an update hands the sheet away (create ignores it)
+    def test_patch_with_another_user_id_keeps_my_sheet(self):
         s = self.make(self.owner, "Mine")
         self.as_(self.owner).patch(f"{self.url}{s.id}/", {"user": self.other.id}, format="json")
         s.refresh_from_db()
-        self.assertEqual(s.user, self.other)
+        self.assertEqual(s.user, self.owner)
 
-    def test_put_with_another_user_id_moves_my_sheet(self):
-        # pins current behavior: GammaCharacterSheetSerializer leaves `user`
-        # writable, so an update hands the sheet away (create ignores it)
+    def test_put_with_another_user_id_keeps_my_sheet(self):
         s = self.make(self.owner, "Mine")
         self.as_(self.owner).put(
             f"{self.url}{s.id}/", {"name": "Mine", "user": self.other.id}, format="json")
         s.refresh_from_db()
-        self.assertEqual(s.user, self.other)
+        self.assertEqual(s.user, self.owner)
 
     # origins
 
@@ -159,11 +155,36 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         sheet = self.make(self.owner, "Sheet")
         return model.objects.create(gammaCharacterSheet=sheet, name="Rope")
 
-    def test_anonymous_can_read_items(self):
+    def test_anonymous_item_read_is_401(self):
+        for url in self.ITEMS:
+            self.assertEqual(APIClient().get(url).status_code, 401, url)
+
+    def test_item_list_holds_only_my_items(self):
         for url, (_, model) in self.ITEMS.items():
             self.row(model)
-            r = APIClient().get(url)
-            self.assertEqual((r.status_code, len(r.data)), (200, 1), url)
+            theirs = model.objects.create(
+                gammaCharacterSheet=self.make(self.other, "Theirs"), name="Net")
+            r = self.as_(self.owner).get(url)
+            self.assertEqual(len(r.data), 1, url)
+            self.assertEqual(self.as_(self.owner).get(f"{url}{theirs.id}/").status_code, 404, url)
+
+    def test_item_cannot_go_on_another_users_sheet(self):
+        theirs = self.make(self.other, "Theirs")
+        for url, (_, model) in self.ITEMS.items():
+            r = self.as_(self.owner).post(
+                url, {"gammaCharacterSheet": theirs.id, "name": "Rope"}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            item = self.row(model)
+            r = self.as_(self.owner).patch(
+                f"{url}{item.id}/", {"gammaCharacterSheet": theirs.id}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            self.assertEqual(model.objects.filter(gammaCharacterSheet=theirs).count(), 0, url)
+
+    def test_item_without_a_sheet_is_400_and_not_saved(self):
+        for url, (_, model) in self.ITEMS.items():
+            r = self.as_(self.owner).post(url, {"name": "Rope"}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            self.assertEqual(model.objects.count(), 0, url)
 
     def test_anonymous_item_post_is_401(self):
         for url in self.ITEMS:
@@ -191,20 +212,18 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
             self.assertEqual(self.as_(self.owner).delete(f"{url}{item.id}/").status_code, 204, url)
             self.assertFalse(model.objects.filter(pk=item.id).exists(), url)
 
-    def test_another_user_can_patch_my_items(self):
-        # pins current behavior: the item viewsets never check who owns the sheet
+    def test_another_user_cannot_patch_my_items(self):
         for url, (_, model) in self.ITEMS.items():
             item = self.row(model)
             r = self.as_(self.other).patch(f"{url}{item.id}/", {"name": "Stolen"}, format="json")
             item.refresh_from_db()
-            self.assertEqual((r.status_code, item.name), (200, "Stolen"), url)
+            self.assertEqual((r.status_code, item.name), (404, "Rope"), url)
 
-    def test_another_user_can_delete_my_items(self):
-        # pins current behavior: the item viewsets never check who owns the sheet
+    def test_another_user_cannot_delete_my_items(self):
         for url, (_, model) in self.ITEMS.items():
             item = self.row(model)
-            self.assertEqual(self.as_(self.other).delete(f"{url}{item.id}/").status_code, 204, url)
-            self.assertFalse(model.objects.filter(pk=item.id).exists(), url)
+            self.assertEqual(self.as_(self.other).delete(f"{url}{item.id}/").status_code, 404, url)
+            self.assertTrue(model.objects.filter(pk=item.id).exists(), url)
 
     # reference data
 
