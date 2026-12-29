@@ -13,8 +13,6 @@ router.register('inventoryitem', views.InventoryItemViewSet)
 
 router.register('gammacharactersheet', views.GammaCharacterSheetViewSet)
 
-
-
 router.register('skill', views.SkillsViewSet)
 router.register('origin', views.OriginsViewSet)
 router.register('quickChar', views.QuickCharViewSet, basename='quickChar')

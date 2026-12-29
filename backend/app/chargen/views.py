@@ -77,5 +77,3 @@ OmegaCardViewSet = reference(
 AlphaCardViewSet = reference(
     models.AlphaCard,
     "Alpha Mutation card checklist; the Game Master's deck is the Base set.")
-
-

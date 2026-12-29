@@ -25,7 +25,7 @@ FILES = sorted(
 )
 
 # Model names (any app label) that hold users or their data.
-# Any name containing "character" (except characterclass) is also forbidden.
+# Any name containing "character" (except mork_borg.characterclass) is also forbidden.
 FORBIDDEN = {"user", "token", "gear", "weapon", "inventoryitem"}
 # App labels whose tables hold tokens, sessions or admin actions.
 FORBIDDEN_APPS = {"authtoken", "sessions", "admin"}
@@ -83,7 +83,7 @@ class FixtureContentTests(TestCase):
         bad = []
         for f, row in records():
             app_label, name = row["model"].lower().split(".")
-            if app_label in FORBIDDEN_APPS or name in FORBIDDEN or "character" in name.replace("characterclass", ""):  # a class is game data
+            if app_label in FORBIDDEN_APPS or name in FORBIDDEN or ("character" in name and row["model"].lower() != "mork_borg.characterclass"):  # a class is game data
                 bad.append(f"{f.relative_to(BASE)}: {row['model']} pk={row.get('pk')}")
         self.assertEqual(bad, [])
 
