@@ -495,6 +495,17 @@ class ClockTests(HeroCase):
         self.assertEqual(len(data["dice"]), services.MAX_OMENS)
         self.assertRefused("omens")
 
+    def test_resolved_omens_do_not_crowd_out_open_ones(self):
+        self.doom(moments=9, omens=[{"resolved": True}] * services.MAX_OMENS + [{}])
+        data = self.run_command("clock-advances", faces=[1])
+        self.assertEqual(len(data["dice"]), 1)
+
+    def test_resolve_an_omen_the_page_added_past_the_cap(self):
+        self.doom(omens=[{}] * (services.MAX_OMENS + 2))
+        self.run_command("omen-resolves", {"omen": services.MAX_OMENS + 1})
+        self.assertTrue(self.hero.doom["omens"][-1]["resolved"])
+        self.assertRefused("omen-resolves", {"omen": services.MAX_OMENS + 2})
+
     def test_add_and_resolve_omens(self):
         data = self.run_command("omens", {"text": "A red moon"})
         self.assertEqual(data["result"], {"omen": 3})  # after the 3 blank ones
@@ -515,7 +526,7 @@ class ClockTests(HeroCase):
                 ("clock-setups", {"sessions": 1, "hours": "inf"}),
                 ("omens", {"text": "x" * 201}),
                 ("omen-resolves", {"omen": -1}),
-                ("omen-resolves", {"omen": 20})):
+                ("omen-resolves", {"omen": 1000})):
             with self.subTest(command=command, body=body):
                 self.assertRefused(command, body)
 

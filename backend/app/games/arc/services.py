@@ -482,7 +482,8 @@ def _clock_advance(doom, dice):
         _refuse("Build the Doomsday Clock first.")
     if doom["used"] >= doom["moments"]:
         _refuse("Every moment is gone already.")
-    r = rules.advance_clock({**doom, "omens": _rows(doom["omens"])[:MAX_OMENS]}, dice)
+    open_ = [o for o in _rows(doom["omens"]) if not o.get("resolved")]
+    r = rules.advance_clock({**doom, "omens": open_[:MAX_OMENS]}, dice)
     said = f" Omen dice: {' '.join(map(str, r['dice']))}." if r["dice"] else ""
     more = f" {r['extra']} more consumed." if r["extra"] else ""
     tail = ("Every moment is gone: the Doom arrives." if r["doomed"]

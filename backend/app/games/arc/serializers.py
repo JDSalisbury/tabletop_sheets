@@ -162,4 +162,4 @@ class OmenSerializer(serializers.Serializer):
 
 class OmenResolveSerializer(serializers.Serializer):
     omen = serializers.IntegerField(  # its place in `doom.omens`
-        min_value=0, max_value=services.MAX_OMENS - 1)
+        min_value=0, max_value=999)  # the page can add past MAX_OMENS
