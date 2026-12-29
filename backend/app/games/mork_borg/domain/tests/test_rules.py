@@ -123,6 +123,31 @@ class ViolenceTest(unittest.TestCase):
         self.assertEqual(rules.broken(dice=fixed(0.99)), {"r": 4, "text": "Dead.", "dead": True})
 
 
+class CommandRulesTest(unittest.TestCase):
+    def test_initiative_p29(self):
+        low = rules.initiative(char(agility=2), dice=fixed(0.4, 0.99))  # 3, then 6
+        self.assertEqual(low, {"side": 3, "pcs_first": False, "total": 8})
+        high = rules.initiative(char(agility=-3), dice=fixed(0.5, 0.0))  # 4, then 1
+        self.assertEqual(high, {"side": 4, "pcs_first": True, "total": -2})
+
+    def test_defence_fumble_drops_armor_a_tier_p29(self):
+        worn = char(armor={"tier": 2, "current_tier": 2})
+        self.assertEqual(rules.defend(worn, dice=fixed(0.0))["current_tier"], 1)
+        self.assertIsNone(rules.defend(worn, dice=fixed(0.5))["current_tier"])
+        self.assertIsNone(rules.defend(char(), dice=fixed(0.0))["current_tier"])  # no armor
+
+    def test_zero_hp_is_broken_and_a_4_kills_p28_29(self):
+        self.assertEqual(rules.set_hp(3, 0, dice=fixed(0.99))["hp"], -1)
+        self.assertEqual(rules.set_hp(3, 0, dice=fixed(0.6, 0.0))["hp"], 0)
+        self.assertEqual(rules.set_hp(3, -2, dice=fixed()), {"hp": -2, "broken": None})
+        self.assertEqual(rules.set_hp(0, 0, dice=fixed()), {"hp": 0, "broken": None})
+
+    def test_omens_regain_only_when_depleted_p38(self):
+        self.assertEqual(rules.regain_omens(0, "d4", dice=fixed(0.99)), 4)
+        self.assertIsNone(rules.regain_omens(1, "d4", dice=fixed()))
+        self.assertEqual(rules.omens_max("d2"), 2)
+
+
 class PowersRestTest(unittest.TestCase):
     def test_can_use_powers_p24_55(self):
         self.assertEqual(rules.can_use_powers(char()), "")

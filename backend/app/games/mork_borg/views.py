@@ -1,4 +1,9 @@
-from games.mork_borg import models, serializers
+from functools import partial
+
+from rest_framework.decorators import action
+
+from games.mork_borg import models, serializers, services
+from kernel import commands
 from kernel.api import OwnedViewSet, reference
 
 # The book's reference data is read-only and public; characters belong to the
@@ -9,8 +14,51 @@ ScrollViewSet = reference(models.Scroll)
 TableViewSet = reference(models.TableEntry)
 
 
+def _validated(serializer_class, request):
+    s = serializer_class(data=request.data)
+    s.is_valid(raise_exception=True)
+    return s.validated_data
+
+
 class CharacterViewSet(OwnedViewSet):
     game = "mork-borg"
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     ordering = ("name",)
+
+    def _command(self, request, handler, serializer_class=None):
+        character = self.get_object()  # first: another user's is a 404
+        data = _validated(serializer_class, request) if serializer_class else {}
+        return commands.run(self, character, partial(handler, **data))
+
+    @action(detail=True, methods=["post"])
+    def tests(self, request, **kwargs):
+        return self._command(request, services.test, serializers.TestSerializer)
+
+    @action(detail=True, methods=["post"])
+    def attacks(self, request, **kwargs):
+        return self._command(request, services.attack, serializers.AttackSerializer)
+
+    @action(detail=True, methods=["post"])
+    def defences(self, request, **kwargs):
+        return self._command(request, services.defend)
+
+    @action(detail=True, methods=["post"])
+    def initiatives(self, request, **kwargs):
+        return self._command(request, services.initiative)
+
+    @action(detail=True, methods=["post"])
+    def hits(self, request, **kwargs):
+        return self._command(request, services.take_hit, serializers.HitSerializer)
+
+    @action(detail=True, methods=["post"])
+    def rests(self, request, **kwargs):
+        return self._command(request, services.rest, serializers.RestSerializer)
+
+    @action(detail=True, methods=["post"], url_path="omen-uses")
+    def omen_uses(self, request, **kwargs):
+        return self._command(request, services.spend_omen, serializers.OmenSerializer)
+
+    @action(detail=True, methods=["post"], url_path="omen-regains")
+    def omen_regains(self, request, **kwargs):
+        return self._command(request, services.regain_omens)
