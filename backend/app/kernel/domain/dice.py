@@ -23,7 +23,8 @@ def _number(s):
     if not _DEC.fullmatch(s):
         return 0
     f = float(s)
-    if not math.isfinite(f):  # "1e999"
+    # Deliberate divergence: JS gives Infinity for "1e999"; the server never rolls infinite.
+    if not math.isfinite(f):
         return 0
     return int(f) if f.is_integer() else f
 
