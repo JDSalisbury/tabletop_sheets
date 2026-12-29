@@ -4,7 +4,6 @@ from core.models import (
     GammaCharacterSheet, InventoryItem,
     Gear, Weapon, Campaign,
     MorkBorgCharacter,
-    ArcCharacter,
 )
 
 
@@ -94,15 +93,5 @@ class GammaCharacterSheetSerializer(serializers.ModelSerializer):
 class MorkBorgCharacterSerializer(serializers.ModelSerializer):
     class Meta:
         model = MorkBorgCharacter
-        fields = "__all__"
-        read_only_fields = ["id", "user"]
-
-
-# ARC
-
-
-class ArcCharacterSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ArcCharacter
         fields = "__all__"
         read_only_fields = ["id", "user"]

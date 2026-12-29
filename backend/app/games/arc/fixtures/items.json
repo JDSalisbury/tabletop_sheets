@@ -1,6 +1,6 @@
 [
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 1,
     "fields": {
       "list_no": 1,
@@ -16,7 +16,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 2,
     "fields": {
       "list_no": 1,
@@ -32,7 +32,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 3,
     "fields": {
       "list_no": 1,
@@ -48,7 +48,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 4,
     "fields": {
       "list_no": 1,
@@ -64,7 +64,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 5,
     "fields": {
       "list_no": 1,
@@ -80,7 +80,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 6,
     "fields": {
       "list_no": 1,
@@ -96,7 +96,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 7,
     "fields": {
       "list_no": 1,
@@ -112,7 +112,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 8,
     "fields": {
       "list_no": 1,
@@ -133,7 +133,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 9,
     "fields": {
       "list_no": 1,
@@ -154,7 +154,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 10,
     "fields": {
       "list_no": 1,
@@ -175,7 +175,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 11,
     "fields": {
       "list_no": 1,
@@ -191,7 +191,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 12,
     "fields": {
       "list_no": 1,
@@ -207,7 +207,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 13,
     "fields": {
       "list_no": 1,
@@ -223,7 +223,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 14,
     "fields": {
       "list_no": 1,
@@ -239,7 +239,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 15,
     "fields": {
       "list_no": 1,
@@ -255,7 +255,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 16,
     "fields": {
       "list_no": 1,
@@ -271,7 +271,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 17,
     "fields": {
       "list_no": 1,
@@ -287,7 +287,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 18,
     "fields": {
       "list_no": 1,
@@ -303,7 +303,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 19,
     "fields": {
       "list_no": 2,
@@ -313,7 +313,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 20,
     "fields": {
       "list_no": 2,
@@ -323,7 +323,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 21,
     "fields": {
       "list_no": 2,
@@ -333,7 +333,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 22,
     "fields": {
       "list_no": 2,
@@ -343,7 +343,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 23,
     "fields": {
       "list_no": 2,
@@ -353,7 +353,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 24,
     "fields": {
       "list_no": 2,
@@ -363,7 +363,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 25,
     "fields": {
       "list_no": 2,
@@ -373,7 +373,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 26,
     "fields": {
       "list_no": 2,
@@ -383,7 +383,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 27,
     "fields": {
       "list_no": 2,
@@ -393,7 +393,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 28,
     "fields": {
       "list_no": 2,
@@ -403,7 +403,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 29,
     "fields": {
       "list_no": 2,
@@ -413,7 +413,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 30,
     "fields": {
       "list_no": 2,
@@ -423,7 +423,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 31,
     "fields": {
       "list_no": 2,
@@ -433,7 +433,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 32,
     "fields": {
       "list_no": 2,
@@ -443,7 +443,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 33,
     "fields": {
       "list_no": 2,
@@ -453,7 +453,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 34,
     "fields": {
       "list_no": 2,
@@ -463,7 +463,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 35,
     "fields": {
       "list_no": 2,
@@ -473,7 +473,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 36,
     "fields": {
       "list_no": 2,
@@ -483,7 +483,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 37,
     "fields": {
       "list_no": 3,
@@ -493,7 +493,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 38,
     "fields": {
       "list_no": 3,
@@ -503,7 +503,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 39,
     "fields": {
       "list_no": 3,
@@ -513,7 +513,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 40,
     "fields": {
       "list_no": 3,
@@ -523,7 +523,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 41,
     "fields": {
       "list_no": 3,
@@ -533,7 +533,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 42,
     "fields": {
       "list_no": 3,
@@ -543,7 +543,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 43,
     "fields": {
       "list_no": 3,
@@ -553,7 +553,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 44,
     "fields": {
       "list_no": 3,
@@ -563,7 +563,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 45,
     "fields": {
       "list_no": 3,
@@ -573,7 +573,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 46,
     "fields": {
       "list_no": 3,
@@ -583,7 +583,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 47,
     "fields": {
       "list_no": 3,
@@ -593,7 +593,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 48,
     "fields": {
       "list_no": 3,
@@ -603,7 +603,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 49,
     "fields": {
       "list_no": 3,
@@ -613,7 +613,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 50,
     "fields": {
       "list_no": 3,
@@ -623,7 +623,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 51,
     "fields": {
       "list_no": 3,
@@ -633,7 +633,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 52,
     "fields": {
       "list_no": 3,
@@ -643,7 +643,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 53,
     "fields": {
       "list_no": 3,
@@ -653,7 +653,7 @@
     }
   },
   {
-    "model": "core.arcitem",
+    "model": "arc.item",
     "pk": 54,
     "fields": {
       "list_no": 3,

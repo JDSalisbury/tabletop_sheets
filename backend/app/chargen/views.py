@@ -92,15 +92,3 @@ class MorkBorgCharacterViewSet(OwnedViewSet):
     serializer_class = serializers.MorkBorgCharacterSerializer
     queryset = models.MorkBorgCharacter.objects.all()
     ordering = ("name",)
-
-
-# ARC: same split as Mörk Borg.
-
-ArcPowerViewSet = reference(models.ArcPower)
-ArcItemViewSet = reference(models.ArcItem)
-
-
-class ArcCharacterViewSet(OwnedViewSet):
-    serializer_class = serializers.ArcCharacterSerializer
-    queryset = models.ArcCharacter.objects.all()
-    ordering = ("name",)
