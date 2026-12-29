@@ -1308,11 +1308,16 @@ export default {
 .add-condition {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 6px;
 }
+.add-condition select,
 .add-condition input {
-  width: 72px;
+  min-width: 0;
+}
+.add-condition input {
+  width: 7em;
 }
 .add-condition .v-btn {
   margin: 0;

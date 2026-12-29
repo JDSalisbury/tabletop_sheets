@@ -1199,6 +1199,37 @@
       "status": "done"
     },
     {
+      "id": "RF-034",
+      "epic": "E5",
+      "title": "Look fixes: Mörk Gamma scores, encounter Conditions card, ARC resume button, Mörk disabled ARC button",
+      "why": "Found by qa-checker: Gamma create ability scores are dark navy on Mörk's black, the encounter dialog's Add buttons overflow the Conditions card (and Ongoing clips), the ARC-look Resume encounter label clips, and a disabled ARC button is near-invisible in Mörk.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/gamma/GammaCreate.vue",
+        "frontend/src/components/gamma/EncounterDialog.vue",
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css"
+      ],
+      "depends_on": [
+        "RF-033",
+        "RF-050"
+      ],
+      "acceptance": [
+        "Gamma create ability scores use --gw-score and read in all four looks.",
+        "The Conditions card rows wrap inside the card in every look and Ongoing is not clipped.",
+        "The ARC-look Resume encounter label fits its button.",
+        "A disabled ARC button reads in the Mörk look.",
+        "looks.test.mjs passes."
+      ],
+      "tests": [
+        "frontend/src/assets/css/looks.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
+      "status": "done"
+    },
+    {
       "id": "RF-050",
       "epic": "E6",
       "title": "Move Gamma World files into the game layout",
