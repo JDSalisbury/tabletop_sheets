@@ -11,7 +11,7 @@ situation and damage-type names are strings only. A None argument is JS null;
 arrays and objects where a number belongs are not mirrored.
 
 traits, trait_rules, SITUATIONS and carrying are here because defenses and speed
-need them; the rest of the power text (RF-081) is not.
+need them; the rest of the power text is in powers.py.
 """
 import math
 import re
