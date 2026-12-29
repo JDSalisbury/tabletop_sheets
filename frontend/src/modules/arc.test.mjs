@@ -285,7 +285,7 @@ test("a late arcCommand reply doesn't replace another character", async () => {
   assert.deepEqual(g("arcCharacter"), { id: 8 });
 });
 
-test("a refused arcCommand (400) refetches and returns false", async () => {
+test("a refused arcCommand (400) refetches and returns { ok: false }", async () => {
   store.commit("setArcCharacter", { id: 3, hp: 5 });
   reply = (c) => {
     if (c.method === "post")
@@ -321,7 +321,7 @@ test("arcCommand with no id posts to the collection and stores nothing", async (
   assert.deepEqual(g("arcCharacter"), { id: 3 });
 });
 
-test("a failed arcCommand with no id returns false without a refetch", async () => {
+test("a failed arcCommand with no id returns { ok: false } without a refetch", async () => {
   reply = () => {
     throw new Error("offline");
   };
@@ -337,4 +337,25 @@ test("arcCommand flattens field errors into problems", async () => {
   };
   const out = await store.dispatch("arcCommand", { command: "drafts" });
   assert.deepEqual(out.problems, ["Required.", "Not a choice."]);
+});
+
+test("arcCommand rejects a command that isn't a plain path", async () => {
+  for (const command of ["../x", "checks?x=1"]) {
+    const out = await store.dispatch("arcCommand", { id: 3, command });
+    assert.deepEqual(out, { ok: false, problems: ["Unknown command"] });
+  }
+  assert.deepEqual(calls, []);
+});
+
+test("arcCommand gives no problems for a 500 or an HTML 404", async () => {
+  for (const response of [
+    { status: 500, data: { detail: "boom" } },
+    { status: 404, data: "<!doctype html><h1>Not Found</h1>" },
+  ]) {
+    reply = () => {
+      throw Object.assign(new Error("fail"), { response });
+    };
+    const out = await store.dispatch("arcCommand", { command: "drafts" });
+    assert.deepEqual(out, { ok: false, problems: [] });
+  }
 });

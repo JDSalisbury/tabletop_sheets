@@ -75,6 +75,9 @@ export default function gameStore({ path, name, ref, logKey }) {
       { commit, dispatch, state },
       { id, command, body }
     ) {
+      // it goes into the URL raw: slash-separated slugs only
+      if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/.test(command))
+        return { ok: false, problems: ["Unknown command"] };
       // is that character still the one on screen?
       const shown = () => state[One] && state[One].id === Number(id);
       const at = id === undefined ? "" : `${id}/`;
@@ -88,7 +91,9 @@ export default function gameStore({ path, name, ref, logKey }) {
         if (shown())
           await dispatch(`fetch${name}Character`, id).catch(() => {});
         const { status, data } = e.response || {};
-        const refused = status >= 400 && status < 500;
+        // not an HTML or plain-text error page
+        const refused =
+          status >= 400 && status < 500 && typeof data === "object";
         return { ok: false, problems: refused ? messages(data) : [] };
       }
     },
