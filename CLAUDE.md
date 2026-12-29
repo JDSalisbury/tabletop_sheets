@@ -64,6 +64,7 @@ npm test
 npx vue-cli-service lint --no-fix         # 0 errors expected
 cd ../backend/app && ../.venv/bin/python manage.py check && ../.venv/bin/python manage.py makemigrations --check --dry-run
 ../.venv/bin/python manage.py test
+../.venv/bin/python -m unittest discover -s kernel/domain -t .   # domain, no DB
 ```
 
 Dev servers: frontend on :8080, backend `manage.py runserver` on :8000.
