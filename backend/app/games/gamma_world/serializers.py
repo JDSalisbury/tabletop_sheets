@@ -152,6 +152,7 @@ class HealSerializer(serializers.Serializer):
     temporary = serializers.BooleanField(default=False)
     second_wind = serializers.BooleanField(default=False)
     second_wind_used = serializers.BooleanField(default=False)
+    by_ally = serializers.BooleanField(default=False)
     conditions = _choices(encounter.CONDITIONS)
 
     def validate(self, data):
@@ -159,6 +160,8 @@ class HealSerializer(serializers.Serializer):
             if "amount" in data or data["temporary"]:
                 raise serializers.ValidationError(
                     {"second_wind": "Second wind sets its own amount."})
+        elif data["by_ally"]:
+            raise serializers.ValidationError({"by_ally": "Only for second wind."})
         elif "amount" not in data:
             raise serializers.ValidationError({"amount": "This field is required."})
         return data

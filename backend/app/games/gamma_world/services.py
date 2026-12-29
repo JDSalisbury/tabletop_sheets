@@ -700,9 +700,10 @@ def take_damage(character, dice, amount, type="", attack_kind="", chosen="", sit
 
 
 def heal(character, dice, amount=None, temporary=False, second_wind=False,
-         second_wind_used=False, conditions=()):
+         second_wind_used=False, by_ally=False, conditions=()):
     """Healing, temporary hit points (the higher of the two is kept) or your
-    second wind: your bloodied value, once per encounter (p.22)."""
+    second wind: your bloodied value, once per encounter. An ally can trigger it
+    when you can't take actions (p.22)."""
     sheet = _living(character)
     _max_hp_of(sheet)
     penalty = 0
@@ -715,7 +716,11 @@ def heal(character, dice, amount=None, temporary=False, second_wind=False,
         if second_wind:
             if second_wind_used:
                 _refuse("You already used your second wind this encounter (p.22).")
-            _check_can_act(_effects(sheet, _conditions(sheet, conditions)), "minor")
+            effects = _effects(sheet, _conditions(sheet, conditions))
+            if not by_ally:
+                _check_can_act(effects, "minor")
+            elif not effects["noActions"]:
+                _refuse("An ally triggers it only when you can't take actions (p.22).")
             amount, reason = rules.bloodied(sheet), "second wind, +2 to all defenses"
         lines, penalty = _mend(sheet, amount, reason)
         patch = {"hp": sheet["hp"]}

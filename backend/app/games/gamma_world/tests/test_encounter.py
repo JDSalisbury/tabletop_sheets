@@ -175,6 +175,16 @@ class HitPointTests(EncounterCase):
                          ["Healed 13 (second wind, +2 to all defenses): 15 HP."])
         self.assertEqual(self.hero.hp, 15)
 
+    def test_an_ally_triggers_second_wind_on_a_dying_hero(self):
+        body = {"second_wind": True, "by_ally": True}
+        self.refused("heals", body)  # you can still act
+        self.refused("heals", {"amount": 3, "by_ally": True})
+        self.refused("heals", {"second_wind": True}, sheet={"hp": -2})
+        self.refused("heals", {**body, "second_wind_used": True})
+        data = self.ok("heals", body)
+        self.assertEqual(self.texts(data),
+                         ["Healed 13 (second wind, +2 to all defenses): 13 HP."])
+
     def test_heal_refusals(self):
         self.refused("heals", {"second_wind": True, "second_wind_used": True})
         self.refused("heals", {})
