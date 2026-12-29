@@ -1378,7 +1378,7 @@
       "risk": "low",
       "size": "S",
       "owner": "product-owner",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-010",

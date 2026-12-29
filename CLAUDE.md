@@ -21,7 +21,7 @@ One repo, two apps:
   lines). Paraphrase features. Never copy long prose or flavor tables.
   Each game's About text carries its license or trademark statement.
 - PDFs are gitignored. Never commit them.
-- Game data lives in backend fixtures `core/fixtures/<game>/*.json`, loaded by
+- Game data lives in backend fixtures `games/<game>/fixtures/*.json`, loaded by
   `manage.py load_game_data`. Never put users' characters or user info in fixtures.
 - Commit only when asked. Never push unless asked.
 
@@ -29,12 +29,12 @@ One repo, two apps:
 
 | Part | Where |
 | --- | --- |
-| Rules (pure JS) | `src/config/<game>.js` + `src/config/<game>.check.mjs` (node asserts) |
+| Rules (pure Python) | `backend/app/games/<game>/domain/` (`src/config/<game>.js` frozen until that game's JS is deleted) |
 | Store | `src/modules/<game>.js`, registered in `src/store.js` |
 | Pages | `src/views/<game>/` (list, create, sheet), routes under `/<game>/…` in `src/router.js` |
 | Game detection | `game()` in `src/App.vue` (route → game); `src/components/navigation/Nav.vue` tabs |
 | Portal + About | `src/views/Home.vue` card, `src/views/About.vue` section |
-| Backend | `core/models.py` (prefix models with the game), `chargen/serializers.py`, `views.py`, `urls.py` |
+| Backend | `games/<game>/` (models, services, serializers/views/urls) + `kernel/` |
 
 Gamma World predates this layout: its pages are `src/components/charactersheets/`
 and `createGWC/`, routes `/characters`, `/characters/:id`, `/create`.
@@ -67,8 +67,8 @@ cd ../backend/app && ../.venv/bin/python manage.py check && ../.venv/bin/python 
 ```
 
 Dev servers: frontend on :8080, backend `manage.py runserver` on :8000.
-Don't change real characters while testing (users 2 and 4 own them). Use rolls
-that don't save, or a throwaway user you delete afterwards.
+Characters are test data during the rework and may be deleted. Never delete
+user accounts. Tests use throwaway users.
 
 ## Shipping
 
