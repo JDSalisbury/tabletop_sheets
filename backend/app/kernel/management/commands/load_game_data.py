@@ -1,7 +1,6 @@
 """Load every game's reference data (origins, gear, cards...) from JSON.
 
-Fixtures live in games/<game>/fixtures/*.json (core/fixtures/<game>/ until
-that game moves). They hold game data only,
+Fixtures live in games/<game>/fixtures/*.json. They hold game data only,
 never users or their characters. Loading is safe to repeat: rows are
 matched by primary key and overwritten.
 
@@ -17,10 +16,10 @@ APP = Path(__file__).resolve().parents[3]  # backend/app
 
 
 class Command(BaseCommand):
-    help = "Load game reference data from games/*/fixtures and core/fixtures/*"
+    help = "Load game reference data from games/*/fixtures"
 
     def handle(self, *args, **options):
-        files = sorted([*APP.glob("core/fixtures/*/*.json"), *APP.glob("games/*/fixtures/*.json")])
+        files = sorted(APP.glob("games/*/fixtures/*.json"))
         for f in files:
             self.stdout.write(f"Loading {f.relative_to(APP)}")
             call_command("loaddata", str(f), verbosity=0)

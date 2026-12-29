@@ -53,6 +53,9 @@
             hide-details
           ></v-text-field>
         </div>
+        <p v-if="cardError.id === item.id" class="form-error" role="alert">
+          {{ cardError.text }}
+        </p>
         <div class="item-card__actions">
           <v-switch
             v-model="item.equipped"
@@ -64,12 +67,7 @@
           <v-btn flat small color="red" @click="deleteItem(item.id)">
             <v-icon left small>delete</v-icon>Delete
           </v-btn>
-          <v-btn
-            flat
-            small
-            color="cyan darken-2"
-            @click="editItem(item, index)"
-          >
+          <v-btn flat small color="cyan darken-2" @click="editItem(item)">
             <v-icon left small>{{
               editStatus.status && editStatus.id === item.id ? "check" : "save"
             }}</v-icon
@@ -127,6 +125,7 @@
               ></v-switch>
             </v-flex>
           </v-layout>
+          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <v-btn class="mr-4" @click="send">Submit</v-btn>
           <v-btn class="mr-4" @click="reset">Reset</v-btn>
         </v-form>
@@ -145,6 +144,7 @@
 import { mapGetters, mapActions } from "vuex";
 import { ARMOR_TABLE } from "../../config/encounter.js";
 import CatalogPicker from "./CatalogPicker";
+import { errorMessage } from "../../modules/user.js";
 
 export default {
   props: ["char"],
@@ -163,9 +163,8 @@ export default {
           value,
         })),
       ],
-      edit: false,
-      id: "",
-      index: "",
+      error: "",
+      cardError: {},
     };
   },
   computed: { ...mapGetters(["getKey", "editStatus"]) },
@@ -200,11 +199,10 @@ export default {
       this.$refs.form.reset();
       this.ac_bonus = 0;
       this.armor_type = "";
-      this.edit = false;
-      this.id = "";
-      this.index = "";
+      this.error = "";
     },
-    send() {
+    async send() {
+      this.error = "";
       const info = {
         key: this.getKey.key,
         data: {
@@ -217,8 +215,12 @@ export default {
           equipped: this.equipped,
         },
       };
-      this.addGear(info);
-      this.reset();
+      try {
+        await this.addGear(info);
+        this.reset();
+      } catch (e) {
+        this.error = errorMessage(e);
+      }
     },
     deleteItem(id) {
       const info = {
@@ -227,30 +229,25 @@ export default {
       };
       this.deleteGear(info);
     },
-    editItem(item, index) {
-      this.id = item.id;
-      this.name = item.name;
-      this.note = item.note;
-      this.ac_bonus = item.ac_bonus;
-      this.armor_type = item.armor_type;
-      this.weight = item.weight;
-      this.equipped = item.equipped;
-      this.index = index;
-      const info = {
-        key: this.getKey.key,
-        id: this.id,
-        data: {
-          gammaCharacterSheet: this.char.id,
-          name: this.name,
-          note: this.note,
-          ac_bonus: Number(this.ac_bonus) || 0,
-          armor_type: this.armor_type || "",
-          weight: this.weight === "" ? null : this.weight,
-          equipped: this.equipped,
-        },
-      };
-      this.updateGear(info);
-      this.reset();
+    async editItem(item) {
+      this.cardError = {};
+      try {
+        await this.updateGear({
+          key: this.getKey.key,
+          id: item.id,
+          data: {
+            gammaCharacterSheet: this.char.id,
+            name: item.name,
+            note: item.note,
+            ac_bonus: Number(item.ac_bonus) || 0,
+            armor_type: item.armor_type || "",
+            weight: item.weight === "" ? null : item.weight,
+            equipped: item.equipped,
+          },
+        });
+      } catch (e) {
+        this.cardError = { id: item.id, text: errorMessage(e) };
+      }
     },
   },
 };

@@ -15,7 +15,7 @@ sheets = DefaultRouter()
 sheets.register('gear', views.GearViewSet)
 sheets.register('weapon', views.WeaponViewSet)
 sheets.register('inventoryitem', views.InventoryItemViewSet)
-sheets.register('gammacharactersheet', views.GammaCharacterSheetViewSet,
+sheets.register('gammacharactersheet', views.CharacterViewSet,
                 basename='gammacharactersheet')
 
 # Plural routes under the game's slug (Q9); RF-029 removes the ones above.
@@ -29,7 +29,7 @@ for prefix, viewset in (
     ('gear', views.GearViewSet),
     ('weapons', views.WeaponViewSet),
     ('inventory-items', views.InventoryItemViewSet),
-    ('characters', views.GammaCharacterSheetViewSet),
+    ('characters', views.CharacterViewSet),
 ):
     slug.register(prefix, viewset, basename=f'gamma-world-{prefix}')
 

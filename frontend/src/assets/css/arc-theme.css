@@ -296,13 +296,6 @@ html.theme-arc-page body {
   --arc-label: var(--mb-type);
 }
 
-/* the long Resume encounter label wraps instead of clipping */
 .theme-arc .encounter-launch .v-btn {
   letter-spacing: 1px;
-  height: auto;
-  min-height: 44px;
-}
-.theme-arc .encounter-launch .v-btn__content {
-  white-space: normal;
-  text-align: center;
 }

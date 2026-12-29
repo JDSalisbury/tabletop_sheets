@@ -23,7 +23,7 @@ urlpatterns = [
     path('api/arc/', include('games.arc.urls')),
     path('api/', include('games.mork_borg.urls')),
     path('api/', include('games.gamma_world.urls')),
-    path('api/user/', include('user.urls')),
+    path('api/user/', include('core.urls')),
     path('api-auth/', include('rest_framework.urls')),
     path('rest-auth/', include('dj_rest_auth.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

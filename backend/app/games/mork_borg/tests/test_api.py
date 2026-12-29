@@ -1,7 +1,7 @@
-"""Mork Borg API tests (moved from chargen/tests/test_api.py; only imports changed)."""
+"""Mork Borg API tests (shared bases in kernel/tests/base.py)."""
 from rest_framework.test import APIClient
 
-from chargen.tests.test_api import ApiCase, CharacterContract, PatchOnlySentFields
+from kernel.tests.base import ApiCase, CharacterContract, PatchOnlySentFields
 from games.mork_borg import models
 
 

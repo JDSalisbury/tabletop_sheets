@@ -80,16 +80,14 @@
               hide-details
             ></v-text-field>
           </div>
+          <p v-if="cardError.id === item.id" class="form-error" role="alert">
+            {{ cardError.text }}
+          </p>
           <div class="item-card__actions">
             <v-btn flat small color="red" @click="deleteItem(item.id)">
               <v-icon left small>delete</v-icon>Delete
             </v-btn>
-            <v-btn
-              flat
-              small
-              color="cyan darken-2"
-              @click="editItem(item, index)"
-            >
+            <v-btn flat small color="cyan darken-2" @click="editItem(item)">
               <v-icon left small>{{
                 editStatus.status && editStatus.id === item.id
                   ? "check"
@@ -135,6 +133,7 @@
             </v-flex>
           </v-layout>
 
+          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <v-btn class="mr-4" @click="send">Submit</v-btn>
           <v-btn class="mr-4" @click="reset">Reset</v-btn>
         </v-form>
@@ -195,6 +194,7 @@
 </style>
 <script>
 import CatalogPicker from "./CatalogPicker";
+import { errorMessage } from "../../modules/user.js";
 import { carrying, traits } from "../../config/encounter.js";
 import { mapGetters, mapActions } from "vuex";
 export default {
@@ -207,9 +207,8 @@ export default {
       quantity: "",
       cost: "",
       weight: null,
-      edit: false,
-      id: "",
-      index: "",
+      error: "",
+      cardError: {},
     };
   },
   computed: {
@@ -252,11 +251,10 @@ export default {
     },
     reset() {
       this.$refs.form.reset();
-      this.edit = false;
-      this.id = "";
-      this.index = "";
+      this.error = "";
     },
-    send() {
+    async send() {
+      this.error = "";
       const info = {
         key: this.getKey.key,
         data: {
@@ -268,8 +266,12 @@ export default {
           weight: this.weight === "" ? null : this.weight,
         },
       };
-      this.addInventory(info);
-      this.reset();
+      try {
+        await this.addInventory(info);
+        this.reset();
+      } catch (e) {
+        this.error = errorMessage(e);
+      }
     },
     deleteItem(id) {
       const info = {
@@ -278,28 +280,24 @@ export default {
       };
       this.deleteInventory(info);
     },
-    editItem(item, index) {
-      this.id = item.id;
-      this.name = item.name;
-      this.note = item.note;
-      this.quantity = item.quantity;
-      this.cost = item.cost;
-      this.weight = item.weight;
-      this.index = index;
-      const info = {
-        key: this.getKey.key,
-        id: this.id,
-        data: {
-          gammaCharacterSheet: this.char.id,
-          name: this.name,
-          note: this.note,
-          quantity: this.quantity,
-          cost: this.cost,
-          weight: this.weight === "" ? null : this.weight,
-        },
-      };
-      this.updateInventory(info);
-      this.reset();
+    async editItem(item) {
+      this.cardError = {};
+      try {
+        await this.updateInventory({
+          key: this.getKey.key,
+          id: item.id,
+          data: {
+            gammaCharacterSheet: this.char.id,
+            name: item.name,
+            note: item.note,
+            quantity: item.quantity,
+            cost: item.cost,
+            weight: item.weight === "" ? null : item.weight,
+          },
+        });
+      } catch (e) {
+        this.cardError = { id: item.id, text: errorMessage(e) };
+      }
     },
   },
 };
