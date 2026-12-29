@@ -1,7 +1,6 @@
 from chargen import serializers
 from core import models
 from rest_framework import viewsets, permissions
-from rest_framework.authentication import TokenAuthentication
 from django.views.decorators.csrf import ensure_csrf_cookie
 from kernel.api import OwnedViewSet
 
@@ -127,6 +126,7 @@ ArcPowerViewSet = _reference(models.ArcPower, serializers.ArcPowerSerializer)
 ArcItemViewSet = _reference(models.ArcItem, serializers.ArcItemSerializer)
 
 
-class ArcCharacterViewSet(MorkBorgCharacterViewSet):
+class ArcCharacterViewSet(OwnedViewSet):
     serializer_class = serializers.ArcCharacterSerializer
     queryset = models.ArcCharacter.objects.all()
+    ordering = ("name",)
