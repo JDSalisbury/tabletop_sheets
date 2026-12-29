@@ -59,6 +59,54 @@ class CharacterViewSet(OwnedViewSet):
         data = _validated(serializers.UpgradeSerializer, request)
         return commands.run(self, character, partial(services.upgrade, **data))
 
+    @action(detail=True, methods=["post"])
+    def damages(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.DamageSerializer, request)
+        return commands.run(self, character, partial(services.damage, **data))
+
+    @action(detail=True, methods=["post"])
+    def falls(self, request, **kwargs):
+        return commands.run(self, self.get_object(), services.fall)
+
+    @action(detail=True, methods=["post"], url_path="short-rests")
+    def short_rests(self, request, **kwargs):
+        return commands.run(self, self.get_object(), services.short_rest)
+
+    @action(detail=True, methods=["post"], url_path="long-rest-rolls")
+    def long_rest_rolls(self, request, **kwargs):
+        return commands.run(self, self.get_object(), services.long_rest_roll)
+
+    @action(detail=True, methods=["post"], url_path="long-rest-heals")
+    def long_rest_heals(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.LongRestHealSerializer, request)
+        return commands.run(self, character, partial(services.long_rest_heal, **data))
+
+    @action(detail=True, methods=["post"], url_path="bond-gains")
+    def bond_gains(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.BondGainSerializer, request)
+        return commands.run(self, character, partial(services.bond_gain, **data))
+
+    @action(detail=True, methods=["post"])
+    def advancements(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.SpendXpSerializer, request)
+        return commands.run(self, character, partial(services.spend_xp, **data))
+
+    @action(detail=True, methods=["post"])
+    def powers(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.AddPowerSerializer, request)
+        return commands.run(self, character, partial(services.add_power, **data))
+
+    @action(detail=True, methods=["post"], url_path="power-rests")
+    def power_rests(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.PowerRestSerializer, request)
+        return commands.run(self, character, partial(services.power_rest, **data))
+
 
 @api_view()
 @authentication_classes([])

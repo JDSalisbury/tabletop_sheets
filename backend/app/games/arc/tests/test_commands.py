@@ -18,7 +18,9 @@ def rigged(*faces):
     return mock.patch("kernel.commands.Dice", lambda: Dice(lambda: next(values)))
 
 
-class CommandTests(ApiCase):
+class HeroCase(ApiCase):
+    """A saved hero, rigged dice and the log assertion; no tests of its own."""
+
     def setUp(self):
         super().setUp()
         self.hero = models.Character.objects.create(
@@ -36,11 +38,6 @@ class CommandTests(ApiCase):
             return self.as_(user or self.owner).post(
                 f"{self.url}{command}/", body, format="json")
 
-    def check(self, faces, **body):
-        r = self.post("checks", {"skill": "academic", "approach": "creative", **body}, faces)
-        self.assertEqual(r.status_code, 200, r.data)
-        return r.data
-
     def assertLogged(self, data, section, kind, text):
         """The response's entry is the one saved, with today's page text."""
         entry = PlayLog.objects.first()
@@ -48,6 +45,13 @@ class CommandTests(ApiCase):
         self.assertEqual((entry.section, entry.kind, entry.text), (section, kind, text))
         self.assertEqual((entry.user, entry.game, entry.character_id),
                          (self.owner, "arc", self.hero.pk))
+
+
+class CommandTests(HeroCase):
+    def check(self, faces, **body):
+        r = self.post("checks", {"skill": "academic", "approach": "creative", **body}, faces)
+        self.assertEqual(r.status_code, 200, r.data)
+        return r.data
 
     def test_check(self):
         data = self.check([3])
@@ -207,3 +211,186 @@ class CommandTests(ApiCase):
             bonds=["x", {"minor": None}], inventory=[1, {"bonuses": [{"bonus": "a"}, 2]}])
         self.assertEqual(self.as_(self.owner).get("/api/arc/characters/").status_code, 200)
         self.check([3], skill="weaponry", attack=True)
+
+
+class HarmAndAdvancementTests(HeroCase):
+    """RF-102: one test per command, plus the refusals."""
+    def run_command(self, command, body=None, faces=()):
+        r = self.post(command, body or {}, faces)
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(PlayLog.objects.count(), 1)
+        self.hero.refresh_from_db()
+        for field, value in r.data["character"].items():
+            if field not in ("derived", "user"):
+                self.assertEqual(getattr(self.hero, field), value, field)
+        return r.data
+
+    def assertRefused(self, command, body=None, **sheet):
+        if sheet:
+            models.Character.objects.filter(pk=self.hero.pk).update(**sheet)
+        before = models.Character.objects.filter(pk=self.hero.pk).values().get()
+        entries = PlayLog.objects.count()
+        r = self.post(command, body or {})  # no faces: nothing may be rolled
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(models.Character.objects.filter(pk=self.hero.pk).values().get(), before)
+        self.assertEqual(PlayLog.objects.count(), entries)
+
+    def patch(self, **sheet):
+        models.Character.objects.filter(pk=self.hero.pk).update(**sheet)
+
+    def test_damage(self):
+        data = self.run_command("damages", {"track": "blood", "amount": 4})
+        self.assertEqual(data["result"], {"track": "blood", "value": 6, "toApproaches": 0})
+        self.assertEqual(self.hero.blood, 6)
+        self.assertLogged(data, "health", "harm", "Took 4 blood damage (now 6).")
+
+    def test_damage_at_zero_goes_to_the_approaches(self):
+        self.patch(guts=0)
+        data = self.run_command("damages", {"track": "guts", "amount": 3})
+        self.assertEqual(data["result"]["toApproaches"], 3)
+        self.assertEqual(self.hero.guts, 0)
+        self.assertLogged(data, "health", "harm", "3 guts damage goes to your Approaches.")
+
+    def test_fall_rolls_a_new_consequence_and_revives(self):
+        self.patch(approaches={"creative": 0, "careful": 0, "concerted": 0}, consequences=[2])
+        data = self.run_command("falls", faces=(2, 6))  # a repeat rerolls
+        self.assertEqual(data["dice"], [2, 6])
+        self.assertEqual(self.hero.consequences, [2, 6])
+        self.assertEqual(self.hero.approaches, {"creative": 2, "careful": 1, "concerted": 0})
+        self.assertFalse(self.hero.dead)
+        self.assertLogged(data, "health", "harm", "Revived. Rolled 6: Can speak to the dead.")
+
+    def test_the_sixth_consequence_kills(self):
+        self.patch(approaches={}, consequences=[1, 2, 3, 4, 5])
+        data = self.run_command("falls", faces=(6,))
+        self.assertTrue(self.hero.dead)
+        self.assertLogged(data, "health", "fail", "The sixth consequence: your hero dies.")
+        self.assertRefused("falls", approaches={})
+
+    def test_fall_refusals(self):
+        self.assertRefused("falls")  # still standing
+        self.assertRefused("falls", approaches={}, consequences=[1, 2, 3, 4, 5, 6])
+
+    def test_short_rest(self):
+        self.patch(blood=1, guts=1, blood_max=10, guts_max=5)
+        data = self.run_command("short-rests", faces=(3, 6))
+        self.assertEqual((self.hero.blood, self.hero.guts), (4, 5))
+        self.assertLogged(data, "health", "success", "Short rest: +3 Blood, +6 Guts.")
+
+    def test_long_rest_roll(self):
+        self.patch(guts_mod=-50)  # patched sheets are clamped
+        data = self.run_command("long-rest-rolls", faces=(3, 4, 1, 2))
+        self.assertEqual((self.hero.blood, self.hero.blood_max, self.hero.guts, self.hero.guts_max),
+                         (11, 11, 3, 3))
+        self.assertLogged(data, "health", "success", "Long rest: today's Blood 11, Guts 3.")
+
+    def test_long_rest_heal(self):
+        self.patch(blood=1, guts=1, blood_max=10, guts_max=3)
+        data = self.run_command("long-rest-heals", {"blood": 4, "guts": 3})
+        self.assertEqual((self.hero.blood, self.hero.guts), (5, 3))
+        self.assertLogged(data, "health", "success", "Long rest: +4 Blood, +3 Guts.")
+        for body in ({"blood": 4, "guts": 4}, {"blood": 8, "guts": -1}, {"blood": 7}):
+            self.assertRefused("long-rest-heals", body)
+
+    def test_bond_gain(self):
+        data = self.run_command("bond-gains", {"bond": 0, "gain": 2})
+        self.assertEqual(self.hero.bonds, [{"name": "Bo", "minor": 12}])
+        self.assertLogged(data, "bonds", "success", "Bond with Bo: +3 minor (now 12).")
+        self.assertRefused("bond-gains", {"bond": 0, "gain": 2})  # full
+        self.assertRefused("bond-gains", {"bond": 0, "gain": 0})  # 1st box only
+        self.assertRefused("bond-gains", {"bond": 1, "gain": 2})
+
+    def test_spend_xp(self):
+        for body, cost, field, value, text in (
+                ({"kind": "approach", "name": "careful"}, 6, "healthy_approaches",
+                 {"creative": 2, "careful": 2, "concerted": 0}, "careful now +2"),
+                ({"kind": "skill", "name": "academic"}, 6, "skills",
+                 {"academic": 3, "weaponry": 1}, "academic now +3"),
+                ({"kind": "mod", "name": "blood"}, 5, "blood_mod", 5, "blood modifier now +5")):
+            with self.subTest(body["kind"]):
+                PlayLog.objects.all().delete()
+                self.patch(xp_unspent=cost)
+                data = self.run_command("advancements", body)
+                self.assertEqual((self.hero.xp_unspent, getattr(self.hero, field)), (0, value))
+                self.assertLogged(data, "", "success", f"Spent {cost} XP: {text}.")
+        self.assertEqual(self.hero.approaches["careful"], 2)
+
+    def test_spend_xp_refusals(self):
+        self.patch(xp_unspent=1)
+        self.assertRefused("advancements", {"kind": "mod", "name": "blood"})  # short
+        self.patch(xp_unspent=999)
+        self.assertRefused("advancements", {"kind": "skill", "name": "academic"},
+                           skills={"academic": 3})
+        self.assertRefused("advancements", {"kind": "approach", "name": "creative"},
+                           healthy_approaches={"creative": 500})
+        self.assertRefused("advancements", {"kind": "mod", "name": "guts"}, guts_mod=999)
+        for body in ({"kind": "skill", "name": "blood"}, {"kind": "xp", "name": "guts"}, {}):
+            self.assertRefused("advancements", body)
+
+    def test_a_negative_patched_score_costs_no_less_than_zero(self):
+        self.patch(xp_unspent=1, blood_mod=-900)
+        self.run_command("advancements", {"kind": "mod", "name": "blood"})
+        self.assertEqual((self.hero.blood_mod, self.hero.xp_unspent), (1, 0))
+
+    def test_add_power(self):
+        name = models.Power.objects.filter(kind="spell").first().name
+        data = self.run_command("powers", {"name": name})
+        self.assertEqual(self.hero.powers,
+                         [{"name": name, "kind": "spell", "have": 1, "max": 1}])
+        self.assertLogged(data, "powers", "success", f"{name}: learned.")
+        PlayLog.objects.all().delete()
+        data = self.run_command("powers", {"name": name})
+        self.assertEqual(self.hero.powers[0]["max"], 2)
+        self.assertLogged(data, "powers", "success", f"{name}: gained an instance (now 2).")
+        self.assertRefused("powers", {"name": "Wish"})
+        self.assertRefused("powers", {"name": name},
+                           powers=[{"name": name, "have": 1, "max": 30}])
+
+    def held(self, **power):
+        row = models.Power.objects.filter(kind="spell").exclude(enhanced="").filter(
+            guts__gt=0).first()
+        self.patch(guts=20, skills={"arcana": 1},
+                   powers=[{"name": row.name, "kind": "spell", "have": 1, "max": 1, **power}])
+        return row, {"name": row.name, "approach": "creative"}
+
+    def test_power_rest(self):
+        row, body = self.held()
+        with mock.patch("games.arc.services.time.time_ns", return_value=1_000_000 * 1_000_000):
+            data = self.run_command("power-rests", body, faces=(5,))
+        self.assertEqual(self.hero.powers[0]["rest_until"], 1_000_000 + 15 * 60 * 1000)
+        self.assertEqual((self.hero.powers[0]["have"], self.hero.guts), (0, 20 - row.guts))
+        self.assertLogged(data, "powers", "fail",
+                          f"{row.name} enhanced: spent {row.guts} Guts, rolled 5 vs TN 3. "
+                          "It fizzles; the instance is used. Not again for 15 real-time minutes.")
+
+    def test_power_rest_refusals(self):
+        row, body = self.held()
+        self.assertRefused("power-rests", body, guts=row.guts - 1)
+        row, body = self.held(have=0)
+        self.assertRefused("power-rests", body)
+        row, body = self.held(rest_until=10 ** 15)
+        self.assertRefused("power-rests", body)
+        self.assertRefused("power-rests", body, powers=[])
+        self.assertRefused("power-rests", {**body, "name": "Wish"})
+
+    def test_bad_input(self):
+        for command, body in (
+                ("damages", {"track": "blood", "amount": 0}),
+                ("damages", {"track": "blood", "amount": -5}),
+                ("damages", {"track": "blood", "amount": 10 ** 30}),
+                ("damages", {"track": "xp", "amount": 1}),
+                ("bond-gains", {"bond": -1, "gain": 0}),
+                ("bond-gains", {"bond": 0, "gain": 3}),
+                ("powers", {"name": "x" * 61}),
+                ("power-rests", {"name": "x", "approach": "bold"})):
+            with self.subTest(command=command, body=body):
+                self.assertRefused(command, body)
+
+    def test_owner_only(self):
+        for command in ("damages", "falls", "short-rests", "long-rest-rolls", "long-rest-heals",
+                        "bond-gains", "advancements", "powers", "power-rests"):
+            with self.subTest(command):
+                self.assertEqual(self.post(command, {}, user=self.other).status_code, 404)
+                r = APIClient().post(f"{self.url}{command}/", {}, format="json")
+                self.assertEqual(r.status_code, 401)
+        self.assertFalse(PlayLog.objects.exists())
