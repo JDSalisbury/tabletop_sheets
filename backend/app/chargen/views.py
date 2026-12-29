@@ -1,8 +1,8 @@
 from chargen import serializers
 from core import models
 from rest_framework import viewsets, permissions
-from rest_framework.authentication import TokenAuthentication
 from django.views.decorators.csrf import ensure_csrf_cookie
+from kernel.api import OwnedViewSet
 
 
 class SkillsViewSet(viewsets.ModelViewSet):
@@ -19,33 +19,19 @@ class OriginsViewSet(viewsets.ModelViewSet):
     permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
 
 
-class CharacterViewSet(viewsets.ModelViewSet):
+class CharacterViewSet(OwnedViewSet):
     serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by('-name')
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    ordering = ('-name',)
 
     # def perform_destroy(self, serializer):
     #     serializer.delete(user=self.request.user)
 
 
-class GammaCharacterSheetViewSet(viewsets.ModelViewSet):
+class GammaCharacterSheetViewSet(OwnedViewSet):
     serializer_class = serializers.GammaCharacterSheetSerializer
     queryset = models.GammaCharacterSheet.objects.all()
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by('-name')
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    ordering = ('-name',)
 
 
 class WeaponViewSet(viewsets.ModelViewSet):
@@ -128,17 +114,10 @@ MorkBorgTableViewSet = _reference(
     models.MorkBorgTableEntry, serializers.MorkBorgTableEntrySerializer)
 
 
-class MorkBorgCharacterViewSet(viewsets.ModelViewSet):
+class MorkBorgCharacterViewSet(OwnedViewSet):
     serializer_class = serializers.MorkBorgCharacterSerializer
     queryset = models.MorkBorgCharacter.objects.all()
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (permissions.IsAuthenticated,)
-
-    def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by("name")
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    ordering = ("name",)
 
 
 # ARC: same split as Mörk Borg.
@@ -147,6 +126,7 @@ ArcPowerViewSet = _reference(models.ArcPower, serializers.ArcPowerSerializer)
 ArcItemViewSet = _reference(models.ArcItem, serializers.ArcItemSerializer)
 
 
-class ArcCharacterViewSet(MorkBorgCharacterViewSet):
+class ArcCharacterViewSet(OwnedViewSet):
     serializer_class = serializers.ArcCharacterSerializer
     queryset = models.ArcCharacter.objects.all()
+    ordering = ("name",)
