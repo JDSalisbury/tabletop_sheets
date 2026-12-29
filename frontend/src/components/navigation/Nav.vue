@@ -10,7 +10,7 @@
             v-for="tab in tabs"
             :key="tab.to"
             :to="tab.to"
-            :exact="tab.exact"
+            :exact="tab.exactNow"
           >
             {{ tab.label }}
           </v-tab>
