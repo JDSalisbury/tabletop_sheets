@@ -72,8 +72,7 @@ export default function gameStore({ path, name, ref, logKey }) {
     [`set${name}Ref`]: (s, v) => (s[R] = v),
     [`set${name}Characters`]: (s, list) => (s[C] = list),
     [`set${name}Character`]: (s, c) => (s[One] = c),
-    [`patch${name}Character`]: (s, patch) =>
-      (s[One] = { ...s[One], ...patch }),
+    [`patch${name}Character`]: (s, patch) => (s[One] = { ...s[One], ...patch }),
     [`remove${name}Character`]: (s, id) =>
       (s[C] = s[C].filter((c) => c.id !== id)),
   };
