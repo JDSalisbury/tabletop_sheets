@@ -60,7 +60,7 @@ class InventoryItemSerializer(serializers.ModelSerializer):
         return super().to_internal_value(data)
 
 
-class GammaCharacterSheetSerializer(serializers.ModelSerializer):
+class CharacterSerializer(serializers.ModelSerializer):
     gear = GearSerializer(many=True, read_only=True,)
     weapons = WeaponSerializer(many=True, read_only=True,)
     inventory_items = InventoryItemSerializer(many=True, read_only=True,)

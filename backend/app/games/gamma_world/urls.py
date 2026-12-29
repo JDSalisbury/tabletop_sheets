@@ -14,7 +14,7 @@ sheets = DefaultRouter()
 sheets.register('gear', views.GearViewSet)
 sheets.register('weapon', views.WeaponViewSet)
 sheets.register('inventoryitem', views.InventoryItemViewSet)
-sheets.register('gammacharactersheet', views.GammaCharacterSheetViewSet,
+sheets.register('gammacharactersheet', views.CharacterViewSet,
                 basename='gammacharactersheet')
 
 urlpatterns = router.urls + sheets.urls

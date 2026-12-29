@@ -29,8 +29,8 @@ AlphaCardViewSet = reference(
     "Alpha Mutation card checklist; the Game Master's deck is the Base set.")
 
 
-class GammaCharacterSheetViewSet(OwnedViewSet):
-    serializer_class = serializers.GammaCharacterSheetSerializer
+class CharacterViewSet(OwnedViewSet):
+    serializer_class = serializers.CharacterSerializer
     queryset = models.Character.objects.all()
     ordering = ('-name',)
 
