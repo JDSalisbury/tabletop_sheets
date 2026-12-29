@@ -1,20 +1,25 @@
 {
-  "goal": "Share the dice, rolls, stores, API plumbing and backend scaffolding that Gamma World, Mörk Borg and ARC already repeat, behind a test net, so the app works exactly as today and a new game is a short documented recipe.",
+  "goal": "Move each game into its own Django app (one bounded context per game, pure-Python domain behind server commands and a shared play log), share what the games repeat, and keep a thin frontend, behind a test net, so the app plays exactly as today and a new game is a short documented recipe.",
   "updated": "2026-12-28",
   "principles": [
-    "Safety net first: RF-006 and RF-001..RF-005 land before any refactor and stay green after every task.",
-    "A refactor task never changes behavior; a behavior task (epic E5, plus RF-019 URLs and RF-043 browser targets, both decided by the user) is never a refactor. Don't mix them in one PR.",
-    "One game per PR when moving onto a shared piece; newest first (ARC, then Mörk Borg, then Gamma World).",
+    "Safety net first: RF-006 and RF-001..RF-005 land before any refactor and stay green after every task; each game's golden vectors (E8) land before its rules are ported.",
+    "A refactor task never changes behavior; a behavior task (epic E5, RF-019 URLs, RF-043 browser targets, RF-015/RF-016 roll log moving to the server, RF-111 encounter state, RF-022..RF-025 dropping test characters, RF-027/RF-029 API routes, all decided by the user) is never a refactor. Don't mix them in one PR. Moving a page onto commands is a refactor: same rolls, same log lines, same saves.",
+    "One game at a time, newest and smallest first: ARC, then Mörk Borg, then Gamma World. Shared pieces are built on ARC and reused by the next game.",
     "Share only what at least two games repeat today. No plug-in system. Gamma World's nested gear/weapon/inventory store stays bespoke.",
-    "Shared plain-JS code goes in src/lib/ (no Vue, so node can import it); shared Vue components in src/components/; game code stays in src/config/<game>.js, src/modules/<game>.js, src/views/<game>/.",
-    "Keep every API route, localStorage key (last-game, gw-theme, mb-theme, arc-theme, mb-log-<id>, arc-log-<id>, userKey) and getter/action name the views use. URLs stay as today until RF-019; after it every old URL redirects to its new one.",
-    "Data/API changes ship a migration that keeps every saved character; old API routes stay until the frontend no longer calls them.",
-    "Frontend tests are logic only (decision Q1): node:test + node:assert/strict, *.test.mjs next to the code, run by `npm test`. No component mounting; the user checks rendering by eye and qa-checker smoke-tests pages.",
+    "Decisions Q6/Q8: one Django app per bounded context. kernel/ is the shared kernel (kernel/domain/dice.py, OwnedViewSet and reference() in kernel/api.py, the command helper kernel/commands.py, PlayLog, load_game_data). games/<game>/ (arc, mork_borg, gamma_world) holds models.py, migrations/, fixtures/, a pure-Python domain/ (no Django import, unittest without a DB, page cited next to each rule), services.py (command handlers calling the domain) and its API (serializers.py, views.py, urls.py, tests/). accounts/ is identity (Q13). A future play/ app holds campaigns for the DM panel (F1). core/ and chargen/ empty out game by game and are removed (RF-026). Until a game's JS rules are deleted, shared plain-JS goes in src/lib/ and game JS stays in src/config/<game>.js.",
+    "Keep every localStorage key (last-game, gw-theme, mb-theme, arc-theme, mb-log-<id>, arc-log-<id>, userKey, the Gamma encounter key) and getter/action name the views use. Frontend URLs stay as today until RF-019; after it every old URL redirects. mb-log-<id>/arc-log-<id> retire only in RF-016/RF-015 (imported once, Q10); the encounter key only in RF-111. API routes per Q9: RF-027 adds /api/<slug>/characters/ and friends beside the old routes, RF-028 moves the frontend, RF-029 removes the old game routes. /api/user/ and /rest-auth/ never change.",
+    "Decision Q8: characters are test data during the rework and may be dropped when a game moves into its app (fresh migrations, no db_table or SeparateDatabaseAndState). User accounts are never deleted and must still log in after every migration. Reference data reloads with `manage.py load_game_data`; a PR that moves tables says to run `migrate` then `load_game_data`.",
+    "Frontend tests are logic only (decision Q1): node:test + node:assert/strict, *.test.mjs next to the code, run by `npm test`. No component mounting. After a game's JS rules are deleted they cover only what's left: stores, API client, registry and URLs, roll-log helpers, formatting.",
     "Every task's `tests` field names the logic tests it adds or keeps green. Owner agents build with test-engineer's tests; test-engineer writes characterization tests that pass on the old code first.",
-    "Every UI task: qa-checker smoke-tests the touched game in all four looks (gamma, mork, arc, clean) with rolls that don't save or a throwaway user; never edit users 2 and 4's characters.",
-    "No new dependencies. Backend tests use Django's TestCase + DRF APIClient in backend/app/<app>/tests/.",
-    "Leave room for a DM admin panel (see `future`): don't hard-wire 'a game has only characters' into the registry, URLs or the owner-scoped viewset. Plan no panel tasks yet.",
-    "Measure efficiency claims with `npx vue-cli-service build --dest /tmp/ts-build` (once RF-001 lands); never build into the repo."
+    "Every UI task: qa-checker smoke-tests the touched game in all four looks (gamma, mork, arc, clean) with a throwaway user deleted afterwards. Never delete a user account.",
+    "No new dependencies. Domain tests are unittest.TestCase in kernel/domain/tests/ and games/<game>/domain/tests/: no database, no Django import, page cites, run in under a second. Adapter and API tests use Django's TestCase + DRF APIClient in games/<game>/tests/, kernel/tests/ and accounts/tests/.",
+    "Leave room for a DM admin panel (see `future`): don't hard-wire 'a game has only characters' into the registry, URLs, the owner-scoped viewset or the play log. Plan no panel tasks yet.",
+    "Measure efficiency claims with `npx vue-cli-service build --dest /tmp/ts-build` (once RF-001 lands); never build into the repo.",
+    "Parity before deletion, per game: export golden vectors from today's JS (inputs + the exact random() floats consumed -> output), port to Python and match every vector, switch the pages to commands, and only then delete the JS rules.",
+    "Freeze: from a game's vectors task until its JS-deletion task, its src/config rules change only if the same change lands in the Python port and the vectors in the same PR.",
+    "A command loads the owner's character, rolls on the server with the shared Dice, applies the domain result as a patch, writes one play-log entry, and returns {result, dice, character, log}. Plain field edits stay PATCH. Command URLs (Q9): POST /api/<slug>/characters/:id/<command>/ with a plural noun (checks, upgrades, rests, ...); collection rolls that don't save at POST /api/<slug>/characters/rolls/, drafts at .../drafts/; the log at /api/<slug>/characters/:id/log/; rule tables at GET /api/<slug>/rules/. Action names in tasks are descriptive; the owner picks the plural URL form and lists it in the PR.",
+    "Decision Q12, where logic lives. Business logic is backend domain: anything that rolls dice, decides an outcome, applies a rulebook rule, validates a character or a choice, computes derived stats or costs, or changes game state. The frontend is presentation only: layout, formatting (signed()), input and selection state, navigation, looks, portrait prompts, and previews that only add numbers the server sent (Q7 B). Where a task is unclear, the owner follows this line and pr-reviewer checks it.",
+    "Decision Q7 B: after a game's JS rules are deleted, derived values come on the character response as a read-only `derived` block, rule tables from GET /api/<slug>/rules/ (fetched once with the reference data), draft validity from the drafts endpoint. A pre-roll preview that is a plain sum of server-sent numbers (e.g. ARC's TN while picking) may stay as one line in the page; the command result's server TN wins."
   ],
   "baseline": {
     "checks": [
@@ -24,6 +29,7 @@
       "cd frontend && npx vue-cli-service build --dest /tmp/ts-build   # FAILS on main today (no-console at GammaCharacterSheet.vue:383); required once RF-001 lands",
       "cd backend/app && ../.venv/bin/python manage.py check",
       "cd backend/app && ../.venv/bin/python manage.py makemigrations --check --dry-run",
+      "cd backend/app && for d in kernel/domain games/*/domain; do ../.venv/bin/python -m unittest discover -s $d -t . || echo FAIL $d; done   # domain tests, no DB, no Django settings, no FAIL lines; required once RF-010 lands (manage.py test runs them too)",
       "cd backend/app && ../.venv/bin/python manage.py test   # 0 tests today; required once RF-002 lands"
     ],
     "behaviors": [
@@ -34,13 +40,14 @@
       "Game detection: /mork-borg* -> mork, /arc* -> arc, /characters* and /create* -> gamma, anything else -> last game (localStorage last-game). After RF-019: /gamma-world* -> gamma.",
       "Look toggle cycles gamma -> mork -> arc -> clean; each game remembers its look (gw-theme, mb-theme, arc-theme) and starts in its own; root gets .theme-<look>, <html> gets .theme-<look>-page for gamma/mork/arc.",
       "Every game's list, create and sheet pages read in every look.",
-      "Gamma World: list, delete, create (3 rolled origin pairs from /api/quickChar/, gear/weapons/inventory posted after the sheet), sheet with tabs, level up, encounter dialog (state in localStorage), Alpha/Omega decks, add/edit/delete gear, weapons and inventory.",
+      "Gamma World: list, delete, create (3 rolled origin pairs from /api/quickChar/, gear/weapons/inventory posted after the sheet), sheet with tabs, level up, encounter dialog (state in localStorage until RF-111), Alpha/Omega decks, add/edit/delete gear, weapons and inventory.",
       "Mörk Borg and ARC: list, delete (also clears the roll log), create, sheet; every change saves as a PATCH of changed fields, updates at once, and reloads from the server if the save fails.",
-      "Mörk Borg and ARC roll logs persist per character in localStorage (mb-log-<id>, arc-log-<id>), newest first, capped at 30; each section shows its latest roll via RollResult.",
+      "Mörk Borg and ARC roll logs persist per character in localStorage (mb-log-<id>, arc-log-<id>), newest first, capped at 30; each section shows its latest roll via RollResult. RF-015/RF-016 move them to the server play log (old entries imported once, Q10); the sheet still shows newest first, the latest 30, and each section's latest roll.",
       "Reference data (catalog, Omega/Alpha cards, Mörk Borg classes/items/scrolls/tables, ARC powers/items) is fetched once per session and is public.",
       "Pictures: URL or upload, downscaled to a webp data: URL; portrait prompt text per game.",
-      "All API routes under /api/, /api/user/, /rest-auth/ answer as today.",
-      "Users 2 and 4 keep every character (today: 4 Gamma sheets with 5 gear, 6 weapons, 29 items; 1 Mörk Borg; 1 ARC, all user 4)."
+      "All API routes under /api/, /api/user/, /rest-auth/ answer as today. RF-027 adds the plural /api/<slug>/... routes beside the game routes (Q9); RF-029 removes the old game routes once the frontend no longer calls them. /api/user/ and /rest-auth/ never change.",
+      "User accounts (users 2 and 4 included) are never deleted and still log in after every migration. Characters are test data during the rework (Q8) and may be dropped by the app moves (RF-022..RF-025); reference data counts come back with load_game_data.",
+      "Every roll and derived number a page shows today comes out the same for the same dice after its game moves to the server (golden vectors in E8 prove the math)."
     ]
   },
   "decisions": [
@@ -73,6 +80,54 @@
       "question": "Ship a modern-only bundle?",
       "decision": "Target browsers about 5 years back (iPadOS/Safari 15+, current Chrome, Edge, Firefox) and drop the legacy bundle. Task RF-043 in E4 measures chunk-vendors before (511 KiB legacy today) and after.",
       "why": "User: \"Build only for Modern browsers... Ipads and laptops of the here and now. No need to support anything older than 5 years.\""
+    },
+    {
+      "id": "Q6",
+      "question": "Where does the game logic live, and how is it organized?",
+      "decision": "As much business logic as possible moves to the backend, organized by domain-driven design: the domain is D&D-style play and character sheets for these rules-light modules. Rules become plain Python (a shared dice kernel plus one bounded context per game) behind Django adapters and API commands; a play log moves server-side; the frontend renders, calls commands and shows results. Planned in epics E8-E10; frontend-rules tasks RF-010, RF-015 and RF-016 are re-scoped.",
+      "why": "User: \"I'd like to keep as much business logic as i can in the backend, and focus on domain driven design, the domain being D&D and managing that game play and charactersheets for players given these more bespoke rules light modules.\""
+    },
+    {
+      "id": "Q7",
+      "question": "Once a game's JS rules are deleted, what is still allowed in the frontend?",
+      "decision": "Option B. Nothing rules-shaped stays in the frontend: derived values ride on the character response as a read-only `derived` block, rule tables come from GET /api/<slug>/rules/, draft validity from a stateless drafts endpoint. A pre-roll preview that is a plain sum of numbers the server sent (ARC's TN while picking, arc.js:85) may stay as one line; the command result's server TN wins. Portrait prompts and formatting stay in the frontend.",
+      "why": "User: \"Yes, agree.\""
+    },
+    {
+      "id": "Q8",
+      "question": "Where does the domain code live, and do the models move?",
+      "decision": "One Django app per bounded context, DDD style. kernel/ is the shared kernel (dice, roll results, the ownership base OwnedViewSet, the command helper, the play log, load_game_data). games/arc/, games/mork_borg/, games/gamma_world/ each hold models, fresh migrations, fixtures, a pure-Python domain/ subpackage (no Django import, unit-tested without a DB), command handlers in services.py, and the API (serializers, views, urls). Identity stays its own app (accounts/, Q13). Room is left for a future play/ app for campaigns and the DM panel (F1). Existing characters are test data and may be deleted: models move with fresh migrations, no db_table or SeparateDatabaseAndState. User accounts are kept; reference data reloads from fixtures with load_game_data. Re-plans RF-022 (now the ARC app move), adds RF-023..RF-026 and the CLAUDE.md house-rule edit in RF-070. RF-002's characterization tests still pin today's API before anything moves.",
+      "why": "User: \"This works, although the characters currently created now are only for testing purposes, all are fine to be deleted given the rework we are looking to do. given the backend is a django backend, we can also use djangos 'apps' setup to also organize these things logically and in a DDD fashion.\""
+    },
+    {
+      "id": "Q9",
+      "question": "What URLs do the API commands use?",
+      "decision": "Option B. Plural, consistent routes with Q3's slugs (gamma-world, mork-borg, arc): /api/<slug>/characters/, /api/<slug>/characters/:id/, command actions such as /api/<slug>/characters/:id/checks/, reference data as plural nouns under the slug. RF-027 adds them beside the old routes, RF-028 moves the frontend, RF-029 removes the old game routes.",
+      "why": "User agreed with the main session's recommendation of option B: plural, consistent API routes; old routes keep working until the frontend has moved, then get removed in a task."
+    },
+    {
+      "id": "Q10",
+      "question": "How does the roll log move to the server?",
+      "decision": "Option A. The server builds the log line text and stores it with the structured result; each sheet imports its old mb-log-<id>/arc-log-<id> entries once on first load, then removes the key; the server keeps every entry and the sheet shows the latest 30.",
+      "why": "User: \"Yes.\""
+    },
+    {
+      "id": "Q11",
+      "question": "How far does Gamma World move? Its rules are the biggest (encounter.js 1180 lines, config.js 339, alpha/omega/catalog/roleplay 381), much of encounter.js turns power text into display (parsePower, fillNumbers, describePower, traits), and encounter state lives in localStorage per character (EncounterDialog.vue:582-677).",
+      "decision": "Option A. Port all of Gamma World (character, level up, decks, combat math, power text and traits), then move encounter state to a server Encounter record (RF-111), last and in slices.",
+      "why": "User: \"All of it.\""
+    },
+    {
+      "id": "Q12",
+      "question": "What counts as business logic (backend) and what does the frontend take care of?",
+      "decision": "Recorded in `principles`. Business logic (backend domain): anything that rolls dice, decides an outcome, applies a rulebook rule, validates a character or a choice, computes derived stats or costs, or changes game state. Frontend: presentation only (layout, formatting such as signed(), input and selection state, navigation, looks, portrait prompts, and previews that only add numbers the server sent). Where a task is unclear the owner follows this line and pr-reviewer checks it (RF-070 adds that to pr-reviewer.md).",
+      "why": "User: \"you should be the judge of what is considered business logic and what the frontend should take care of.\""
+    },
+    {
+      "id": "Q13",
+      "question": "How does the identity app hold the User model without losing accounts? AUTH_USER_MODEL is 'core.User' (settings.py:168); tokens and admin rows point at it.",
+      "decision": "A: git mv core/ to accounts/, keep the app label `core` (AUTH_USER_MODEL stays core.User) and fold the user/ app in. The database doesn't change.",
+      "why": "Main-session default, not the user's words: Django doesn't support swapping the user model mid-project, and accounts must be kept. The user can override in review."
     }
   ],
   "open_questions": [],
@@ -80,7 +135,7 @@
     {
       "id": "F1",
       "title": "DM admin panel",
-      "notes": "Will need a campaign/table model with a DM and players. ARC's per-hero `doom` clock could move onto it. Routes would go under /<game>/campaigns/... . The refactor keeps the owner-scoped base viewset (RF-020) and the game registry (RF-018) open to a second, campaign-scoped resource. No tasks planned yet."
+      "notes": "Will need a campaign/table model with a DM and players, in its own Django app (backend/app/play/, per Q8). The play context is its seed: PlayLog (kernel, RF-100) gains a nullable campaign FK, or moves into play/ with a fresh migration, so the DM reads every roll at the table; Gamma's Encounter record (RF-111) can become a table-wide encounter. ARC's per-hero `doom` clock (commands in RF-103) could move onto the campaign, its advance becoming a campaign command. Routes: /<game>/campaigns/... in the frontend; campaign-scoped command actions beside OwnedViewSet (RF-020) and kernel/commands.py (RF-101) in the API. No tasks planned yet."
     }
   ],
   "epics": [
@@ -96,8 +151,8 @@
     },
     {
       "id": "E3",
-      "title": "Shared backend building blocks",
-      "why": "The owner-scoped character viewset is written three times, nine reference serializers are identical `fields = '__all__'` classes, and core/models.py mixes all games in 554 lines."
+      "title": "Backend apps by bounded context",
+      "why": "Decision Q8. core/models.py mixes identity and all three games in 554 lines; chargen/ holds every game's serializers (166 lines), views (152) and routes (32). The owner-scoped viewset is written three times and nine reference serializers are identical. Shared pieces go to kernel/, each game to games/<game>/, identity to accounts/, then core/ and chargen/ are removed; routes become plural and slugged (Q9)."
     },
     {
       "id": "E4",
@@ -118,6 +173,21 @@
       "id": "E7",
       "title": "Recipe and sign-off",
       "why": "Adding a game should be a short documented recipe, verified by a full regression pass."
+    },
+    {
+      "id": "E8",
+      "title": "Domain in Python",
+      "why": "Decision Q6. Every rule is browser JS today: src/config/arc.js 387 lines, morkborg.js 510, Gamma's encounter.js 1180 + config.js 339 + alpha/omega/catalog/roleplay 381, called straight from pages (ArcSheet.vue uses ~40 arc.* exports, MorkSheet.vue ~20 mb.*), with more rules inline in pages (MorkCreate.vue:185 class d6, MorkSheet.vue initiative and omens, AttackRoller.vue:129). The backend has no rules at all. Golden vectors pin the JS, then a no-Django Python domain matches them."
+    },
+    {
+      "id": "E9",
+      "title": "Commands and the play log",
+      "why": "Every roll happens in the browser and saves as a PATCH the server can't check (MorkSheet.vue:648-760), and the roll log lives in one browser's localStorage (MorkSheet.vue:533-664, ArcSheet.vue:667-755). Commands make the server roll, apply and log; the PlayLog model is the seed of the DM panel (F1)."
+    },
+    {
+      "id": "E10",
+      "title": "Thin frontend",
+      "why": "After parity, each game's pages switch from importing src/config rules to calling commands, one game at a time, and only then are its JS rules and *.check.mjs deleted."
     }
   ],
   "tasks": [
@@ -171,6 +241,7 @@
         "Pin today's gaps, each marked `# pins current behavior: <why>` per test-engineer.md (RF-030/RF-031 change them): another user's token can PATCH and DELETE a gear, weapon and inventory row on a sheet it doesn't own; a PATCH/PUT on your own Gamma sheet with another user's id moves the sheet to that user (GammaCharacterSheetSerializer leaves `user` writable; create ignores it via perform_create); an authenticated POST to /api/origin/ creates an origin.",
         "Auth: POST /api/user/create/, POST /rest-auth/login/ returns a key that works as `authorization: token <key>`, POST /rest-auth/logout/ invalidates it, GET /api/user/me/ returns the user.",
         "`manage.py test` passes on unchanged app code.",
+        "One TestCase class per game (plus one for auth), so each app move (RF-022..RF-025) lifts its class into games/<game>/tests/test_api.py with only import paths changed.",
         "If an app has a default tests.py stub, it is replaced by the tests/ package (both can't exist).",
         "Per decision Q2: CLAUDE.md Checks gains one line, `../.venv/bin/python manage.py test`; nothing else in CLAUDE.md changes. qa-checker.md step 1 runs it too (or says \"run every check in CLAUDE.md\")."
       ],
@@ -187,7 +258,7 @@
       "id": "RF-003",
       "epic": "E1",
       "title": "Add fixture-loading tests",
-      "why": "CLAUDE.md: game data lives in core/fixtures/<game>/*.json and must never hold users or characters. Nothing checks either. The models split (RF-022) and table removal (RF-052) must not break loading.",
+      "why": "CLAUDE.md: game data lives in fixtures and must never hold users or characters. Nothing checks either. The app moves (RF-022..RF-025) move the fixtures and rewrite their model labels and must not break loading.",
       "scope": "backend",
       "files": [
         "backend/app/core/tests/__init__.py",
@@ -197,8 +268,8 @@
         "RF-002"
       ],
       "acceptance": [
-        "load_game_data loads all 10 fixture files; running it twice leaves the same row counts (idempotent).",
-        "No fixture contains core.user, authtoken or any *character / gear / weapon / inventoryitem model.",
+        "load_game_data loads every fixture file it finds (10 today); running it twice leaves the same row counts (idempotent). The test counts files through the same glob the command uses, so it survives the fixtures moving into games/<game>/fixtures/.",
+        "No fixture contains a user, authtoken or any character / gear / weapon / inventoryitem model (checked by model name, whatever the app label).",
         "`manage.py test` passes."
       ],
       "tests": [
@@ -291,39 +362,6 @@
       "risk": "low",
       "size": "S",
       "owner": "test-engineer",
-      "status": "todo"
-    },
-    {
-      "id": "RF-010",
-      "epic": "E2",
-      "title": "Add a shared dice module and point the rules files at it",
-      "why": "The same die roll is written five times: `die` in catalog.js:3 and morkborg.js:29, `d6`/`nd6` in arc.js:74-75, `rollDice`/`d20` in encounter.js:23-31, `diceRoll` in config.js:1 (unused). `signed` is copied in encounter.js:15, morkborg.js:28, arc.js:73 and ChipSet.vue:40.",
-      "scope": "frontend",
-      "files": [
-        "frontend/src/lib/dice.js",
-        "frontend/src/lib/dice.test.mjs",
-        "frontend/src/config/catalog.js",
-        "frontend/src/config/morkborg.js",
-        "frontend/src/config/arc.js",
-        "frontend/src/config/encounter.js",
-        "frontend/src/components/charactersheets/components/ChipSet.vue"
-      ],
-      "depends_on": [
-        "RF-006"
-      ],
-      "acceptance": [
-        "src/lib/dice.js exports die(sides, random), roll(expr, random) (Mörk Borg's 'NdM+K', 'dN', 'NdMx10' parser, moved), parseDice, rollDice, signed; each takes an injectable random like today.",
-        "Game rules files import from src/lib/dice.js; their existing exports (mb.roll, mb.signed, arc.d6, arc.nd6, arc.signed, encounter's parseDice/rollDice/d20) stay as re-exports so no view changes.",
-        "Each roll consumes random() in the same order as before: all existing *.check.mjs pass unchanged.",
-        "src/lib/dice.test.mjs (node:test) covers die bounds, roll() expressions used by the Mörk Borg fixtures, and signed(), with an injected random source."
-      ],
-      "tests": [
-        "src/lib/dice.test.mjs",
-        "all existing src/config/*.check.mjs"
-      ],
-      "risk": "low",
-      "size": "S",
-      "owner": "frontend-engineer",
       "status": "todo"
     },
     {
@@ -440,58 +478,6 @@
       "status": "todo"
     },
     {
-      "id": "RF-015",
-      "epic": "E2",
-      "title": "Add a shared roll log; move the ARC sheet onto it",
-      "why": "MorkSheet.vue:533-536, 599-604, 619-625, 660-664 and ArcSheet.vue:667-670, 712-726, 752-755 are the same code: load from localStorage, `latest` per section, persist on change, unshift + cap at 30. Only the key prefix and method name (say/note) differ.",
-      "scope": "frontend",
-      "files": [
-        "frontend/src/lib/rolllog.js",
-        "frontend/src/lib/rolllog.test.mjs",
-        "frontend/src/views/arc/ArcSheet.vue"
-      ],
-      "depends_on": [
-        "RF-006"
-      ],
-      "acceptance": [
-        "src/lib/rolllog.js holds the pure parts (load(key), add(log, section, text, kind) capped at 30 with today's id shape, latest(log)) and a small `rollLog(prefix)` mixin object (plain JS, no Vue import) giving data `log`, computed `latest`, method `note`/`say` and the localStorage watch.",
-        "ArcSheet uses rollLog('arc-log'); the key, order, cap and per-section latest are unchanged, and logs saved before the change still load.",
-        "src/lib/rolllog.test.mjs (node:test) covers cap, ordering, latest-per-section and loading an old saved log; written and passing against today's behavior before ArcSheet moves.",
-        "qa-checker smoke: ARC rolls in each section, reload keeps the log, all four looks."
-      ],
-      "tests": [
-        "src/lib/rolllog.test.mjs"
-      ],
-      "risk": "low",
-      "size": "S",
-      "owner": "frontend-engineer",
-      "status": "todo"
-    },
-    {
-      "id": "RF-016",
-      "epic": "E2",
-      "title": "Move the Mörk Borg sheet onto the shared roll log",
-      "why": "Second user of rollLog from RF-015.",
-      "scope": "frontend",
-      "files": [
-        "frontend/src/views/mork/MorkSheet.vue"
-      ],
-      "depends_on": [
-        "RF-015"
-      ],
-      "acceptance": [
-        "MorkSheet uses rollLog('mb-log'); existing mb-log-<id> entries still load; behavior unchanged.",
-        "qa-checker smoke: Mörk Borg tests, HP, omens, getting better, violence, powers; reload keeps the log; all four looks."
-      ],
-      "tests": [
-        "src/lib/rolllog.test.mjs"
-      ],
-      "risk": "low",
-      "size": "S",
-      "owner": "frontend-engineer",
-      "status": "todo"
-    },
-    {
       "id": "RF-017",
       "epic": "E2",
       "title": "Move shared picture and portrait components next to RollResult",
@@ -590,20 +576,60 @@
       "status": "todo"
     },
     {
+      "id": "RF-028",
+      "epic": "E2",
+      "title": "Point the frontend at the plural API routes",
+      "why": "Decision Q9. After RF-011/RF-012 every request goes through src/lib/api.js; the stores still use the old routes (api/gammacharactersheet/, api/gear/, api/weapon/, api/inventoryitem/, api/catalog/, api/omegacard/, api/alphacard/, api/mb/..., api/arc/...).",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/modules/arc.js",
+        "frontend/src/modules/morkborg.js",
+        "frontend/src/modules/character.js",
+        "frontend/src/lib/api.js",
+        "frontend/src/views/",
+        "frontend/src/components/",
+        "frontend/src/modules/*.test.mjs"
+      ],
+      "depends_on": [
+        "RF-012",
+        "RF-014",
+        "RF-027"
+      ],
+      "acceptance": [
+        "Every API call uses the RF-027 routes; a grep shows no old game route left.",
+        "Store tests assert the new URLs; no other behavior change.",
+        "qa-checker: each game's list, create and sheet in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/arc.test.mjs",
+        "src/modules/morkborg.test.mjs",
+        "src/modules/character.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
       "id": "RF-020",
       "epic": "E3",
-      "title": "Add an owned-character viewset base for the three games",
-      "why": "GammaCharacterSheetViewSet (views.py:38-48), MorkBorgCharacterViewSet (131-142) and CharacterViewSet (22-32) repeat auth, permission, user-filtered queryset and perform_create; ArcCharacterViewSet subclasses the Mörk Borg one to get them.",
+      "title": "Add the kernel app with an owned-character viewset base",
+      "why": "GammaCharacterSheetViewSet (views.py:38-48), MorkBorgCharacterViewSet (131-142) and CharacterViewSet (22-32) repeat auth, permission, user-filtered queryset and perform_create; ArcCharacterViewSet subclasses the Mörk Borg one to get them. Under Q6 this is the ownership base on the adapter side: every command action (E9) hangs off it, so a command on another user's character is a 404 for free. Per Q8 it is the first piece of the shared kernel app.",
       "scope": "backend",
       "files": [
+        "backend/app/kernel/__init__.py",
+        "backend/app/kernel/apps.py",
+        "backend/app/kernel/api.py",
+        "backend/app/app/settings.py",
         "backend/app/chargen/views.py"
       ],
       "depends_on": [
         "RF-002"
       ],
       "acceptance": [
-        "One OwnedViewSet(ModelViewSet) with TokenAuthentication, IsAuthenticated, queryset filtered to request.user and ordered by a class attribute, perform_create setting user.",
+        "New app kernel/ (in INSTALLED_APPS, no models yet) with OwnedViewSet(ModelViewSet) in kernel/api.py: TokenAuthentication, IsAuthenticated, queryset filtered to request.user and ordered by a class attribute, perform_create setting user.",
         "Gamma (order '-name'), Mörk Borg and ARC (order 'name') character viewsets are a few lines each on top of it.",
+        "Room for commands (E9): actions added to a subclass inherit the owner-scoped queryset; nothing is added for them now.",
         "Room for the DM panel (future F1): OwnedViewSet holds no character-specific fields or names, so a later campaign-scoped viewset can sit beside it (or reuse it) without reshaping the three character viewsets.",
         "RF-002 tests pass unchanged."
       ],
@@ -622,14 +648,16 @@
       "why": "serializers.py has nine identical `fields = '__all__'` reference serializers (CatalogItem, OmegaCard, AlphaCard, 4 Mörk Borg, 2 ARC); views.py already has a `_reference()` helper (line 109) for 6 of them but Catalog/Omega/Alpha (83-101) are written out by hand.",
       "scope": "backend",
       "files": [
+        "backend/app/kernel/api.py",
         "backend/app/chargen/views.py",
         "backend/app/chargen/serializers.py"
       ],
       "depends_on": [
-        "RF-002"
+        "RF-002",
+        "RF-020"
       ],
       "acceptance": [
-        "_reference(model) also builds its ModelSerializer; all nine read-only reference endpoints use it and their hand-written serializers are deleted.",
+        "reference(model) in kernel/api.py builds the read-only viewset and its ModelSerializer (from today's _reference(), views.py:109); all nine reference endpoints use it and their hand-written serializers are deleted.",
         "Route names and responses identical (RF-002 counts and field sets pass unchanged)."
       ],
       "tests": [
@@ -643,31 +671,306 @@
     {
       "id": "RF-022",
       "epic": "E3",
-      "title": "Split core/models.py into one module per game",
-      "why": "core/models.py is 554 lines: user, Gamma World, Mörk Borg and ARC models with section comments. A new game should add one file, not edit a shared one.",
+      "title": "Move ARC into its own app, games/arc",
+      "why": "Decision Q8 (was: split core/models.py into modules). ARC is the newest and smallest game: ArcPower, ArcItem, ArcCharacter (core/models.py:489-554), two serializers and three viewsets in chargen, two fixture files. Moving it first proves the move recipe, the fresh migration and the fixture relabel for the other two games.",
       "scope": "backend",
       "files": [
-        "backend/app/core/models/__init__.py",
-        "backend/app/core/models/user.py",
-        "backend/app/core/models/gamma_world.py",
-        "backend/app/core/models/mork_borg.py",
-        "backend/app/core/models/arc.py",
-        "backend/app/core/models.py"
+        "backend/app/games/__init__.py",
+        "backend/app/games/arc/__init__.py",
+        "backend/app/games/arc/apps.py",
+        "backend/app/games/arc/models.py",
+        "backend/app/games/arc/admin.py",
+        "backend/app/games/arc/migrations/0001_initial.py",
+        "backend/app/games/arc/fixtures/",
+        "backend/app/games/arc/serializers.py",
+        "backend/app/games/arc/views.py",
+        "backend/app/games/arc/urls.py",
+        "backend/app/games/arc/tests/test_api.py",
+        "backend/app/core/models.py",
+        "backend/app/core/migrations/<next>_remove_arc.py",
+        "backend/app/core/fixtures/arc/",
+        "backend/app/core/management/commands/load_game_data.py",
+        "backend/app/kernel/management/commands/load_game_data.py",
+        "backend/app/core/tests/test_fixtures.py",
+        "backend/app/kernel/tests/test_fixtures.py",
+        "backend/app/chargen/serializers.py",
+        "backend/app/chargen/views.py",
+        "backend/app/chargen/urls.py",
+        "backend/app/chargen/tests/test_api.py",
+        "backend/app/app/settings.py",
+        "backend/app/app/urls.py"
       ],
       "depends_on": [
         "RF-002",
-        "RF-003"
+        "RF-003",
+        "RF-020",
+        "RF-021"
       ],
       "acceptance": [
-        "core/models/__init__.py re-exports every model; app label stays `core`; `from core.models import X` keeps working everywhere (including old migrations).",
-        "`makemigrations --check --dry-run` reports no changes; no new migration.",
-        "No abstract base class: Gamma's user/name/image fields differ from Mörk/ARC, so it would need a migration for no gain.",
-        "Room for the DM panel (future F1): a later shared campaign model gets its own module (e.g. core/models/campaign.py) without editing the game modules; nothing is added for it now.",
-        "RF-002 and RF-003 tests pass."
+        "App games.arc with label `arc`; models Power, Item, Character (game prefix dropped; field names unchanged so API output is identical).",
+        "Fresh games/arc/migrations/0001_initial.py; a core migration deletes ArcPower, ArcItem and ArcCharacter. No db_table, no SeparateDatabaseAndState (Q8). Existing ARC characters are dropped (test data); the user table and tokens are untouched (user count before/after on a copy of db.sqlite3 quoted in the PR).",
+        "Fixtures git mv'd to games/arc/fixtures/ with model labels rewritten (core.arcpower -> arc.power, ...); same pks and fields.",
+        "load_game_data moves to kernel/management/commands/ and loads core/fixtures/*/*.json and games/*/fixtures/*.json; RF-003's test moves to kernel/tests/ and passes; after migrate + load_game_data, /api/arc/power/ has 40 rows and /api/arc/item/ 54.",
+        "Serializers, viewsets (on OwnedViewSet and reference()) and routes live in games/arc/; app/urls.py includes games/arc/urls.py under api/; the routes /api/arc/power/, /api/arc/item/, /api/arc/character/ answer exactly as before.",
+        "RF-002's ARC TestCase moves to games/arc/tests/test_api.py with only import paths changed and passes; the rest of RF-002 passes.",
+        "PR text: run `migrate` then `load_game_data`.",
+        "Room for later: games/arc/domain/ (RF-072) and services.py (RF-101) are not created yet; room for F1 unchanged.",
+        "manage.py check and makemigrations --check clean."
       ],
       "tests": [
-        "chargen/tests/test_api.py",
-        "core/tests/test_fixtures.py"
+        "games/arc/tests/test_api.py",
+        "kernel/tests/test_fixtures.py",
+        "chargen/tests/test_api.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-023",
+      "epic": "E3",
+      "title": "Move Mörk Borg into its own app, games/mork_borg",
+      "why": "Decision Q8, second game. MorkBorgClass, MorkBorgItem, MorkBorgScroll, MorkBorgTableEntry and MorkBorgCharacter (core/models.py:380-487, with the character's mb_class FK) plus their chargen serializers, viewsets and /api/mb/* routes.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/__init__.py",
+        "backend/app/games/mork_borg/apps.py",
+        "backend/app/games/mork_borg/models.py",
+        "backend/app/games/mork_borg/admin.py",
+        "backend/app/games/mork_borg/migrations/0001_initial.py",
+        "backend/app/games/mork_borg/fixtures/",
+        "backend/app/games/mork_borg/serializers.py",
+        "backend/app/games/mork_borg/views.py",
+        "backend/app/games/mork_borg/urls.py",
+        "backend/app/games/mork_borg/tests/test_api.py",
+        "backend/app/core/models.py",
+        "backend/app/core/migrations/<next>_remove_mork_borg.py",
+        "backend/app/core/admin.py",
+        "backend/app/core/fixtures/mork_borg/",
+        "backend/app/chargen/serializers.py",
+        "backend/app/chargen/views.py",
+        "backend/app/chargen/urls.py",
+        "backend/app/chargen/tests/test_api.py",
+        "backend/app/app/settings.py",
+        "backend/app/app/urls.py"
+      ],
+      "depends_on": [
+        "RF-022"
+      ],
+      "acceptance": [
+        "Same recipe as RF-022: app games.mork_borg with label `mork_borg`; models CharacterClass, Item, Scroll, TableEntry, Character (prefix dropped, field names unchanged so API output is identical).",
+        "Fresh games/mork_borg/migrations/0001_initial.py; a core migration deletes the old models. No db_table or SeparateDatabaseAndState (Q8). Existing rows are dropped (test data); the user table and tokens are untouched (user count before/after on a copy of db.sqlite3 in the PR).",
+        "Fixtures classes, items, scrolls, tables git mv'd to games/mork_borg/fixtures/ with model labels rewritten; after migrate + load_game_data the RF-002 counts hold.",
+        "Serializers, viewsets and routes live in games/mork_borg/; /api/mb/class/, /api/mb/item/, /api/mb/scroll/, /api/mb/table/, /api/mb/character/ answer exactly as before.",
+        "RF-002's TestCase for these endpoints moves to games/mork_borg/tests/test_api.py with only import paths changed and passes.",
+        "PR text: run `migrate` then `load_game_data`. manage.py check and makemigrations --check clean."
+      ],
+      "tests": [
+        "games/mork_borg/tests/test_api.py",
+        "kernel/tests/test_fixtures.py",
+        "chargen/tests/test_api.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-024",
+      "epic": "E3",
+      "title": "Move Gamma World reference data into games/gamma_world",
+      "why": "Decision Q8, Gamma World in two slices. First the reference data: Origin, CatalogItem, OmegaCard, AlphaCard (no FK to the sheets) with the origin and quickChar viewsets. The dead models are already gone (RF-052) and origins are read-only (RF-031). Seed migrations 0012/0015/0017 stay in core's history; the data now comes from the fixtures.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/__init__.py",
+        "backend/app/games/gamma_world/apps.py",
+        "backend/app/games/gamma_world/models.py",
+        "backend/app/games/gamma_world/admin.py",
+        "backend/app/games/gamma_world/migrations/0001_initial.py",
+        "backend/app/games/gamma_world/fixtures/",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/views.py",
+        "backend/app/games/gamma_world/urls.py",
+        "backend/app/games/gamma_world/tests/test_api.py",
+        "backend/app/core/models.py",
+        "backend/app/core/migrations/<next>_remove_gamma_world.py",
+        "backend/app/core/admin.py",
+        "backend/app/core/fixtures/gamma_world/",
+        "backend/app/chargen/serializers.py",
+        "backend/app/chargen/views.py",
+        "backend/app/chargen/urls.py",
+        "backend/app/chargen/tests/test_api.py",
+        "backend/app/app/settings.py",
+        "backend/app/app/urls.py"
+      ],
+      "depends_on": [
+        "RF-023",
+        "RF-052",
+        "RF-031"
+      ],
+      "acceptance": [
+        "Same recipe as RF-022: app games.gamma_world with label `gamma_world`; models Origin, CatalogItem, OmegaCard, AlphaCard (prefix dropped, field names unchanged so API output is identical).",
+        "Fresh games/gamma_world/migrations/0001_initial.py; a core migration deletes the old models. No db_table or SeparateDatabaseAndState (Q8). Existing rows are dropped (test data); the user table and tokens are untouched (user count before/after on a copy of db.sqlite3 in the PR).",
+        "Fixtures origins, catalog, omega_cards, alpha_cards git mv'd to games/gamma_world/fixtures/ with model labels rewritten; after migrate + load_game_data the RF-002 counts hold.",
+        "Serializers, viewsets and routes live in games/gamma_world/; /api/origin/, /api/quickChar/, /api/catalog/, /api/omegacard/, /api/alphacard/ answer exactly as before.",
+        "RF-002's TestCase for these endpoints moves to games/gamma_world/tests/test_api.py with only import paths changed and passes.",
+        "PR text: run `migrate` then `load_game_data`. manage.py check and makemigrations --check clean."
+      ],
+      "tests": [
+        "games/gamma_world/tests/test_api.py",
+        "kernel/tests/test_fixtures.py",
+        "chargen/tests/test_api.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-025",
+      "epic": "E3",
+      "title": "Move Gamma World sheets and items into games/gamma_world",
+      "why": "Decision Q8, second Gamma slice: GammaCharacterSheet, Gear, Weapon, InventoryItem (core/models.py:134-298) with the nested sheet serializer and the owner-scoped item viewsets from RF-030. After this core holds only User and chargen holds nothing.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/models.py",
+        "backend/app/games/gamma_world/admin.py",
+        "backend/app/games/gamma_world/migrations/0002_sheets.py",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/views.py",
+        "backend/app/games/gamma_world/urls.py",
+        "backend/app/games/gamma_world/tests/test_api.py",
+        "backend/app/core/models.py",
+        "backend/app/core/migrations/<next>_remove_gamma_world.py",
+        "backend/app/core/admin.py",
+        "backend/app/chargen/serializers.py",
+        "backend/app/chargen/views.py",
+        "backend/app/chargen/urls.py",
+        "backend/app/chargen/tests/test_api.py",
+        "backend/app/app/settings.py",
+        "backend/app/app/urls.py"
+      ],
+      "depends_on": [
+        "RF-024",
+        "RF-030"
+      ],
+      "acceptance": [
+        "Same recipe as RF-022: app games.gamma_world with label `gamma_world`; models Character (the sheet), Gear, Weapon, InventoryItem (prefix dropped, field names unchanged so API output is identical).",
+        "A new games/gamma_world/migrations/0002 (after RF-024's 0001); a core migration deletes the old models. No db_table or SeparateDatabaseAndState (Q8). Existing rows are dropped (test data); the user table and tokens are untouched (user count before/after on a copy of db.sqlite3 in the PR).",
+        "No fixtures move (sheets and items are user data); the item FK field name gammaCharacterSheet stays so the nested sheet response is identical.",
+        "Serializers, viewsets and routes live in games/gamma_world/; /api/gammacharactersheet/, /api/gear/, /api/weapon/, /api/inventoryitem/ answer exactly as before.",
+        "RF-002's TestCase for these endpoints moves to games/gamma_world/tests/test_api.py with only import paths changed and passes.",
+        "PR text: run `migrate` then `load_game_data`. manage.py check and makemigrations --check clean."
+      ],
+      "tests": [
+        "games/gamma_world/tests/test_api.py",
+        "kernel/tests/test_fixtures.py",
+        "chargen/tests/test_api.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-026",
+      "epic": "E3",
+      "title": "Add the accounts app; remove core and chargen",
+      "why": "Decision Q8: identity stays its own app. After RF-025 core/ holds only User (AUTH_USER_MODEL = 'core.User', settings.py:168) and chargen/ is empty; the user/ app holds the auth API. Layout per Q13.",
+      "scope": "backend",
+      "files": [
+        "backend/app/accounts/",
+        "backend/app/core/",
+        "backend/app/user/",
+        "backend/app/chargen/",
+        "backend/app/kernel/management/commands/load_game_data.py",
+        "backend/app/app/settings.py",
+        "backend/app/app/urls.py",
+        "backend/app/user/tests/test_auth.py",
+        "backend/app/accounts/tests/test_auth.py"
+      ],
+      "depends_on": [
+        "RF-025",
+        "RF-002"
+      ],
+      "acceptance": [
+        "Per the user's answer to Q13 (recommended A: core/ git mv'd to accounts/ with label 'core', user/ folded in).",
+        "Every user account still logs in with its old password and token; user and token counts before/after on a copy of db.sqlite3 quoted in the PR; no account row changes.",
+        "/api/user/... and /rest-auth/... answer exactly as before; RF-002's auth tests move to accounts/tests/ and pass.",
+        "chargen/ and the old user/ directory are deleted; load_game_data loads only games/*/fixtures/*.json.",
+        "manage.py check, makemigrations --check and manage.py test clean."
+      ],
+      "tests": [
+        "accounts/tests/test_auth.py",
+        "games/*/tests/test_api.py",
+        "kernel/tests/test_fixtures.py"
+      ],
+      "risk": "medium",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-027",
+      "epic": "E3",
+      "title": "Add plural slugged API routes beside the old ones",
+      "why": "Decision Q9. Today's game routes mix forms: /api/gammacharactersheet/, /api/mb/character/, /api/arc/character/, /api/quickChar/, /api/inventoryitem/. Commands (E9) and the play log hang only off the new routes.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/urls.py",
+        "backend/app/games/mork_borg/urls.py",
+        "backend/app/games/gamma_world/urls.py",
+        "backend/app/games/arc/tests/test_api.py",
+        "backend/app/games/mork_borg/tests/test_api.py",
+        "backend/app/games/gamma_world/tests/test_api.py"
+      ],
+      "depends_on": [
+        "RF-022",
+        "RF-023",
+        "RF-025"
+      ],
+      "acceptance": [
+        "New routes on the same viewsets: /api/arc/characters/, /api/arc/powers/, /api/arc/items/; /api/mork-borg/characters/, classes/, items/, scrolls/, tables/; /api/gamma-world/characters/, gear/, weapons/, inventory-items/, catalog/, omega-cards/, alpha-cards/, origins/, quick-characters/.",
+        "Old routes unchanged; route names don't collide (explicit basenames).",
+        "Each game's API tests run against both the old and the new route (one loop or subTest), same responses.",
+        "No frontend change."
+      ],
+      "tests": [
+        "games/arc/tests/test_api.py",
+        "games/mork_borg/tests/test_api.py",
+        "games/gamma_world/tests/test_api.py"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-029",
+      "epic": "E3",
+      "title": "Remove the old game API routes",
+      "why": "Decision Q9: old routes go once the frontend no longer calls them (RF-028).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/urls.py",
+        "backend/app/games/mork_borg/urls.py",
+        "backend/app/games/gamma_world/urls.py",
+        "backend/app/games/arc/tests/test_api.py",
+        "backend/app/games/mork_borg/tests/test_api.py",
+        "backend/app/games/gamma_world/tests/test_api.py"
+      ],
+      "depends_on": [
+        "RF-028",
+        "RF-027"
+      ],
+      "acceptance": [
+        "A grep of frontend/src shows no old game route (listed in the PR).",
+        "Old game routes return 404; the tests drop the old-route loop and still pass on the new routes. /api/user/ and /rest-auth/ unchanged.",
+        "qa-checker: each game's list, create and sheet in one look with a throwaway user."
+      ],
+      "tests": [
+        "games/*/tests/test_api.py"
       ],
       "risk": "low",
       "size": "S",
@@ -874,7 +1177,7 @@
       "id": "RF-051",
       "epic": "E6",
       "title": "Remove dead frontend code and unused images",
-      "why": "config.js:1 diceRoll is unused; the gearAc getter, setGearAC mutation and the total computed in fetchCharacter (character.js:73-77) had only the console.log as a reader; abstract.png (1.2 MB), space.jpg (585 KB), cato.png, familiar.png, fuse.png, logo.png and logo.svg are imported nowhere; App.vue keeps commented-out CSS.",
+      "why": "config.js:1 diceRoll is unused; the gearAc getter, setGearAC mutation and the total computed in fetchCharacter (character.js:73-77) had only the console.log as a reader; abstract.png (1.2 MB), space.jpg (585 KB), cato.png, familiar.png, fuse.png, logo.png and logo.svg are imported nowhere; App.vue keeps commented-out CSS. (RF-010 no longer touches config.js under Q6, so it isn't a dependency.)",
       "scope": "frontend",
       "files": [
         "frontend/src/config/config.js",
@@ -885,8 +1188,7 @@
       ],
       "depends_on": [
         "RF-001",
-        "RF-004",
-        "RF-010"
+        "RF-004"
       ],
       "acceptance": [
         "Each removal is backed by a grep showing no remaining reference (listed in the PR).",
@@ -908,11 +1210,11 @@
       "id": "RF-052",
       "epic": "E6",
       "title": "Remove unused backend models and routes with a migration",
-      "why": "Character, OriginSecondary, Skills and Campaign have 0 rows; /api/character/, /api/skill/ and /api/campaign/ are called by no frontend code; GammaCharacterSheet.campaign is an always-empty list nobody reads. CharacterViewSet also carries a commented-out perform_destroy.",
+      "why": "Character, OriginSecondary, Skills and Campaign have 0 rows; /api/character/, /api/skill/ and /api/campaign/ are called by no frontend code; GammaCharacterSheet.campaign is an always-empty list nobody reads. CharacterViewSet also carries a commented-out perform_destroy. Dropping them before RF-024/RF-025 keeps the Gamma app move small.",
       "scope": "backend",
       "files": [
-        "backend/app/core/models/",
-        "backend/app/core/migrations/0022_remove_unused.py",
+        "backend/app/core/models.py",
+        "backend/app/core/migrations/<next>_remove_unused.py",
         "backend/app/core/admin.py",
         "backend/app/chargen/views.py",
         "backend/app/chargen/serializers.py",
@@ -920,15 +1222,15 @@
         "backend/app/chargen/tests/test_api.py"
       ],
       "depends_on": [
-        "RF-022",
+        "RF-003",
         "RF-031"
       ],
       "acceptance": [
         "Per decision Q4: row counts re-checked (read-only) right before the PR and quoted in it.",
-        "One migration drops the four tables and the campaign field; Gamma sheets, gear, weapons and inventory are untouched (counts before/after on a copy of db.sqlite3, never the real one).",
+        "One core migration drops the four tables and the campaign field; the Gamma sheet, gear, weapon and inventory tables are untouched and user accounts still log in.",
         "RF-002 tests updated only to drop the removed routes and the campaign key; everything else passes unchanged.",
         "`makemigrations --check` clean; qa-checker Gamma sheet smoke.",
-        "No placeholder campaign model is kept for the DM panel (future F1); it will get its own model when planned."
+        "No placeholder campaign model is kept for the DM panel (future F1); it will get its own model when planned. The PlayLog model (RF-100) is unaffected."
       ],
       "tests": [
         "chargen/tests/test_api.py",
@@ -943,12 +1245,11 @@
       "id": "RF-060",
       "epic": "E7",
       "title": "Write the add-a-game recipe; update the CLAUDE.md layout table",
-      "why": "The user wants new games to be easy. After E2/E3 the steps are short and should be written down where agents read them.",
+      "why": "The user wants new games to be easy. After E2/E3 and E8-E10 the steps are short (one games/<game>/ app with its domain, models, services and API, plus a thin page set) and should be written down where agents read them.",
       "scope": "both",
       "files": [
         "planning/adding-a-game.md",
         "CLAUDE.md",
-        ".claude/agents/rules-engineer.md",
         ".claude/agents/sheet-builder.md"
       ],
       "depends_on": [
@@ -957,14 +1258,18 @@
         "RF-018",
         "RF-020",
         "RF-021",
-        "RF-022",
-        "RF-050"
+        "RF-026",
+        "RF-029",
+        "RF-050",
+        "RF-070",
+        "RF-124",
+        "RF-127",
+        "RF-131"
       ],
       "acceptance": [
-        "Per decision Q2: the full recipe goes in planning/adding-a-game.md, under 40 lines: models module + migration, fixtures in core/fixtures/<game>/, `_reference` + OwnedViewSet + router lines, rules in src/config/<game>.js with a *.test.mjs using src/lib/dice.js, one gameStore() call, a src/lib/games.js entry, routes /<game>/characters, /new, /:id, views/<game>/ list/create/sheet (copy ARC's) using rollLog, RollResult, PictureInput, PortraitPrompt, a <game>-theme.css with its variables overridden in every other look (looks.test.mjs enforces it), Home card and About section with the license text.",
-        "CLAUDE.md changes are major items only: the layout table matches the code (src/lib/, Gamma under views/gamma/, the 'Gamma World predates this layout' note removed), plus one line pointing to planning/adding-a-game.md. Checks already carry `npm test` and `manage.py test` (RF-006, RF-002).",
-        "rules-engineer.md says rules tests go in src/config/<game>.test.mjs (node:test) instead of adding asserts to a *.check.mjs, matching test-engineer and the recipe. Settled here, not earlier.",
-        "sheet-builder.md: the 'A new game touches all of these' list is replaced by a pointer to planning/adding-a-game.md, since routes, game(), looks and tabs come from the registry after RF-018/RF-019.",
+        "Per decision Q2: the full recipe goes in planning/adding-a-game.md, under 40 lines: a games/<game>/ app (label, models.py, fresh migration, fixtures/ loaded by load_game_data); rules in games/<game>/domain/ with unittest tests citing pages and using kernel/domain/dice.py, no Django import; command handlers in services.py through kernel/commands.py (the play log comes free); serializers/views/urls on OwnedViewSet and reference() with /api/<slug>/... routes (Q9); one gameStore() call; a src/lib/games.js entry; routes /<game>/characters, /new, /:id; views/<game>/ list/create/sheet (copy ARC's) calling commands, reading `derived` and /rules/ (Q7, Q12) and using rollLog, RollResult, PictureInput, PortraitPrompt; a <game>-theme.css with its variables overridden in every other look (looks.test.mjs enforces it); Home card and About section with the license text.",
+        "CLAUDE.md changes are major items only: the layout table matches the code after Gamma's move and JS deletion (no src/config rows left, the 'Gamma World predates this layout' note removed), plus one line pointing to planning/adding-a-game.md. Agent roles were already updated by RF-070.",
+        "sheet-builder.md: the 'A new game touches all of these' list is replaced by a pointer to planning/adding-a-game.md.",
         "No other CLAUDE.md edits."
       ],
       "tests": [
@@ -991,10 +1296,17 @@
         "RF-042",
         "RF-043",
         "RF-051",
-        "RF-052"
+        "RF-052",
+        "RF-026",
+        "RF-029",
+        "RF-124",
+        "RF-127",
+        "RF-131",
+        "RF-111"
       ],
       "acceptance": [
-        "Every item in baseline.behaviors checked by hand in all four looks with a throwaway user (deleted afterwards), including every old URL redirecting (RF-019); users 2 and 4's characters untouched and their counts match baseline.",
+        "Every item in baseline.behaviors checked by hand in all four looks with a throwaway user (deleted afterwards), including every old URL redirecting (RF-019); every user account still logs in.",
+        "For each game, a few rolls made on the server are checked against the rulebook pages cited in the domain; the play log shows them in a second browser.",
         "All baseline checks pass; final bundle sizes compared with the RF-001 baseline in the report.",
         "Any regression is filed as a new task in the right epic, not fixed in place."
       ],
@@ -1026,6 +1338,1167 @@
       "risk": "low",
       "size": "S",
       "owner": "product-owner",
+      "status": "todo"
+    },
+    {
+      "id": "RF-070",
+      "epic": "E8",
+      "title": "Point the agents and CLAUDE.md at the app-per-game layout",
+      "why": "Decision Q6 changes who writes what: rules-engineer.md:15-18 still says rules go in src/config/<game>.js with *.check.mjs asserts, sheet-builder.md:11 says pages call src/config, frontend-engineer.md:22 owns a frontend dice module, test-engineer.md:15 tests src/config/*. Agents must read the new layout before E8 starts. Per Q2 CLAUDE.md gets major items only; RF-060 finishes the table at the end. Q8 moves the backend into kernel/, games/<game>/ and accounts/, Q12 draws the backend/frontend line, and Q8 makes characters test data.",
+      "scope": "both",
+      "files": [
+        ".claude/agents/rules-engineer.md",
+        ".claude/agents/backend-engineer.md",
+        ".claude/agents/sheet-builder.md",
+        ".claude/agents/frontend-engineer.md",
+        ".claude/agents/test-engineer.md",
+        ".claude/agents/qa-checker.md",
+        ".claude/agents/pr-reviewer.md",
+        "CLAUDE.md"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "rules-engineer.md: writes pure Python in backend/app/games/<game>/domain/ (no Django), takes a Dice from kernel/domain/dice.py, cites pages, adds unittest tests; never edits a frozen src/config/<game>.js except together with its port and vectors; drafts fixtures in games/<game>/fixtures/ (core/fixtures/ until that game moves).",
+        "backend-engineer.md: owns kernel/, games/<game>/ models, migrations, fixtures, services.py, serializers/views/urls, accounts/, and the play log; calls the domain, never re-implements a rule; fixture path updated.",
+        "sheet-builder.md and frontend-engineer.md: pages render, call store command actions and show results; Q12's line in two sentences; frontend-engineer no longer owns a dice module.",
+        "test-engineer.md: domain tests are unittest without a DB; golden-vector exporters (*.vectors.mjs) are theirs.",
+        "pr-reviewer.md: one line: check Q12's business-logic line (no dice, outcome, rule, validation, derived number or state change in the frontend beyond Q7 B's preview sums).",
+        "qa-checker.md: 'users 2 and 4' line replaced by: characters are test data during the rework, never delete user accounts, use a throwaway user.",
+        "CLAUDE.md (major items only, Q2): the layout table's Rules row reads `backend/app/games/<game>/domain/` (src/config/<game>.js frozen until that game's JS is deleted) and its Backend row reads `games/<game>/` (models, services, serializers/views/urls) + `kernel/`; the fixtures line points at games/<game>/fixtures/; the 'prefix models with the game' note goes; the \"Don't change real characters while testing (users 2 and 4 own them)\" line becomes: characters are test data during the rework and may be deleted; never delete user accounts; tests use throwaway users. Nothing else changes."
+      ],
+      "tests": [
+        "none (docs only)"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "product-owner",
+      "status": "todo"
+    },
+    {
+      "id": "RF-010",
+      "epic": "E8",
+      "title": "Add the shared dice kernel in kernel/domain",
+      "why": "Re-scoped by Q6 (was a frontend src/lib/dice.js). The same die roll is written five times in JS (`die` in catalog.js:3 and morkborg.js:29, `d6`/`nd6` in arc.js:74-75, `rollDice`/`d20` in encounter.js:23-31, unused `diceRoll` in config.js:1) and `signed` four times. With the rules moving to Python a frontend dice module would be deleted again, so the shared kernel is built once, in the domain, and every game's port uses it.",
+      "scope": "backend",
+      "files": [
+        "backend/app/kernel/domain/__init__.py",
+        "backend/app/kernel/domain/dice.py",
+        "backend/app/kernel/domain/tests/__init__.py",
+        "backend/app/kernel/domain/tests/test_dice.py",
+        "backend/app/kernel/domain/tests/test_no_django.py",
+        "CLAUDE.md"
+      ],
+      "depends_on": [
+        "RF-002",
+        "RF-020",
+        "RF-070"
+      ],
+      "acceptance": [
+        "kernel/domain/dice.py: Dice(random=random.random) with die(sides) = floor(random()*sides)+1, nd(n, sides), pick(list) = list[floor(random()*len(list))], roll(expr) for 'NdM+K', 'dN' and 'NdMx10' (port of morkborg.js:32), and `rolled`, the faces rolled so a command can return them; plus signed(n). Each consumes random() exactly as the JS does, so a recorded float sequence replays identically.",
+        "No RollResult class hierarchy: each game's results are plain dicts or frozen dataclasses mirroring today's JS return shapes (parity); `Dice.rolled` is the shared part.",
+        "test_dice.py (unittest, no DB) covers die bounds, pick, each roll() form used by the Mörk Borg fixtures, signed(), and replaying a float list consumes exactly that many values.",
+        "test_no_django.py fails if any file under kernel/domain/ or games/*/domain/ imports django or rest_framework.",
+        "Tests pass under the baseline domain loop (`../.venv/bin/python -m unittest discover -s kernel/domain -t .`, no settings) and under `manage.py test`.",
+        "Per decision Q2: CLAUDE.md Checks gains the domain unittest loop line; nothing else changes.",
+        "The frontend is not touched; the JS dice helpers stay until each game's JS is deleted (RF-124, RF-127, RF-131)."
+      ],
+      "tests": [
+        "kernel/domain/tests/test_dice.py",
+        "kernel/domain/tests/test_no_django.py",
+        "manage.py test (kept green)"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-071",
+      "epic": "E8",
+      "title": "Export ARC golden vectors from today's JS rules",
+      "why": "Parity before deletion (Q6) starts with ARC: the newest game, the smallest rules file (arc.js 387 lines vs morkborg.js 510 and Gamma's ~1900), the fewest pages calling it (ArcSheet, ArcCreate, ArcList, BondBoxes), a check file that already injects dice faces (arc.check.mjs:15-19), and the Doomsday Clock as the first play-context command. Only one real ARC hero exists (user 4).",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/arc.vectors.mjs",
+        "backend/app/games/arc/domain/tests/vectors.json",
+        "frontend/package.json"
+      ],
+      "depends_on": [
+        "RF-006",
+        "RF-022"
+      ],
+      "acceptance": [
+        "frontend/src/config/arc.vectors.mjs imports arc.js unchanged and writes backend/app/games/arc/domain/tests/vectors.json. Entries are {fn, args, random, out}: fn is the JS export name, random the exact list of random() floats it consumed (recorded by wrapping a seeded source), out the JSON of the return value. Output is sorted and pretty-printed so a re-run is byte-identical.",
+        "Covers every arc.js export the pages call, each branch asserted in arc.check.mjs, and edge cases: tn, outcome, skillCheck (incl. ranked 1 then 1), upgrade, canUpgrade, attackTn, attackDamage, concentrationTn, bestBonus, takeDamage, fallen, rollConsequence (incl. all six taken), shortRest, rollHealth, majorLevels, gainBond, approachCost, skillCost, modCost, approachesValid, rollApproaches, modsValid, rollMods, skillsValid, rollSkills, extraShares, pointBudget, diceBudget, isGutsItem, rollOnList (backend fixture items), addPower, restingMs (fixed now), buildClock, advanceClock (incl. softer), blankDoom, blankHero, finishHero; plus one `constants` entry with every exported table and number.",
+        "portraitPrompt is left out (prompt copy, stays in the frontend per Q7/Q12).",
+        "`npm test` re-runs the exporter in check mode and fails if the committed vectors differ, so the frozen JS and the Python port can't drift until the JS is deleted.",
+        "arc.js and arc.check.mjs unchanged."
+      ],
+      "tests": [
+        "src/config/arc.vectors.mjs (check mode, via npm test)",
+        "src/config/arc.check.mjs (kept green)"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "test-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-072",
+      "epic": "E8",
+      "title": "Port ARC rules to domain/arc and match the vectors",
+      "why": "Second step of ARC parity: the rules move to Python so the server can roll and apply them.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/domain/__init__.py",
+        "backend/app/games/arc/domain/rules.py",
+        "backend/app/games/arc/domain/tests/__init__.py",
+        "backend/app/games/arc/domain/tests/test_rules.py"
+      ],
+      "depends_on": [
+        "RF-010",
+        "RF-071",
+        "RF-022"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "No Django import (test_no_django.py stays green); the game's tests run in under a second."
+      ],
+      "tests": [
+        "games/arc/domain/tests/test_rules.py",
+        "kernel/domain/tests/test_no_django.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-073",
+      "epic": "E8",
+      "title": "Export Mörk Borg golden vectors from today's JS rules",
+      "why": "Mörk Borg is next: second newest, one real character, and its sheet repeats ARC's shape. Waits for the ARC port so the vector format is proven once.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/morkborg.vectors.mjs",
+        "backend/app/games/mork_borg/domain/tests/vectors.json"
+      ],
+      "depends_on": [
+        "RF-072",
+        "RF-023"
+      ],
+      "acceptance": [
+        "frontend/src/config/morkborg.vectors.mjs imports morkborg.js unchanged and writes backend/app/games/mork_borg/domain/tests/vectors.json. Entries are {fn, args, random, out}: fn is the JS export name, random the exact list of random() floats it consumed (recorded by wrapping a seeded source), out the JSON of the return value. Output is sorted and pretty-printed so a re-run is byte-identical.",
+        "Covers roll (every expression in the fixtures), abilityFromScore, rollTable, randomScroll, createCharacter (every class in the backend fixtures, incl. classless), load, drModifiers (incl. defence and heavy load), test (crit, fumble, mods), attack (melee, ranged, Bite DR10, crit doubling), soak, broken (each row), canUsePowers, dailyPowers, readScroll, rest (breath, night, infected), getBetter (each debris row, ability up/down at the -3/+6 caps), extraSpecialty, rollSpecialties, randomName, withPresence; plus a `constants` entry (ABILITIES, ABILITY_USE, DRS, OMEN_USES).",
+        "portraitPrompt left out (Q7).",
+        "`npm test` re-runs the exporter in check mode and fails if the committed vectors differ, so the frozen JS and the Python port can't drift until the JS is deleted.",
+        "morkborg.js and morkborg.check.mjs unchanged."
+      ],
+      "tests": [
+        "src/config/morkborg.vectors.mjs (check mode)",
+        "src/config/morkborg.check.mjs (kept green)"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "test-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-074",
+      "epic": "E8",
+      "title": "Port Mörk Borg play rules to domain/mork_borg",
+      "why": "Play rules first (tests, violence, HP, powers, rests, getting better: morkborg.js:228-415), which the sheet calls on every turn.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/domain/__init__.py",
+        "backend/app/games/mork_borg/domain/rules.py",
+        "backend/app/games/mork_borg/domain/tests/__init__.py",
+        "backend/app/games/mork_borg/domain/tests/test_rules.py"
+      ],
+      "depends_on": [
+        "RF-010",
+        "RF-073",
+        "RF-023"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
+        "Scope: roll, load, drModifiers, test, attack, soak, broken, canUsePowers, dailyPowers, readScroll, rest, getBetter and the constants; creation rules are RF-075."
+      ],
+      "tests": [
+        "games/mork_borg/domain/tests/test_rules.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-075",
+      "epic": "E8",
+      "title": "Port Mörk Borg character creation to domain/mork_borg",
+      "why": "createCharacter (morkborg.js:92-228) is the largest single function and needs the reference data; one more rule hides in a page (MorkCreate.vue:185 rolls the optional class on a d6, p.46).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/domain/creation.py",
+        "backend/app/games/mork_borg/domain/tests/test_creation.py"
+      ],
+      "depends_on": [
+        "RF-074"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "Scope: abilityFromScore, rollTable, randomScroll, createCharacter, extraSpecialty, rollSpecialties, randomName, withPresence, plus roll_class(dice) for the d6 class roll from MorkCreate.vue:185 (p.46), tested by hand-written cases since it has no vector.",
+        "Reference data is passed in as plain lists/dicts (same shape the frontend gets from /api/mork-borg/...), so the domain never queries the database."
+      ],
+      "tests": [
+        "games/mork_borg/domain/tests/test_creation.py",
+        "games/mork_borg/domain/tests/test_rules.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-076",
+      "epic": "E8",
+      "title": "Export Gamma World character and deck golden vectors",
+      "why": "Gamma World goes last: the most rules and the oldest code. Its non-encounter rules (config.js 339, catalog.js 50, omega.js 77, alpha.js 105, roleplay.js randomPersonality) are vectored first, separate from encounter.js.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/gamma.vectors.mjs",
+        "backend/app/games/gamma_world/domain/tests/vectors.json"
+      ],
+      "depends_on": [
+        "RF-074",
+        "RF-024"
+      ],
+      "acceptance": [
+        "frontend/src/config/gamma.vectors.mjs imports config.js, catalog.js, omega.js, alpha.js and roleplay.js unchanged and writes backend/app/games/gamma_world/domain/tests/vectors.json. Entries are {fn, args, random, out}: fn is the JS export name, random the exact list of random() floats it consumed (recorded by wrapping a seeded source), out the JSON of the return value. Output is sorted and pretty-printed so a re-run is byte-identical.",
+        "Covers every export the Gamma pages import (statsRoll, abilityMod, setStartHP, maxHP, bloodied, skillTotals, compareTwo/compareThreeSkills, setOverChargeMod, abilityScores, overCharge, advancementFor, pickPatch, levelUpPick, levelUpPatch, unlockedPowers, discardAlpha, junkRoll, startingGearRolls, itemsForRolls, isMelee, isRanged, the omega.js and alpha.js deck functions with fixture cards, randomPersonality) and the tables (SKILLS, ADVANCEMENT, UBER_FEATURES, POWER_PICKS, DECK_SIZE, MAX_COPIES, PERSONALITY, BACKGROUND).",
+        "Dead diceRoll (config.js:1) and portrait prompts left out; capString is formatting and stays in the frontend.",
+        "`npm test` re-runs the exporter in check mode and fails if the committed vectors differ, so the frozen JS and the Python port can't drift until the JS is deleted.",
+        "Rules files and their checks unchanged."
+      ],
+      "tests": [
+        "src/config/gamma.vectors.mjs (check mode)",
+        "catalog/alpha/omega/leveling *.check.mjs (kept green)"
+      ],
+      "risk": "low",
+      "size": "M",
+      "owner": "test-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-077",
+      "epic": "E8",
+      "title": "Port Gamma World character and level-up rules",
+      "why": "config.js and catalog.js hold ability scores, HP, skills, overcharge, level-up picks and starting gear rolls (p. cites already in the JS).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/__init__.py",
+        "backend/app/games/gamma_world/domain/character.py",
+        "backend/app/games/gamma_world/domain/tests/__init__.py",
+        "backend/app/games/gamma_world/domain/tests/test_character.py"
+      ],
+      "depends_on": [
+        "RF-010",
+        "RF-076",
+        "RF-024"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
+        "Scope: the config.js and catalog.js entries in the vectors; decks are RF-078."
+      ],
+      "tests": [
+        "games/gamma_world/domain/tests/test_character.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-078",
+      "epic": "E8",
+      "title": "Port Gamma World Omega and Alpha decks and roleplay rolls",
+      "why": "omega.js, alpha.js and roleplay.randomPersonality are the remaining non-encounter Gamma rules.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/decks.py",
+        "backend/app/games/gamma_world/domain/roleplay.py",
+        "backend/app/games/gamma_world/domain/tests/test_decks.py"
+      ],
+      "depends_on": [
+        "RF-077"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "Scope: omega.js and alpha.js deck functions with uid generation taken from the Dice, randomPersonality with its tables (catalog-style facts only, per the copyright rule)."
+      ],
+      "tests": [
+        "games/gamma_world/domain/tests/test_decks.py"
+      ],
+      "risk": "medium",
+      "size": "S",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-079",
+      "epic": "E8",
+      "title": "Export Gamma World encounter golden vectors",
+      "why": "encounter.js (1180 lines) is the biggest rules file: defenses, attacks, damage, conditions, traits and power-text parsing used by the encounter dialog, PowerCard, InventoryTab, GearTab, WeaponsTab, OmegaTech and PowersTab.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/encounter.vectors.mjs",
+        "backend/app/games/gamma_world/domain/tests/encounter_vectors.json"
+      ],
+      "depends_on": [
+        "RF-076"
+      ],
+      "acceptance": [
+        "frontend/src/config/encounter.vectors.mjs imports encounter.js unchanged and writes backend/app/games/gamma_world/domain/tests/encounter_vectors.json. Entries are {fn, args, random, out}: fn is the JS export name, random the exact list of random() floats it consumed (recorded by wrapping a seeded source), out the JSON of the return value. Output is sorted and pretty-printed so a re-run is byte-identical.",
+        "Covers every export, using the real characters' shape (built by hand, never read from db.sqlite3) and fixture catalog items: parseDice, rollDice, rollEach, initiativeMod, defenses, defenseBreakdown, parsePower, basicAttacks, powerNumbers, payFor, takeDamage, heal, hpState, fillNumbers, describePower, rollAttack, critExtras, rollDamage, armorOf, traits, traitRules, activeConditional, speedOf, adjustDamage, overchargeBonus, attackEffects, ongoingTotal, carrying; plus the tables (WEAPON_TABLE, ARMOR_TABLE, DAMAGE_TYPES, SITUATIONS, CONDITIONS).",
+        "d20() uses Math.random directly (encounter.js:23); vectors record it by stubbing Math.random for that call only, without editing encounter.js.",
+        "`npm test` re-runs the exporter in check mode and fails if the committed vectors differ, so the frozen JS and the Python port can't drift until the JS is deleted."
+      ],
+      "tests": [
+        "src/config/encounter.vectors.mjs (check mode)",
+        "src/config/encounter.check.mjs (kept green)"
+      ],
+      "risk": "low",
+      "size": "M",
+      "owner": "test-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-080",
+      "epic": "E8",
+      "title": "Port Gamma World encounter combat math",
+      "why": "The state-changing half of encounter.js: defenses, attack and damage rolls, HP, conditions and ongoing damage.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/encounter.py",
+        "backend/app/games/gamma_world/domain/tests/test_encounter.py"
+      ],
+      "depends_on": [
+        "RF-077",
+        "RF-079"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
+        "Scope: parseDice, rollDice, rollEach, initiativeMod, defenses, defenseBreakdown, payFor, takeDamage, heal, hpState, rollAttack, critExtras, rollDamage, armorOf, WEAPON_TABLE, ARMOR_TABLE, CONDITIONS, attackEffects, ongoingTotal, speedOf, adjustDamage, overchargeBonus, activeConditional; power text and traits are RF-081.",
+        "The weakened halving in AttackRoller.vue:129 and :239 moves here (p. cite from the book) with a hand-written test."
+      ],
+      "tests": [
+        "games/gamma_world/domain/tests/test_encounter.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-081",
+      "epic": "E8",
+      "title": "Port Gamma World power text and traits",
+      "why": "The parsing half of encounter.js: power cards and item text turned into filled-in numbers and trait rules (parsePower, fillNumbers, describePower, traits, traitRules).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/powers.py",
+        "backend/app/games/gamma_world/domain/tests/test_powers.py"
+      ],
+      "depends_on": [
+        "RF-080"
+      ],
+      "acceptance": [
+        "Pure snake_case functions mirroring the JS exports and return shapes, taking a `dice: Dice` where the JS takes `random`; constants as module-level tuples/dicts.",
+        "Every rule carries its page cite (`# p.71`), checked against the PDF in rulebooks/; if the JS and the book disagree, pin the JS in the vector, note it in the PR and file a rules-fix task (the book wins, but not inside a parity PR).",
+        "test_rules.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
+        "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
+        "Scope: parsePower, basicAttacks, powerNumbers, fillNumbers, describePower, traits, traitRules, carrying, DAMAGE_TYPES, SITUATIONS.",
+        "Regexes ported with Python `re`; any JS-vs-Python regex difference shows up as a failing vector, fixed in the port, never in the vector."
+      ],
+      "tests": [
+        "games/gamma_world/domain/tests/test_powers.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "rules-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-100",
+      "epic": "E9",
+      "title": "Add the PlayLog model and a per-character log API",
+      "why": "The play context starts here (Q6, Q10): roll logs are per-browser localStorage today (MorkSheet.vue:533-664, ArcSheet.vue:667-755) and lost on another device. A server log is what commands write to and what the DM panel (F1) will read. Per Q8 it lives in the shared kernel app.",
+      "scope": "backend",
+      "files": [
+        "backend/app/kernel/models.py",
+        "backend/app/kernel/migrations/0001_initial.py",
+        "backend/app/kernel/admin.py",
+        "backend/app/kernel/api.py",
+        "backend/app/kernel/serializers.py",
+        "backend/app/kernel/tests/test_play_log.py"
+      ],
+      "depends_on": [
+        "RF-020",
+        "RF-022",
+        "RF-023",
+        "RF-025",
+        "RF-027"
+      ],
+      "acceptance": [
+        "PlayLog(user FK, game slug, character_id int, section, text, kind, data JSON, created) ordered newest first; one table for all games (game + character_id), no generic FK, no campaign field yet (F1 adds it).",
+        "GET /api/<slug>/characters/:id/log/ (Q9), a log action on OwnedViewSet so every game's character viewset has it, returns that character's entries newest first, ?limit default 30; POST adds plain entries (for Q10's one-time import and non-roll notes such as 'Omen spent'). The game slug is a class attribute on each viewset.",
+        "Owner only via OwnedViewSet: another user's character is 404, anonymous 401.",
+        "Deleting a character deletes its log entries (today's delete clears the local log, modules/arc.js:69, morkborg.js:69).",
+        "Migration only adds the table (kernel 0001); no other table changes.",
+        "test_play_log.py covers order, limit, owner scoping, import and delete cascade; RF-002 tests pass."
+      ],
+      "tests": [
+        "kernel/tests/test_play_log.py",
+        "games/*/tests/test_api.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-101",
+      "epic": "E9",
+      "title": "Add the shared command helper and ARC check commands",
+      "why": "First commands. Today ArcSheet rolls arc.skillCheck in the browser and PATCHes the outcome; the server can't check it. A shared helper keeps every later command a few lines.",
+      "scope": "backend",
+      "files": [
+        "backend/app/kernel/commands.py",
+        "backend/app/games/arc/services.py",
+        "backend/app/games/arc/views.py",
+        "backend/app/games/arc/serializers.py",
+        "backend/app/games/arc/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-072",
+        "RF-100"
+      ],
+      "acceptance": [
+        "kernel/commands.py: run(request, character, fn) wraps transaction.atomic + select_for_update, builds a fresh Dice, calls the domain, applies the returned patch through the game's serializer (partial), writes one PlayLog entry with the server-built text (Q10) and responds {result, dice, character, log}. No base classes or registries; it's one function.",
+        "ARC actions on /api/arc/characters/:id/ (Q9): checks/ (skill, approach, difficulty, assist, ranked; also attack with defense/damage bonus and concentration) and upgrades/ (spend 3 Blood or Guts on the last un-upgraded tie/fail check, looked up from its PlayLog entry; refused otherwise). Handlers live in games/arc/services.py; views stay thin.",
+        "Per Q7 B: ARC character responses gain a read-only `derived` block (fallen, major levels per bond, approach/skill/mod costs) from the domain.",
+        "Log text matches today's ArcSheet lines for the same dice (copied from the page's strings, compared in tests).",
+        "Tests replay fixed dice through the API (patching the Dice source), cover owner scoping and that a failed validation rolls nothing and logs nothing."
+      ],
+      "tests": [
+        "games/arc/tests/test_commands.py",
+        "games/arc/tests/test_api.py",
+        "games/arc/domain/tests/test_rules.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-102",
+      "epic": "E9",
+      "title": "Add ARC harm, rest and advancement commands",
+      "why": "The rest of ArcSheet's state changes: arc.takeDamage, rollConsequence, shortRest, rollHealth, LONG_REST_HEAL, gainBond, the cost functions, addPower and the enhanced-power rest.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/services.py",
+        "backend/app/games/arc/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-101"
+      ],
+      "acceptance": [
+        "Actions: damage (Blood or Guts, reports toApproaches), fall (rolls a consequence not yet taken; the sixth kills), short-rest, long-rest-roll, long-rest-heal (a 7-point split validated server-side), gain-bond, spend-xp (approach, skill or mod; cost from the domain; refused if short), add-power, rest-power (rest_until set from server time, 15 minutes).",
+        "Each logs one entry with today's text; plain field edits still PATCH.",
+        "Tests per action with fixed dice and refusal cases."
+      ],
+      "tests": [
+        "games/arc/tests/test_commands.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-103",
+      "epic": "E9",
+      "title": "Add ARC Doomsday Clock commands",
+      "why": "The clock (arc.js:309-337, p.32-33) is the first table-level mechanic and the seed for F1's campaign clock.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/services.py",
+        "backend/app/games/arc/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-101"
+      ],
+      "acceptance": [
+        "Actions: clock-setup (sessions, hours, softer → buildClock), clock-advance (advanceClock with a d6 per open Omen, softer cap), and Omen add/resolve; doom stays on the hero's `doom` JSON field (no model change).",
+        "Responses and log lines match today's ArcSheet for the same dice.",
+        "Room for F1: the clock functions take the doom dict only, so a later campaign-held clock reuses them unchanged."
+      ],
+      "tests": [
+        "games/arc/tests/test_commands.py"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-104",
+      "epic": "E9",
+      "title": "Add ARC creation rolls and draft checks that don't save",
+      "why": "ArcCreate.vue rolls approaches, mods, skills and list items and validates the draft in the browser (arc.js:202-290); none of it should save until Create.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/services.py",
+        "backend/app/games/arc/views.py",
+        "backend/app/games/arc/tests/test_creation.py"
+      ],
+      "depends_on": [
+        "RF-072",
+        "RF-027"
+      ],
+      "acceptance": [
+        "Collection actions (Q9): POST /api/arc/characters/rolls/ (approaches | mods | skills | list with dice and owned items) returns results only; POST /api/arc/characters/drafts/ returns validity, point and dice budgets and extra shares; neither writes a row or a log entry.",
+        "Create validates the draft through the domain (finishHero) and answers 400 with reasons on an invalid one; valid drafts save exactly as today.",
+        "Per Q7 B: public GET /api/arc/rules/ returns the domain tables the pages display (APPROACHES, SKILL_GROUPS, APPROACH_VERBS, DIFFICULTY, INITIATIVE, FALLEN, QUESTIONS, RESULT_TEXT, BOND_GAINS, XP_AWARDS, numeric constants).",
+        "Tests: rolls with fixed dice, draft validity cases from the vectors, nothing saved, rules payload equals the domain constants."
+      ],
+      "tests": [
+        "games/arc/tests/test_creation.py"
+      ],
+      "risk": "low",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-105",
+      "epic": "E9",
+      "title": "Add Mörk Borg test, violence, HP and omen commands",
+      "why": "MorkSheet.vue:674-760 rolls tests, attacks, defence, initiative, hits, Broken and rests in the browser, with some rules only in the page (initiative sides, defence fumble dropping armor a tier, Broken death on a 4, omen regain).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/services.py",
+        "backend/app/games/mork_borg/views.py",
+        "backend/app/games/mork_borg/serializers.py",
+        "backend/app/games/mork_borg/tests/test_commands.py",
+        "backend/app/games/mork_borg/domain/rules.py",
+        "backend/app/games/mork_borg/domain/tests/test_rules.py"
+      ],
+      "depends_on": [
+        "RF-074",
+        "RF-101"
+      ],
+      "acceptance": [
+        "Actions on /api/mork-borg/characters/:id/ through kernel/commands.py: test, attack (weapon), defend (fumble drops armor a tier), initiative, take-hit (soak, HP, Broken at 0, death on a 4 or below 0), rest (breath | night, infection), spend-omen, regain-omens (plural URL forms per Q9).",
+        "Page-only rules (MorkSheet initiative, defend, setHp, regainOmens) move into the domain with page cites and hand-written tests.",
+        "Per Q7 B: the character response gains `derived` (load, DR modifiers per ability, canUsePowers).",
+        "Log text matches today's MorkSheet describe()/say() lines for the same dice."
+      ],
+      "tests": [
+        "games/mork_borg/tests/test_commands.py",
+        "games/mork_borg/domain/tests/test_rules.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-106",
+      "epic": "E9",
+      "title": "Add Mörk Borg getting-better, powers and scroll commands",
+      "why": "The rest of MorkSheet's rolls: getBetter (with the debris scroll draw, MorkSheet.vue:846-851), dailyPowers, readScroll, rollSpecialties for Gutterborn Scum.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/services.py",
+        "backend/app/games/mork_borg/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-105"
+      ],
+      "acceptance": [
+        "Actions: get-better (applies max HP, abilities, silver, and a random scroll of the drawn kind), daily-powers, read-scroll (HP loss on failure), reroll-specialties.",
+        "Same log text as today; tests with fixed dice per branch."
+      ],
+      "tests": [
+        "games/mork_borg/tests/test_commands.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-107",
+      "epic": "E9",
+      "title": "Add Mörk Borg creation rolls that don't save",
+      "why": "MorkCreate.vue calls createCharacter, randomName and its own class d6 in the browser (MorkCreate.vue:183-197).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/services.py",
+        "backend/app/games/mork_borg/views.py",
+        "backend/app/games/mork_borg/tests/test_creation.py"
+      ],
+      "depends_on": [
+        "RF-075",
+        "RF-101"
+      ],
+      "acceptance": [
+        "Collection actions under /api/mork-borg/characters/rolls/ (Q9): class (d6, p.46) and character (class id, kept name/description/image) return a draft built by the domain from the reference data; nothing saved or logged.",
+        "Per Q7 B: public GET /api/mork-borg/rules/ returns ABILITIES, ABILITY_USE, DRS, OMEN_USES.",
+        "Create still saves the draft exactly as today."
+      ],
+      "tests": [
+        "games/mork_borg/tests/test_creation.py"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-108",
+      "epic": "E9",
+      "title": "Add Gamma World character and level-up commands",
+      "why": "Level up, starting gear and junk rolls run in the browser (LevelUp.vue, CreateGammaChar.vue:351, CatalogPicker.vue:36) and PUT the whole sheet.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/views.py",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-077",
+        "RF-101",
+        "RF-025"
+      ],
+      "acceptance": [
+        "Actions on /api/gamma-world/characters/:id/: level-ups/ (pick + choice + uber, validated); collection rolls under /api/gamma-world/characters/rolls/ that don't save: ability scores and overcharge for an origin pair, starting gear, junk.",
+        "Per Q7 B: the sheet response gains `derived` (ability mods, max HP, bloodied, skill totals, unlocked powers); GET /api/gamma-world/rules/ serves SKILLS, ADVANCEMENT, UBER_FEATURES, POWER_PICKS.",
+        "Nested gear/weapons/inventory unchanged; PUT still works for plain edits."
+      ],
+      "tests": [
+        "games/gamma_world/tests/test_commands.py",
+        "games/gamma_world/tests/test_api.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-109",
+      "epic": "E9",
+      "title": "Add Gamma World Omega and Alpha deck commands",
+      "why": "Deck draws, flux, refresh and Omega checks run in the browser (GammaCharacterSheet.vue:261-273, AlphaMutations.vue, OmegaTech.vue, EncounterDialog.vue:507).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/tests/test_commands.py"
+      ],
+      "depends_on": [
+        "RF-078",
+        "RF-108"
+      ],
+      "acceptance": [
+        "Actions: omega-check, omega-draw, omega-blind-draw, omega-rebuild, omega-salvage, alpha-draw, alpha-fill, alpha-flux, alpha-refresh, alpha-discard, roll-personality (doesn't save); card catalogs read from the existing models.",
+        "Each logs one entry; tests with fixed dice."
+      ],
+      "tests": [
+        "games/gamma_world/tests/test_commands.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-110",
+      "epic": "E9",
+      "title": "Add Gamma World encounter commands",
+      "why": "The encounter dialog rolls attacks, damage, saves and ongoing damage in the browser (EncounterDialog.vue 1336 lines, AttackRoller.vue 349).",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/tests/test_encounter.py"
+      ],
+      "depends_on": [
+        "RF-080",
+        "RF-081",
+        "RF-108"
+      ],
+      "acceptance": [
+        "Actions: attack (power or basic attack, situations, conditions), damage (crit extras, weakened), take-damage and heal (temp HP, adjustDamage by type and traits), ongoing, pay-for (action economy check). Encounter state is passed in by the page until RF-111.",
+        "Per Q7 B: the sheet's `derived` gains defenses with breakdown, speed, traits, filled-in power text (describePower) and carrying.",
+        "Log text matches today's dialog lines for the same dice."
+      ],
+      "tests": [
+        "games/gamma_world/tests/test_encounter.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-111",
+      "epic": "E9",
+      "title": "Keep Gamma World encounter state on the server",
+      "why": "Behavior change, decision Q11 A. Encounter state is per-browser localStorage (EncounterDialog.vue:582-677); on the server it follows the character and becomes the second play-context seed for F1.",
+      "scope": "both",
+      "files": [
+        "backend/app/games/gamma_world/models.py",
+        "backend/app/games/gamma_world/migrations/<next>_encounter.py",
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/tests/test_encounter.py",
+        "frontend/src/components/gamma/encounter/EncounterDialog.vue"
+      ],
+      "depends_on": [
+        "RF-110",
+        "RF-130"
+      ],
+      "acceptance": [
+        "Encounter(user, character FK to the Gamma sheet, state JSON, updated) in games/gamma_world/models.py, one open encounter per sheet; encounter commands read and write it instead of taking state from the page; end-encounter deletes it.",
+        "The dialog imports an existing localStorage encounter once, then removes the key.",
+        "Room for F1: no campaign field yet.",
+        "qa-checker: start, act, reload in a second browser, end; throwaway user."
+      ],
+      "tests": [
+        "games/gamma_world/tests/test_encounter.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-015",
+      "epic": "E10",
+      "title": "Show ARC's roll log from the server play log",
+      "why": "Re-scoped by Q6/Q10 (was a localStorage roll-log mixin). MorkSheet.vue:533-536, 599-604, 619-625, 660-664 and ArcSheet.vue:667-670, 712-726, 752-755 repeat the same load/latest/persist/cap code against localStorage. Once the server keeps the log (RF-100) the shared piece is smaller: fetch, merge a command's new entry, latest per section. This is a behavior change (the log follows the character across browsers), so it is its own PR.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/lib/rolllog.js",
+        "frontend/src/lib/rolllog.test.mjs",
+        "frontend/src/views/arc/ArcSheet.vue",
+        "frontend/src/modules/arc.js"
+      ],
+      "depends_on": [
+        "RF-100",
+        "RF-120"
+      ],
+      "acceptance": [
+        "src/lib/rolllog.js (plain JS, no Vue import): latest(log) per section, add(log, entry) newest first capped at 30 for display, and a small rollLog mixin object that loads GET .../log/ for the character and merges each command response's `log` entry.",
+        "Per Q10: on first load ArcSheet posts any arc-log-<id> entries to the server once, then removes the key; a reload shows them from the server. deleteArcCharacter no longer needs to remove the key once it's imported (keep the removeItem for not-yet-imported logs).",
+        "Newest first, 30 shown, each section's latest via RollResult: unchanged on screen.",
+        "src/lib/rolllog.test.mjs covers latest-per-section, cap, merge order and the one-time import (stubbed API, Map-backed localStorage).",
+        "qa-checker: ARC rolls in each section, reload and a second browser show the same log, old local log imported once; all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/lib/rolllog.test.mjs",
+        "src/modules/arc.test.mjs",
+        "kernel/tests/test_play_log.py (kept green)"
+      ],
+      "risk": "low",
+      "size": "M",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-016",
+      "epic": "E10",
+      "title": "Show Mörk Borg's roll log from the server play log",
+      "why": "Re-scoped by Q6/Q10 (was moving MorkSheet onto the localStorage mixin). Second user of rollLog from RF-015; removes the last localStorage log.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/mork/MorkSheet.vue",
+        "frontend/src/modules/morkborg.js"
+      ],
+      "depends_on": [
+        "RF-015",
+        "RF-014"
+      ],
+      "acceptance": [
+        "MorkSheet uses rollLog; mb-log-<id> entries are imported once, then the key is removed (Q10); on-screen log behavior unchanged.",
+        "qa-checker: Mörk Borg tests, HP, omens, getting better, violence, powers; reload and a second browser show the same log; all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/lib/rolllog.test.mjs",
+        "src/modules/morkborg.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-120",
+      "epic": "E10",
+      "title": "Add a command action to the game store; ARC first",
+      "why": "Pages need one way to call a command and take back {result, dice, character, log} instead of rolling and PATCHing.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/lib/gameStore.js",
+        "frontend/src/lib/api.js",
+        "frontend/src/modules/arc.test.mjs"
+      ],
+      "depends_on": [
+        "RF-013",
+        "RF-101",
+        "RF-028"
+      ],
+      "acceptance": [
+        "gameStore gains one action, <name>Command({ id, command, body }) (e.g. arcCommand), that POSTs /api/<slug>/characters/:id/<command>/ (Q9), commits the returned character and returns { result, dice, log }; errors surface as today's save failure (refetch, return false).",
+        "Collection rolls that don't save use the same action with no id (POST /api/<slug>/characters/rolls/ or drafts/); nothing is committed.",
+        "Mörk Borg gets it through RF-014's factory call with no extra code.",
+        "arc.test.mjs covers success, failure and the no-id roll with a stubbed adapter."
+      ],
+      "tests": [
+        "src/modules/arc.test.mjs",
+        "src/modules/morkborg.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-121",
+      "epic": "E10",
+      "title": "Play ARC checks, harm and rests through commands",
+      "why": "First half of ArcSheet.vue (1432 lines): checks, upgrades, attacks, concentration, damage, falling and rests stop calling arc.* and call commands.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/arc/ArcSheet.vue"
+      ],
+      "depends_on": [
+        "RF-102",
+        "RF-015",
+        "RF-120"
+      ],
+      "acceptance": [
+        "Those sections call arcCommand and show the returned result and log entry; no arc.* dice or state rule is called for them. TN preview per Q7 B (one-line sum of server-sent numbers; the server's TN wins).",
+        "Same results, saves and log lines as today for the same dice; plain edits still PATCH.",
+        "qa-checker: each action in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/arc.test.mjs",
+        "games/arc/tests/test_commands.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-122",
+      "epic": "E10",
+      "title": "Play ARC clock, bonds, XP and powers through commands",
+      "why": "Second half of ArcSheet.vue: Doomsday Clock, bonds (BondBoxes.vue), XP spends and power rests.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/arc/ArcSheet.vue",
+        "frontend/src/views/arc/BondBoxes.vue"
+      ],
+      "depends_on": [
+        "RF-103",
+        "RF-121"
+      ],
+      "acceptance": [
+        "Those sections call commands and read `derived` and /api/arc/rules/; ArcSheet and BondBoxes import nothing from config/arc.js.",
+        "Same behavior on screen; qa-checker in all four looks."
+      ],
+      "tests": [
+        "src/modules/arc.test.mjs"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-123",
+      "epic": "E10",
+      "title": "Create ARC heroes through creation-roll commands",
+      "why": "ArcCreate.vue (708 lines) and ArcList.vue still import arc.js for rolls, budgets, validity and labels.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/arc/ArcCreate.vue",
+        "frontend/src/views/arc/ArcList.vue",
+        "frontend/src/lib/format.js",
+        "frontend/src/lib/format.test.mjs"
+      ],
+      "depends_on": [
+        "RF-104",
+        "RF-120"
+      ],
+      "acceptance": [
+        "ArcCreate rolls through the roll action, shows validity and budgets from the draft action, labels from /api/arc/rules/; Create unchanged for valid drafts and shows the server's reasons for invalid ones.",
+        "signed() moves to src/lib/format.js (formatting, used by every game's pages) with a node:test.",
+        "No import of config/arc.js left in ArcCreate or ArcList; portraitPrompt moves to views/arc/portrait.js unchanged (Q7).",
+        "qa-checker: create a hero each way (roll and pick) in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/lib/format.test.mjs",
+        "src/modules/arc.test.mjs"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-124",
+      "epic": "E10",
+      "title": "Delete ARC's JS rules",
+      "why": "Parity reached and no page imports config/arc.js: the frozen copy goes.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/arc.js",
+        "frontend/src/config/arc.check.mjs",
+        "frontend/src/config/arc.vectors.mjs",
+        "frontend/package.json"
+      ],
+      "depends_on": [
+        "RF-122",
+        "RF-123"
+      ],
+      "acceptance": [
+        "A grep shows no import of config/arc.js; the three files are deleted; backend/app/games/arc/domain/tests/vectors.json stays as the Python tests' fixture.",
+        "npm test, lint, build, manage.py test and the domain tests pass; qa-checker ARC smoke in all four looks."
+      ],
+      "tests": [
+        "npm test",
+        "games/arc/domain/tests/test_rules.py",
+        "build"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-125",
+      "epic": "E10",
+      "title": "Play the Mörk Borg sheet through commands",
+      "why": "MorkSheet.vue (1162 lines) calls ~20 mb.* exports and rolls in-page.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/mork/MorkSheet.vue"
+      ],
+      "depends_on": [
+        "RF-106",
+        "RF-016"
+      ],
+      "acceptance": [
+        "Every roll and state rule calls mbCommand and reads `derived` and /api/mork-borg/rules/; MorkSheet imports nothing from config/morkborg.js (portraitPrompt moves to views/mork/portrait.js, signed comes from src/lib/format.js).",
+        "Same results, saves and log lines for the same dice; plain edits still PATCH.",
+        "qa-checker: tests, violence, HP, omens, getting better, powers, scrolls in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/morkborg.test.mjs",
+        "games/mork_borg/tests/test_commands.py"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-126",
+      "epic": "E10",
+      "title": "Create Mörk Borg characters through creation-roll commands",
+      "why": "MorkCreate.vue still builds the draft with createCharacter and rolls the class in-page (MorkCreate.vue:183-197).",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/mork/MorkCreate.vue",
+        "frontend/src/views/mork/MorkList.vue"
+      ],
+      "depends_on": [
+        "RF-107",
+        "RF-120"
+      ],
+      "acceptance": [
+        "Class roll and reroll call the roll actions; Create unchanged; no import of config/morkborg.js left in the Mörk Borg views.",
+        "qa-checker: create with a chosen and a rolled class in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/morkborg.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-127",
+      "epic": "E10",
+      "title": "Delete Mörk Borg's JS rules",
+      "why": "Parity reached and no page imports config/morkborg.js.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/morkborg.js",
+        "frontend/src/config/morkborg.check.mjs",
+        "frontend/src/config/morkborg.vectors.mjs"
+      ],
+      "depends_on": [
+        "RF-125",
+        "RF-126"
+      ],
+      "acceptance": [
+        "Grep shows no import; files deleted; the Python vectors stay; all checks pass; qa-checker Mörk Borg smoke."
+      ],
+      "tests": [
+        "npm test",
+        "games/mork_borg/domain/tests/test_rules.py",
+        "build"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-128",
+      "epic": "E10",
+      "title": "Play the Gamma World sheet through level-up and deck commands",
+      "why": "The Gamma sheet tabs call config.js, alpha.js and omega.js directly (GammaCharacterSheet.vue:261-273, AlphaMutations.vue:110-111, LevelUp.vue, SkillsCard.vue:28, DefenseTabCard.vue:127, ability.vue:13).",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/modules/character.js",
+        "frontend/src/modules/character.test.mjs",
+        "frontend/src/views/gamma/",
+        "frontend/src/components/gamma/"
+      ],
+      "depends_on": [
+        "RF-109",
+        "RF-050",
+        "RF-012"
+      ],
+      "acceptance": [
+        "modules/character.js gains a gammaCommand action (same contract as RF-120 on /api/gamma-world/characters/, PUT edits unchanged); level up, decks and derived numbers come from the server; capString moves to src/lib/format.js.",
+        "Same behavior on screen; qa-checker of every tab in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/character.test.mjs"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-129",
+      "epic": "E10",
+      "title": "Create Gamma World characters through creation-roll commands",
+      "why": "CreateGammaChar.vue (721 lines) uses abilityMod/setStartHP and CatalogPicker.vue rolls junk in the browser.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/gamma/",
+        "frontend/src/views/gamma/"
+      ],
+      "depends_on": [
+        "RF-108",
+        "RF-128"
+      ],
+      "acceptance": [
+        "Ability scores, overcharge, HP, starting gear and junk come from the roll actions; the create flow (sheet then gear/weapons/inventory posts) unchanged; portraitPrompt stays in the frontend (Q7).",
+        "qa-checker: full Gamma create in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/character.test.mjs"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-130",
+      "epic": "E10",
+      "title": "Run the Gamma World encounter dialog through commands",
+      "why": "EncounterDialog.vue, EncounterActions.vue, AttackRoller.vue, PowerCard.vue, PowersTab.vue, InventoryTab.vue, GearTab.vue, WeaponsTab.vue and OmegaTech.vue import encounter.js.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/gamma/"
+      ],
+      "depends_on": [
+        "RF-110",
+        "RF-128"
+      ],
+      "acceptance": [
+        "Attacks, damage, HP and conditions call gammaCommand; power text, traits, defenses and tables come from `derived` and the rules endpoint; encounter state stays where it is until RF-111.",
+        "Same dialog behavior; qa-checker: a full encounter in all four looks; throwaway user."
+      ],
+      "tests": [
+        "src/modules/character.test.mjs",
+        "games/gamma_world/tests/test_encounter.py"
+      ],
+      "risk": "high",
+      "size": "M",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-131",
+      "epic": "E10",
+      "title": "Delete Gamma World's JS rules",
+      "why": "Parity reached and no page imports the Gamma rules files.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/config/config.js",
+        "frontend/src/config/catalog.js",
+        "frontend/src/config/alpha.js",
+        "frontend/src/config/omega.js",
+        "frontend/src/config/encounter.js",
+        "frontend/src/config/roleplay.js",
+        "frontend/src/config/*.check.mjs",
+        "frontend/src/config/*.vectors.mjs",
+        "frontend/package.json"
+      ],
+      "depends_on": [
+        "RF-129",
+        "RF-130"
+      ],
+      "acceptance": [
+        "Grep shows no import; rules files, checks and exporters deleted; roleplay portrait prompts move to views/gamma/portrait.js unchanged (Q7); src/config/ is empty and removed.",
+        "npm test now runs only src/**/*.test.mjs; all checks pass; qa-checker Gamma smoke in all four looks."
+      ],
+      "tests": [
+        "npm test",
+        "games/gamma_world/domain/tests/",
+        "build"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
       "status": "todo"
     }
   ]
