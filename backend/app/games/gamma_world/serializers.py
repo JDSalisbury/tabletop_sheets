@@ -104,5 +104,11 @@ class RollSerializer(serializers.Serializer):
             found = Origin.objects.in_bulk(data["origins"])
             if not set(data["origins"]) <= set(found):
                 raise serializers.ValidationError({"origins": "Unknown origin."})
+            # a house ruling, not p.30: a double is rerolled, never Engineered Human
+            if data["origins"][0] == data["origins"][1]:
+                raise serializers.ValidationError(
+                    {"origins": "Same origin twice: reroll the secondary origin."})
+            if any(o.origin == "Engineered Human" for o in found.values()):
+                raise serializers.ValidationError({"origins": "Engineered Human is never rolled."})
             data["origins"] = [found[pk] for pk in data["origins"]]  # primary first
         return data

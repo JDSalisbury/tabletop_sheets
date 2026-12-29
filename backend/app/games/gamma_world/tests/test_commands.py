@@ -192,6 +192,18 @@ class RollTests(ApiCase):
             with self.subTest(body=body):
                 self.assertEqual(self.post(body).status_code, 400)
 
+    def test_doubled_origin_and_engineered_human_are_refused(self):
+        a, h = self.pair()
+        eh, _ = models.Origin.objects.get_or_create(origin="Engineered Human")
+        for kind in ("abilities", "skill"):
+            for origins, message in (
+                    ([a.pk, a.pk], "Same origin twice: reroll the secondary origin."),
+                    ([eh.pk, h.pk], "Engineered Human is never rolled."),
+                    ([a.pk, eh.pk], "Engineered Human is never rolled.")):
+                with self.subTest(kind=kind, origins=origins):
+                    r = self.post({"kind": kind, "origins": origins})
+                    self.assertEqual((r.status_code, r.data["origins"]), (400, [message]))
+
     def test_anonymous_is_401(self):
         self.assertEqual(APIClient().post(ROLLS, {"kind": "name"}).status_code, 401)
 
