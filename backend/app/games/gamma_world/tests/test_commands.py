@@ -1,10 +1,11 @@
-"""Gamma World level-up command and creation rolls, with replayed dice."""
+"""Gamma World level-up and deck commands and creation rolls, with replayed dice."""
 from unittest import mock
 
 from rest_framework.test import APIClient
 
 from games.gamma_world import models
 from games.gamma_world.domain import character as rules
+from games.gamma_world.domain import decks
 from kernel.domain.dice import Dice
 from kernel.models import PlayLog
 from kernel.tests.base import ApiCase
@@ -213,3 +214,202 @@ class RollTests(ApiCase):
         self.assertEqual(set(r.data), {"SKILLS", "ADVANCEMENT", "POWER_PICKS"})
         for text in rules.UBER_FEATURES:
             self.assertNotIn(text, r.content.decode())
+
+
+class DeckTests(ApiCase):
+    """Omega Tech and Alpha Mutation deck commands (pp.66-69)."""
+
+    def setUp(self):
+        super().setUp()
+        self.hero = models.Character.objects.create(user=self.owner, name="Ash", lvl=1)
+        self.url = f"/api/gamma-world/characters/{self.hero.pk}/"
+
+    def post(self, action, *values, body=None, user=None, **sheet):
+        if sheet:
+            models.Character.objects.filter(pk=self.hero.pk).update(**sheet)
+        with rigged("kernel.commands.Dice", *values):
+            return self.as_(user or self.owner).post(
+                f"{self.url}{action}/", body or {}, format="json")
+
+    def ok(self, *args, **kwargs):
+        r = self.post(*args, **kwargs)
+        self.assertEqual(r.status_code, 200, r.data)
+        self.hero.refresh_from_db()
+        return r.data
+
+    def refused(self, message, *args, **kwargs):
+        before = PlayLog.objects.count()
+        r = self.post(*args, **kwargs)
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertIn(message, str(r.data))
+        self.assertEqual(PlayLog.objects.count(), before)
+
+    def assertLogged(self, section, text):
+        entry = PlayLog.objects.first()
+        self.assertEqual((entry.section, entry.text), (section, text))
+
+    def deck(self, *names):
+        return [{"uid": f"u{i}", "name": n, "in_deck": True, "drawn": False}
+                for i, n in enumerate(names)]
+
+    def starters(self, model):
+        return [c for c in model.objects.order_by("pk") if c.set == "Core starter"]
+
+    def check(self, face=10, **sheet):
+        return self.ok("omega-checks", *faces(20, face), **sheet)
+
+    SEVEN = "ABCDEFG"
+
+    def test_check_then_one_gm_draw(self):
+        self.refused("Omega check first", "omega-draws")
+        data = self.check(9)
+        self.assertEqual(data["result"], {"roll": 9, "ownDeckAllowed": False})
+        self.assertEqual(data["dice"], [9])
+        self.assertLogged("omega", "Omega check: 9.")
+        self.refused("last Omega check", "omega-checks")
+        self.refused("Game Master's deck (p.69)", "omega-blind-draws",
+                     omega_cards=self.deck(*self.SEVEN))
+        name = self.starters(models.OmegaCard)[-1].name
+        card = self.ok("omega-draws", 0.999)["result"]["card"]
+        self.assertEqual((card["name"], card["source"]), (name, "gm"))
+        self.assertEqual(self.hero.omega_tech, [card])
+        self.assertLogged("omega", f"{name}: readied.")
+        self.refused("Omega check first", "omega-draws")
+
+    def test_blind_draw(self):
+        self.refused("Omega check first", "omega-blind-draws")
+        self.check(10)
+        self.refused("at least 7", "omega-blind-draws", omega_cards=self.deck(*"ABCDEF"))
+        self.refused("at least 7", "omega-blind-draws",
+                     omega_cards=[{"in_deck": True}] * 7)
+        self.refused("No more than 2", "omega-blind-draws",
+                     omega_cards=self.deck(*"AAABCDE"))
+        self.refused("rebuild it first", "omega-blind-draws",
+                     omega_cards=[{**c, "drawn": True} for c in self.deck(*self.SEVEN)])
+        card = self.ok("omega-blind-draws", 0, omega_cards=self.deck(*self.SEVEN))["result"]["card"]
+        self.assertEqual((card["name"], card["source"], card["owned_uid"]), ("A", "deck", "u0"))
+        self.assertEqual([c["drawn"] for c in self.hero.omega_cards], [True] + [False] * 6)
+        self.assertLogged("omega", "Drew A from your deck.")
+        self.refused("Omega check first", "omega-blind-draws")
+
+    def test_rebuild_keeps_readied_cards_out_and_a_waiting_check(self):
+        self.check(10, omega_cards=[{**c, "drawn": True} for c in self.deck("A", "B")],
+                   omega_tech=[{"name": "B", "owned_uid": "u1"}])
+        self.ok("omega-rebuilds")
+        self.assertEqual([c["drawn"] for c in self.hero.omega_cards], [False, True])
+        self.assertLogged("omega", "Rebuilt your Omega Tech deck.")
+        self.refused("last Omega check", "omega-checks")
+
+    def test_a_client_log_entry_is_not_a_check(self):
+        self.as_(self.owner).post(f"{self.url}log/", {
+            "text": "Omega check: 20.", "section": "omega",
+            "data": {"omega": {"allowed": True}}}, format="json")
+        self.refused("Omega check first", "omega-draws")
+
+    def test_salvage_uses_the_catalog_level(self):
+        card = models.OmegaCard.objects.filter(salvage_level=4).first()
+        entry = {"name": "x", "card_id": card.pk, "salvage_level": 1, "discharged": True}
+        body = {"index": 0, "rested": True}
+        for charged in ({}, {"discharged": False}, {"discharged": "yes"}):
+            bad = {**entry, **charged}
+            if not charged:
+                del bad["discharged"]
+            self.refused("Only a discharged item", "omega-salvages", body=body,
+                         omega_tech=[bad], lvl=10)
+        self.refused("short rest", "omega-salvages", body={"index": 0, "rested": False},
+                     omega_tech=[entry])
+        self.assertEqual(self.post("omega-salvages", body={"index": 0}).status_code, 400)
+        self.refused("needs level 4", "omega-salvages", body=body, omega_tech=[entry], lvl=3)
+        # an origin trait adds to your level; the book gives no cap
+        trait = "your effective level is increased by 2 for the purposes of salvaging"
+        self.refused("needs level 4", "omega-salvages", body=body, lvl=1, defense1=trait)
+        # unreadable numbers are no bonus, not a crash
+        for n in ("Infinity", "9" * 400):
+            self.refused("needs level 4", "omega-salvages", body=body, lvl=2,
+                         defense1=trait.replace("2", n))
+        self.ok("omega-salvages", body=body, lvl=2, defense1=trait)
+        self.assertTrue(self.hero.omega_tech[0]["salvaged"])
+        self.assertLogged("omega", f"{card.name}: salvaged.")
+        self.refused("already salvaged", "omega-salvages", body=body)
+        self.refused("no readied card", "omega-salvages", body={"index": 1, "rested": True})
+        for bad in ({"name": "hand"}, {"card_id": 10**30}, {"card_id": [1]}):
+            self.refused("can't be salvaged", "omega-salvages", body=body,
+                         omega_tech=[{**bad, "discharged": True}],
+                         lvl=10**9)
+        for bad in ({}, {"index": -1}, {"index": 1000}):
+            self.assertEqual(self.post("omega-salvages", body=bad).status_code, 400)
+
+    def test_an_empty_gm_deck_is_refused(self):
+        self.check(9)
+        models.OmegaCard.objects.all().delete()
+        models.AlphaCard.objects.all().delete()
+        self.refused("deck is empty", "omega-draws")
+        self.refused("deck is empty", "alpha-draws", body={"index": 0})
+
+    def test_alpha_draw_and_fill(self):
+        gm = self.starters(models.AlphaCard)
+        self.refused("1 readied Alpha card slot", "alpha-draws", body={"index": 1})
+        data = self.ok("alpha-draws", 0, body={"index": 0}, lvl=1)
+        self.assertEqual((data["result"]["card"]["name"], data["result"]["card"]["source"]),
+                         (gm[0].name, "gm"))
+        self.assertLogged("alpha", f"Drew {gm[0].name}.")
+        self.refused("already holds", "alpha-draws", body={"index": 0})
+        self.refused("waiting for a draw", "alpha-fills")
+        # level 10**9 is level 10: three slots, never more
+        self.ok("alpha-fills", 0, 0, lvl=10**9, alpha_cards=self.deck(*self.SEVEN))
+        self.assertEqual([c["name"] for c in self.hero.alpha_mutations], [gm[0].name, "A", "B"])
+        self.assertEqual([c["drawn"] for c in self.hero.alpha_cards][:3], [True, True, False])
+        self.assertLogged("alpha", f"Readied: {gm[0].name}, A, B.")
+        self.refused("No more than 2", "alpha-fills", alpha_mutations=[],
+                     alpha_cards=self.deck(*"AAABCDE"))
+        self.assertEqual(self.post("alpha-draws", body={"index": 3}).status_code, 400)
+
+    def test_alpha_flux_and_discard(self):
+        gm = self.starters(models.AlphaCard)
+        body = {"index": 0}
+        self.refused("no card", "alpha-fluxes", body=body)
+        self.refused("no card", "alpha-discards", body=body)
+        self.ok("alpha-fluxes", 0, body=body, alpha_mutations=[{"name": "Old"}],
+                alpha_cards=self.deck(*self.SEVEN))
+        self.assertEqual(self.hero.alpha_mutations[0]["name"], gm[0].name)
+        self.assertLogged("alpha", f"Alpha flux: discarded Old, drew {gm[0].name} "
+                                   "from the GM's deck.")
+        self.ok("alpha-discards", body=body)
+        self.assertEqual(self.hero.alpha_mutations,
+                         [{**decks.blank_alpha(), "discarded": True}])
+        self.assertLogged("alpha", f"Discarded {gm[0].name}.")
+        # no free redraw until the encounter ends (p.67)
+        self.refused("no new draw", "alpha-draws", body=body)
+        self.refused("waiting for a draw", "alpha-fills")
+        self.ok("alpha-refreshes", 0)
+        self.assertTrue(self.hero.alpha_mutations[0]["name"])
+
+    def test_alpha_refresh(self):
+        drawn = [{**c, "drawn": True} for c in self.deck(*self.SEVEN)]
+        kept = [{"name": "Old", "keep": True}]
+        # a PATCHed Keep feature does nothing below level 10 (p.33)
+        self.ok("alpha-refreshes", 0, alpha_mutations=kept, alpha_cards=drawn,
+                uber_feature=rules.UBER_FEATURES[2], body={"rebuild": True})
+        self.assertEqual([c["name"] for c in self.hero.alpha_mutations], ["A"])
+        self.assertLogged("alpha", "Alpha cards refreshed: A.")
+        gm = self.starters(models.AlphaCard)
+        self.ok("alpha-refreshes", 0, body={"gm_only": True})
+        self.assertEqual(self.hero.alpha_mutations[0]["name"], gm[0].name)
+        self.ok("alpha-refreshes", 0, 0, lvl=10, alpha_mutations=kept)
+        self.assertEqual(self.hero.alpha_mutations[0]["name"], "Old")
+
+    def test_personality_is_not_saved(self):
+        data = self.ok("personality-rolls", *[0] * 20)
+        answers = data["result"]["personality"]
+        self.assertEqual(len(answers), 2)
+        self.assertEqual(self.hero.roleplay, {})
+        self.assertLogged("roleplay", f"Personality: {', '.join(answers.values())}.")
+
+    def test_owner_only(self):
+        for action in ("omega-checks", "omega-draws", "omega-blind-draws", "omega-rebuilds",
+                       "omega-salvages", "alpha-draws", "alpha-fills", "alpha-fluxes",
+                       "alpha-refreshes", "alpha-discards", "personality-rolls"):
+            with self.subTest(action=action):
+                self.assertEqual(self.post(action, user=self.other).status_code, 404)
+                self.assertEqual(APIClient().post(f"{self.url}{action}/").status_code, 401)
+        self.assertEqual(PlayLog.objects.count(), 0)

@@ -198,7 +198,8 @@ def fill_alpha(cards, owned, catalog, *, gm_only=False, dice: Dice):
     """Draw into every empty readied slot (p.67, step 1)."""
     out = [dict(c) if isinstance(c, dict) else {} for c in cards]
     for i in range(len(out)):
-        if _truthy(_get(out[i], "name")):
+        # a slot emptied by a discard waits for the next refresh (p.67)
+        if _truthy(_get(out[i], "name")) or _truthy(_get(out[i], "discarded")):
             continue
         drew = draw_alpha(owned, catalog, out, gm_only, dice=dice)
         if not drew["card"]:

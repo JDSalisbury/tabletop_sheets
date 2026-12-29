@@ -90,6 +90,23 @@ class LevelUpSerializer(serializers.Serializer):
     uber = serializers.ChoiceField(rules.UBER_FEATURES, required=False)
 
 
+class AlphaSlotSerializer(serializers.Serializer):
+    # one readied slot per Alpha Mutation the level gives (p.32)
+    index = serializers.IntegerField(
+        min_value=0, max_value=rules.ADVANCEMENT[-1]["alpha"] - 1)
+
+
+class AlphaRefreshSerializer(serializers.Serializer):
+    rebuild = serializers.BooleanField(default=False)
+    gm_only = serializers.BooleanField(default=False)
+
+
+class ReadiedOmegaSerializer(serializers.Serializer):
+    # no book limit on readied Omega cards (p.69); this only bounds the number
+    index = serializers.IntegerField(min_value=0, max_value=999)
+    rested = serializers.BooleanField()  # a short rest (p.77)
+
+
 class RollSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(["abilities", "skill", "name", "gear", "junk"])
     origins = serializers.ListField(
