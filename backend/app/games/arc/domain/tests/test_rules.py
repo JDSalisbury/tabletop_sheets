@@ -156,10 +156,10 @@ class CreationTest(unittest.TestCase):
         lst = [{"name": "Sword", "points": 13, "bonuses": []},
                {"name": "Darts", "points": 7, "bonuses": []},
                {"name": "Crit", "points": 12, "bonuses": [{"track": "guts", "kind": "defense", "bonus": 2}]}]
-        self.assertEqual(rules.roll_on_list(lst, 3, [], replay(6, 6, 1))["name"], "Sword")
+        self.assertEqual(rules.roll_on_list(lst, 3, dice=replay(6, 6, 1))["name"], "Sword")
         # an owned Guts item rerolls: 12 then 7
-        self.assertEqual(rules.roll_on_list(lst, 2, [lst[2]], replay(6, 6, 6, 1))["name"], "Darts")
-        self.assertIsNone(rules.roll_on_list(lst, 4, [], replay(6)))  # 24: never on a list
+        self.assertEqual(rules.roll_on_list(lst, 2, [lst[2]], dice=replay(6, 6, 6, 1))["name"], "Darts")
+        self.assertIsNone(rules.roll_on_list(lst, 4, dice=replay(6)))  # 24: never on a list
 
     def test_powers_stack_p57(self):
         bw = {"name": "Bind Weapon", "kind": "spell"}
@@ -194,6 +194,13 @@ class ClockTest(unittest.TestCase):
         self.assertEqual(rules.resting_ms({"rest_until": 1000 + rules.ENHANCED_REST_MS}, 1000), 900000)
         self.assertEqual(rules.resting_ms({"rest_until": 500}, 1000), 0)
         self.assertEqual(rules.resting_ms({}, 1000), 0)
+        self.assertIsInstance(rules.resting_ms({"rest_until": 10 ** 18}), int)
+
+    def test_extra_shares_missing_keys_match_js(self):
+        # node: {blood_mod:1,guts_mod:1} -> 2; {approaches:{a:1},skills:{a:9},blood_mod:9} -> 1; {} -> 1
+        self.assertEqual(rules.extra_shares({"blood_mod": 1, "guts_mod": 1}), 2)
+        self.assertEqual(rules.extra_shares({"approaches": {"a": 1}, "skills": {"a": 9}, "blood_mod": 9}), 1)
+        self.assertEqual(rules.extra_shares({}), 1)
 
 
 if __name__ == "__main__":

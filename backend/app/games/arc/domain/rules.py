@@ -289,9 +289,11 @@ def roll_skills(dice):
 
 def extra_shares(draft):
     """Each shortfall adds 9 points (or 3d6) to the inventory budget (p.53)."""
-    return ((1 if _sum(draft["approaches"]) == 1 else 0)
-            + (1 if draft["blood_mod"] + draft["guts_mod"] <= 3 else 0)
-            + (1 if _sum(draft["skills"]) <= 4 else 0))
+    # a missing key acts like JS: no group counts as 0, a missing mod is NaN (no share)
+    blood, guts = draft.get("blood_mod"), draft.get("guts_mod")
+    return ((1 if _sum(draft.get("approaches")) == 1 else 0)
+            + (1 if blood is not None and guts is not None and blood + guts <= 3 else 0)
+            + (1 if _sum(draft.get("skills")) <= 4 else 0))
 
 
 def point_budget(draft):
@@ -307,7 +309,7 @@ def is_guts_item(item):
     return any(b["track"] == "guts" for b in item.get("bonuses") or [])
 
 
-def roll_on_list(entries, count, owned, dice):
+def roll_on_list(entries, count, owned=(), *, dice):
     """Roll `count`d6 on a list and take the item with that number. Spells and
     Techniques at 21 and 24 can only be bought with points (p.52-54)."""
     for _ in range(50):
@@ -334,7 +336,7 @@ def add_power(powers, power):
 def resting_ms(power, now=None):
     """After an enhanced version the power rests 15 minutes (p.86); epoch ms."""
     if now is None:
-        now = time.time() * 1000
+        now = time.time_ns() // 1_000_000
     return max(0, (power.get("rest_until") or 0) - now)
 
 
