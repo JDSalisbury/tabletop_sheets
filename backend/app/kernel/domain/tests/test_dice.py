@@ -57,6 +57,10 @@ class RollTest(unittest.TestCase):
         self.assertEqual(d.roll("7"), 7)
         self.assertEqual(d.roll("d4 damage"), 0)
         self.assertEqual(d.roll(""), 0)
+        for expr, want in [("nan", 0), ("inf", 0), ("1_000", 0), ("0x10", 16),
+                           ("0b1", 1), ("0o7", 7), ("d٦", 0), ("1e999", 0)]:
+            with self.subTest(expr=expr):
+                self.assertEqual(d.roll(expr), want)
         self.assertEqual(d.rolled, [])
 
     def test_replay_consumes_exactly(self):
