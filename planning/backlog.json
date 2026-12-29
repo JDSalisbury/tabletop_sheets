@@ -2124,10 +2124,12 @@
       "acceptance": [
         "Per Q7 B: the sheet's `derived` gains defenses with breakdown, initiative, speed, traits and trait rules, filled-in power text (describePower, basicAttacks) and carrying.",
         "GET /api/gamma-world/rules/ gains WEAPON_TABLE, ARMOR_TABLE, CONDITIONS, DAMAGE_TYPES and SITUATIONS.",
-        "Numbers match encounter.js for the same sheet (cases from the RF-079 vectors); PUT edits unchanged."
+        "Numbers match encounter.js for the same sheet (cases from the RF-079 vectors); PUT edits unchanged.",
+        "Per Q7/Q12: POST /api/gamma-world/characters/rolls/derived/ takes a draft sheet with its chosen armor and shield and returns defenses and initiative without saving anything; the create page (RF-129) previews from it."
       ],
       "tests": [
         "games/gamma_world/tests/test_derived.py",
+        "games/gamma_world/tests/test_derived.py: the draft preview returns the same defenses and initiative as encounter.js for a draft with armor and shield, and creates no rows",
         "games/gamma_world/tests/test_api.py"
       ],
       "risk": "medium",
@@ -2465,15 +2467,15 @@
       "scope": "frontend",
       "files": [
         "frontend/src/components/gamma/",
-        "frontend/src/views/gamma/",
-        "frontend/src/components/gamma/createGWC.js"
+        "frontend/src/views/gamma/"
       ],
       "depends_on": [
         "RF-108",
+        "RF-112",
         "RF-128"
       ],
       "acceptance": [
-        "Ability scores, overcharge, HP, starting skill, name, starting gear and junk come from the roll actions; createGWC.js keeps no rule (deleted if nothing is left) and CreateGammaChar imports nothing from src/config/; the create flow (sheet then gear/weapons/inventory posts) unchanged; portraitPrompt stays in the frontend (Q7).",
+        "Ability scores, overcharge, HP, starting skill, name, starting gear and junk come from the roll actions; the defenses and initiative preview comes from the RF-112 draft preview (POST /api/gamma-world/characters/rolls/derived/) and WEAPON_TABLE from GET /api/gamma-world/rules/; CreateGammaChar imports nothing from src/config/ or createGWC.js, and createGWC.js stays in place for RF-131 to delete; the create flow (sheet then gear/weapons/inventory posts) unchanged; portraitPrompt stays in the frontend (Q7).",
         "qa-checker: full Gamma create in all four looks; throwaway user."
       ],
       "tests": [
@@ -2535,7 +2537,7 @@
         "RF-132"
       ],
       "acceptance": [
-        "Grep shows no import of src/config/ (createGWC.js included, or already gone after RF-129); rules files, checks and exporters deleted; roleplay portrait prompts move to views/gamma/portrait.js unchanged (Q7); src/config/ is empty and removed.",
+        "Grep shows no import of src/config/ (createGWC.js included; RF-129 removed its last page import); rules files, checks and exporters deleted; roleplay portrait prompts move to views/gamma/portrait.js unchanged (Q7); src/config/ is empty and removed.",
         "npm test now runs only src/**/*.test.mjs; all checks pass; qa-checker Gamma smoke in all four looks."
       ],
       "tests": [
