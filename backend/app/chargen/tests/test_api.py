@@ -180,6 +180,12 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
             self.assertEqual(r.status_code, 400, url)
             self.assertEqual(model.objects.filter(gammaCharacterSheet=theirs).count(), 0, url)
 
+    def test_item_without_a_sheet_is_400_and_not_saved(self):
+        for url, (_, model) in self.ITEMS.items():
+            r = self.as_(self.owner).post(url, {"name": "Rope"}, format="json")
+            self.assertEqual(r.status_code, 400, url)
+            self.assertEqual(model.objects.count(), 0, url)
+
     def test_anonymous_item_post_is_401(self):
         for url in self.ITEMS:
             self.assertEqual(APIClient().post(url, {}).status_code, 401, url)

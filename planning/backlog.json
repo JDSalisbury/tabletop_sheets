@@ -874,7 +874,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "done"
+      "status": "todo"
     },
     {
       "id": "RF-026",
@@ -1112,7 +1112,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-031",

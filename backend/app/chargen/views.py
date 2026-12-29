@@ -45,15 +45,15 @@ class SheetItemViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return super().get_queryset().filter(gammaCharacterSheet__user=self.request.user)
 
-    def _own(self, serializer):
+    def _own(self, serializer, required=False):
         data = serializer.validated_data
-        if "gammaCharacterSheet" in data and (
-                data["gammaCharacterSheet"] is None
-                or data["gammaCharacterSheet"].user_id != self.request.user.id):
-            raise ValidationError({"gammaCharacterSheet": "Not your sheet."})
+        if required or "gammaCharacterSheet" in data:
+            sheet = data.get("gammaCharacterSheet")
+            if sheet is None or sheet.user_id != self.request.user.id:
+                raise ValidationError({"gammaCharacterSheet": "Not your sheet."})
 
     def perform_create(self, serializer):
-        self._own(serializer)
+        self._own(serializer, required=True)
         serializer.save()
 
     def perform_update(self, serializer):
