@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import * as mb from "./morkborg.js";
 
 const FIX = new URL(
-  "../../../backend/app/core/fixtures/mork_borg/",
+  "../../../backend/app/games/mork_borg/fixtures/",
   import.meta.url
 );
 const load = (f) =>

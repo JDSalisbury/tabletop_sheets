@@ -13,11 +13,6 @@ router.register('inventoryitem', views.InventoryItemViewSet)
 
 router.register('gammacharactersheet', views.GammaCharacterSheetViewSet)
 
-router.register('mb/class', views.MorkBorgClassViewSet)
-router.register('mb/item', views.MorkBorgItemViewSet)
-router.register('mb/scroll', views.MorkBorgScrollViewSet)
-router.register('mb/table', views.MorkBorgTableViewSet)
-router.register('mb/character', views.MorkBorgCharacterViewSet)
 
 
 router.register('skill', views.SkillsViewSet)
