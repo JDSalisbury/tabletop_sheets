@@ -18,7 +18,7 @@ Every command is declared the same way, in three parts:
        def names(self, request, **kwargs):
            character = self.get_object()   # first: another user's is a 404
            data = _validated(serializers.NameSerializer, request)
-           return commands.run(request, character, partial(services.name, **data))
+           return commands.run(self, character, partial(services.name, **data))
 
 Tests replay dice by patching `kernel.commands.Dice`.
 """
@@ -30,20 +30,20 @@ from kernel.models import PlayLog
 from kernel.serializers import PlayLogSerializer
 
 
-def run(request, character, fn):
+def run(view, character, fn):
     """Call `fn(character, dice)` on the locked row, save its patch through the
     viewset's serializer and write its log entry, all or nothing."""
-    view = request.parser_context["view"]
     dice = Dice()
     with transaction.atomic():
-        character = type(character)._default_manager.select_for_update().get(pk=character.pk)
+        character = view.get_queryset().select_for_update().get(pk=character.pk)
         result, patch, entry = fn(character, dice)
         serializer = view.get_serializer(character, data=patch, partial=True)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():  # the handler's bug, not the client's: a 500
+            raise RuntimeError(f"bad command patch: {serializer.errors}")
         if patch:
             serializer.save()
         row = PlayLog.objects.create(
-            user=request.user, game=view.game, character_id=character.pk, **entry)
+            user=view.request.user, game=view.game, character_id=character.pk, **entry)
         return Response({"result": result, "dice": dice.rolled,
                          "character": serializer.data,
                          "log": PlayLogSerializer(row).data})

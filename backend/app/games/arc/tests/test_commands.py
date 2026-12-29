@@ -3,7 +3,8 @@ from unittest import mock
 
 from rest_framework.test import APIClient
 
-from games.arc import models
+from games.arc import models, views
+from kernel import commands
 from kernel.domain.dice import Dice
 from kernel.models import PlayLog
 from kernel.tests.base import ApiCase
@@ -147,6 +148,35 @@ class CommandTests(ApiCase):
                 self.assertEqual(self.post(command, {}, user=self.other).status_code, 404)
                 r = APIClient().post(f"{self.url}{command}/", body, format="json")
                 self.assertEqual(r.status_code, 401)
+        self.assertFalse(PlayLog.objects.exists())
+
+    def test_a_patched_sheet_cannot_inflate_a_check(self):
+        r = self.as_(self.owner).patch(self.url, {
+            "skills": {"weaponry": 999}, "approaches": {"creative": 999},
+            "inventory": [{"bonuses": [{"track": "blood", "kind": "damage", "bonus": 999}]}],
+        }, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        data = self.check([2], skill="weaponry", attack=True)
+        self.assertEqual((data["result"]["target"], data["result"]["hit"]),
+                         (6, "for 9 blood damage."))
+
+    def test_assist_is_at_most_three(self):
+        body = {"skill": "academic", "approach": "creative"}
+        self.assertEqual(self.post("checks", {**body, "assist": 4}).status_code, 400)
+        self.assertEqual(self.check([3], assist=3)["result"]["target"], 7)
+
+    def test_run_locks_only_the_views_own_rows(self):
+        view = views.CharacterViewSet()
+        view.request = mock.Mock(user=self.other)
+        with self.assertRaises(models.Character.DoesNotExist):
+            commands.run(view, self.hero, mock.Mock())
+
+    def test_a_bad_server_patch_is_not_the_clients_fault(self):
+        bad = ({}, {"blood": "abc"}, {"text": "x"})
+        with mock.patch("games.arc.services.upgrade", return_value=bad):
+            with self.assertRaisesMessage(RuntimeError, "bad command patch"):
+                self.post("upgrades", {"track": "blood"})
+        self.assertEqual(self.blood(), (10, 2))
         self.assertFalse(PlayLog.objects.exists())
 
     def test_derived(self):

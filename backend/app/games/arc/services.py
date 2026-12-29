@@ -155,13 +155,16 @@ def derived(c):
 
 # ---------------------------------------------------------------- checks
 
+def _clamp(value, high):
+    return max(0, min(_num(value), high))
+
 # the track an attack with a skill harms (p.74)
 ATTACK_TRACKS = {"physique": "blood", "weaponry": "blood", "insight": "guts", "impose": "guts"}
 
 
 def _damage_bonus(inventory, track):
     carried = [{"bonuses": [{"track": b.get("track"), "kind": b.get("kind"),
-                             "bonus": _num(b.get("bonus"))}
+                             "bonus": _clamp(b.get("bonus"), rules.MAX_ITEM_BONUS)}
                             for b in _rows(item.get("bonuses"))]}
                for item in _rows(inventory)]
     return rules.best_bonus(carried, track, "damage")
@@ -179,8 +182,9 @@ def check(character, dice, skill=None, approach=None, difficulty=0, assist=0,
     """A skill check or attack (p.68-75), or a concentration roll (p.76)."""
     if concentration is not None:
         return _concentrate(dice, concentration)
-    rank = _num(_map(character.skills).get(skill))
-    target = rules.tn(rank, _num(_map(character.approaches).get(approach)), difficulty, assist)
+    rank = _clamp(_map(character.skills).get(skill), rules.MAX_RANK)  # p.50
+    score = _clamp(_map(character.approaches).get(approach), rules.MAX_RANK)  # p.43
+    target = rules.tn(rank, score, difficulty, assist)
     hit = None
     if attack:
         target = rules.attack_tn(target, defense)

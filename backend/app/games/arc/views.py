@@ -51,13 +51,13 @@ class CharacterViewSet(OwnedViewSet):
     def checks(self, request, **kwargs):
         character = self.get_object()
         data = _validated(serializers.CheckSerializer, request)
-        return commands.run(request, character, partial(services.check, **data))
+        return commands.run(self, character, partial(services.check, **data))
 
     @action(detail=True, methods=["post"])
     def upgrades(self, request, **kwargs):
         character = self.get_object()
         data = _validated(serializers.UpgradeSerializer, request)
-        return commands.run(request, character, partial(services.upgrade, **data))
+        return commands.run(self, character, partial(services.upgrade, **data))
 
 
 @api_view()

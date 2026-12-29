@@ -99,6 +99,8 @@ if not os.environ.get('DB_HOST'):
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        # take the write lock at BEGIN: concurrent commands wait, not "database is locked"
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 
 
