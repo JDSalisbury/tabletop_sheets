@@ -1171,6 +1171,34 @@
       "status": "done"
     },
     {
+      "id": "RF-033",
+      "epic": "E5",
+      "title": "More look fixes: Gamma create loot chips, Mörk Rolls box, ARC links",
+      "why": "Found by qa-checker after RF-032: rolled gear and roll chips on the Gamma create page hard-code pale fills (about 1.1:1 in Mörk and ARC), the Mörk Rolls box is dark text on a near-black box in the Gamma look, and ARC's Add an Omen and Roll concentration links are default blue in the Gamma look.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/createGWC/CreateGammaChar.vue",
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css"
+      ],
+      "depends_on": [
+        "RF-032"
+      ],
+      "acceptance": [
+        "`.loot-item` and `.roll` on Gamma create use theme variables and read in all four looks.",
+        "Mörk Rolls box reads in the Gamma look and is unchanged in the others.",
+        "ARC links use the ARC teal in the Gamma look.",
+        "looks.test.mjs passes."
+      ],
+      "tests": [
+        "frontend/src/assets/css/looks.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
+      "status": "done"
+    },
+    {
       "id": "RF-050",
       "epic": "E6",
       "title": "Move Gamma World files into the game layout",

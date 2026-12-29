@@ -251,7 +251,12 @@ html.theme-arc-page body {
 .theme-clean .arc-page a {
   color: var(--arc-teal);
 }
+/* darker teal: 5.17:1 on --paper-dark, 6.36:1 on --paper */
+.theme-gamma .arc-page a {
+  color: var(--arc-link);
+}
 .theme-gamma {
+  --arc-link: #1d544d;
   --arc-box: var(--paper);
   --arc-ink: var(--ink);
   --arc-gold: #8a6510;

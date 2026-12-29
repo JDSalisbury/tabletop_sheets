@@ -176,6 +176,11 @@ html.theme-mork-page body {
   border: 3px solid var(--scrap);
 }
 
+/* Gamma's .log is a dark readout; the Mörk Rolls box stays on the paper */
+.theme-gamma .mork-page .log {
+  background: transparent !important;
+}
+
 /* Gamma World's black d20 placeholder on a black card: bone white */
 .theme-mork .char-card img[alt="altpic"] {
   filter: invert(0.92);
