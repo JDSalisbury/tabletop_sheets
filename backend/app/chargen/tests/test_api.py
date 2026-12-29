@@ -100,11 +100,11 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
     model = models.GammaCharacterSheet
     order = ["Bran", "Ash"]  # -name
 
-    def test_sheet_nests_gear_weapons_inventory_and_campaign(self):
+    def test_sheet_nests_gear_weapons_and_inventory(self):
         s = self.make(self.owner, "Sheet")
         r = self.as_(self.owner).get(f"{self.url}{s.id}/")
-        nested = {k: r.data[k] for k in ("gear", "weapons", "inventory_items", "campaign")}
-        self.assertEqual(nested, {"gear": [], "weapons": [], "inventory_items": [], "campaign": []})
+        nested = {k: r.data[k] for k in ("gear", "weapons", "inventory_items")}
+        self.assertEqual(nested, {"gear": [], "weapons": [], "inventory_items": []})
 
     def test_put_saves_my_sheet(self):
         s = self.make(self.owner, "Old")
@@ -135,11 +135,12 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         for url in ("/api/origin/", "/api/quickChar/"):
             for client in (APIClient(), self.as_(self.owner)):
                 self.assertEqual(client.post(url, {}, format="json").status_code, 405, url)
+        o = models.Origin.objects.first()
         for client in (APIClient(), self.as_(self.owner)):
-            o = models.Origin.objects.first()
-            for m in ("put", "patch", "delete"):
-                r = getattr(client, m)(f"/api/origin/{o.pk}/", {}, format="json")
-                self.assertEqual(r.status_code, 405, m)
+            for base in ("origin", "quickChar"):
+                for m in ("put", "patch", "delete"):
+                    r = getattr(client, m)(f"/api/{base}/{o.pk}/", {}, format="json")
+                    self.assertEqual(r.status_code, 405, f"{m} {base}")
 
     # gear, weapons and inventory rows
 

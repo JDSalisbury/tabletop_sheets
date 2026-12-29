@@ -1,16 +1,9 @@
 from rest_framework import serializers
 from core.models import (
-    Origin, Skills, Character,
+    Origin,
     GammaCharacterSheet, InventoryItem,
-    Gear, Weapon, Campaign,
+    Gear, Weapon,
 )
-
-
-class SkillsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Skills
-        fields = "__all__"
 
 
 class GearSerializer(serializers.ModelSerializer):
@@ -31,13 +24,6 @@ class InventoryItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = InventoryItem
-        fields = "__all__"
-
-
-class CampaignSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Campaign
         fields = "__all__"
 
 
@@ -65,20 +51,10 @@ class OriginsSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', ]
 
 
-class CharacterSerializer(serializers.ModelSerializer):
-    # random_skill = SkillsSerializer()
-
-    class Meta:
-        model = Character
-        fields = '__all__'
-        read_only_fields = ['id', ]
-
-
 class GammaCharacterSheetSerializer(serializers.ModelSerializer):
     gear = GearSerializer(many=True, read_only=True,)
     weapons = WeaponSerializer(many=True, read_only=True,)
     inventory_items = InventoryItemSerializer(many=True, read_only=True,)
-    campaign = CampaignSerializer(many=True, read_only=True,)
 
     class Meta:
         model = GammaCharacterSheet
