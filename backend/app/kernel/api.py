@@ -1,3 +1,5 @@
+from django.core.exceptions import ImproperlyConfigured
+from django.db.models.signals import post_delete
 from rest_framework import permissions, serializers, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
@@ -19,6 +21,22 @@ class OwnedViewSet(viewsets.ModelViewSet):
     permission_classes = (permissions.IsAuthenticated,)
     ordering = ()
     game = None
+
+    def __init_subclass__(cls, **kwargs):
+        """A subclass with a queryset must name its game. Its characters then
+        take their log along, however they are deleted."""
+        super().__init_subclass__(**kwargs)
+        if cls.queryset is None:
+            return
+        game, model = cls.game, cls.queryset.model
+        if not game:
+            raise ImproperlyConfigured(f"{cls.__name__} must set `game`")
+
+        def delete_log(sender, instance, **kwargs):
+            PlayLog.objects.filter(game=game, character_id=instance.pk).delete()
+
+        post_delete.connect(delete_log, sender=model, weak=False,
+                            dispatch_uid=f"play_log:{model._meta.label}")
 
     def get_queryset(self):
         return (super().get_queryset()

@@ -1,5 +1,7 @@
 from django.apps import apps
+from django.core.exceptions import ImproperlyConfigured
 
+from kernel.api import OwnedViewSet
 from kernel.models import PlayLog
 from kernel.tests.base import ApiCase
 
@@ -70,6 +72,10 @@ class PlayLogTests(ApiCase):
                 self.assertEqual(
                     self.client_class().post(mine + "log/", {"text": "x"}).status_code, 401)
         self.assertFalse(PlayLog.objects.exists())
+
+    def test_a_viewset_without_a_game_cannot_be_defined(self):
+        with self.assertRaises(ImproperlyConfigured):
+            type("NoGame", (OwnedViewSet,), {"queryset": PlayLog.objects.all()})
 
     def test_deleting_a_character_deletes_only_its_log(self):
         # one id in all three games: the game keeps them apart
