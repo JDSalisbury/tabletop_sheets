@@ -1840,7 +1840,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "rules-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-081",
@@ -1861,7 +1861,8 @@
         "test_powers.py (unittest, no DB) replays every vector: same output after a JSON round trip and every recorded float consumed; plus one named, page-cited test per branch ported from the game's *.check.mjs.",
         "No Django import (test_no_django.py stays green); the game's tests run in under a second.",
         "Scope: parsePower, basicAttacks, powerNumbers, fillNumbers, describePower, traits, traitRules, carrying, DAMAGE_TYPES, SITUATIONS.",
-        "Regexes ported with Python `re`; any JS-vs-Python regex difference shows up as a failing vector, fixed in the port, never in the vector."
+        "Regexes ported with Python `re`; any JS-vs-Python regex difference shows up as a failing vector, fixed in the port, never in the vector.",
+        "RF-080 already ported traits, trait_rules, carrying and SITUATIONS to domain/encounter.py (defenses and speed need them) and replays their vectors in test_encounter.py. Reuse them; what is left is parsePower, basicAttacks, powerNumbers, fillNumbers, describePower and DAMAGE_TYPES."
       ],
       "tests": [
         "games/gamma_world/domain/tests/test_powers.py"
@@ -2733,6 +2734,8 @@
         "Encounter: negative damage stays negative (p.23).",
         "Encounter: a duplicate trait rule counts once (pp.35-57).",
         "Encounter: defenseBreakdown drops an Origins row of 0 (p.32).",
+        "Encounter (RF-080): surprise round bonus dice are not maxed on a critical hit and are halved apart from the rest when weakened, which can lose 1 damage (p.16, 18; add_bonus_dice).",
+        "Encounter (RF-080): prone gives no +2 to defenses against ranged attacks from nonadjacent enemies; only the condition text says so (p.85).",
         "Each item above is either fixed with a test citing the page, or closed as matching the book.",
         "Golden vectors are regenerated where behavior changes."
       ],

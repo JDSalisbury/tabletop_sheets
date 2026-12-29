@@ -7,7 +7,8 @@ Same conventions as character.py: today's behavior is kept even where it differs
 from the book (see RF-133), JS NaN comes back as None, a JS TypeError is a
 TypeError, and a key the JS would leave undefined is left out. JS option objects
 are keyword arguments; returned dicts keep the JS key names. Condition,
-situation and damage-type names are strings only.
+situation and damage-type names are strings only. A None argument is JS null;
+arrays and objects where a number belongs are not mirrored.
 
 traits, trait_rules, SITUATIONS and carrying are here because defenses and speed
 need them; the rest of the power text (RF-081) is not.
