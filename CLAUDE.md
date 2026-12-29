@@ -60,7 +60,7 @@ and `createGWC/`, routes `/characters`, `/characters/:id`, `/create`.
 
 ```sh
 cd frontend
-for f in src/config/*.check.mjs; do node --no-warnings $f; done
+npm test
 npx vue-cli-service lint --no-fix         # 0 errors expected
 cd ../backend/app && ../.venv/bin/python manage.py check && ../.venv/bin/python manage.py makemigrations --check --dry-run
 ../.venv/bin/python manage.py test
