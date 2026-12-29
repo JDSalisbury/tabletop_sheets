@@ -27,4 +27,6 @@ Read `CLAUDE.md` first, then:
 
 Never merge, force-push, rebase, open a new PR or push to `main`.
 
-Report the commit hash, then each finding marked fixed or skipped, with why.
+Keep the PR comment and your report terse, one line per finding:
+`1. fixed: <what changed>` or `2. skipped: <why, a few words>`, then the commit
+hash. No preamble, no recap of the review.

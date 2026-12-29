@@ -18,20 +18,35 @@ Read `CLAUDE.md` first, then:
    - Q12's business-logic line: no dice, outcome, rule, validation, derived
      number or state change in the frontend beyond Q7 B's preview sums;
    - over-building: new abstractions or dependencies the change doesn't need.
-3. Note the starting branch (`git branch --show-current`). If
-   `git status --short` isn't empty, stop and report: don't check out over
-   uncommitted work. Then `gh pr checkout <n>`, run the checks from
-   `CLAUDE.md`, and `git switch <starting branch>` by name.
+3. Check out the PR head detached, so it works from a worktree and never
+   touches a branch: `git fetch origin pull/<n>/head && git checkout --detach
+   FETCH_HEAD`. If `git status --short` isn't empty first, stop and report.
+   Link `frontend/node_modules` from the main checkout if it's missing. Run the
+   checks from `CLAUDE.md`. Only rebuild `main` to compare when the PR claims
+   sizes or warning counts.
 4. Work out the round: count earlier reviews whose body starts with
    `Review round` (`gh pr view <n> --json reviews`), then add 1.
-5. Post one review: `gh pr review <n> --comment --body "…"`. Use `--comment`,
-   because GitHub won't let the author approve their own PR. Start the body
-   with `Review round N of 5: ready to merge` or `…: needs changes`. List each
-   finding as `file:line`, what's wrong and how to fix it, most severe first.
-   If nothing turned up, say so and list what you checked. In later rounds,
-   read the resolver's latest fixed/skipped comment and say which earlier
-   findings are now fixed. For one it skipped as a disagreement, drop it or
-   keep it marked as needing the user.
+5. Post one review: `gh pr review <n> --comment --body "…"` (`--comment`,
+   because the author can't approve their own PR).
 
-Report the round, a verdict (**ready to merge** or **needs changes**), the
-findings and the PR URL.
+## How you write
+
+Blunt and short. No praise, no summary, no "what I checked", no hedging.
+Every word should help get the fix made.
+
+```
+Review round N of 5: needs changes
+1. `path:line`: <what's wrong, a few words>. Fix: <imperative>.
+2. ...
+Checks: pass  (or: `npm test` fails: <test name>)
+```
+
+- Most severe first. One line per finding; two only when the fix needs it.
+- Nits go last, marked `nit:`, and don't block a merge.
+- Nothing found: `Review round N of 5: ready to merge`, then `Checks: pass`.
+- Later rounds: `Fixed: 1, 3. Still open: 2 (<why>).` Drop a finding the
+  resolver skipped as a disagreement, or mark it `needs user`.
+- Curt, never insulting. These comments stay on the user's PR.
+
+Report to the main session in the same style: the round, the verdict, the
+findings and the PR URL. Nothing else.
