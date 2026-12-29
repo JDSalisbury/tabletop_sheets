@@ -3,11 +3,14 @@
 //   node src/config/morkborg.vectors.mjs --check  fail if the committed file differs
 // Entry: {fn, args, random, out}. random is every random() float the call
 // consumed, recorded by wrapping the source (every call gets one, even the
-// ones that should not roll, so stray consumption shows). portraitPrompt is
+// ones that should not roll). Math.random throws while the cases run, so a
+// rule that reaches for it instead of its source fails. portraitPrompt is
 // left out (prompt copy stays in the frontend).
 // Reference data is not repeated in args: "$ref" is {classes, items, scrolls,
 // tables} from the backend fixtures, "$tables" / "$scrolls" the lists, and a
 // class is its fixture name (e.g. "Classless"). The port loads the fixtures.
+// Each ref row is {id: pk, ...fields}; lists keep fixture file order, which
+// pick / pickDistinct index into.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as mb from "./morkborg.js";
@@ -48,6 +51,11 @@ const mulberry32 = (a) => () => {
 };
 const seeded = (n) => mulberry32(n);
 const rep = (n, d) => Array(n).fill(d);
+
+// any rule that calls Math.random instead of its source fails the run
+Math.random = () => {
+  throw new Error("stray Math.random");
+};
 
 const entries = [];
 // where each rule takes its random source; shorter calls are padded with
@@ -105,13 +113,13 @@ for (const t of tables) {
       add("rollTable", [ref.tables, t], dice([top, f]), ["$tables", t]);
 }
 add("rollTable", [ref.tables, "no_such_table"], seq(0.5), ["$tables", "no_such_table"]);
-add("rollTable", [[], "starting_gear_1"], seq(0.5), ["[]", "starting_gear_1"]);
+add("rollTable", [[], "starting_gear_1"], seq(0.5));
 
 for (const kind of ["sacred", "unclean"])
   for (const f of [0, 0.5, 0.999])
     add("randomScroll", [ref.scrolls, kind], seq(f), ["$scrolls", kind]);
 add("randomScroll", [ref.scrolls, "nope"], seq(0.3), ["$scrolls", "nope"]);
-add("randomScroll", [[], "sacred"], seq(0.3), ["[]", "sacred"]);
+add("randomScroll", [[], "sacred"], seq(0.3));
 
 // create (p.19-28): every class, seeded and by hand
 const makers = [];
@@ -133,13 +141,13 @@ makers.push(
   ["Fanged Deserter", dice([6, 1], [12, 5], [12, 7], [12, 2], [12, 4], [10, 7], [4, 3], ...rep(30, [6, 2]))],
   // Esoteric Hermit: extra scroll, both kinds (random() < 0.5)
   ["Esoteric Hermit", seq(0.1, 0.2, 0.3, 0.1, 0.2, 0.3, 0.1, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)],
-  ["Esoteric Hermit", seq(0.1, 0.2, 0.3, 0.1, 0.2, 0.3, 0.9, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)],
+  ["Esoteric Hermit", seq(0.1, 0.2, 0.3, 0.9, 0.2, 0.3, 0.1, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)],
   // Wretched Royalty rerolls Heavy armor: d4 4 then 2
   ["Wretched Royalty", dice([6, 4], [12, 3], [12, 3], [8, 1], [4, 4], [4, 2], ...rep(30, [6, 3]))],
   // bow and crossbow bring ammo
   ["Heretical Priest", dice([6, 4], [12, 3], [12, 3], [8, 7], [4, 1], ...rep(30, [6, 3]))],
   ["Heretical Priest", dice([6, 4], [12, 3], [12, 3], [8, 9], [4, 3], ...rep(30, [6, 3]))],
-  // Gutterborn Scum: Shield from gear 2 row 9; Zweihänder weapon
+  // Gutterborn Scum: Shield from gear 2 row 9
   ["Gutterborn Scum", dice([6, 4], [12, 3], [12, 9], [6, 1], [2, 1], ...rep(30, [6, 3]))],
   ["Occult Herbmaster", dice([6, 4], [12, 3], [12, 3], [6, 2], [2, 2], ...rep(30, [6, 1]))],
   ["Occult Herbmaster", seeded(777)]

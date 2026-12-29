@@ -10324,9 +10324,9 @@
     "out": {
       "agility": 2,
       "armor": {
-        "current_tier": 1,
-        "name": "Light armor",
-        "tier": 1
+        "current_tier": 0,
+        "name": "No armor",
+        "tier": 0
       },
       "equipment": [
         {
@@ -10353,9 +10353,9 @@
           "text": "Once a day summon d2 one-use scrolls (1-2 on d4 sacred, else unclean); they turn to ash at sunrise."
         }
       ],
-      "hp": 2,
+      "hp": 1,
       "infected": false,
-      "max_hp": 2,
+      "max_hp": 1,
       "mb_class": 4,
       "name": "",
       "omens": 3,
@@ -10363,15 +10363,15 @@
       "presence": -1,
       "scrolls": [
         {
-          "effect": "Ask three questions to a deceased creature.",
-          "kind": "sacred",
-          "name": "Whispers Pass the Gate"
+          "effect": "Move an object up to d10x10 feet for d6 minutes.",
+          "kind": "unclean",
+          "name": "Te-le-kin-esis"
         }
       ],
       "shield": false,
       "silver": 50,
       "strength": 0,
-      "toughness": -2,
+      "toughness": 0,
       "traits": {
         "body": "Rotting face. Wears a mask.",
         "habit": "Cannot tolerate criticism of any kind. Results in rage and weeping.",
@@ -10394,10 +10394,10 @@
       0.1,
       0.2,
       0.3,
-      0.1,
+      0.9,
       0.2,
       0.3,
-      0.9,
+      0.1,
       0.4,
       0.5,
       0.6,
@@ -10407,10 +10407,10 @@
       0.1,
       0.2,
       0.3,
-      0.1,
+      0.9,
       0.2,
       0.3,
-      0.9,
+      0.1,
       0.4,
       0.5,
       0.6,
@@ -24170,7 +24170,7 @@
   },
   {
     "args": [
-      "[]",
+      [],
       "sacred"
     ],
     "fn": "randomScroll",
@@ -27945,7 +27945,7 @@
   },
   {
     "args": [
-      "[]",
+      [],
       "starting_gear_1"
     ],
     "fn": "rollTable",
