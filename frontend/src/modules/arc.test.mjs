@@ -62,8 +62,8 @@ test("fetchArcRef fires one GET per reference kind", async () => {
   reply = (c) => [c.url];
   await store.dispatch("fetchArcRef");
   assert.deepEqual(calls.map((c) => [c.method, c.url]).sort(), [
-    ["get", `${API}/item/`],
-    ["get", `${API}/power/`],
+    ["get", `${API}/items/`],
+    ["get", `${API}/powers/`],
   ]);
 });
 
@@ -71,8 +71,8 @@ test("fetchArcRef stores powers and items under arcRef", async () => {
   reply = (c) => [c.url];
   const ref = await store.dispatch("fetchArcRef");
   assert.deepEqual(g("arcRef"), {
-    powers: [`${API}/power/`],
-    items: [`${API}/item/`],
+    powers: [`${API}/powers/`],
+    items: [`${API}/items/`],
   });
   assert.equal(ref, store.getters.arcRef);
 });
@@ -102,7 +102,7 @@ test("fetchArcCharacters GETs the list with the token and stores it", async () =
   reply = () => [{ id: 1 }, { id: 2 }];
   await store.dispatch("fetchArcCharacters");
   assert.deepEqual(calls, [
-    { method: "get", url: `${API}/character/`, data: undefined, auth: AUTH },
+    { method: "get", url: `${API}/characters/`, data: undefined, auth: AUTH },
   ]);
   assert.deepEqual(g("arcCharacters"), [{ id: 1 }, { id: 2 }]);
 });
@@ -111,7 +111,7 @@ test("fetchArcCharacter GETs one character with the token and stores it", async 
   reply = () => ({ id: 7, name: "Vex" });
   await store.dispatch("fetchArcCharacter", "7");
   assert.deepEqual(calls, [
-    { method: "get", url: `${API}/character/7/`, data: undefined, auth: AUTH },
+    { method: "get", url: `${API}/characters/7/`, data: undefined, auth: AUTH },
   ]);
   assert.deepEqual(g("arcCharacter"), { id: 7, name: "Vex" });
 });
@@ -144,7 +144,7 @@ test("createArcCharacter POSTs with the token and returns the server copy", asyn
   assert.deepEqual(calls, [
     {
       method: "post",
-      url: `${API}/character/`,
+      url: `${API}/characters/`,
       data: { name: "New" },
       auth: AUTH,
     },
@@ -158,7 +158,7 @@ test("a save PATCHes only the changed fields with the token", async () => {
   assert.deepEqual(calls, [
     {
       method: "patch",
-      url: `${API}/character/3/`,
+      url: `${API}/characters/3/`,
       data: { hp: 4 },
       auth: AUTH,
     },
@@ -200,8 +200,8 @@ test("a failed save refetches and returns false", async () => {
   assert.deepEqual(
     calls.map((c) => [c.method, c.url, c.auth]),
     [
-      ["patch", `${API}/character/3/`, AUTH],
-      ["get", `${API}/character/3/`, AUTH],
+      ["patch", `${API}/characters/3/`, AUTH],
+      ["get", `${API}/characters/3/`, AUTH],
     ]
   );
   assert.deepEqual(g("arcCharacter"), { id: 3, name: "A", hp: 5 });
@@ -223,7 +223,7 @@ test("deleteArcCharacter DELETEs with the token", async () => {
   assert.deepEqual(calls, [
     {
       method: "delete",
-      url: `${API}/character/4/`,
+      url: `${API}/characters/4/`,
       data: undefined,
       auth: AUTH,
     },

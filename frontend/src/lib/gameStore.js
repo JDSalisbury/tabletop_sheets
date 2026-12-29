@@ -34,17 +34,17 @@ export default function gameStore({ path, name, ref, logKey }) {
       return data;
     },
     async [`fetch${name}Characters`]({ commit }) {
-      const r = await api.get(`${API}/character/`);
+      const r = await api.get(`${API}/characters/`);
       commit(`set${name}Characters`, r.data);
     },
     async [`fetch${name}Character`]({ commit, state }, id) {
       if (state[One] && state[One].id !== Number(id))
         commit(`set${name}Character`, null);
-      const r = await api.get(`${API}/character/${id}/`);
+      const r = await api.get(`${API}/characters/${id}/`);
       commit(`set${name}Character`, r.data);
     },
     async [`create${name}Character`](_, data) {
-      const r = await api.post(`${API}/character/`, data);
+      const r = await api.post(`${API}/characters/`, data);
       return r.data;
     },
     // saves only the changed fields; the sheet updates right away and goes
@@ -53,7 +53,7 @@ export default function gameStore({ path, name, ref, logKey }) {
       const id = state[One].id;
       commit(`patch${name}Character`, patch);
       try {
-        const r = await api.patch(`${API}/character/${id}/`, patch);
+        const r = await api.patch(`${API}/characters/${id}/`, patch);
         commit(`patch${name}Character`, r.data);
         return true;
       } catch (e) {
@@ -62,7 +62,7 @@ export default function gameStore({ path, name, ref, logKey }) {
       }
     },
     async [`delete${name}Character`]({ commit }, id) {
-      await api.delete(`${API}/character/${id}/`);
+      await api.delete(`${API}/characters/${id}/`);
       commit(`remove${name}Character`, id);
       localStorage.removeItem(`${logKey}-${id}`);
     },

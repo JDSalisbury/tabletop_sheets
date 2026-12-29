@@ -56,17 +56,17 @@ beforeEach(() => {
   });
 });
 
-const API = "http://localhost:8000/api/mb";
+const API = "http://localhost:8000/api/mork-borg";
 const AUTH = "token abc123";
 
 test("fetchMbRef fires one GET per reference kind", async () => {
   reply = (c) => [c.url];
   await store.dispatch("fetchMbRef");
   assert.deepEqual(calls.map((c) => [c.method, c.url]).sort(), [
-    ["get", `${API}/class/`],
-    ["get", `${API}/item/`],
-    ["get", `${API}/scroll/`],
-    ["get", `${API}/table/`],
+    ["get", `${API}/classes/`],
+    ["get", `${API}/items/`],
+    ["get", `${API}/scrolls/`],
+    ["get", `${API}/tables/`],
   ]);
 });
 
@@ -74,10 +74,10 @@ test("fetchMbRef stores classes, items, scrolls and tables under mbRef", async (
   reply = (c) => [c.url];
   const ref = await store.dispatch("fetchMbRef");
   assert.deepEqual(g("mbRef"), {
-    classes: [`${API}/class/`],
-    items: [`${API}/item/`],
-    scrolls: [`${API}/scroll/`],
-    tables: [`${API}/table/`],
+    classes: [`${API}/classes/`],
+    items: [`${API}/items/`],
+    scrolls: [`${API}/scrolls/`],
+    tables: [`${API}/tables/`],
   });
   assert.equal(ref, store.getters.mbRef);
 });
@@ -101,7 +101,7 @@ test("fetchMbCharacters GETs the list with the token and stores it", async () =>
   reply = () => [{ id: 1 }, { id: 2 }];
   await store.dispatch("fetchMbCharacters");
   assert.deepEqual(calls, [
-    { method: "get", url: `${API}/character/`, data: undefined, auth: AUTH },
+    { method: "get", url: `${API}/characters/`, data: undefined, auth: AUTH },
   ]);
   assert.deepEqual(g("mbCharacters"), [{ id: 1 }, { id: 2 }]);
 });
@@ -110,7 +110,7 @@ test("fetchMbCharacter GETs one character with the token and stores it", async (
   reply = () => ({ id: 7, name: "Vex" });
   await store.dispatch("fetchMbCharacter", "7");
   assert.deepEqual(calls, [
-    { method: "get", url: `${API}/character/7/`, data: undefined, auth: AUTH },
+    { method: "get", url: `${API}/characters/7/`, data: undefined, auth: AUTH },
   ]);
   assert.deepEqual(g("mbCharacter"), { id: 7, name: "Vex" });
 });
@@ -143,7 +143,7 @@ test("createMbCharacter POSTs with the token and returns the server copy", async
   assert.deepEqual(calls, [
     {
       method: "post",
-      url: `${API}/character/`,
+      url: `${API}/characters/`,
       data: { name: "New" },
       auth: AUTH,
     },
@@ -157,7 +157,7 @@ test("a save PATCHes only the changed fields with the token", async () => {
   assert.deepEqual(calls, [
     {
       method: "patch",
-      url: `${API}/character/3/`,
+      url: `${API}/characters/3/`,
       data: { hp: 4 },
       auth: AUTH,
     },
@@ -199,8 +199,8 @@ test("a failed save refetches and returns false", async () => {
   assert.deepEqual(
     calls.map((c) => [c.method, c.url, c.auth]),
     [
-      ["patch", `${API}/character/3/`, AUTH],
-      ["get", `${API}/character/3/`, AUTH],
+      ["patch", `${API}/characters/3/`, AUTH],
+      ["get", `${API}/characters/3/`, AUTH],
     ]
   );
   assert.deepEqual(g("mbCharacter"), { id: 3, name: "A", hp: 5 });
@@ -222,7 +222,7 @@ test("deleteMbCharacter DELETEs with the token", async () => {
   assert.deepEqual(calls, [
     {
       method: "delete",
-      url: `${API}/character/4/`,
+      url: `${API}/characters/4/`,
       data: undefined,
       auth: AUTH,
     },
