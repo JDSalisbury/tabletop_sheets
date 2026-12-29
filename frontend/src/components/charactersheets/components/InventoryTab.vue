@@ -193,40 +193,6 @@
   font-weight: bold;
 }
 </style>
-<style scope>
-.btnDiv {
-  display: flex;
-  margin: 0;
-}
-
-.table-area {
-  margin: 0px;
-}
-table {
-  font-family: arial, sans-serif;
-  border-collapse: collapse;
-  width: 100%;
-}
-
-/* tighten inputs inside the table cells only; this <style> block isn't
-   scoped, so a bare .v-input here used to pull up inputs on every page */
-td .v-input {
-  margin-bottom: -17px;
-}
-
-td,
-th {
-  border: 1px solid #dddddd;
-  text-align: left;
-  padding: 3px;
-}
-
-tr:nth-child(even) {
-  background-color: #dddddd;
-  color: #263238;
-}
-</style>
-
 <script>
 import CatalogPicker from "./CatalogPicker";
 import { carrying, traits } from "../../../config/encounter.js";
