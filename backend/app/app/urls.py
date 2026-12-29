@@ -21,7 +21,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/arc/', include('games.arc.urls')),
-    path('api/mb/', include('games.mork_borg.urls')),
+    path('api/', include('games.mork_borg.urls')),
     path('api/', include('games.gamma_world.urls')),
     path('api/user/', include('core.urls')),
     path('api-auth/', include('rest_framework.urls')),

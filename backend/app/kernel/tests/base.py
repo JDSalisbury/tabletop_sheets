@@ -29,14 +29,30 @@ class ApiCase(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual((len(r.data), set(r.data[0])), (count, fields))
 
+    def assertSameResponse(self, client, old, new, status):
+        a, b = client.get(old), client.get(new)
+        self.assertEqual((a.status_code, b.status_code), (status, status), new)
+        self.assertEqual(a.data, b.data, new)
+
 
 class CharacterContract:
     """Owner-only character endpoints, the same today for every game."""
     url = model = None
+    old_url = new_url = None
     order = []  # list order of names made as "Bran" then "Ash"
 
     def make(self, user, name, **kw):
         return self.model.objects.create(user=user, name=name, **kw)
+
+    def test_old_and_new_routes_answer_alike(self):
+        mine = self.make(self.owner, "Mine")
+        theirs = self.make(self.other, "Theirs")
+        old, new = self.old_url, self.new_url
+        for tail in ("", f"{mine.id}/"):
+            self.assertSameResponse(APIClient(), old + tail, new + tail, 401)
+            self.assertSameResponse(self.as_(self.owner), old + tail, new + tail, 200)
+        self.assertSameResponse(
+            self.as_(self.owner), f"{old}{theirs.id}/", f"{new}{theirs.id}/", 404)
 
     def test_characters_without_token_are_401(self):
         self.assertEqual(APIClient().get(self.url).status_code, 401)
