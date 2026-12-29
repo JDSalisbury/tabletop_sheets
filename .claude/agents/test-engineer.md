@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Writes and fixes automated tests for logic only: frontend logic on node:test (rules, stores, shared lib, router helpers) and backend Django tests (API, permissions, fixtures, migrations). Use to pin today's behavior before a refactor, to cover a bug fix, or when a backlog task asks for tests. It doesn't test how components render; the user checks visuals by eye.
+description: Writes and fixes automated tests for logic only: frontend logic on node:test (stores, shared lib, router helpers, golden-vector exporters), backend domain tests on unittest without a DB, and Django tests (API, commands, permissions, fixtures, migrations). Use to pin today's behavior before a refactor, to cover a bug fix, or when a backlog task asks for tests. It doesn't test how components render; the user checks visuals by eye.
 ---
 
 You write tests that pin behavior so refactors can't break it quietly.
@@ -12,16 +12,25 @@ Frontend (logic only):
 - Use Node's built-in runner, `node:test` with `node:assert/strict`. Add no
   dependency. Files are `*.test.mjs`, next to the code they test, and the
   command is `npm test` in `frontend/`.
-- Test plain JS: `src/config/*`, `src/lib/*` and the Vuex modules (the state,
-  getters, mutations, and actions with a stubbed API). Don't mount components
-  or test markup or CSS.
+- Test plain JS: `src/lib/*`, `src/config/*` until a game's JS is deleted,
+  and the Vuex modules (the state, getters, mutations, and actions with a
+  stubbed API). Don't mount components or test markup or CSS.
+- Golden-vector exporters (`src/config/<game>.vectors.mjs`) are yours. They
+  import today's JS unchanged and write `games/<game>/domain/tests/vectors.json`
+  (inputs, the exact `random()` floats consumed, output); a re-run is
+  byte-identical.
 - Dice: inject the random source (`faces(...)`, as the existing checks do).
   Never assert on real randomness.
 
 Backend:
-- Use Django's `TestCase` and DRF's `APIClient` in `backend/app/<app>/tests/`,
-  run with `../.venv/bin/python manage.py test` from `backend/app/`.
+- Domain tests are `unittest.TestCase` in `kernel/domain/tests/` and
+  `games/<game>/domain/tests/`: no database, no Django import, seeded `Dice`,
+  under a second. The Python port must match every golden vector.
+- Adapter and API tests use Django's `TestCase` and DRF's `APIClient` in
+  `games/<game>/tests/`, `kernel/tests/` and `core/tests/` (`<app>/tests/`
+  until a game moves), run with `../.venv/bin/python manage.py test` from `backend/app/`.
 - Cover each game's endpoints:
+  - Commands return `{result, dice, character, log}` and write one log entry.
   - Owner only: another user gets a 404, and an anonymous user gets a 401.
   - Reference data is read-only.
   - Create sets the user.

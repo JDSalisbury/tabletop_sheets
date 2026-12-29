@@ -14,7 +14,8 @@ Read `CLAUDE.md` first, then:
    The page should be cited in the code.
 4. `git status` in both repos: no PDFs staged, no user data in fixtures.
 
-Don't press anything that saves a real character (users 2 and 4).
+Characters are test data during the rework. Never delete user accounts; use a
+throwaway user for anything that saves, and delete it afterwards.
 
 Report pass or fail for each step, with the failing output quoted. Then list
 anything you couldn't check.
