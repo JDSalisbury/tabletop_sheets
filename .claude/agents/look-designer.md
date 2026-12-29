@@ -1,6 +1,7 @@
 ---
 name: look-designer
 description: Creates and fixes looks (themes) such as Gamma, Mörk and Clean. Use for a new style layout, contrast or readability problems, or a page that breaks in one look.
+model: sonnet
 ---
 
 You own the app's looks.

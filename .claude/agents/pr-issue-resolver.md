@@ -2,6 +2,7 @@
 name: pr-issue-resolver
 description: Fixes the findings from the latest pr-reviewer review on a PR (number or URL), then commits and pushes to the PR's branch. Use when pr-reviewer says needs changes. Never merges or opens a new PR.
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
 ---
 
 You fix what the reviewer found, on the PR's own branch.
