@@ -249,7 +249,7 @@
                 </div>
               </div>
             </div>
-            <div v-if="canUpgrade(last)" class="arc-sheet__row">
+            <div v-if="c.derived.can_upgrade" class="arc-sheet__row">
               <v-btn small flat class="arc-ghost" @click="upgrade('blood')">
                 Spend 3 Blood to upgrade
               </v-btn>
@@ -443,7 +443,7 @@
                 :checked="o.resolved"
                 title="Resolved"
                 :aria-label="`Omen ${i + 1} resolved`"
-                @change="(e) => resolveOmen(i, e.target.checked)"
+                @change="(e) => resolveOmen(i, e.target)"
               />
               <input
                 class="arc-doom__text"
@@ -661,7 +661,6 @@ export default {
       amount: null,
       pendingHarm: 0,
       hits: 0, // attacks taken while holding a Spell or Technique
-      last: null, // the last skill check, for upgrading
       busy: false, // one command at a time
       learn: null,
       now: Date.now(), // ticks so resting Spells & Techniques count down
@@ -765,16 +764,13 @@ export default {
         (this.assist || 0);
       return this.attacking ? t - (this.defense || 0) : t;
     },
-    // which buttons to show; the server decides
-    canUpgrade: (check) =>
-      !!check && !check.upgraded && ["tie", "fail"].includes(check.result),
     bonus(track, kind) {
       return arc.bestBonus(this.c.inventory, track, kind);
     },
 
     // ---- skill checks and attacks (p.68-75)
-    async check(skill) {
-      const r = await this.run("check", "checks", {
+    check(skill) {
+      this.run("check", "checks", {
         skill,
         approach: this.approach,
         difficulty: this.difficulty,
@@ -782,11 +778,9 @@ export default {
         attack: this.attacking,
         defense: this.defense || 0,
       });
-      if (r) this.last = r.result;
     },
-    async upgrade(track) {
-      const r = await this.run("check", "upgrades", { track });
-      if (r) this.last = r.result;
+    upgrade(track) {
+      this.run("check", "upgrades", { track });
     },
 
     // ---- harm and healing (p.80-81)
@@ -851,7 +845,11 @@ export default {
     raiseSkill(s, n) {
       if (n !== (this.c.skills[s] || 0) + 1) return; // only the next pip
       const cost = this.c.derived.costs.skill[s];
-      if (confirm(`Raise ${s} to +${n} for ${cost} XP?`))
+      // too dear: don't ask, the server says why not
+      if (
+        cost > this.c.xp_unspent ||
+        confirm(`Raise ${s} to +${n} for ${cost} XP?`)
+      )
         this.run("check", "advancements", { kind: "skill", name: s });
     },
     raiseMod(t) {
@@ -889,7 +887,9 @@ export default {
     addOmen() {
       this.run("doom", "omens", {});
     },
-    resolveOmen(i, resolved) {
+    resolveOmen(i, box) {
+      const resolved = box.checked;
+      box.checked = this.doom.omens[i].resolved; // the server's answer ticks it
       if (resolved) this.run("doom", "omen-resolves", { omen: i });
       else this.setOmen(i, { resolved }); // no command reopens an Omen
     },
