@@ -80,7 +80,7 @@
               hide-details
             ></v-text-field>
           </div>
-          <p v-if="cardError.id === item.id" class="error--text" role="alert">
+          <p v-if="cardError.id === item.id" class="form-error" role="alert">
             {{ cardError.text }}
           </p>
           <div class="item-card__actions">
@@ -133,7 +133,7 @@
             </v-flex>
           </v-layout>
 
-          <p v-if="error" class="error--text" role="alert">{{ error }}</p>
+          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <v-btn class="mr-4" @click="send">Submit</v-btn>
           <v-btn class="mr-4" @click="reset">Reset</v-btn>
         </v-form>

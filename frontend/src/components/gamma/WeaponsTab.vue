@@ -128,7 +128,7 @@
           <v-text-field v-model="form.note" label="Note"></v-text-field>
         </v-flex>
       </v-layout>
-      <p v-if="error" class="error--text" role="alert">{{ error }}</p>
+      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
       <v-btn
         type="submit"
         color="light-blue darken-3"

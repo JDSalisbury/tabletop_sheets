@@ -101,6 +101,14 @@ export default {
   color: #ff5252 !important;
   caret-color: #ff5252 !important;
 }
+// its own pale box, so it reads in every look
+.form-error {
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #ffebee;
+  color: #b71c1c;
+  text-align: left;
+}
 #nav {
   padding: 30px;
   a {
