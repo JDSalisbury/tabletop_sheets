@@ -1,6 +1,6 @@
 [
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 1,
   "fields": {
     "name": "Leather duster",
@@ -17,7 +17,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 2,
   "fields": {
     "name": "Umpire's padding sewn with chain links",
@@ -34,7 +34,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 3,
   "fields": {
     "name": "Steel-belted radial shoulder pads and straps",
@@ -51,7 +51,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 4,
   "fields": {
     "name": "Half a Kevlar vest",
@@ -68,7 +68,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 5,
   "fields": {
     "name": "Riot gear",
@@ -85,7 +85,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 6,
   "fields": {
     "name": "Museum plate armor",
@@ -102,7 +102,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 7,
   "fields": {
     "name": "Coveralls sewn with pots and pans",
@@ -119,7 +119,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 8,
   "fields": {
     "name": "Mechanic's overalls stuffed with lucky Bibles",
@@ -136,7 +136,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 9,
   "fields": {
     "name": "Yield sign with leather straps",
@@ -153,7 +153,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 10,
   "fields": {
     "name": "Chunk of winter tire with a handle",
@@ -170,7 +170,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 11,
   "fields": {
     "name": "Snowboard with straps",
@@ -187,7 +187,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 12,
   "fields": {
     "name": "Pair of scissors",
@@ -204,7 +204,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 13,
   "fields": {
     "name": "Bowie knife",
@@ -221,7 +221,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 14,
   "fields": {
     "name": "Short length of rebar",
@@ -238,7 +238,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 15,
   "fields": {
     "name": "Machete",
@@ -255,7 +255,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 16,
   "fields": {
     "name": "Louisville slugger",
@@ -272,7 +272,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 17,
   "fields": {
     "name": "Souvenir katana",
@@ -289,7 +289,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 18,
   "fields": {
     "name": "Board with a nail in it",
@@ -306,7 +306,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 19,
   "fields": {
     "name": "Iron",
@@ -323,7 +323,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 20,
   "fields": {
     "name": "Sledgehammer",
@@ -340,7 +340,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 21,
   "fields": {
     "name": "I-beam",
@@ -357,7 +357,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 22,
   "fields": {
     "name": "Speed limit sign (with post)",
@@ -374,7 +374,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 23,
   "fields": {
     "name": "Parking meter",
@@ -391,7 +391,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 24,
   "fields": {
     "name": "Television",
@@ -408,7 +408,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 25,
   "fields": {
     "name": "Chain saw",
@@ -425,7 +425,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 26,
   "fields": {
     "name": "Thrown knife",
@@ -442,7 +442,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 27,
   "fields": {
     "name": "Dart",
@@ -459,7 +459,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 28,
   "fields": {
     "name": "Makeshift sling",
@@ -476,7 +476,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 29,
   "fields": {
     "name": "Icicle",
@@ -493,7 +493,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 30,
   "fields": {
     "name": "Replica shuriken",
@@ -510,7 +510,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 31,
   "fields": {
     "name": "Aluminum compound bow",
@@ -527,7 +527,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 32,
   "fields": {
     "name": "Glock",
@@ -544,7 +544,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 33,
   "fields": {
     "name": "Baretta",
@@ -561,7 +561,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 34,
   "fields": {
     "name": "Assault rifle",
@@ -578,7 +578,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 35,
   "fields": {
     "name": "Hunting rifle",
@@ -595,7 +595,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 36,
   "fields": {
     "name": "Thrown hand axe",
@@ -612,7 +612,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 37,
   "fields": {
     "name": "Sizable rock",
@@ -629,7 +629,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 38,
   "fields": {
     "name": "Table saw blade",
@@ -646,7 +646,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 39,
   "fields": {
     "name": "Bowling ball",
@@ -663,7 +663,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 40,
   "fields": {
     "name": "Potato gun",
@@ -680,7 +680,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 41,
   "fields": {
     "name": "Olympic hammer",
@@ -697,7 +697,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 42,
   "fields": {
     "name": ".45 magnum",
@@ -714,7 +714,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 43,
   "fields": {
     "name": "Shotgun",
@@ -731,7 +731,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 44,
   "fields": {
     "name": "Small but portable autocannon",
@@ -748,7 +748,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 45,
   "fields": {
     "name": "Explorer's kit",
@@ -772,7 +772,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 46,
   "fields": {
     "name": "Climber's kit",
@@ -795,7 +795,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 47,
   "fields": {
     "name": "Backpack",
@@ -812,7 +812,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 48,
   "fields": {
     "name": "Bedroll",
@@ -829,7 +829,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 49,
   "fields": {
     "name": "Canteen",
@@ -846,7 +846,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 50,
   "fields": {
     "name": "Flint and steel",
@@ -863,7 +863,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 51,
   "fields": {
     "name": "Rations, trail",
@@ -880,7 +880,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 52,
   "fields": {
     "name": "Rope (100 ft.)",
@@ -897,7 +897,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 53,
   "fields": {
     "name": "Grappling hook",
@@ -914,7 +914,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 54,
   "fields": {
     "name": "Hammer",
@@ -931,7 +931,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 55,
   "fields": {
     "name": "Pitons (10)",
@@ -948,7 +948,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 56,
   "fields": {
     "name": "Rappelling harness",
@@ -965,7 +965,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 57,
   "fields": {
     "name": "Binoculars",
@@ -982,7 +982,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 58,
   "fields": {
     "name": "Canoe",
@@ -999,7 +999,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 59,
   "fields": {
     "name": "Computer, laptop",
@@ -1016,7 +1016,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 60,
   "fields": {
     "name": "Duct tape",
@@ -1033,7 +1033,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 61,
   "fields": {
     "name": "Flashlight, heavy",
@@ -1050,7 +1050,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 62,
   "fields": {
     "name": "Fuel, 1 gallon",
@@ -1067,7 +1067,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 63,
   "fields": {
     "name": "Generator",
@@ -1084,7 +1084,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 64,
   "fields": {
     "name": "Horse, draft",
@@ -1101,7 +1101,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 65,
   "fields": {
     "name": "Horse, riding",
@@ -1118,7 +1118,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 66,
   "fields": {
     "name": "Keelboat",
@@ -1135,7 +1135,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 67,
   "fields": {
     "name": "Lantern",
@@ -1152,7 +1152,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 68,
   "fields": {
     "name": "Lamp oil",
@@ -1169,7 +1169,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 69,
   "fields": {
     "name": "Night vision goggles",
@@ -1186,7 +1186,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 70,
   "fields": {
     "name": "Radio cell phone",
@@ -1203,7 +1203,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 71,
   "fields": {
     "name": "Tent",
@@ -1220,7 +1220,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 72,
   "fields": {
     "name": "Truck, pickup",
@@ -1237,7 +1237,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 73,
   "fields": {
     "name": "Wagon",
@@ -1254,7 +1254,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 74,
   "fields": {
     "name": "Water purifier",
@@ -1271,7 +1271,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 75,
   "fields": {
     "name": "15-inch computer monitor",
@@ -1288,7 +1288,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 76,
   "fields": {
     "name": "20-lb. dumbbell",
@@ -1305,7 +1305,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 77,
   "fields": {
     "name": "Punching bag",
@@ -1322,7 +1322,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 78,
   "fields": {
     "name": "Bike helmet",
@@ -1339,7 +1339,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 79,
   "fields": {
     "name": "Day-glow vest",
@@ -1356,7 +1356,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 80,
   "fields": {
     "name": "Exercise treadmill",
@@ -1373,7 +1373,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 81,
   "fields": {
     "name": "Cell phone",
@@ -1390,7 +1390,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 82,
   "fields": {
     "name": "Ashtray",
@@ -1407,7 +1407,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 83,
   "fields": {
     "name": "Electric blender",
@@ -1424,7 +1424,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 84,
   "fields": {
     "name": "Hearing aid",
@@ -1441,7 +1441,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 85,
   "fields": {
     "name": "Coloring book",
@@ -1458,7 +1458,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 86,
   "fields": {
     "name": "Camera flash cube",
@@ -1475,7 +1475,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 87,
   "fields": {
     "name": "Portable table saw",
@@ -1492,7 +1492,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 88,
   "fields": {
     "name": "Toy gun",
@@ -1509,7 +1509,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 89,
   "fields": {
     "name": "Vacuum cleaner",
@@ -1526,7 +1526,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 90,
   "fields": {
     "name": "Remote control",
@@ -1543,7 +1543,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 91,
   "fields": {
     "name": "Tin of sardines",
@@ -1560,7 +1560,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 92,
   "fields": {
     "name": "Inflatable kiddie pool",
@@ -1577,7 +1577,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 93,
   "fields": {
     "name": "Nose-hair clipper",
@@ -1594,7 +1594,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 94,
   "fields": {
     "name": "Electric razor",
@@ -1611,7 +1611,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 95,
   "fields": {
     "name": "Green plastic soldiers",
@@ -1628,7 +1628,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 96,
   "fields": {
     "name": "Board game",
@@ -1645,7 +1645,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 97,
   "fields": {
     "name": "Bag of hard candy",
@@ -1662,7 +1662,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 98,
   "fields": {
     "name": "Kaleidoscope",
@@ -1679,7 +1679,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 99,
   "fields": {
     "name": "Slide projector",
@@ -1696,7 +1696,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 100,
   "fields": {
     "name": "Toy dump truck",
@@ -1713,7 +1713,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 101,
   "fields": {
     "name": "Corporate logo T-shirt",
@@ -1730,7 +1730,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 102,
   "fields": {
     "name": "Jug of maple syrup",
@@ -1747,7 +1747,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 103,
   "fields": {
     "name": "Earphones",
@@ -1764,7 +1764,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 104,
   "fields": {
     "name": "Mini fridge",
@@ -1781,7 +1781,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 105,
   "fields": {
     "name": "Pack of antacid tablets",
@@ -1798,7 +1798,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 106,
   "fields": {
     "name": "Taxi mileage meter",
@@ -1815,7 +1815,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 107,
   "fields": {
     "name": "Umbrella",
@@ -1832,7 +1832,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 108,
   "fields": {
     "name": "Webcam",
@@ -1849,7 +1849,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 109,
   "fields": {
     "name": "Wireless keyboard",
@@ -1866,7 +1866,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 110,
   "fields": {
     "name": "Bottle of nail polish",
@@ -1883,7 +1883,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 111,
   "fields": {
     "name": "Swim goggles",
@@ -1900,7 +1900,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 112,
   "fields": {
     "name": "Deck of cards",
@@ -1917,7 +1917,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 113,
   "fields": {
     "name": "LED light bulb",
@@ -1934,7 +1934,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 114,
   "fields": {
     "name": "Laptop computer",
@@ -1951,7 +1951,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 115,
   "fields": {
     "name": "Electric toothbrush",
@@ -1968,7 +1968,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 116,
   "fields": {
     "name": "Garage-door opener",
@@ -1985,7 +1985,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 117,
   "fields": {
     "name": "Bottle of hand lotion",
@@ -2002,7 +2002,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 118,
   "fields": {
     "name": "Butane lighter",
@@ -2019,7 +2019,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 119,
   "fields": {
     "name": "Bike lock",
@@ -2036,7 +2036,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 120,
   "fields": {
     "name": "Golf club (9 iron or your choice)",
@@ -2053,7 +2053,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 121,
   "fields": {
     "name": "Foosball table",
@@ -2070,7 +2070,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 122,
   "fields": {
     "name": "Interface cable",
@@ -2087,7 +2087,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 123,
   "fields": {
     "name": "Digital thermometer",
@@ -2104,7 +2104,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 124,
   "fields": {
     "name": "Pogo stick",
@@ -2121,7 +2121,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 125,
   "fields": {
     "name": "Stapler",
@@ -2138,7 +2138,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 126,
   "fields": {
     "name": "Tennis racket",
@@ -2155,7 +2155,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 127,
   "fields": {
     "name": "Plastic water bottle",
@@ -2172,7 +2172,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 128,
   "fields": {
     "name": "Camera lens",
@@ -2189,7 +2189,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 129,
   "fields": {
     "name": "Cordless drill",
@@ -2206,7 +2206,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 130,
   "fields": {
     "name": "Cell-phone earpiece",
@@ -2223,7 +2223,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 131,
   "fields": {
     "name": "String of holiday lights",
@@ -2240,7 +2240,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 132,
   "fields": {
     "name": "Water-bubble level",
@@ -2257,7 +2257,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 133,
   "fields": {
     "name": "Croquet set",
@@ -2274,7 +2274,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 134,
   "fields": {
     "name": "Sci-fi serial on DVD",
@@ -2291,7 +2291,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 135,
   "fields": {
     "name": "Radar detector",
@@ -2308,7 +2308,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 136,
   "fields": {
     "name": "Wristwatch",
@@ -2325,7 +2325,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 137,
   "fields": {
     "name": "Wireless router",
@@ -2342,7 +2342,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 138,
   "fields": {
     "name": "Saxophone",
@@ -2359,7 +2359,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 139,
   "fields": {
     "name": "Violin",
@@ -2376,7 +2376,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 140,
   "fields": {
     "name": "Glue (white)",
@@ -2393,7 +2393,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 141,
   "fields": {
     "name": "DVD player",
@@ -2410,7 +2410,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 142,
   "fields": {
     "name": "Box of cake mix",
@@ -2427,7 +2427,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 143,
   "fields": {
     "name": "Eyeglasses",
@@ -2444,7 +2444,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 144,
   "fields": {
     "name": "Gas grill",
@@ -2461,7 +2461,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 145,
   "fields": {
     "name": "Printer/scanner",
@@ -2478,7 +2478,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 146,
   "fields": {
     "name": "Skateboard",
@@ -2495,7 +2495,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 147,
   "fields": {
     "name": "Socket wrench set",
@@ -2512,7 +2512,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 148,
   "fields": {
     "name": "Individually wrapped creme-filled yellow sponge cake",
@@ -2529,7 +2529,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 149,
   "fields": {
     "name": "Cellophane tape",
@@ -2546,7 +2546,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 150,
   "fields": {
     "name": "Electric blanket",
@@ -2563,7 +2563,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 151,
   "fields": {
     "name": "Electric fan",
@@ -2580,7 +2580,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 152,
   "fields": {
     "name": "Inflatable life vest",
@@ -2597,7 +2597,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 153,
   "fields": {
     "name": "Nail clippers",
@@ -2614,7 +2614,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 154,
   "fields": {
     "name": "Baby car seat",
@@ -2631,7 +2631,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 155,
   "fields": {
     "name": "Tweezers and nail file",
@@ -2648,7 +2648,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 156,
   "fields": {
     "name": "Windshield scraper",
@@ -2665,7 +2665,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 157,
   "fields": {
     "name": "Cordless mouse",
@@ -2682,7 +2682,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 158,
   "fields": {
     "name": "Digital camera",
@@ -2699,7 +2699,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 159,
   "fields": {
     "name": "Clock radio",
@@ -2716,7 +2716,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 160,
   "fields": {
     "name": "Subwoofer",
@@ -2733,7 +2733,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 161,
   "fields": {
     "name": "Tire-pressure gauge",
@@ -2750,7 +2750,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 162,
   "fields": {
     "name": "Exercise bike",
@@ -2767,7 +2767,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 163,
   "fields": {
     "name": "Construction hazard light",
@@ -2784,7 +2784,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 164,
   "fields": {
     "name": "Digital photo frame",
@@ -2801,7 +2801,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 165,
   "fields": {
     "name": "Pack of crayons",
@@ -2818,7 +2818,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 166,
   "fields": {
     "name": "Smoke detector",
@@ -2835,7 +2835,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 167,
   "fields": {
     "name": "8 GB RAM stick",
@@ -2852,7 +2852,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 168,
   "fields": {
     "name": "Air compressor",
@@ -2869,7 +2869,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 169,
   "fields": {
     "name": "Camcorder",
@@ -2886,7 +2886,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 170,
   "fields": {
     "name": "Car stereo",
@@ -2903,7 +2903,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 171,
   "fields": {
     "name": "Ceiling fan",
@@ -2920,7 +2920,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 172,
   "fields": {
     "name": "Ammo",
@@ -2937,7 +2937,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 173,
   "fields": {
     "name": "Stocking cap",
@@ -2954,7 +2954,7 @@
   }
 },
 {
-  "model": "core.catalogitem",
+  "model": "gamma_world.catalogitem",
   "pk": 174,
   "fields": {
     "name": "Weed whacker",

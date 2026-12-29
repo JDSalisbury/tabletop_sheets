@@ -1,13 +1,11 @@
 from django.contrib import admin
 from .models import(
-    Origin, User,
+    User,
     GammaCharacterSheet,
     InventoryItem,
     Gear,
     Weapon,
 )
-from import_export.admin import ImportExportModelAdmin
-from import_export import resources
 
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext as _
@@ -36,17 +34,6 @@ class UserAdmin(BaseUserAdmin):
     )
 
 
-class OriginResource(resources.ModelResource):
-
-    class Meta:
-        model = Origin
-
-
-class OriginAdmin(ImportExportModelAdmin):
-    resource_class = OriginResource
-
-
-admin.site.register(Origin, OriginAdmin)
 admin.site.register(Weapon)
 admin.site.register(Gear)
 admin.site.register(InventoryItem)

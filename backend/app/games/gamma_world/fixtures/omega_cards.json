@@ -1,6 +1,6 @@
 [
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 1,
   "fields": {
     "name": "Electro-Flail",
@@ -13,7 +13,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 2,
   "fields": {
     "name": "Mk 1 Laser Pistol",
@@ -26,7 +26,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 3,
   "fields": {
     "name": "Mk 1 Power Armor",
@@ -39,7 +39,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 4,
   "fields": {
     "name": "Freeze Ray",
@@ -52,7 +52,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 5,
   "fields": {
     "name": "Force Pike",
@@ -65,7 +65,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 6,
   "fields": {
     "name": "Fizz Neurojack",
@@ -78,7 +78,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 7,
   "fields": {
     "name": "Inertial Armor",
@@ -91,7 +91,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 8,
   "fields": {
     "name": "Duralloy Shield",
@@ -104,7 +104,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 9,
   "fields": {
     "name": "Cerametal Armor",
@@ -117,7 +117,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 10,
   "fields": {
     "name": "Stun Whip",
@@ -130,7 +130,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 11,
   "fields": {
     "name": "Autodoc",
@@ -143,7 +143,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 12,
   "fields": {
     "name": "Photonic Spear",
@@ -156,7 +156,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 13,
   "fields": {
     "name": "Repeating Gauss Rifle",
@@ -169,7 +169,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 14,
   "fields": {
     "name": "Power Fist",
@@ -182,7 +182,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 15,
   "fields": {
     "name": "Holoshield",
@@ -195,7 +195,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 16,
   "fields": {
     "name": "Unstable Vibroblade",
@@ -208,7 +208,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 17,
   "fields": {
     "name": "Mass Pistol",
@@ -221,7 +221,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 18,
   "fields": {
     "name": "Vibro Sword",
@@ -234,7 +234,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 19,
   "fields": {
     "name": "MK III Scout Armor",
@@ -247,7 +247,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 20,
   "fields": {
     "name": "Mindbore Orbiter",
@@ -260,7 +260,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 21,
   "fields": {
     "name": "Omniscient Goggles",
@@ -273,7 +273,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 22,
   "fields": {
     "name": "Disruptor Pike",
@@ -286,7 +286,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 23,
   "fields": {
     "name": "Laser Whip",
@@ -299,7 +299,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 24,
   "fields": {
     "name": "Grav Shield",
@@ -312,7 +312,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 25,
   "fields": {
     "name": "Servo-Assist Beacon",
@@ -325,7 +325,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 26,
   "fields": {
     "name": "Diskthrower",
@@ -338,7 +338,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 27,
   "fields": {
     "name": "Mini Tank",
@@ -351,7 +351,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 28,
   "fields": {
     "name": "Neural Baton",
@@ -364,7 +364,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 29,
   "fields": {
     "name": "Energy Mace",
@@ -377,7 +377,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 30,
   "fields": {
     "name": "Gunport Armor",
@@ -390,7 +390,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 31,
   "fields": {
     "name": "Heavy-Lift Harness",
@@ -403,7 +403,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 32,
   "fields": {
     "name": "Gunsight Orbiter",
@@ -416,7 +416,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 33,
   "fields": {
     "name": "Jet Boots",
@@ -429,7 +429,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 34,
   "fields": {
     "name": "Dimensional Shuntshield",
@@ -442,7 +442,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 35,
   "fields": {
     "name": "Holoscanner",
@@ -455,7 +455,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 36,
   "fields": {
     "name": "Plasma Sword",
@@ -468,7 +468,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 37,
   "fields": {
     "name": "Force Axe",
@@ -481,7 +481,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 38,
   "fields": {
     "name": "H11 Blaster Rifle",
@@ -494,7 +494,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 39,
   "fields": {
     "name": "Meltdown Orbiter",
@@ -507,7 +507,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 40,
   "fields": {
     "name": "Energized Armor",
@@ -520,7 +520,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 41,
   "fields": {
     "name": "Thunder Grip",
@@ -533,7 +533,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 42,
   "fields": {
     "name": "Force Shield",
@@ -546,7 +546,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 43,
   "fields": {
     "name": "Electrostaff",
@@ -559,7 +559,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 44,
   "fields": {
     "name": "Inviso Armor",
@@ -572,7 +572,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 45,
   "fields": {
     "name": "Skycycle",
@@ -585,7 +585,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 46,
   "fields": {
     "name": "Rad Armor",
@@ -598,7 +598,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 47,
   "fields": {
     "name": "Interface Goggles",
@@ -611,7 +611,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 48,
   "fields": {
     "name": "Phoenix Neurojack",
@@ -624,7 +624,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 49,
   "fields": {
     "name": "Grav Mortar",
@@ -637,7 +637,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 50,
   "fields": {
     "name": "Gravity Hammer",
@@ -650,7 +650,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 51,
   "fields": {
     "name": "Marauder Armor",
@@ -663,7 +663,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 52,
   "fields": {
     "name": "Force Field Projector",
@@ -676,7 +676,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 53,
   "fields": {
     "name": "Black Ray Gun",
@@ -689,7 +689,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 54,
   "fields": {
     "name": "Plasma Sphere",
@@ -702,7 +702,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 55,
   "fields": {
     "name": "Screaming Meemie",
@@ -715,7 +715,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 56,
   "fields": {
     "name": "Fusion Lance",
@@ -728,7 +728,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 57,
   "fields": {
     "name": "Flash Neurojack",
@@ -741,7 +741,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 58,
   "fields": {
     "name": "Leaky Fusion Rifle",
@@ -754,7 +754,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 59,
   "fields": {
     "name": "Tangler",
@@ -767,7 +767,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 60,
   "fields": {
     "name": "All-Seeing Egg",
@@ -780,7 +780,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 61,
   "fields": {
     "name": "Unreliable Jet Pack",
@@ -793,7 +793,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 62,
   "fields": {
     "name": "Music Box",
@@ -806,7 +806,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 63,
   "fields": {
     "name": "Hand Rocket",
@@ -819,7 +819,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 64,
   "fields": {
     "name": "Radiation Orbiter",
@@ -832,7 +832,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 65,
   "fields": {
     "name": "Sentinel Orbiter",
@@ -845,7 +845,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 66,
   "fields": {
     "name": "Prototype Power Fist",
@@ -858,7 +858,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 67,
   "fields": {
     "name": "Adrenaline Pill",
@@ -871,7 +871,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 68,
   "fields": {
     "name": "Endeavor Neurojack",
@@ -884,7 +884,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 69,
   "fields": {
     "name": "Optic Neurojack",
@@ -897,7 +897,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 70,
   "fields": {
     "name": "Erratic Rifle Hound",
@@ -910,7 +910,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 71,
   "fields": {
     "name": "Cracked Ray Gun",
@@ -923,7 +923,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 72,
   "fields": {
     "name": "Photon Grenade",
@@ -936,7 +936,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 73,
   "fields": {
     "name": "Blather Gecko",
@@ -949,7 +949,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 74,
   "fields": {
     "name": "Razor Grenade",
@@ -962,7 +962,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 75,
   "fields": {
     "name": "Enviromask",
@@ -975,7 +975,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 76,
   "fields": {
     "name": "The Patch",
@@ -988,7 +988,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 77,
   "fields": {
     "name": "Science Comp",
@@ -1001,7 +1001,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 78,
   "fields": {
     "name": "Spy Comp",
@@ -1014,7 +1014,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 79,
   "fields": {
     "name": "Envirocape",
@@ -1027,7 +1027,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 80,
   "fields": {
     "name": "Inflatable Friend",
@@ -1040,7 +1040,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 81,
   "fields": {
     "name": "Eternalight",
@@ -1053,7 +1053,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 82,
   "fields": {
     "name": "Plasma Deflector",
@@ -1066,7 +1066,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 83,
   "fields": {
     "name": "Animatronic Toy",
@@ -1079,7 +1079,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 84,
   "fields": {
     "name": "Envirogloves",
@@ -1092,7 +1092,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 85,
   "fields": {
     "name": "Cognition Anchor",
@@ -1105,7 +1105,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 86,
   "fields": {
     "name": "Face Mask",
@@ -1118,7 +1118,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 87,
   "fields": {
     "name": "Fish-Killer Grenade",
@@ -1131,7 +1131,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 88,
   "fields": {
     "name": "Autoskeleton",
@@ -1144,7 +1144,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 89,
   "fields": {
     "name": "Headmounted Laser",
@@ -1157,7 +1157,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 90,
   "fields": {
     "name": "Dim Photonic Spear",
@@ -1170,7 +1170,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 91,
   "fields": {
     "name": "Flame Thrower",
@@ -1183,7 +1183,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 92,
   "fields": {
     "name": "Flaregun",
@@ -1196,7 +1196,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 93,
   "fields": {
     "name": "Matter Bomb Prime",
@@ -1209,7 +1209,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 94,
   "fields": {
     "name": "The Patch II",
@@ -1222,7 +1222,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 95,
   "fields": {
     "name": "Hypno-Ray",
@@ -1235,7 +1235,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 96,
   "fields": {
     "name": "Dream Grenade",
@@ -1248,7 +1248,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 97,
   "fields": {
     "name": "Hoverboard",
@@ -1261,7 +1261,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 98,
   "fields": {
     "name": "Enviroboots",
@@ -1274,7 +1274,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 99,
   "fields": {
     "name": "Portacomp",
@@ -1287,7 +1287,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 100,
   "fields": {
     "name": "Hospice Beacon",
@@ -1300,7 +1300,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 101,
   "fields": {
     "name": "Artificial Blood",
@@ -1313,7 +1313,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 102,
   "fields": {
     "name": "Chameleon Shield",
@@ -1326,7 +1326,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 103,
   "fields": {
     "name": "Teleport Pads",
@@ -1339,7 +1339,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 104,
   "fields": {
     "name": "Phase Cape",
@@ -1352,7 +1352,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 105,
   "fields": {
     "name": "Rifle Hound",
@@ -1365,7 +1365,7 @@
   }
 },
 {
-  "model": "core.omegacard",
+  "model": "gamma_world.omegacard",
   "pk": 106,
   "fields": {
     "name": "Dehydrated Man",

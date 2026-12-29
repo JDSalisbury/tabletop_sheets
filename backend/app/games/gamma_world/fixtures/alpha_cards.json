@@ -1,6 +1,6 @@
 [
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 1,
   "fields": {
     "name": "Accelerated Reflexes",
@@ -11,7 +11,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 2,
   "fields": {
     "name": "Adaptive Resistance",
@@ -22,7 +22,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 3,
   "fields": {
     "name": "Psychic Reversal",
@@ -33,7 +33,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 4,
   "fields": {
     "name": "Anti-Life Leech",
@@ -44,7 +44,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 5,
   "fields": {
     "name": "Aquatic Adaptation",
@@ -55,7 +55,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 6,
   "fields": {
     "name": "Carapace",
@@ -66,7 +66,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 7,
   "fields": {
     "name": "Cloud the Mind",
@@ -77,7 +77,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 8,
   "fields": {
     "name": "Beguiling",
@@ -88,7 +88,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 9,
   "fields": {
     "name": "Devolution",
@@ -99,7 +99,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 10,
   "fields": {
     "name": "Confusion",
@@ -110,7 +110,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 11,
   "fields": {
     "name": "Light Generation",
@@ -121,7 +121,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 12,
   "fields": {
     "name": "Empathic Healing",
@@ -132,7 +132,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 13,
   "fields": {
     "name": "Fast Healing",
@@ -143,7 +143,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 14,
   "fields": {
     "name": "Feelers",
@@ -154,7 +154,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 15,
   "fields": {
     "name": "Force Field Generation",
@@ -165,7 +165,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 16,
   "fields": {
     "name": "Sound Limitation",
@@ -176,7 +176,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 17,
   "fields": {
     "name": "Footus Ginormicus",
@@ -187,7 +187,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 18,
   "fields": {
     "name": "Extra Arm",
@@ -198,7 +198,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 19,
   "fields": {
     "name": "Shaggy Pelt",
@@ -209,7 +209,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 20,
   "fields": {
     "name": "Infravision",
@@ -220,7 +220,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 21,
   "fields": {
     "name": "Time Slide",
@@ -231,7 +231,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 22,
   "fields": {
     "name": "Kinetic Absorption",
@@ -242,7 +242,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 23,
   "fields": {
     "name": "Levitation",
@@ -253,7 +253,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 24,
   "fields": {
     "name": "Life Leech",
@@ -264,7 +264,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 25,
   "fields": {
     "name": "Reflexive Teleport",
@@ -275,7 +275,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 26,
   "fields": {
     "name": "Gravity Well",
@@ -286,7 +286,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 27,
   "fields": {
     "name": "LMAO",
@@ -297,7 +297,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 28,
   "fields": {
     "name": "Phasing",
@@ -308,7 +308,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 29,
   "fields": {
     "name": "Phobia Projection",
@@ -319,7 +319,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 30,
   "fields": {
     "name": "Quills",
@@ -330,7 +330,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 31,
   "fields": {
     "name": "Redirection",
@@ -341,7 +341,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 32,
   "fields": {
     "name": "Rubbery Skeleton",
@@ -352,7 +352,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 33,
   "fields": {
     "name": "Amnesia Field",
@@ -363,7 +363,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 34,
   "fields": {
     "name": "Stink Glands",
@@ -374,7 +374,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 35,
   "fields": {
     "name": "Super Genius",
@@ -385,7 +385,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 36,
   "fields": {
     "name": "Teleportation",
@@ -396,7 +396,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 37,
   "fields": {
     "name": "Vampiric Healing",
@@ -407,7 +407,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 38,
   "fields": {
     "name": "Venomous Spurs",
@@ -418,7 +418,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 39,
   "fields": {
     "name": "Stoke Resentment",
@@ -429,7 +429,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 40,
   "fields": {
     "name": "Hostility",
@@ -440,7 +440,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 41,
   "fields": {
     "name": "Dark Matter Shroud",
@@ -451,7 +451,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 42,
   "fields": {
     "name": "Evolved Equilibrium",
@@ -462,7 +462,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 43,
   "fields": {
     "name": "Gas Emission",
@@ -473,7 +473,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 44,
   "fields": {
     "name": "Mirror Body",
@@ -484,7 +484,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 45,
   "fields": {
     "name": "Rain Caller",
@@ -495,7 +495,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 46,
   "fields": {
     "name": "Wings",
@@ -506,7 +506,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 47,
   "fields": {
     "name": "Tentacles",
@@ -517,7 +517,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 48,
   "fields": {
     "name": "Mind Switch",
@@ -528,7 +528,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 49,
   "fields": {
     "name": "Radio Head",
@@ -539,7 +539,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 50,
   "fields": {
     "name": "Narcolepsy",
@@ -550,7 +550,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 51,
   "fields": {
     "name": "Hyper-Balance",
@@ -561,7 +561,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 52,
   "fields": {
     "name": "Liquid Bones",
@@ -572,7 +572,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 53,
   "fields": {
     "name": "Adrenal Rage",
@@ -583,7 +583,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 54,
   "fields": {
     "name": "Dart Cough",
@@ -594,7 +594,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 55,
   "fields": {
     "name": "Proboscis",
@@ -605,7 +605,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 56,
   "fields": {
     "name": "Metal Body",
@@ -616,7 +616,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 57,
   "fields": {
     "name": "Sensitive Nose",
@@ -627,7 +627,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 58,
   "fields": {
     "name": "Hands of Time",
@@ -638,7 +638,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 59,
   "fields": {
     "name": "Hands of Power",
@@ -649,7 +649,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 60,
   "fields": {
     "name": "Molecular Instability",
@@ -660,7 +660,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 61,
   "fields": {
     "name": "Huge Arms",
@@ -671,7 +671,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 62,
   "fields": {
     "name": "Death Reading",
@@ -682,7 +682,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 63,
   "fields": {
     "name": "Machine Command",
@@ -693,7 +693,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 64,
   "fields": {
     "name": "Psychic Illusion",
@@ -704,7 +704,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 65,
   "fields": {
     "name": "Object Reading",
@@ -715,7 +715,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 66,
   "fields": {
     "name": "Mandibles",
@@ -726,7 +726,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 67,
   "fields": {
     "name": "Accelerated Claw",
@@ -737,7 +737,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 68,
   "fields": {
     "name": "Gigantism",
@@ -748,7 +748,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 69,
   "fields": {
     "name": "Sonic Screech",
@@ -759,7 +759,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 70,
   "fields": {
     "name": "Healing Roots",
@@ -770,7 +770,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 71,
   "fields": {
     "name": "Flurry of Bodies",
@@ -781,7 +781,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 72,
   "fields": {
     "name": "Duality",
@@ -792,7 +792,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 73,
   "fields": {
     "name": "I, Battery",
@@ -803,7 +803,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 74,
   "fields": {
     "name": "Phase Strike",
@@ -814,7 +814,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 75,
   "fields": {
     "name": "Shimmershield",
@@ -825,7 +825,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 76,
   "fields": {
     "name": "Crushing Gravity",
@@ -836,7 +836,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 77,
   "fields": {
     "name": "Body of Light",
@@ -847,7 +847,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 78,
   "fields": {
     "name": "Neutron Emission",
@@ -858,7 +858,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 79,
   "fields": {
     "name": "Strong as Stone",
@@ -869,7 +869,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 80,
   "fields": {
     "name": "Sympathetic Link",
@@ -880,7 +880,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 81,
   "fields": {
     "name": "All a Dream",
@@ -891,7 +891,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 82,
   "fields": {
     "name": "Ultrashriek",
@@ -902,7 +902,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 83,
   "fields": {
     "name": "Polar Aura",
@@ -913,7 +913,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 84,
   "fields": {
     "name": "Multiattack",
@@ -924,7 +924,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 85,
   "fields": {
     "name": "Plaything",
@@ -935,7 +935,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 86,
   "fields": {
     "name": "Redundant Organs",
@@ -946,7 +946,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 87,
   "fields": {
     "name": "Invisibility",
@@ -957,7 +957,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 88,
   "fields": {
     "name": "Density",
@@ -968,7 +968,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 89,
   "fields": {
     "name": "Fire Wings",
@@ -979,7 +979,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 90,
   "fields": {
     "name": "Explosive Pods",
@@ -990,7 +990,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 91,
   "fields": {
     "name": "Center Cannot Hold",
@@ -1001,7 +1001,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 92,
   "fields": {
     "name": "Mind Trick",
@@ -1012,7 +1012,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 93,
   "fields": {
     "name": "Download Ego",
@@ -1023,7 +1023,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 94,
   "fields": {
     "name": "Shadow Person",
@@ -1034,7 +1034,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 95,
   "fields": {
     "name": "Static Field",
@@ -1045,7 +1045,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 96,
   "fields": {
     "name": "White Dwarf",
@@ -1056,7 +1056,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 97,
   "fields": {
     "name": "Pants on Fire",
@@ -1067,7 +1067,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 98,
   "fields": {
     "name": "Das Gamma Auge",
@@ -1078,7 +1078,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 99,
   "fields": {
     "name": "My Name is Mud",
@@ -1089,7 +1089,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 100,
   "fields": {
     "name": "Inhabit Corpse",
@@ -1100,7 +1100,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 101,
   "fields": {
     "name": "Know-It-All",
@@ -1111,7 +1111,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 102,
   "fields": {
     "name": "Explode!",
@@ -1122,7 +1122,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 103,
   "fields": {
     "name": "Mind Killer",
@@ -1133,7 +1133,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 104,
   "fields": {
     "name": "Hyperactive",
@@ -1144,7 +1144,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 105,
   "fields": {
     "name": "Disintegrating Touch",
@@ -1155,7 +1155,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 106,
   "fields": {
     "name": "Power Mimic",
@@ -1166,7 +1166,7 @@
   }
 },
 {
-  "model": "core.alphacard",
+  "model": "gamma_world.alphacard",
   "pk": 107,
   "fields": {
     "name": "Two-Headed",

@@ -1,6 +1,5 @@
 from rest_framework import serializers
 from core.models import (
-    Origin,
     GammaCharacterSheet, InventoryItem,
     Gear, Weapon,
 )
@@ -25,30 +24,6 @@ class InventoryItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = InventoryItem
         fields = "__all__"
-
-
-class OriginsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Origin
-        fields = (
-            'id',
-            'origin',
-            'ability',
-            'skill',
-            'bonus',
-            'ac',
-            'fort',
-            'ref',
-            'will',
-            'defense',
-            'lvl_1',
-            'lvl_2_or_6',
-            'novice',
-            'utility',
-            'expert',
-        )
-        read_only_fields = ['id', ]
 
 
 class GammaCharacterSheetSerializer(serializers.ModelSerializer):
