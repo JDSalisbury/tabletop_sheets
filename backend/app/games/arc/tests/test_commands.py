@@ -3,7 +3,7 @@ from unittest import mock
 
 from rest_framework.test import APIClient
 
-from games.arc import models, views
+from games.arc import models, services, views
 from kernel import commands
 from kernel.domain.dice import Dice
 from kernel.models import PlayLog
@@ -418,6 +418,120 @@ class HarmAndAdvancementTests(HeroCase):
     def test_owner_only(self):
         for command in ("damages", "falls", "short-rests", "long-rest-rolls", "long-rest-heals",
                         "bond-gains", "advancements", "powers", "power-rests"):
+            with self.subTest(command):
+                self.assertEqual(self.post(command, {}, user=self.other).status_code, 404)
+                r = APIClient().post(f"{self.url}{command}/", {}, format="json")
+                self.assertEqual(r.status_code, 401)
+        self.assertFalse(PlayLog.objects.exists())
+
+
+class ClockTests(HeroCase):
+    """RF-103: the Doomsday Clock and Omens (p.30-33)."""
+
+    def doom(self, **fields):
+        self.hero.doom = fields
+        self.hero.save()
+
+    def run_command(self, command, body=None, faces=()):
+        r = self.post(command, body or {}, faces)
+        self.assertEqual(r.status_code, 200, r.data)
+        self.hero.refresh_from_db()
+        self.assertEqual(r.data["character"]["doom"], self.hero.doom)
+        return r.data
+
+    def assertRefused(self, command, body=None):
+        before, logs = models.Character.objects.get(pk=self.hero.pk).doom, PlayLog.objects.count()
+        r = self.post(command, body or {})  # no faces: nothing may be rolled
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(models.Character.objects.get(pk=self.hero.pk).doom, before)
+        self.assertEqual(PlayLog.objects.count(), logs)
+
+    def test_setup(self):
+        data = self.run_command("clock-setups", {"sessions": 2, "hours": 5, "softer": True})
+        self.assertEqual(data["result"], {"moments": 15, "every": "hour"})
+        self.assertEqual(self.hero.doom, {
+            "moments": 15, "used": 0, "every": "hour", "softer": True,
+            "omens": [{"text": "", "resolved": False}] * 3})
+        self.assertLogged(data, "doom", "",
+                          "New Doomsday Clock: 15 moments, one every hour.")
+        self.assertRefused("clock-setups", {"sessions": 1, "hours": 4})  # one running
+
+    def test_setup_keeps_omens_and_softer(self):
+        self.doom(softer=True, omens=[{"text": "Cult", "resolved": True}])
+        self.run_command("clock-setups", {"sessions": 1, "hours": 2.5})
+        self.assertEqual((self.hero.doom["moments"], self.hero.doom["softer"]), (8, True))
+        self.assertEqual(self.hero.doom["omens"], [{"text": "Cult", "resolved": True}])
+
+    def test_advance_logs_the_pages_line(self):
+        self.doom(moments=9, used=2, every="30 minutes")  # no omens key: 3 blank ones
+        data = self.run_command("clock-advances", faces=[2, 5, 5])
+        self.assertEqual(data["result"],
+                         {"used": 5, "dice": [2, 5, 5], "extra": 2, "doomed": False})
+        self.assertEqual(data["dice"], [2, 5, 5])
+        self.assertLogged(data, "doom", "harm", "The clock advances. Omen dice: 2 5 5. "
+                          "2 more consumed. 4 moments left.")
+
+    def test_softer_doom_and_resolved_omens(self):
+        self.doom(moments=4, used=2, softer=True,
+                  omens=[{"resolved": True}, {}, {}])
+        data = self.run_command("clock-advances", faces=[6, 6])
+        self.assertLogged(data, "doom", "fail", "The clock advances. Omen dice: 6 6. "
+                          "1 more consumed. Every moment is gone: the Doom arrives.")
+        self.assertRefused("clock-advances")
+
+    def test_advance_without_omens(self):
+        self.doom(moments=9, omens=[])
+        data = self.run_command("clock-advances")
+        self.assertLogged(data, "doom", "", "The clock advances. 8 moments left.")
+
+    def test_a_patched_clock_is_clamped(self):
+        for moments in (0, -3, "9", None):
+            with self.subTest(moments=moments):
+                self.doom(moments=moments)
+                self.assertRefused("clock-advances")
+        self.doom(moments=999, used=-50, omens=[{}] * 500 + ["junk"])
+        data = self.run_command("clock-advances", faces=[1] * services.MAX_OMENS)
+        self.assertEqual((self.hero.doom["moments"], self.hero.doom["used"]), (150, 1))
+        self.assertEqual(len(data["dice"]), services.MAX_OMENS)
+        self.assertRefused("omens")
+
+    def test_resolved_omens_do_not_crowd_out_open_ones(self):
+        self.doom(moments=9, omens=[{"resolved": True}] * services.MAX_OMENS + [{}])
+        data = self.run_command("clock-advances", faces=[1])
+        self.assertEqual(len(data["dice"]), 1)
+
+    def test_resolve_an_omen_the_page_added_past_the_cap(self):
+        self.doom(omens=[{}] * (services.MAX_OMENS + 2))
+        self.run_command("omen-resolves", {"omen": services.MAX_OMENS + 1})
+        self.assertTrue(self.hero.doom["omens"][-1]["resolved"])
+        self.assertRefused("omen-resolves", {"omen": services.MAX_OMENS + 2})
+
+    def test_add_and_resolve_omens(self):
+        data = self.run_command("omens", {"text": "A red moon"})
+        self.assertEqual(data["result"], {"omen": 3})  # after the 3 blank ones
+        self.assertLogged(data, "", "", "Omen added: A red moon")
+        data = self.run_command("omen-resolves", {"omen": 3})
+        self.assertEqual(self.hero.doom["omens"][3], {"text": "A red moon", "resolved": True})
+        self.assertLogged(data, "", "success", "Omen resolved: A red moon")
+        self.assertRefused("omen-resolves", {"omen": 3})
+        self.assertRefused("omen-resolves", {"omen": 4})
+
+    def test_bad_input(self):
+        for command, body in (
+                ("clock-setups", {}),
+                ("clock-setups", {"sessions": 0, "hours": 4}),
+                ("clock-setups", {"sessions": 101, "hours": 4}),
+                ("clock-setups", {"sessions": 1, "hours": 25}),
+                ("clock-setups", {"sessions": 1, "hours": "nan"}),
+                ("clock-setups", {"sessions": 1, "hours": "inf"}),
+                ("omens", {"text": "x" * 201}),
+                ("omen-resolves", {"omen": -1}),
+                ("omen-resolves", {"omen": 1000})):
+            with self.subTest(command=command, body=body):
+                self.assertRefused(command, body)
+
+    def test_owner_only(self):
+        for command in ("clock-setups", "clock-advances", "omens", "omen-resolves"):
             with self.subTest(command):
                 self.assertEqual(self.post(command, {}, user=self.other).status_code, 404)
                 r = APIClient().post(f"{self.url}{command}/", {}, format="json")

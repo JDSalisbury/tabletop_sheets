@@ -440,3 +440,100 @@ def power_rest(character, dice, name, approach, difficulty=0):
             f"{check_['target']}. {said}. Not again for 15 real-time minutes.")
     return ({**check_, "rest_until": rest_until}, patch,
             _entry("powers", check_["result"], text))
+
+
+# ---------------------------------------------------------------- the Doomsday Clock
+# Each `_clock_*` takes the doom dict only and returns (result, new doom, entry),
+# so a campaign-held clock (F1) can use them unchanged.
+
+# ponytail: the book limits neither the play plan nor the Omens (p.30-33); ours
+MAX_SESSIONS = 100
+MAX_HOURS = 24
+MAX_MOMENTS = math.ceil(1.5 * MAX_SESSIONS)  # the longest clock those build (p.32)
+MAX_OMENS = 20
+MAX_OMEN_TEXT = 200
+
+
+def _doom(value):
+    """The saved clock as the page reads it: blanks filled in."""
+    doom = {**rules.blank_doom(), **_map(value)}
+    doom["moments"] = _clamp(doom["moments"], MAX_MOMENTS)
+    doom["used"] = _clamp(doom["used"], doom["moments"])
+    if not isinstance(doom["omens"], list):
+        doom["omens"] = []
+    return doom
+
+
+def _clock_setup(doom, sessions, hours, softer=None):
+    """Moments from the play plan (p.32); the Omens stay."""
+    if doom["moments"]:
+        _refuse("A clock is already running.")
+    built = rules.build_clock(sessions, hours)
+    new = {**doom, **built, "used": 0}
+    if softer is not None:
+        new["softer"] = softer
+    text = f"New Doomsday Clock: {built['moments']} moments, one every {built['every']}."
+    return built, new, _entry("doom", "", text)
+
+
+def _clock_advance(doom, dice):
+    """One moment, plus the open Omens' 5s and 6s (p.33)."""
+    if not doom["moments"]:
+        _refuse("Build the Doomsday Clock first.")
+    if doom["used"] >= doom["moments"]:
+        _refuse("Every moment is gone already.")
+    open_ = [o for o in _rows(doom["omens"]) if not o.get("resolved")]
+    r = rules.advance_clock({**doom, "omens": open_[:MAX_OMENS]}, dice)
+    said = f" Omen dice: {' '.join(map(str, r['dice']))}." if r["dice"] else ""
+    more = f" {r['extra']} more consumed." if r["extra"] else ""
+    tail = ("Every moment is gone: the Doom arrives." if r["doomed"]
+            else f"{doom['moments'] - r['used']} moments left.")
+    kind = "fail" if r["doomed"] else "harm" if r["extra"] else ""
+    return r, {**doom, "used": r["used"]}, _entry("doom", kind, f"The clock advances.{said}{more} {tail}")
+
+
+def _omen_add(doom, text=""):
+    if len(doom["omens"]) >= MAX_OMENS:
+        _refuse(f"No more than {MAX_OMENS} Omens.")
+    omen = {"text": text, "resolved": False}
+    new = {**doom, "omens": [*doom["omens"], omen]}
+    # the page logs nothing here, nor on resolving; no section, so the last
+    # advance stays beside the clock
+    return ({"omen": len(new["omens"]) - 1}, new,
+            _entry("", "", f"Omen added{f': {text}' if text else '.'}"))
+
+
+def _omen_resolve(doom, omen):
+    """Its cause is removed or made moot (p.31)."""
+    omens = doom["omens"]
+    if omen >= len(omens) or not isinstance(omens[omen], dict):
+        _refuse("No such Omen.")
+    if omens[omen].get("resolved"):
+        _refuse("That Omen is already resolved.")
+    new = {**doom, "omens": [{**o, "resolved": True} if i == omen else o
+                             for i, o in enumerate(omens)]}
+    name = str(omens[omen].get("text") or "")[:MAX_OMEN_TEXT]
+    return ({"omen": omen}, new,
+            _entry("", "success", f"Omen resolved{f': {name}' if name else '.'}"))
+
+
+def _on_doom(character, fn, **kwargs):
+    """Run a clock function on the hero's `doom` field."""
+    result, doom, entry = fn(_doom(character.doom), **kwargs)
+    return result, {"doom": doom}, entry
+
+
+def clock_setup(character, dice, **data):
+    return _on_doom(character, _clock_setup, **data)
+
+
+def clock_advance(character, dice):
+    return _on_doom(character, _clock_advance, dice=dice)
+
+
+def omen_add(character, dice, **data):
+    return _on_doom(character, _omen_add, **data)
+
+
+def omen_resolve(character, dice, **data):
+    return _on_doom(character, _omen_resolve, **data)
