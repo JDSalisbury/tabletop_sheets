@@ -1230,6 +1230,38 @@
       "status": "done"
     },
     {
+     "id": "RF-035",
+     "epic": "E5",
+     "title": "Gamma validation: inventory quantity, gear name, form errors, viewset rename, look fixes",
+     "why": "Found by qa-checker: an empty Quantity POSTs quantity \"\", gets a 400 and the sheet says nothing; gear with an empty Name saves name null; the Gamma viewset and serializer names differ from ARC and Mork Borg; in the Gamma look the Resume encounter label clips and the portrait-prompt Copy button is 3.53:1. Under Q12 validation belongs in the backend.",
+     "scope": "both",
+     "files": [
+      "backend/app/games/gamma_world/",
+      "frontend/src/components/gamma/",
+      "frontend/src/modules/user.js",
+      "frontend/src/App.vue",
+      "frontend/src/assets/css/gamma-theme.css",
+      "frontend/src/assets/css/arc-theme.css"
+     ],
+     "depends_on": [
+      "RF-034"
+     ],
+     "acceptance": [
+      "An empty or missing inventory quantity saves as 1.",
+      "Gear without a name is a 400 with a message.",
+      "The Gamma sheet's add forms show the API's errors.",
+      "GammaCharacterSheetViewSet and GammaCharacterSheetSerializer are CharacterViewSet and CharacterSerializer; URLs and route names are unchanged.",
+      "The Resume encounter label fits its button and the Copy button is at least 4.5:1 in all four looks."
+     ],
+     "tests": [
+      "backend/app/games/gamma_world/tests/test_api.py"
+     ],
+     "risk": "low",
+     "size": "S",
+     "owner": "backend-engineer",
+     "status": "done"
+    },
+    {
       "id": "RF-050",
       "epic": "E6",
       "title": "Move Gamma World files into the game layout",
