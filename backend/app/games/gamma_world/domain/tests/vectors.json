@@ -12147,6 +12147,36 @@
   },
   {
     "args": [
+      [],
+      [
+        {
+          "name": "bare",
+          "set": "Core starter"
+        }
+      ]
+    ],
+    "fn": "drawAlpha",
+    "out": {
+      "card": {
+        "card_id": null,
+        "energy": "",
+        "keep": false,
+        "keywords": "",
+        "name": "bare",
+        "overcharged": false,
+        "owned_uid": null,
+        "source": "gm",
+        "text": "",
+        "used": false
+      },
+      "owned": []
+    },
+    "random": [
+      0
+    ]
+  },
+  {
+    "args": [
       "$omega"
     ],
     "fn": "drawFromGM",

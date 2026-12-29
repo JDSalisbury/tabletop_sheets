@@ -5,6 +5,8 @@
 // random() float the call consumed in order (recorded by wrapping the source;
 // every call gets one, even the ones that should not roll), out the return
 // value (undefined is null at the top level and a dropped key inside objects).
+// A null in args means the argument was left out, so the default applies (JSON
+// has no undefined).
 // Rows are sorted by fn, then in the order written below; object keys sorted.
 // Math.random throws while the cases run, so a rule that reaches for it instead
 // of its source fails. Three exports take no source and use Math.random
@@ -502,6 +504,7 @@ addA("drawAlpha", [[], alphaCards, reading], seq(0));
 addA("drawAlpha", [[], alphaCards, allReading], seq(0)); // all readied: repeats
 addA("drawAlpha", [[], [booster]], seq(0)); // no starter cards: no card
 addA("drawAlpha", [deck, []], seq(0.5)); // own deck needs no catalog
+addA("drawAlpha", [[], [{ name: "bare", set: "Core starter" }]], seq(0)); // no keywords or id
 
 const kept = { ...alpha.blankAlpha(), name: starter[0].name };
 const blanks = (n) => Array.from({ length: n }, () => alpha.blankAlpha());
