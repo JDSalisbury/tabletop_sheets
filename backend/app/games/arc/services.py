@@ -134,6 +134,15 @@ def _rows(value):
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
+def _merge(raw, rows):
+    """`rows`, the edited dicts of `raw`, back in their places (new ones last);
+    what isn't a dict is written back unchanged."""
+    rows = iter(rows)
+    kept = [next(rows) if isinstance(v, dict) else v
+            for v in (raw if isinstance(raw, list) else [])]
+    return [*kept, *rows]
+
+
 def _num(value):
     return value if type(value) is int and -1000 < value < 1000 else 0
 
@@ -152,7 +161,8 @@ def derived(c):
     skills = _map(c.skills)
     return {
         "fallen": rules.fallen({a: _num(approaches.get(a)) for a in rules.APPROACHES}),
-        "major_levels": [rules.major_levels(_num(b.get("minor"))) for b in _rows(c.bonds)],
+        "major_levels": [rules.major_levels(_num(_map(b).get("minor")))
+                         for b in (c.bonds if isinstance(c.bonds, list) else [])],
         "costs": {
             # on the healthy score, not a damaged one (p.80-81)
             "approach": {a: rules.approach_cost(_clamp(healthy.get(a), rules.MAX_RANK)) for a in rules.APPROACHES},
@@ -282,7 +292,12 @@ def fall(character, dice):
              "consequences": consequences, "dead": dead}
     text = ("The sixth consequence: your hero dies." if dead
             else f"Revived. Rolled {rolled}: {rules.FALLEN[rolled - 1]}.")
-    return ({"consequence": rolled, "dead": dead}, patch,
+    powers = _powers(character)
+    lost = sum(p["have"] for p in powers)
+    if lost:  # a fall loses every instance (p.81)
+        patch["powers"] = _merge(character.powers, [{**p, "have": 0} for p in powers])
+        text += " All Spell and Technique instances are lost."
+    return ({"consequence": rolled, "dead": dead, "instances_lost": lost}, patch,
             _entry("health", "fail" if dead else "harm", text))
 
 
@@ -299,6 +314,8 @@ def short_rest(character, dice):
             _entry("health", "success", f"Short rest: +{blood} Blood, +{guts} Guts."))
 
 
+# ponytail: long rests (p.81, reroll OR 7 points) aren't counted; user ruling:
+# trust the table, revisit with the DM panel.
 def long_rest_roll(character, dice):
     result = rules.roll_health(_health(character), dice)  # p.81
     text = f"Long rest: today's Blood {result['blood']}, Guts {result['guts']}."
@@ -316,8 +333,8 @@ def long_rest_heal(character, dice, blood, guts):
 
 def bond_gain(character, dice, bond, gain):
     """One of the three ways a bond grows in play (p.61)."""
-    bonds = _rows(character.bonds)
-    if bond >= len(bonds):
+    bonds = character.bonds if isinstance(character.bonds, list) else []
+    if bond >= len(bonds) or not isinstance(bonds[bond], dict):
         _refuse("No such bond.")
     _, levels, box = rules.BOND_GAINS[gain]
     have = _clamp(bonds[bond].get("minor"), rules.MAX_MINOR)
@@ -334,6 +351,7 @@ def bond_gain(character, dice, bond, gain):
 
 def spend_xp(character, dice, kind, name):
     """Raise an Approach, Skill or modifier by one (p.81)."""
+    # XP is player-editable (PATCH) until an award-XP command exists
     if kind == "approach":
         healthy = _map(character.healthy_approaches)
         have = _clamp(healthy.get(name), rules.MAX_RANK)  # the healthy score (p.80-81)
@@ -387,7 +405,7 @@ def add_power(character, dice, name):
     # the page logs nothing here
     text = (f"{name}: learned." if result["max"] == 1
             else f"{name}: gained an instance (now {result['max']}).")
-    return result, {"powers": powers}, _entry("powers", "success", text)
+    return result, {"powers": _merge(character.powers, powers)}, _entry("powers", "success", text)
 
 
 def power_rest(character, dice, name, approach, difficulty=0):
@@ -398,6 +416,7 @@ def power_rest(character, dice, name, approach, difficulty=0):
     held = next((p for p in powers if p["name"] == name), None)
     if power is None or held is None or not power.enhanced:
         _refuse("You hold no enhanced version of that.")
+    # `have`, `rest_until` and bonds are player-editable until an award-XP command exists
     if not held["have"]:
         _refuse(f"No instances of {name} left.")
     now = time.time_ns() // 1_000_000
@@ -412,8 +431,9 @@ def power_rest(character, dice, name, approach, difficulty=0):
     check_ = rules.skill_check(rules.tn(rank, score, difficulty), rank > 0, dice)
     rest_until = now + rules.ENHANCED_REST_MS
     patch = {"guts": character.guts - power.guts,
-             "powers": [{**p, "have": p["have"] - 1, "rest_until": rest_until}
-                        if p is held else p for p in powers]}
+             "powers": _merge(character.powers, [
+                 {**p, "have": p["have"] - 1, "rest_until": rest_until}
+                 if p is held else p for p in powers])}
     said = ("It fizzles; the instance is used" if check_["result"] == "fail"
             else rules.RESULT_TEXT[check_["result"]])
     text = (f"{name} enhanced: spent {power.guts} Guts, rolled {check_['roll']} vs TN "

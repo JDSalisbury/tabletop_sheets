@@ -300,6 +300,34 @@ class HarmAndAdvancementTests(HeroCase):
         self.assertRefused("bond-gains", {"bond": 0, "gain": 0})  # 1st box only
         self.assertRefused("bond-gains", {"bond": 1, "gain": 2})
 
+    def test_bond_gain_keeps_rows_that_are_not_bonds(self):
+        bonds = [{"name": "Bo", "minor": 0}, "junk", {"name": "Cy", "minor": 0}]
+        self.patch(bonds=bonds)
+        self.assertRefused("bond-gains", {"bond": 1, "gain": 2})
+        self.run_command("bond-gains", {"bond": 2, "gain": 2})
+        self.assertEqual(self.hero.bonds, [bonds[0], "junk", {"name": "Cy", "minor": 4}])
+
+    def test_power_commands_keep_rows_that_are_not_powers(self):
+        row, body = self.held()
+        self.patch(powers=["junk", *models.Character.objects.get(pk=self.hero.pk).powers])
+        self.run_command("powers", {"name": row.name})
+        PlayLog.objects.all().delete()
+        self.run_command("power-rests", body, faces=(5,))
+        self.assertEqual(self.hero.powers[0], "junk")
+        self.assertEqual((len(self.hero.powers), self.hero.powers[1]["have"]), (2, 1))
+
+    def test_fall_loses_every_instance(self):
+        self.patch(approaches={}, powers=[
+            {"name": "A", "kind": "spell", "have": 2, "max": 3}, "junk",
+            {"name": "B", "kind": "technique", "have": 1, "max": 1}])
+        data = self.run_command("falls", faces=(6,))
+        self.assertEqual(data["result"]["instances_lost"], 3)
+        self.assertEqual(self.hero.powers, [
+            {"name": "A", "kind": "spell", "have": 0, "max": 3}, "junk",
+            {"name": "B", "kind": "technique", "have": 0, "max": 1}])
+        self.assertLogged(data, "health", "harm", "Revived. Rolled 6: Can speak to the dead. "
+                                                  "All Spell and Technique instances are lost.")
+
     def test_spend_xp(self):
         for body, cost, field, value, text in (
                 ({"kind": "approach", "name": "careful"}, 6, "healthy_approaches",
@@ -358,6 +386,7 @@ class HarmAndAdvancementTests(HeroCase):
         with mock.patch("games.arc.services.time.time_ns", return_value=1_000_000 * 1_000_000):
             data = self.run_command("power-rests", body, faces=(5,))
         self.assertEqual(self.hero.powers[0]["rest_until"], 1_000_000 + 15 * 60 * 1000)
+        # a failed check still spends the Guts and the instance (p.86)
         self.assertEqual((self.hero.powers[0]["have"], self.hero.guts), (0, 20 - row.guts))
         self.assertLogged(data, "powers", "fail",
                           f"{row.name} enhanced: spent {row.guts} Guts, rolled 5 vs TN 3. "
