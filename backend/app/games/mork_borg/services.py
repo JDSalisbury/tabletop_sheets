@@ -95,6 +95,7 @@ def attack(character, dice, weapon):
     if not isinstance(damage, str) or not DAMAGE.fullmatch(damage.strip().lower()):
         raise ValidationError({"weapon": "That weapon's damage is not a die, like d6 or 2d4+1."})
     r = rules.attack(s, {**w, "damage": damage.strip().lower()}, dice=dice)
+    r["damage"] = max(0, r["damage"])  # a die like d4-99 never goes below nothing
     text = f"{w['name']}: {_describe(s, r)}"
     if r["success"]:
         text += f" → {r['damage']} damage"
@@ -157,6 +158,11 @@ def take_hit(character, dice, damage):
 def rest(character, dice, kind):
     s = sheet(character)
     _alive(s)
+    # p.31: the infected get nothing from a breather either. The domain stays JS-identical.
+    if kind == "breath" and s["infected"]:
+        text = "Infected: resting gives no benefit."
+        return ({"hp": s["hp"], "text": text, "broken": None}, {},
+                _entry("hp", f"Caught your breath: {text}", "bad"))
     r = rules.rest(s, kind, dice=dice)
     hp, broken, line = _reach(s, r["hp"], dice)
     label = "A night's sleep" if kind == "night" else "Caught your breath"

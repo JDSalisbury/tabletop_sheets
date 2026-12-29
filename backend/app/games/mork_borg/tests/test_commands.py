@@ -92,6 +92,14 @@ class CommandTests(ApiCase):
         self.patch(weapons=["nonsense"], equipment={"a": 1}, armor=[1])
         self.assertEqual(self.post("attacks", {"weapon": 0}, [(1, 20)]).status_code, 200)
 
+    def test_damage_never_below_zero(self):
+        self.patch(weapons=[{"name": "Twig", "damage": "d4-99"}])
+        for face, tail in ((15, "success → 0 damage"),
+                           (20, "success CRIT! → 0 damage (doubled; their armor drops a tier)")):
+            r = self.run_command("attacks", {"weapon": 0}, [(face, 20), (4, 4)], "violence",
+                                 "good", f"Twig: d20 {face} +2 = {face + 2} vs DR12: {tail}")
+            self.assertEqual(r["damage"], 0)
+
     def test_defence_fumble_drops_armor(self):
         self.run_command("defences", {}, [(1, 20)], "violence", "bad",
                          "Defence: d20 1 +1 = 2 vs DR14 (+2 medium armor): fail FUMBLE! "
@@ -147,6 +155,12 @@ class CommandTests(ApiCase):
         self.assertEqual(self.hero.hp, 4)
         self.assertEqual(self.post("rests", {"kind": "week"}).status_code, 400)
 
+    def test_infected_breath_heals_nothing(self):
+        self.patch(infected=True)
+        r = self.run_command("rests", {"kind": "breath"}, [], "hp", "bad",
+                             "Caught your breath: Infected: resting gives no benefit.")
+        self.assertEqual((r["hp"], self.hero.hp), (5, 5))
+
     def test_hp_and_max_hp_are_clamped(self):
         self.patch(hp=10 ** 9, max_hp=10 ** 9)
         self.run_command("rests", {"kind": "breath"}, [(1, 4)], "hp", "good",
@@ -169,6 +183,15 @@ class CommandTests(ApiCase):
         self.run_command("omen-regains", {}, [(2, 2)], "omens", "good",
                          "Rested six hours: regained 2 Omens.")
         self.assertEqual(self.hero.omens, 2)
+
+    def test_list_is_not_n_plus_1(self):
+        cls = models.CharacterClass.objects.create(number=1, name="Deserter")
+        for name in ("Ash", "Bran", "Cole"):
+            models.Character.objects.create(user=self.owner, name=name, mb_class=cls)
+        client = self.as_(self.owner)
+        with self.assertNumQueries(2):  # token, then the list
+            r = client.get("/api/mork-borg/characters/")
+        self.assertEqual(r.status_code, 200)
 
     def test_derived(self):
         self.patch(equipment=[{}] * 12)

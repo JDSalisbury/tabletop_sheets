@@ -23,7 +23,7 @@ def _validated(serializer_class, request):
 class CharacterViewSet(OwnedViewSet):
     game = "mork-borg"
     serializer_class = serializers.CharacterSerializer
-    queryset = models.Character.objects.all()
+    queryset = models.Character.objects.select_related("mb_class")
     ordering = ("name",)
 
     def _command(self, request, handler, serializer_class=None):
