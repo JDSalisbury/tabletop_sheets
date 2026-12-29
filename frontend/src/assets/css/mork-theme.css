@@ -160,3 +160,8 @@ html.theme-mork-page body {
   background: var(--paper);
   border: 3px solid var(--scrap);
 }
+
+/* Gamma World's black d20 placeholder on a black card: bone white */
+.theme-mork .char-card img[alt="altpic"] {
+  filter: invert(0.92);
+}

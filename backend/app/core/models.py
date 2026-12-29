@@ -544,6 +544,8 @@ class ArcCharacter(models.Model):
     xp_unspent = models.IntegerField(default=0)
     answers = models.JSONField(default=dict, blank=True)  # character-building questions (p.60)
     consequences = models.JSONField(default=list, blank=True)  # fallen rolls 1-6 (p.80)
+    # the table's Doomsday Clock and Omens, as this player tracks them (p.30-33)
+    doom = models.JSONField(default=dict, blank=True)
     dead = models.BooleanField(default=False)
     notes = models.TextField(blank=True, default="")
     image = models.TextField(blank=True, null=True)  # a URL or an uploaded data: URL

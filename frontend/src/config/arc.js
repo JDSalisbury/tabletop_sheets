@@ -297,6 +297,43 @@ export function addPower(powers, power) {
   return [...powers, { name: power.name, kind: power.kind, have: 1, max: 1 }];
 }
 
+// after an enhanced version, that Spell or Technique rests for 15
+// real-time minutes, base version too (p.86). Stored as an epoch-ms time.
+export const ENHANCED_REST_MS = 15 * 60 * 1000;
+export const restingMs = (power, now = Date.now()) =>
+  Math.max(0, (power.rest_until || 0) - now);
+
+// ---- the Doomsday Clock (p.32-33) and Omens (p.30-31)
+export const START_OMENS = 3; // 2 for games under 3 hours (p.31)
+// moments and how often the clock advances, from the play plan (p.32)
+export function buildClock(sessions, hoursEach) {
+  if (sessions <= 1)
+    return { moments: Math.ceil(3 * hoursEach), every: "30 minutes" };
+  if (sessions <= 3)
+    return { moments: Math.ceil(1.5 * sessions * hoursEach), every: "hour" };
+  return { moments: Math.ceil(1.5 * sessions), every: "session" };
+}
+// an advance consumes a moment, then a d6 per Omen still in play eats one
+// more on each 5 or 6; softer risks cap the extra at one (p.33)
+export function advanceClock(doom, random = Math.random) {
+  const open = (doom.omens || []).filter((o) => !o.resolved).length;
+  const dice = Array.from({ length: open }, () => d6(random));
+  let extra = dice.filter((d) => d >= 5).length;
+  if (doom.softer) extra = Math.min(extra, 1);
+  const used = Math.min(doom.moments, (doom.used || 0) + 1 + extra);
+  return { used, dice, extra, doomed: used >= doom.moments };
+}
+export const blankDoom = () => ({
+  moments: 0,
+  used: 0,
+  every: "",
+  softer: false,
+  omens: Array.from({ length: START_OMENS }, () => ({
+    text: "",
+    resolved: false,
+  })),
+});
+
 // a blank hero
 export function blankHero() {
   return {

@@ -177,4 +177,40 @@ assert.deepEqual(done.healthy_approaches, {
   concerted: 0,
 });
 
+// the Doomsday Clock (p.32-33)
+assert.deepEqual(arc.buildClock(1, 4), { moments: 12, every: "30 minutes" });
+assert.equal(arc.buildClock(1, 2.5).moments, 8); // fractional hours round up
+assert.deepEqual(arc.buildClock(2, 5), { moments: 15, every: "hour" });
+assert.deepEqual(arc.buildClock(7, 4), { moments: 11, every: "session" });
+// 3 Omens open, rolls 2 5 5: one moment plus two more
+const clock = { ...arc.blankDoom(), moments: 9, used: 2 };
+assert.deepEqual(arc.advanceClock(clock, faces(2, 5, 5)), {
+  used: 5,
+  dice: [2, 5, 5],
+  extra: 2,
+  doomed: false,
+});
+// softer risks: at most one extra; resolved Omens roll no die
+const soft = {
+  ...clock,
+  softer: true,
+  omens: [{ resolved: true }, {}, {}],
+};
+assert.equal(arc.advanceClock(soft, faces(6, 6)).used, 4);
+assert.equal(arc.advanceClock(soft, faces(6, 6)).dice.length, 2);
+// it can't run past its end
+assert.equal(
+  arc.advanceClock({ ...clock, used: 8 }, faces(6, 6, 6)).doomed,
+  true
+);
+assert.equal(arc.advanceClock({ ...clock, used: 8 }, faces(6, 6, 6)).used, 9);
+
+// a power rests 15 minutes after its enhanced version (p.86)
+assert.equal(
+  arc.restingMs({ rest_until: 1000 + arc.ENHANCED_REST_MS }, 1000),
+  900000
+);
+assert.equal(arc.restingMs({ rest_until: 500 }, 1000), 0);
+assert.equal(arc.restingMs({}, 1000), 0);
+
 console.log("arc rules ok");
