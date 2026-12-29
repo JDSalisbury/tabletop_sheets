@@ -9,7 +9,6 @@ from kernel.api import OwnedViewSet, reference
 from kernel.domain.dice import Dice
 
 
-
 def _validated(serializer_class, request):
     s = serializer_class(data=request.data)
     s.is_valid(raise_exception=True)

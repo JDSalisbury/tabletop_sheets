@@ -18,7 +18,7 @@ class RollSerializer(serializers.Serializer):
     list = serializers.IntegerField(min_value=1, max_value=5, required=False)
     dice = serializers.IntegerField(min_value=1, max_value=3, required=False)
     owned = serializers.ListField(
-        child=serializers.CharField(max_length=120), max_length=100, default=[])
+        child=serializers.CharField(max_length=120), max_length=100, default=lambda: [])  # `list` is a field here
 
     def validate(self, data):
         if data["kind"] == "list":
@@ -47,13 +47,13 @@ def _ranks():
 
 class DraftSerializer(serializers.Serializer):
     """The rules-bearing part of a new hero; other fields are not looked at."""
-    approaches = serializers.DictField(child=_ranks(), default=rules.blank_hero()["approaches"])
-    skills = serializers.DictField(child=_ranks(), default={})
+    approaches = serializers.DictField(child=_ranks(), default=lambda: rules.blank_hero()["approaches"])
+    skills = serializers.DictField(child=_ranks(), default=dict)
     blood_mod = serializers.IntegerField(min_value=-100, max_value=100, default=3)
     guts_mod = serializers.IntegerField(min_value=-100, max_value=100, default=3)
-    inventory = serializers.ListField(child=TakenItemSerializer(), max_length=100, default=[])
-    powers = serializers.ListField(child=TakenPowerSerializer(), max_length=40, default=[])
-    bonds = serializers.ListField(child=BondSerializer(), max_length=30, default=[])
+    inventory = serializers.ListField(child=TakenItemSerializer(), max_length=100, default=list)
+    powers = serializers.ListField(child=TakenPowerSerializer(), max_length=40, default=list)
+    bonds = serializers.ListField(child=BondSerializer(), max_length=30, default=list)
     xp_total = serializers.IntegerField(min_value=0, max_value=30, default=0)
     # how it was made: the rolled totals, and what was spent on the lists
     approach_pool = serializers.IntegerField(min_value=1, max_value=6, required=False)

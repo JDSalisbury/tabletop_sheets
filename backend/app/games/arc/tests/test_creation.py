@@ -3,10 +3,12 @@ import json
 from pathlib import Path
 from unittest import mock
 
+from django.test import SimpleTestCase
 from rest_framework.test import APIClient
 
 from games.arc import models
 from games.arc.domain import rules
+from games.arc.serializers import DraftSerializer
 from kernel.domain.dice import Dice
 from kernel.tests.base import ApiCase
 
@@ -177,3 +179,19 @@ class CreationTests(ApiCase):
         self.assertLessEqual(set(names), set(r.json()))
         for name, value in r.json().items():
             self.assertEqual(value, json.loads(json.dumps(getattr(rules, name))), name)
+
+
+class DraftDefaultsTests(SimpleTestCase):
+    def test_requests_do_not_share_defaults(self):
+        def draft():
+            s = DraftSerializer(data={})
+            s.is_valid(raise_exception=True)
+            return s.validated_data
+
+        first = draft()
+        first["approaches"]["creative"] = 9
+        first["skills"]["guile"] = 1
+        first["inventory"].append({"name": "x"})
+        second = draft()
+        self.assertEqual(second["approaches"], rules.blank_hero()["approaches"])
+        self.assertEqual((second["skills"], second["inventory"]), ({}, []))
