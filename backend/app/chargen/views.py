@@ -7,27 +7,11 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from kernel.api import OwnedViewSet, reference
 
 
-class SkillsViewSet(viewsets.ModelViewSet):
-
-    serializer_class = serializers.SkillsSerializer
-    queryset = models.Skills.objects.all()
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
-
-
 class OriginsViewSet(viewsets.ReadOnlyModelViewSet):
 
     serializer_class = serializers.OriginsSerializer
     queryset = models.Origin.objects.all()
     permission_classes = (permissions.AllowAny,)
-
-
-class CharacterViewSet(OwnedViewSet):
-    serializer_class = serializers.CharacterSerializer
-    queryset = models.Character.objects.all()
-    ordering = ('-name',)
-
-    # def perform_destroy(self, serializer):
-    #     serializer.delete(user=self.request.user)
 
 
 class GammaCharacterSheetViewSet(OwnedViewSet):
@@ -74,13 +58,6 @@ class InventoryItemViewSet(SheetItemViewSet):
 class GearViewSet(SheetItemViewSet):
     serializer_class = serializers.GearSerializer
     queryset = models.Gear.objects.all()
-
-
-class CampaignViewSet(viewsets.ModelViewSet):
-
-    serializer_class = serializers.CampaignSerializer
-    queryset = models.Campaign.objects.all()
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly,)
 
 
 class QuickCharViewSet(OriginsViewSet):

@@ -1,8 +1,7 @@
 from django.contrib import admin
 from .models import(
-    Origin, Character, Skills, OriginSecondary, User,
+    Origin, User,
     GammaCharacterSheet,
-    Campaign,
     InventoryItem,
     Gear,
     Weapon,
@@ -47,25 +46,11 @@ class OriginAdmin(ImportExportModelAdmin):
     resource_class = OriginResource
 
 
-class OriginSecondaryResource(resources.ModelResource):
-
-    class Meta:
-        model = OriginSecondary
-
-
-class OriginSecondaryAdmin(ImportExportModelAdmin):
-    resource_class = OriginSecondaryResource
-
-
 admin.site.register(Origin, OriginAdmin)
-admin.site.register(Character)
-admin.site.register(Skills)
 admin.site.register(Weapon)
 admin.site.register(Gear)
 admin.site.register(InventoryItem)
-admin.site.register(Campaign)
 admin.site.register(GammaCharacterSheet)
-admin.site.register(OriginSecondary, OriginSecondaryAdmin)
 admin.site.register(User, UserAdmin)
 
 # Register your models here.
