@@ -1,5 +1,9 @@
 import api from "./api.js";
 
+// every message in a DRF error body: {problems}, {field: [..]}, {detail}
+const messages = (d) =>
+  typeof d === "string" ? [d] : Object.values(d || {}).flatMap(messages);
+
 // One game's store module: the book's reference data (`ref`: key -> API
 // kind) and the player's characters. `name` is the Pascal-case prefix
 // ("Arc" -> fetchArcRef); `logKey` is the localStorage key prefix of the
@@ -59,6 +63,38 @@ export default function gameStore({ path, name, ref, logKey }) {
       } catch (e) {
         await dispatch(`fetch${name}Character`, id).catch(() => {});
         return false;
+      }
+    },
+    // one server command (the server rolls, applies and logs it). With an id
+    // the returned character replaces the stored one; without (rolls/,
+    // drafts/) nothing is stored and the reply's own fields come back. Success
+    // is { ok: true, ... }. A failure is { ok: false, problems }, after a
+    // refetch like a failed save; problems is the server's reason on a 4xx,
+    // else empty.
+    async [`${low}Command`](
+      { commit, dispatch, state },
+      { id, command, body }
+    ) {
+      // it goes into the URL raw: slash-separated slugs only
+      if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/.test(command))
+        return { ok: false, problems: ["Unknown command"] };
+      // is that character still the one on screen?
+      const shown = () => state[One] && state[One].id === Number(id);
+      const at = id === undefined ? "" : `${id}/`;
+      try {
+        const r = await api.post(`${API}/characters/${at}${command}/`, body);
+        if (id === undefined) return { ok: true, ...r.data };
+        const { result, dice, character, log } = r.data;
+        if (shown()) commit(`set${name}Character`, character);
+        return { ok: true, result, dice, log };
+      } catch (e) {
+        if (shown())
+          await dispatch(`fetch${name}Character`, id).catch(() => {});
+        const { status, data } = e.response || {};
+        // not an HTML or plain-text error page
+        const refused =
+          status >= 400 && status < 500 && typeof data === "object";
+        return { ok: false, problems: refused ? messages(data) : [] };
       }
     },
     async [`delete${name}Character`]({ commit }, id) {

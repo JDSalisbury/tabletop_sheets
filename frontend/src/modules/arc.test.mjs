@@ -242,3 +242,120 @@ test("deleteArcCharacter removes its roll log arc-log-<id>", async () => {
   await store.dispatch("deleteArcCharacter", 4);
   assert.deepEqual([...mem.keys()], ["arc-log-5"]);
 });
+
+const reply200 = {
+  result: { result: "success" },
+  dice: [{ sides: 20, rolls: [4] }],
+  character: { id: 3, hp: 4 },
+  log: { id: 11, text: "Skill check: success" },
+};
+const check = { id: 3, command: "checks", body: { skill: "fight" } };
+
+test("arcCommand POSTs the body to the character's command URL", async () => {
+  store.commit("setArcCharacter", { id: 3, hp: 5 });
+  reply = () => reply200;
+  await store.dispatch("arcCommand", check);
+  assert.deepEqual(calls, [
+    {
+      method: "post",
+      url: `${API}/characters/3/checks/`,
+      data: { skill: "fight" },
+      auth: AUTH,
+    },
+  ]);
+});
+
+test("arcCommand replaces the character and returns result, dice, log", async () => {
+  // `stale` is not in the server's copy, so it must not survive
+  store.commit("setArcCharacter", { id: 3, hp: 5, stale: true });
+  reply = () => reply200;
+  const out = await store.dispatch("arcCommand", { ...check, id: "3" });
+  const { result, dice, log } = reply200;
+  assert.deepEqual(out, { ok: true, result, dice, log });
+  assert.deepEqual(g("arcCharacter"), { id: 3, hp: 4 });
+});
+
+test("a late arcCommand reply doesn't replace another character", async () => {
+  store.commit("setArcCharacter", { id: 3 });
+  reply = () => {
+    store.commit("setArcCharacter", { id: 8 });
+    return reply200;
+  };
+  await store.dispatch("arcCommand", check);
+  assert.deepEqual(g("arcCharacter"), { id: 8 });
+});
+
+test("a refused arcCommand (400) refetches and returns { ok: false }", async () => {
+  store.commit("setArcCharacter", { id: 3, hp: 5 });
+  reply = (c) => {
+    if (c.method === "post")
+      throw Object.assign(new Error("400"), {
+        response: { status: 400, data: { problems: ["no Blood left"] } },
+      });
+    return { id: 3, hp: 2 };
+  };
+  const out = await store.dispatch("arcCommand", check);
+  assert.deepEqual(out, { ok: false, problems: ["no Blood left"] });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.url]),
+    [
+      ["post", `${API}/characters/3/checks/`],
+      ["get", `${API}/characters/3/`],
+    ]
+  );
+  assert.deepEqual(g("arcCharacter"), { id: 3, hp: 2 });
+});
+
+test("arcCommand with no id posts to the collection and stores nothing", async () => {
+  store.commit("setArcCharacter", { id: 3 });
+  reply = () => ({ result: 12, dice: [] });
+  const out = await store.dispatch("arcCommand", {
+    command: "rolls",
+    body: { kind: "power" },
+  });
+  assert.deepEqual(out, { ok: true, result: 12, dice: [] });
+  assert.deepEqual(
+    calls.map((c) => [c.method, c.url, c.data]),
+    [["post", `${API}/characters/rolls/`, { kind: "power" }]]
+  );
+  assert.deepEqual(g("arcCharacter"), { id: 3 });
+});
+
+test("a failed arcCommand with no id returns { ok: false } without a refetch", async () => {
+  reply = () => {
+    throw new Error("offline");
+  };
+  const out = await store.dispatch("arcCommand", { command: "drafts" });
+  assert.deepEqual(out, { ok: false, problems: [] });
+  assert.equal(calls.length, 1);
+});
+
+test("arcCommand flattens field errors into problems", async () => {
+  reply = () => {
+    const data = { skill: ["Required."], approach: ["Not a choice."] };
+    throw Object.assign(new Error("400"), { response: { status: 400, data } });
+  };
+  const out = await store.dispatch("arcCommand", { command: "drafts" });
+  assert.deepEqual(out.problems, ["Required.", "Not a choice."]);
+});
+
+test("arcCommand rejects a command that isn't a plain path", async () => {
+  for (const command of ["../x", "checks?x=1"]) {
+    const out = await store.dispatch("arcCommand", { id: 3, command });
+    assert.deepEqual(out, { ok: false, problems: ["Unknown command"] });
+  }
+  assert.deepEqual(calls, []);
+});
+
+test("arcCommand gives no problems for a 500 or an HTML 404", async () => {
+  for (const response of [
+    { status: 500, data: { detail: "boom" } },
+    { status: 404, data: "<!doctype html><h1>Not Found</h1>" },
+  ]) {
+    reply = () => {
+      throw Object.assign(new Error("fail"), { response });
+    };
+    const out = await store.dispatch("arcCommand", { command: "drafts" });
+    assert.deepEqual(out, { ok: false, problems: [] });
+  }
+});
