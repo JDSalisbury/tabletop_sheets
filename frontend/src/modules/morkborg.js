@@ -1,10 +1,7 @@
-import axios from "axios";
+import api from "../lib/api.js";
 
 // MÖRK BORG: the book's reference data and the player's characters.
-const API = "http://localhost:8000/api/mb";
-const auth = (rootGetters) => ({
-  headers: { authorization: "token " + rootGetters.getKey.key },
-});
+const API = "/api/mb";
 
 const state = {
   mbRef: null, // { classes, items, scrolls, tables }
@@ -24,38 +21,34 @@ const actions = {
     if (state.mbRef) return state.mbRef;
     const [classes, items, scrolls, tables] = await Promise.all(
       ["class", "item", "scroll", "table"].map((k) =>
-        axios.get(`${API}/${k}/`).then((r) => r.data)
+        api.get(`${API}/${k}/`, { public: true }).then((r) => r.data)
       )
     );
     const ref = { classes, items, scrolls, tables };
     commit("setMbRef", ref);
     return ref;
   },
-  async fetchMbCharacters({ commit, rootGetters }) {
-    const r = await axios.get(`${API}/character/`, auth(rootGetters));
+  async fetchMbCharacters({ commit }) {
+    const r = await api.get(`${API}/character/`);
     commit("setMbCharacters", r.data);
   },
-  async fetchMbCharacter({ commit, state, rootGetters }, id) {
+  async fetchMbCharacter({ commit, state }, id) {
     if (state.mbCharacter && state.mbCharacter.id !== Number(id))
       commit("setMbCharacter", null);
-    const r = await axios.get(`${API}/character/${id}/`, auth(rootGetters));
+    const r = await api.get(`${API}/character/${id}/`);
     commit("setMbCharacter", r.data);
   },
-  async createMbCharacter({ rootGetters }, data) {
-    const r = await axios.post(`${API}/character/`, data, auth(rootGetters));
+  async createMbCharacter(_, data) {
+    const r = await api.post(`${API}/character/`, data);
     return r.data;
   },
   // saves only the changed fields; the sheet updates right away and goes
   // back to the server's copy if the save fails
-  async saveMbCharacter({ commit, dispatch, state, rootGetters }, patch) {
+  async saveMbCharacter({ commit, dispatch, state }, patch) {
     const id = state.mbCharacter.id;
     commit("patchMbCharacter", patch);
     try {
-      const r = await axios.patch(
-        `${API}/character/${id}/`,
-        patch,
-        auth(rootGetters)
-      );
+      const r = await api.patch(`${API}/character/${id}/`, patch);
       commit("patchMbCharacter", r.data);
       return true;
     } catch (e) {
@@ -63,8 +56,8 @@ const actions = {
       return false;
     }
   },
-  async deleteMbCharacter({ commit, rootGetters }, id) {
-    await axios.delete(`${API}/character/${id}/`, auth(rootGetters));
+  async deleteMbCharacter({ commit }, id) {
+    await api.delete(`${API}/character/${id}/`);
     commit("removeMbCharacter", id);
     localStorage.removeItem(`mb-log-${id}`);
   },

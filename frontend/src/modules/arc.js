@@ -1,10 +1,7 @@
-import axios from "axios";
+import api from "../lib/api.js";
 
 // ARC: the book's reference data and the player's characters.
-const API = "http://localhost:8000/api/arc";
-const auth = (rootGetters) => ({
-  headers: { authorization: "token " + rootGetters.getKey.key },
-});
+const API = "/api/arc";
 
 const state = {
   arcRef: null, // { powers, items }
@@ -24,38 +21,34 @@ const actions = {
     if (state.arcRef) return state.arcRef;
     const [powers, items] = await Promise.all(
       ["power", "item"].map((k) =>
-        axios.get(`${API}/${k}/`).then((r) => r.data)
+        api.get(`${API}/${k}/`, { public: true }).then((r) => r.data)
       )
     );
     const ref = { powers, items };
     commit("setArcRef", ref);
     return ref;
   },
-  async fetchArcCharacters({ commit, rootGetters }) {
-    const r = await axios.get(`${API}/character/`, auth(rootGetters));
+  async fetchArcCharacters({ commit }) {
+    const r = await api.get(`${API}/character/`);
     commit("setArcCharacters", r.data);
   },
-  async fetchArcCharacter({ commit, state, rootGetters }, id) {
+  async fetchArcCharacter({ commit, state }, id) {
     if (state.arcCharacter && state.arcCharacter.id !== Number(id))
       commit("setArcCharacter", null);
-    const r = await axios.get(`${API}/character/${id}/`, auth(rootGetters));
+    const r = await api.get(`${API}/character/${id}/`);
     commit("setArcCharacter", r.data);
   },
-  async createArcCharacter({ rootGetters }, data) {
-    const r = await axios.post(`${API}/character/`, data, auth(rootGetters));
+  async createArcCharacter(_, data) {
+    const r = await api.post(`${API}/character/`, data);
     return r.data;
   },
   // saves only the changed fields; the sheet updates right away and goes
   // back to the server's copy if the save fails
-  async saveArcCharacter({ commit, dispatch, state, rootGetters }, patch) {
+  async saveArcCharacter({ commit, dispatch, state }, patch) {
     const id = state.arcCharacter.id;
     commit("patchArcCharacter", patch);
     try {
-      const r = await axios.patch(
-        `${API}/character/${id}/`,
-        patch,
-        auth(rootGetters)
-      );
+      const r = await api.patch(`${API}/character/${id}/`, patch);
       commit("patchArcCharacter", r.data);
       return true;
     } catch (e) {
@@ -63,8 +56,8 @@ const actions = {
       return false;
     }
   },
-  async deleteArcCharacter({ commit, rootGetters }, id) {
-    await axios.delete(`${API}/character/${id}/`, auth(rootGetters));
+  async deleteArcCharacter({ commit }, id) {
+    await api.delete(`${API}/character/${id}/`);
     commit("removeArcCharacter", id);
     localStorage.removeItem(`arc-log-${id}`);
   },
