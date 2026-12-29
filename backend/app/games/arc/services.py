@@ -1,10 +1,13 @@
-"""ARC creation: rolls and draft checks. Nothing here saves a row."""
+"""ARC command handlers and creation checks. Nothing here saves a row; a
+command handler returns (result, patch, log entry) to `kernel.commands.run`."""
 import math
 
 from django.forms.models import model_to_dict
+from rest_framework.exceptions import ValidationError
 
 from games.arc import models
 from games.arc.domain import rules
+from kernel.models import PlayLog
 
 POWER_LISTS = {4: "spell", 5: "technique"}  # Lists 1-3 are Items (p.54-59)
 
@@ -117,3 +120,109 @@ def finish(draft, dice):
     return {k: hero[k] for k in (
         "approaches", "healthy_approaches", "skills", "blood_mod", "guts_mod",
         "blood", "blood_max", "guts", "guts_max", "xp_total", "xp_unspent")}
+
+
+# ---------------------------------------------------------------- the sheet
+# Its JSON fields are written by plain PATCH, so read them defensively.
+
+def _map(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _rows(value):
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+def _num(value):
+    return value if type(value) is int and -1000 < value < 1000 else 0
+
+
+def derived(c):
+    """What the domain says about a saved hero; never stored."""
+    approaches, healthy = _map(c.approaches), _map(c.healthy_approaches)
+    skills = _map(c.skills)
+    return {
+        "fallen": rules.fallen({a: _num(approaches.get(a)) for a in rules.APPROACHES}),
+        "major_levels": [rules.major_levels(_num(b.get("minor"))) for b in _rows(c.bonds)],
+        "costs": {
+            # on the healthy score, not a damaged one (p.80-81)
+            "approach": {a: rules.approach_cost(_num(healthy.get(a))) for a in rules.APPROACHES},
+            "skill": {s: rules.skill_cost(_num(skills.get(s))) for s in rules.SKILLS},
+            "mod": {"blood": rules.mod_cost(c.blood_mod), "guts": rules.mod_cost(c.guts_mod)},
+        },
+    }
+
+
+# ---------------------------------------------------------------- checks
+
+# the track an attack with a skill harms (p.74)
+ATTACK_TRACKS = {"physique": "blood", "weaponry": "blood", "insight": "guts", "impose": "guts"}
+
+
+def _damage_bonus(inventory, track):
+    carried = [{"bonuses": [{"track": b.get("track"), "kind": b.get("kind"),
+                             "bonus": _num(b.get("bonus"))}
+                            for b in _rows(item.get("bonuses"))]}
+               for item in _rows(inventory)]
+    return rules.best_bonus(carried, track, "damage")
+
+
+def _hit_text(hit, result):
+    """A tie may be taken as success with a Consequence: still a hit (p.71, p.74)."""
+    if not hit or result not in ("tie", "success", "flawless"):
+        return ""
+    return f" If you take the success: hit {hit}" if result == "tie" else f" Hit {hit}"
+
+
+def check(character, dice, skill=None, approach=None, difficulty=0, assist=0,
+          attack=False, defense=0, concentration=None):
+    """A skill check or attack (p.68-75), or a concentration roll (p.76)."""
+    if concentration is not None:
+        return _concentrate(dice, concentration)
+    rank = _num(_map(character.skills).get(skill))
+    target = rules.tn(rank, _num(_map(character.approaches).get(approach)), difficulty, assist)
+    hit = None
+    if attack:
+        target = rules.attack_tn(target, defense)
+        track = ATTACK_TRACKS.get(skill)
+        damage = rules.attack_damage(
+            target, _damage_bonus(character.inventory, track) if track else 0)
+        hit = f"for {damage}{f' {track}' if track else ''} damage."
+    result = {**rules.skill_check(target, rank > 0, dice), "hit": hit}
+    rolled = result["roll"]
+    if result["second"]:
+        rolled = f"{rolled}, then {result['second']}"
+    text = (f"{approach} {skill}: rolled {rolled} vs TN {target}. "
+            f"{rules.RESULT_TEXT[result['result']]}.{_hit_text(hit, result['result'])}")
+    return result, {}, {"section": "check", "kind": result["result"], "text": text,
+                        "data": {"check": result}}
+
+
+def _concentrate(dice, attack_number):
+    target = rules.concentration_tn(attack_number)
+    roll = rules.d6(dice)
+    held = rules.outcome(roll, target, ranked=False) == "success"
+    result = {"roll": roll, "target": target, "held": held}
+    text = (f"Concentration (attack #{attack_number}): rolled {roll} vs TN {target}. "
+            f"{'Held.' if held else 'Lost; no instance used.'}")
+    return result, {}, {"section": "powers", "kind": "success" if held else "fail",
+                        "text": text, "data": {"concentration": result}}
+
+
+def upgrade(character, dice, track):
+    """Spend 3 Blood or Guts on the last check (p.72). Only a command writes
+    `data`, so the entry it is read from can't be made up by a client."""
+    last = PlayLog.objects.filter(
+        game="arc", character_id=character.pk, data__has_key="check").first()
+    checked = last.data["check"] if last else None
+    if not rules.can_upgrade(checked):
+        raise ValidationError({"detail": "Only your last check can be upgraded, "
+                                         "once, from a tie or a failure."})
+    have = getattr(character, track)
+    if have < rules.UPGRADE_COST:
+        raise ValidationError({"detail": f"Not enough {track} to upgrade."})
+    result = {**checked, "result": rules.upgrade(checked["result"]), "upgraded": True}
+    text = (f"Spent {rules.UPGRADE_COST} {track}: now {rules.RESULT_TEXT[result['result']]}."
+            f"{_hit_text(result['hit'], result['result'])}")
+    return result, {track: have - rules.UPGRADE_COST}, {
+        "section": "check", "kind": result["result"], "text": text, "data": {"check": result}}
