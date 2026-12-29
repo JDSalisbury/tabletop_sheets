@@ -91,3 +91,6 @@ refuses (e.g. after a squash merge), ask before using `-D`.
 Backlog batches: `atc_agent` lands merged PRs and lists tasks cleared to start
 (at most 5 PRs and in-progress tasks at once, no shared files). Run each task in
 its own worktree.
+
+Each task's owner builds it with tests and marks it done in its own PR. After
+merge, `qa-checker` walks what changed.
