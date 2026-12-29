@@ -21,6 +21,8 @@ How you work:
 - Shared code goes in `src/lib/` (plain JS, no Vue, so node can test it) or
   `src/components/` (shared Vue). Game code stays in `src/config/<game>.js`,
   `src/modules/<game>.js` and `src/views/<game>/`.
+- A new game's own `games.js` entry and `gameStore()` call are sheet-builder's,
+  added with your shared pieces. You change how those pieces work.
 - No new dependency without the user's OK; say why the platform or what's
   already installed doesn't cover it.
 - URLs: `/<game>/characters`, `/<game>/characters/new` and
