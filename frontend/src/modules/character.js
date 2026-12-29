@@ -3,6 +3,8 @@ import api from "../lib/api.js";
 // the gamma calls (not weapons) always asked for JSON
 const ACCEPT = { headers: { Accept: "application/json" } };
 
+const API = "/api/gamma-world";
+
 const state = {
   character: [],
   characters: [],
@@ -10,9 +12,9 @@ const state = {
     status: false,
   },
   gearAc: 0,
-  catalog: [], // rulebook gear catalog (/api/catalog/)
-  omegaCatalog: [], // Omega Tech card checklist (/api/omegacard/)
-  alphaCatalog: [], // Alpha Mutation card checklist (/api/alphacard/)
+  catalog: [], // rulebook gear catalog (catalog/)
+  omegaCatalog: [], // Omega Tech card checklist (omega-cards/)
+  alphaCatalog: [], // Alpha Mutation card checklist (alpha-cards/)
 };
 
 const getters = {
@@ -28,45 +30,43 @@ const getters = {
 const actions = {
   async fetchAlphaCatalog({ commit, state }) {
     if (state.alphaCatalog.length) return state.alphaCatalog;
-    const response = await api.get("/api/alphacard/", { public: true });
+    const response = await api.get(`${API}/alpha-cards/`, { public: true });
     commit("setAlphaCatalog", response.data);
     return response.data;
   },
   async fetchOmegaCatalog({ commit, state }) {
     if (state.omegaCatalog.length) return state.omegaCatalog;
-    const response = await api.get("/api/omegacard/", { public: true });
+    const response = await api.get(`${API}/omega-cards/`, { public: true });
     commit("setOmegaCatalog", response.data);
     return response.data;
   },
   // loaded once; the catalog is the same for everyone
   async fetchCatalog({ commit, state }) {
     if (state.catalog.length) return state.catalog;
-    const response = await api.get("/api/catalog/", { public: true });
+    const response = await api.get(`${API}/catalog/`, { public: true });
     commit("setCatalog", response.data);
     return response.data;
   },
 
   async fetchCharacters({ commit }) {
-    await api.get("/api/gammacharactersheet/", ACCEPT).then((response) => {
+    await api.get(`${API}/characters/`, ACCEPT).then((response) => {
       commit("setCharacters", response.data);
     });
   },
 
   async fetchCharacter({ commit }, info) {
-    await api
-      .get(`/api/gammacharactersheet/${info.id}/`, ACCEPT)
-      .then((response) => {
-        commit("setCharacter", response.data);
-        let totalAc = 0;
-        response.data.gear.forEach((gear) => {
-          gear.equipped && (totalAc += gear.ac_bonus);
-        });
-        commit("setGearAC", totalAc);
+    await api.get(`${API}/characters/${info.id}/`, ACCEPT).then((response) => {
+      commit("setCharacter", response.data);
+      let totalAc = 0;
+      response.data.gear.forEach((gear) => {
+        gear.equipped && (totalAc += gear.ac_bonus);
       });
+      commit("setGearAC", totalAc);
+    });
   },
 
   async deleteCharacter({ commit }, info) {
-    await api.delete(`/api/gammacharactersheet/${info.id}/`, ACCEPT);
+    await api.delete(`${API}/characters/${info.id}/`, ACCEPT);
     commit("removeCharacter", info.id);
   },
 
@@ -75,7 +75,7 @@ const actions = {
 
     let callBack;
     await api
-      .put(`/api/gammacharactersheet/${info.id}/`, info.data, ACCEPT)
+      .put(`${API}/characters/${info.id}/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("editCharacter", response.data);
@@ -94,7 +94,7 @@ const actions = {
   async addInventory({ commit }, info) {
     let callBack;
     await api
-      .post(`/api/inventoryitem/`, info.data, ACCEPT)
+      .post(`${API}/inventory-items/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("addToInventory", response.data);
@@ -103,7 +103,7 @@ const actions = {
   },
 
   async deleteInventory({ commit }, info) {
-    await api.delete(`/api/inventoryitem/${info.id}/`, ACCEPT);
+    await api.delete(`${API}/inventory-items/${info.id}/`, ACCEPT);
     commit("removeFromInventory", info.id);
   },
 
@@ -112,7 +112,7 @@ const actions = {
 
     let callBack;
     await api
-      .put(`/api/inventoryitem/${info.id}/`, info.data, ACCEPT)
+      .put(`${API}/inventory-items/${info.id}/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("editInventoryItem", response.data);
@@ -130,7 +130,7 @@ const actions = {
 
   async addGear({ commit }, info) {
     let callBack;
-    await api.post(`/api/gear/`, info.data, ACCEPT).then((response) => {
+    await api.post(`${API}/gear/`, info.data, ACCEPT).then((response) => {
       callBack = response;
       commit("addToGear", response.data);
     });
@@ -138,24 +138,24 @@ const actions = {
   },
 
   async deleteGear({ commit }, info) {
-    await api.delete(`/api/gear/${info.id}/`, ACCEPT);
+    await api.delete(`${API}/gear/${info.id}/`, ACCEPT);
     commit("removeFromGear", info.id);
   },
 
   async addWeapon({ commit }, info) {
-    const response = await api.post("/api/weapon/", info.data);
+    const response = await api.post(`${API}/weapons/`, info.data);
     commit("addToWeapons", response.data);
     return response;
   },
 
   async updateWeapon({ commit }, info) {
-    const response = await api.put(`/api/weapon/${info.id}/`, info.data);
+    const response = await api.put(`${API}/weapons/${info.id}/`, info.data);
     commit("editWeapon", response.data);
     return response;
   },
 
   async deleteWeapon({ commit }, info) {
-    await api.delete(`/api/weapon/${info.id}/`);
+    await api.delete(`${API}/weapons/${info.id}/`);
     commit("removeFromWeapons", info.id);
   },
 
@@ -164,7 +164,7 @@ const actions = {
 
     let callBack;
     await api
-      .put(`/api/gear/${info.id}/`, info.data, ACCEPT)
+      .put(`${API}/gear/${info.id}/`, info.data, ACCEPT)
       .then((response) => {
         callBack = response;
         commit("editGearItem", response.data);
