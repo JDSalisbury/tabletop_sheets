@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'user',
     'kernel',
     'chargen',
+    'games.arc',
     'import_export',
 ]
 

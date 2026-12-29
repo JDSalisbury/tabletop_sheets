@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as arc from "./arc.js";
 
-const FIX = new URL("../../../backend/app/core/fixtures/arc/", import.meta.url);
+const FIX = new URL("../../../backend/app/games/arc/fixtures/", import.meta.url);
 const load = (f) =>
   JSON.parse(readFileSync(new URL(f, FIX))).map((r) => ({
     id: r.pk,

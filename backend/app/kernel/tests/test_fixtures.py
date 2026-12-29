@@ -56,7 +56,7 @@ class LoadGameDataTests(TestCase):
 
     def test_every_fixture_file_is_loaded(self):
         with mock.patch(
-            "core.management.commands.load_game_data.call_command",
+            "kernel.management.commands.load_game_data.call_command",
             wraps=call_command,
         ) as spy:
             self.load()

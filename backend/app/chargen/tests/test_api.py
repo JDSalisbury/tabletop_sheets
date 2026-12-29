@@ -259,21 +259,3 @@ class MorkBorgApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
     def test_reference_data_is_read_only(self):
         for url in ("/api/mb/class/", "/api/mb/item/", "/api/mb/scroll/", "/api/mb/table/"):
             self.assertEqual(self.as_(self.owner).post(url, {}).status_code, 405, url)
-
-
-class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
-    url = "/api/arc/character/"
-    model = models.ArcCharacter
-    order = ["Ash", "Bran"]  # name
-
-    def test_powers_are_public_with_40_rows(self):
-        self.assertReference("/api/arc/power/", 40, {
-            "id", "as_player", "complexity", "effect", "enhanced", "guts", "kind",
-            "name", "points", "ritual"})
-
-    def test_items_are_public_with_54_rows(self):
-        self.assertReference("/api/arc/item/", 54, {"id", "bonuses", "list_no", "name", "points"})
-
-    def test_reference_data_is_read_only(self):
-        for url in ("/api/arc/power/", "/api/arc/item/"):
-            self.assertEqual(self.as_(self.owner).post(url, {}).status_code, 405, url)
