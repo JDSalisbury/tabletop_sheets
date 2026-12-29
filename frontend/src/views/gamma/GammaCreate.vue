@@ -366,7 +366,7 @@ import {
   isRanged,
 } from "../../config/catalog.js";
 
-const API = "/api";
+const API = "/api/gamma-world";
 
 export default {
   name: "CreateGammaChar",
@@ -505,7 +505,9 @@ export default {
     ...mapActions(["fetchCatalog"]),
     async rollOrigins() {
       const rolls = await Promise.all(
-        [0, 1, 2].map(() => api.get(`${API}/quickChar/`, { public: true }))
+        [0, 1, 2].map(() =>
+          api.get(`${API}/quick-characters/`, { public: true })
+        )
       );
       this.pairs = rolls.map((r) => r.data);
       this.chosen = null;
@@ -546,7 +548,7 @@ export default {
       this.saving = true;
       this.error = "";
       try {
-        const { data: sheet } = await api.post(`${API}/gammacharactersheet/`, {
+        const { data: sheet } = await api.post(`${API}/characters/`, {
           ...this.sheet,
           hp: this.hp,
         });
@@ -566,11 +568,13 @@ export default {
         [this.melee, this.ranged]
           .filter(Boolean)
           .forEach((w) =>
-            posts.push(api.post(`${API}/weapon/`, this.weaponData(w, sheet.id)))
+            posts.push(
+              api.post(`${API}/weapons/`, this.weaponData(w, sheet.id))
+            )
           );
         this.inventory.forEach((item) =>
           posts.push(
-            api.post(`${API}/inventoryitem/`, {
+            api.post(`${API}/inventory-items/`, {
               gammaCharacterSheet: sheet.id,
               name: item.name,
               note: item.description || "",
