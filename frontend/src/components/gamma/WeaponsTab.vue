@@ -266,7 +266,9 @@ export default {
           id: weapon.id,
           data: { ...weapon, ...changes },
         });
-        this.$delete(this.unsaved, weapon.id);
+        // saved again while this one ran: keep the newer edits
+        if (this.unsaved[weapon.id] === changes)
+          this.$delete(this.unsaved, weapon.id);
       } catch (e) {
         // refused fields go back to the saved values; keep the rest typed
         const typed = this.unsaved[weapon.id];
