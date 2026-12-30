@@ -3090,7 +3090,7 @@
         "RF-145"
       ],
       "acceptance": [
-        "POST and PATCH answer 400 for: an approach or skill outside 0..MAX_RANK (p.43, p.50), blood outside 0..blood_max and guts outside 0..guts_max, a bond minor outside 0..MAX_MINOR, xp_total or xp_unspent below 0, xp_unspent above xp_total, a power's have outside 0..max.",
+        "POST and PATCH answer 400 for: an approach or skill outside 0..MAX_RANK (p.43, p.50), blood above blood_max or guts above guts_max, blood or guts below 0 unless it is at or above the saved value (p.80: they sit at zero or less, so healing toward 0 passes), a bond minor outside 0..MAX_MINOR, xp_total or xp_unspent below 0, xp_unspent above xp_total, a power's have outside 0..max.",
         "Reuses the rules constants and the existing _ranks()/BondSerializer; no new limits module.",
         "Partial PATCH reads saved values for cross-field checks; command tests stay green.",
         "Stored values already outside a limit still load and still work in commands (clamp on read, or a data migration): a command never 500s on a previously saved bad value, even in a field it patches.",
@@ -3104,7 +3104,7 @@
       "risk": "low",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "After RF-145 only because both edit arc/serializers.py."
     },
     {
@@ -3251,7 +3251,7 @@
       "size": "S",
       "owner": "backend-engineer",
       "status": "todo",
-      "notes": "Scope per Q19 (decided 2026-12-29)."
+      "notes": "RF-141 tells player writes from command patches by view.action in CharacterSerializer.validate; reuse that, no kernel context flag needed. Scope per Q19 (decided 2026-12-29)."
     },
     {
       "id": "RF-147",

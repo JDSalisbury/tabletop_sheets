@@ -169,11 +169,9 @@ class CommandTests(HeroCase):
         self.assertFalse(PlayLog.objects.exists())
 
     def test_a_patched_sheet_cannot_inflate_a_check(self):
-        r = self.as_(self.owner).patch(self.url, {
-            "skills": {"weaponry": 999}, "approaches": {"creative": 999},
-            "inventory": [{"bonuses": [{"track": "blood", "kind": "damage", "bonus": 999}]}],
-        }, format="json")
-        self.assertEqual(r.status_code, 200, r.data)
+        models.Character.objects.filter(pk=self.hero.pk).update(  # saved before RF-141's limits
+            skills={"weaponry": 999}, approaches={"creative": 999},
+            inventory=[{"bonuses": [{"track": "blood", "kind": "damage", "bonus": 999}]}])
         data = self.check([2], skill="weaponry", attack=True)
         self.assertEqual((data["result"]["target"], data["result"]["hit"]),
                          (6, "for 9 blood damage."))
