@@ -267,6 +267,13 @@ class AlphaSlotSerializer(serializers.Serializer):
         min_value=0, max_value=rules.ADVANCEMENT[-1]["alpha"] - 1)
 
 
+class AlphaKeepSerializer(serializers.Serializer):
+    """Which of the two offered cards (p.38); the client can't name one."""
+    slot = serializers.IntegerField(
+        min_value=0, max_value=rules.ADVANCEMENT[-1]["alpha"] - 1)
+    pick = serializers.IntegerField(min_value=0, max_value=1)
+
+
 class AlphaRefreshSerializer(serializers.Serializer):
     rebuild = serializers.BooleanField(default=False)
     gm_only = serializers.BooleanField(default=False)
