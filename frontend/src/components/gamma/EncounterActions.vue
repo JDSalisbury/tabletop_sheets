@@ -46,9 +46,12 @@
             :char="char"
             :item="item"
             :modifier="effects.modifier"
-            :weakened="effects.halfDamage"
+            :conditions="state.conditions.map((c) => c.name)"
+            :situations="state.situations"
+            :running="state.running"
+            :invisible="state.invisible"
+            :surprise-round="state.surpriseRound"
             :force-advantage="advantage"
-            :bonus-dice="state.surpriseRound ? rules.surpriseDice || '' : ''"
             external
             @log="(text, kind) => $emit('log', text, kind)"
           />
@@ -77,14 +80,8 @@
 <script>
 import PowerCard from "./PowerCard";
 import AttackRoller from "./AttackRoller";
-import {
-  parsePower,
-  powerNumbers,
-  basicAttacks,
-  payFor,
-  speedOf,
-  traits,
-} from "../../config/encounter.js";
+// only to grey out a button; the server decides what pays (action-payments/)
+import { payFor } from "../../config/encounter.js";
 
 const GROUPS = [
   { action: "standard", label: "Standard actions", hint: "1 per turn" },
@@ -112,51 +109,58 @@ const GROUPS = [
 ];
 
 export default {
-  props: ["char", "state", "effects", "advantage"],
+  props: ["char", "state", "effects", "advantage", "speed"],
   inject: ["busy"],
   components: { PowerCard, AttackRoller },
   computed: {
     rules() {
-      return traits(this.char).rules;
+      return ((this.char.derived || {}).traits || {}).rules || {};
+    },
+    // the server's reading of each power, by its text
+    described() {
+      const found = {};
+      Object.entries((this.char.derived || {}).power_text || {}).forEach(
+        ([field, d]) => {
+          if (d && !Array.isArray(d)) found[this.char[field]] = d;
+        }
+      );
+      return found;
+    },
+    basics() {
+      return ((this.char.derived || {}).basic_attacks || []).map((b, i) => ({
+        ...b,
+        key: `basic-${i}`,
+        source: "Basic",
+        command: { source: "basic", index: i },
+      }));
     },
     items() {
-      const speed = speedOf(
-        this.char,
-        this.state.conditions.map((c) => c.name),
-        this.state.situations
-      );
+      const speed = this.speed;
+      const cardText = (this.char.derived || {}).power_text || {};
       const prone = this.state.conditions.some((c) => c.name === "prone");
       const powers = ((this.char.derived || {}).powers || [])
         .filter((p) => p.kind !== "Critical")
-        .map((p) => this.fromText(p.text, p.kind));
-      const alpha = (this.char.alpha_mutations || [])
-        .map((card, i) => ({ card, i }))
-        .filter(({ card }) => card.name)
-        .map(({ card, i }) => ({
-          ...this.fromText(card.text || card.name, "Alpha"),
-          name: card.name,
-          key: `alpha-${i}`,
-          powerText: card.text || "",
-          cardIndex: i,
-          frequency: "encounter",
+        .map((p, i) => ({
+          ...this.fromServer(this.described[p.text], p.kind),
+          powerText: p.text,
+          command: { source: "power", index: i },
         }));
-      // readied Omega Tech works once per encounter (p.70)
-      const omega = (this.char.omega_tech || [])
-        .map((card, i) => ({ card, i }))
-        .filter(({ card }) => card.name)
-        .map(({ card, i }) => ({
-          ...this.fromText(card.text || card.name, "Omega"),
-          name: card.name,
-          key: `omega-${i}`,
-          powerText: card.text || "",
-          cardIndex: i,
-          frequency: "encounter",
-        }));
-      const basic = basicAttacks(this.char).map((b) => ({
-        ...b,
-        key: b.name,
-        source: "Basic",
-      }));
+      // readied cards; Omega Tech works once per encounter too (p.70)
+      const cards = (field, source) =>
+        (this.char[field] || [])
+          .map((card, i) => ({ card, i }))
+          .filter(({ card }) => card.name)
+          .map(({ card, i }) => ({
+            ...this.fromServer((cardText[field] || [])[i], source),
+            name: card.name,
+            key: `${source.toLowerCase()}-${i}`,
+            powerText: card.text || "",
+            cardIndex: i,
+            frequency: "encounter",
+            command: { source: source.toLowerCase(), index: i },
+          }));
+      const alpha = cards("alpha_mutations", "Alpha");
+      const omega = cards("omega_tech", "Omega");
       const core = [
         {
           key: "walk",
@@ -210,6 +214,7 @@ export default {
           action: "opportunity",
           source: "Basic",
           ...this.opportunity(),
+          command: { source: "opportunity" },
           text: "When an adjacent enemy moves away, or uses a ranged or area attack, make a melee basic attack.",
         },
         {
@@ -221,7 +226,7 @@ export default {
           text: "At the end of your turn, roll a d20 for each effect a save can end: 10 or higher ends it.",
         },
       ];
-      return [...basic, ...powers, ...alpha, ...omega, ...core];
+      return [...this.basics, ...powers, ...alpha, ...omega, ...core];
     },
     groups() {
       return GROUPS.map((g) => ({
@@ -234,25 +239,23 @@ export default {
     runSpeed() {
       return this.rules.runSpeed || 2;
     },
-    // spend the action, then roll the attack on this row
+    // the dialog pays for the action, then rolls the attack on this row
     activate(item) {
-      this.$emit("use", item);
-      const roller = this.$refs[`roll-${item.key}`];
-      if (roller && roller[0]) roller[0].roll();
+      const [roller] = this.$refs[`roll-${item.key}`] || [];
+      this.$emit("use", item, roller && (() => roller.roll()));
     },
-    fromText(text, source) {
-      const power = parsePower(text);
+    // a card with no rules text has no description: a plain standard action
+    fromServer(d, source) {
+      const power = d || { name: "", action: "standard" };
       return {
+        ...power,
         key: `${source}-${power.name}`,
         source,
-        powerText: text,
-        ...power,
-        ...powerNumbers(this.char, power),
         vs: power.attack ? power.attack.vs : undefined,
       };
     },
     opportunity() {
-      const [melee] = basicAttacks(this.char);
+      const melee = this.basics[0] || {};
       // Prescient: +2 to opportunity attack rolls
       return {
         attackBonus: melee.attackBonus + (this.rules.opportunity || 0),

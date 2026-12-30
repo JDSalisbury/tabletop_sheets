@@ -50,7 +50,7 @@
         </div>
       </dl>
       <AttackRoller
-        v-if="rollable && p.attackBonus !== undefined"
+        v-if="rollable && p.attackBonus !== undefined && index >= 0"
         :char="char"
         :item="rollItem"
       />
@@ -75,8 +75,18 @@ export default {
     p() {
       return describePower(this.char, this.text);
     },
+    // its place among the powers the server lets you roll
+    index() {
+      return ((this.char.derived || {}).powers || [])
+        .filter((p) => p.kind !== "Critical")
+        .findIndex((p) => p.text === this.text);
+    },
     rollItem() {
-      return { ...this.p, vs: this.p.attack && this.p.attack.vs };
+      return {
+        ...this.p,
+        vs: this.p.attack && this.p.attack.vs,
+        command: { source: "power", index: this.index },
+      };
     },
     frequencyLabel() {
       return { "at-will": "At-Will", encounter: "Encounter", daily: "Daily" }[

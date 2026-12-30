@@ -30,12 +30,20 @@
       <span v-if="modifier" class="roller__mod"
         >{{ signed(modifier) }} from conditions</span
       >
-      <v-btn v-if="!external" small color="red darken-2" dark @click="roll">
+      <v-btn
+        v-if="!external"
+        small
+        color="red darken-2"
+        :dark="!busy()"
+        :disabled="busy()"
+        @click="roll"
+      >
         <v-icon left small>casino</v-icon>Roll attack{{
           multi && targets > 1 ? "s" : ""
         }}
       </v-btn>
     </div>
+    <RollResult :entry="error" />
 
     <div
       v-if="attacks.length"
@@ -65,7 +73,8 @@
         v-if="item.damage && !damage"
         small
         color="green darken-2"
-        dark
+        :dark="!busy()"
+        :disabled="busy()"
         class="mt-2"
         @click="rollDamage"
       >
@@ -84,7 +93,7 @@
               <span class="rolls">[{{ extra.rolls.join(", ") }}]</span>
             </span>
           </template>
-          {{ weakened ? " ÷ 2 weakened" : "" }} =
+          {{ damage.hit.weakened ? " ÷ 2 weakened" : "" }} =
           <b class="total">{{ damage.hit.total }}</b> damage
         </div>
         <div v-if="damage.crit">
@@ -97,7 +106,7 @@
               <span class="rolls">[{{ extra.rolls.join(", ") }}]</span>
             </span>
           </template>
-          {{ weakened ? " ÷ 2 weakened" : "" }} =
+          {{ damage.crit.weakened ? " ÷ 2 weakened" : "" }} =
           <b class="total">{{ damage.crit.total }}</b> damage
           <div class="caption">
             <span v-for="(c, i) in critEffects" :key="i">{{ c }} </span>
@@ -116,30 +125,27 @@
 </template>
 
 <script>
-import {
-  rollAttack,
-  rollDamage,
-  critExtras,
-  traits,
-  parseDice,
-  rollEach,
-} from "../../config/encounter.js";
-
-const halve = (total, times) =>
-  times.reduce((t, h) => (h ? Math.floor(t / 2) : t), total);
+import RollResult from "../RollResult";
 
 export default {
+  components: { RollResult },
+  // the sheet's, or in an encounter the dialog's: the server rolls
+  inject: ["run", "busy"],
   props: {
     char: { type: [Object, Array], required: true },
+    // `command` says what the server is to roll: { source, index }
     item: { type: Object, required: true },
     // the encounter rolls through its own action buttons
     external: { type: Boolean, default: false },
+    // what holds in the encounter; none of it outside one
     modifier: { type: Number, default: 0 },
-    weakened: { type: Boolean, default: false },
+    conditions: { type: Array, default: () => [] },
+    situations: { type: Array, default: () => [] },
+    running: { type: Boolean, default: false },
+    invisible: { type: Boolean, default: false },
+    surpriseRound: { type: Boolean, default: false },
     // combat advantage from your origin at the start of an encounter, or invisibility
     forceAdvantage: { type: Boolean, default: false },
-    // extra damage dice on a hit, e.g. Scorpionoid "+1d12" in a surprise round
-    bonusDice: { type: String, default: "" },
   },
   data() {
     return {
@@ -148,6 +154,7 @@ export default {
       targets: 1,
       attacks: [],
       damage: null,
+      error: null,
     };
   },
   watch: {
@@ -157,7 +164,7 @@ export default {
   },
   computed: {
     rules() {
-      return this.char.lvl ? traits(this.char).rules : {};
+      return ((this.char.derived || {}).traits || {}).rules || {};
     },
     // close and area powers attack each target separately (p.26)
     multi() {
@@ -174,70 +181,57 @@ export default {
     },
     // every critical benefit applies on a crit (p.34)
     critEffects() {
-      return critExtras(this.char).map((c) => c.text);
+      return ((this.char.derived || {}).powers || [])
+        .filter((p) => p.kind === "Critical")
+        .map((p) => p.text);
     },
   },
   methods: {
-    roll() {
+    // the reply, so the encounter knows whether to spend the action
+    async command(name, body) {
+      this.error = null;
+      const r = await this.run(
+        name,
+        {
+          ...this.item.command,
+          conditions: this.conditions,
+          ...body,
+        },
+        "powers"
+      );
+      if (r.ok)
+        r.result.lines.forEach((l) => this.$emit("log", l.text, l.kind));
+      else
+        this.error = {
+          id: Date.now(),
+          kind: "save-error",
+          text: r.problems.join(" ") || "Couldn't reach the server.",
+        };
+      return r;
+    },
+    async roll() {
       const n = this.multi ? Math.max(1, Math.min(12, this.targets || 1)) : 1;
-      this.attacks = Array.from({ length: n }, () =>
-        rollAttack(this.item, {
-          advantage: this.advantage,
-          modifier:
-            this.modifier + (this.vsBloodied ? this.rules.vsBloodied || 0 : 0),
-        })
-      );
-      this.damage = null;
-      const totals = this.attacks
-        .map((a) => `${a.total}${a.crit ? " (crit!)" : ""}`)
-        .join(", ");
-      this.$emit(
-        "log",
-        `${this.item.name}: ${totals} vs ${this.item.vs || "AC"}${
-          this.advantage ? " with combat advantage" : ""
-        }`,
-        this.anyCrit ? "crit" : "roll"
-      );
-      if (this.anyFumble)
-        this.$emit(
-          "log",
-          "Natural 1: Alpha flux! After this action, press Alpha flux on one readied card to swap it for a GM draw (p.68).",
-          "flux"
-        );
+      const r = await this.command("attacks", {
+        targets: n,
+        advantage: this.advantage,
+        invisible: this.invisible,
+        target_bloodied: this.vsBloodied,
+        running: this.running,
+        situations: this.situations,
+      });
+      if (r.ok) {
+        this.attacks = r.result.attacks;
+        this.damage = null;
+      }
+      return r;
     },
     // one damage roll for all targets (p.26); crit targets take the maximum
-    rollDamage() {
-      const opts = { weakened: this.weakened };
-      const hit = this.withBonusDice(rollDamage(this.char, this.item, opts));
-      const crit = this.anyCrit
-        ? this.withBonusDice(
-            rollDamage(this.char, this.item, { ...opts, crit: true })
-          )
-        : null;
-      const full = hit.rolls.reduce((a, b) => a + b, 0) + hit.flat;
-      const miss = this.item.missHalf
-        ? { total: halve(full, [true, this.weakened]) }
-        : null;
-      this.damage = { hit, crit, miss };
-      this.$emit(
-        "log",
-        `${this.item.name} damage: ${hit.total} on a hit${
-          crit ? `, ${crit.total} on the critical` : ""
-        }${miss ? `, ${miss.total} on a miss` : ""}`,
-        "hit"
-      );
-    },
-    // adds a trait's extra damage dice to a damage result
-    withBonusDice(result) {
-      const dice = parseDice(this.bonusDice);
-      if (!dice) return result;
-      const rolls = rollEach(dice);
-      const sum = rolls.reduce((a, b) => a + b, 0);
-      return {
-        ...result,
-        extra: [...result.extra, { dice, rolls, text: "surprise round" }],
-        total: result.total + (this.weakened ? Math.floor(sum / 2) : sum),
-      };
+    async rollDamage() {
+      const r = await this.command("damage-rolls", {
+        crit: this.anyCrit,
+        surprise_round: this.surpriseRound,
+      });
+      if (r.ok) this.damage = r.result;
     },
     signed: (n) => (n >= 0 ? `+${n}` : `${n}`),
   },
