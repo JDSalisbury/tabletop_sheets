@@ -117,6 +117,11 @@ class ArcLimitTests(ApiCase):
         for name, value in (("blood", -1), ("blood", 11), ("guts", -1), ("guts", 9),
                             ("xp_unspent", -1), ("xp_unspent", 11), ("xp_total", -1)):
             yield name, {name: value}
+        for track in ("blood", "guts"):  # mod 0 saved: maximum is 2 to 12
+            for name, values in ((f"{track}_mod", (-1, 101, 999999)),
+                                 (f"{track}_max", (1, 13, 999))):
+                for value in (*values, 10 ** 30, None, "x", [1], {}):
+                    yield name, {name: value}
 
     def test_patch_out_of_range_is_400_and_saves_nothing(self):
         before = models.Character.objects.values().get(pk=self.hero.pk)
@@ -158,10 +163,30 @@ class ArcLimitTests(ApiCase):
                         "blood": 0, "guts": 8})
         self.assertEqual(r.status_code, 200, r.data)
 
+    def test_mod_and_maximum_limits_follow_the_modifier(self):
+        """p.45-46: the maximum is 2d6 + modifier."""
+        for body in ({"blood_mod": 100}, {"blood_mod": 0}, {"blood_mod": 6, "blood_max": 18},
+                     {"blood_max": 8}, {"guts_mod": 0, "guts_max": 12}):
+            with self.subTest(body=body):
+                r = self.patch(body)
+                self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(self.patch({"blood_max": 19}).status_code, 400)  # mod is 6
+
+    def test_a_saved_bad_mod_or_maximum_may_only_move_toward_the_limit(self):
+        models.Character.objects.filter(pk=self.hero.pk).update(blood_mod=999999, blood_max=999)
+        for body, status in (({"blood_mod": 999999, "blood_max": 999}, 200),
+                             ({"blood_mod": 1000000}, 400), ({"blood_max": 1000}, 400),
+                             ({"blood_max": 500}, 200), ({"blood_max": 501}, 400),
+                             ({"blood_mod": 500}, 200), ({"blood_mod": 3, "blood_max": 15}, 200),
+                             ({"blood_max": 16}, 400)):
+            with self.subTest(body=body):
+                r = self.patch(body)
+                self.assertEqual(r.status_code, status, r.data)
+
     def test_post_out_of_range_is_400(self):
         hero = {"approaches": {"creative": 2, "careful": 1, "concerted": 0},
                 "skills": {"academic": 2, "guile": 2, "focus": 1, "trade": 1, "observe": 1}}
-        for body in ({"bonds": [{"minor": 13}]}, self.power(3),
+        for body in ({"bonds": [{"minor": 13}]}, self.power(3), {"blood_mod": 999999},
                      {"approaches": {"creative": 4}}, {"skills": {"focus": 4}}):
             with self.subTest(body=body):
                 r = self.as_(self.owner).post(

@@ -87,6 +87,19 @@ def _over_limit(data, saved):
             min_value=0, max_value=high if type(high) is int else 0), have)  # p.57
         if bad:
             errors["powers"] = bad
+    for track in ("blood", "guts"):
+        mod = services._clamp(
+            data.get(f"{track}_mod", getattr(saved, f"{track}_mod")), services.MAX_MOD)
+        # modifiers start at 0 or more (p.46) and XP raises them with no top
+        # (p.81), so MAX_MOD is ours; a day's maximum is 2d6 + modifier (p.45)
+        limits = {f"{track}_mod": (0, services.MAX_MOD)}
+        if saved.pk is not None:  # POST: `perform_create` rolls the maximum
+            limits[f"{track}_max"] = (2 + mod, 12 + mod)
+        for name, (low, high) in limits.items():
+            value, old = data.get(name), getattr(saved, name)
+            # resent passes; a saved bad value may move toward the limit
+            if name in data and value != old and not min(low, old) <= value <= max(high, old):
+                errors[name] = [f"Must be {low} to {high}."]
     if saved.pk is None:  # POST: `perform_create` replaces these with its own
         return errors
     for name, top in (("blood", "blood_max"), ("guts", "guts_max")):
