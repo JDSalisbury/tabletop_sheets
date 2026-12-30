@@ -1289,36 +1289,36 @@
       "status": "done"
     },
     {
-      "id": "RF-035",
-      "epic": "E5",
-      "title": "Gamma validation: inventory quantity, gear name, form errors, viewset rename, look fixes",
-      "why": "Found by qa-checker: an empty Quantity POSTs quantity \"\", gets a 400 and the sheet says nothing; gear with an empty Name saves name null; the Gamma viewset and serializer names differ from ARC and Mork Borg; in the Gamma look the Resume encounter label clips and the portrait-prompt Copy button is 3.53:1. Under Q12 validation belongs in the backend.",
-      "scope": "both",
-      "files": [
-        "backend/app/games/gamma_world/",
-        "frontend/src/components/gamma/",
-        "frontend/src/modules/user.js",
-        "frontend/src/App.vue",
-        "frontend/src/assets/css/gamma-theme.css",
-        "frontend/src/assets/css/arc-theme.css"
-      ],
-      "depends_on": [
-        "RF-034"
-      ],
-      "acceptance": [
-        "An empty or missing inventory quantity saves as 1.",
-        "Gear without a name is a 400 with a message.",
-        "The Gamma sheet's add forms show the API's errors.",
-        "GammaCharacterSheetViewSet and GammaCharacterSheetSerializer are CharacterViewSet and CharacterSerializer; URLs and route names are unchanged.",
-        "The Resume encounter label fits its button and the Copy button is at least 4.5:1 in all four looks."
-      ],
-      "tests": [
-        "backend/app/games/gamma_world/tests/test_api.py"
-      ],
-      "risk": "low",
-      "size": "S",
-      "owner": "backend-engineer",
-      "status": "done"
+     "id": "RF-035",
+     "epic": "E5",
+     "title": "Gamma validation: inventory quantity, gear name, form errors, viewset rename, look fixes",
+     "why": "Found by qa-checker: an empty Quantity POSTs quantity \"\", gets a 400 and the sheet says nothing; gear with an empty Name saves name null; the Gamma viewset and serializer names differ from ARC and Mork Borg; in the Gamma look the Resume encounter label clips and the portrait-prompt Copy button is 3.53:1. Under Q12 validation belongs in the backend.",
+     "scope": "both",
+     "files": [
+      "backend/app/games/gamma_world/",
+      "frontend/src/components/gamma/",
+      "frontend/src/modules/user.js",
+      "frontend/src/App.vue",
+      "frontend/src/assets/css/gamma-theme.css",
+      "frontend/src/assets/css/arc-theme.css"
+     ],
+     "depends_on": [
+      "RF-034"
+     ],
+     "acceptance": [
+      "An empty or missing inventory quantity saves as 1.",
+      "Gear without a name is a 400 with a message.",
+      "The Gamma sheet's add forms show the API's errors.",
+      "GammaCharacterSheetViewSet and GammaCharacterSheetSerializer are CharacterViewSet and CharacterSerializer; URLs and route names are unchanged.",
+      "The Resume encounter label fits its button and the Copy button is at least 4.5:1 in all four looks."
+     ],
+     "tests": [
+      "backend/app/games/gamma_world/tests/test_api.py"
+     ],
+     "risk": "low",
+     "size": "S",
+     "owner": "backend-engineer",
+     "status": "done"
     },
     {
       "id": "RF-050",
@@ -2640,14 +2640,15 @@
         "RF-109",
         "RF-050",
         "RF-012",
-        "RF-147"
+        "RF-147",
+        "RF-136"
       ],
       "acceptance": [
         "modules/character.js gains a gammaCommand action (same contract as RF-120 on /api/gamma-world/characters/, PUT edits unchanged); level up, decks and derived numbers come from the server; capString moves to src/lib/format.js.",
         "DeckManager uses RF-109's deck commands and RoleplayDetails its roll-personality command (portrait prompts stay in the frontend, Q7); OverChargeCard imports capString from src/lib/format.js.",
         "Same behavior on screen; qa-checker of every tab in all four looks; throwaway user.",
         "The check-free blind-draw button and the keep/swap choice go (p.69): a blind draw happens only as the book says, with no choice to keep or swap.",
-        "A failed charge check sets `discharged` on the card (through the omega-check command or the page), so omega-salvage (services.py:263) can act on it.",
+        "A used card's charge check goes through RF-136's omega-charge-checks command; only the server sets `discharged` (Q12), so omega-salvage (services.py:263) can act on it.",
         "`opportunity_used` resets at the start of each enemy turn.",
         "Per Q14 (user ruling): the old EncounterDialog.vue:985 Math.max goes; temp HP stacks, as the server's heal command does."
       ],
@@ -2658,7 +2659,7 @@
       "size": "M",
       "owner": "sheet-builder",
       "status": "todo",
-      "notes": "2026-12-29: review notes added (p.69 blind draw, discharged, opportunity reset, Q14 temp HP); depends on RF-147 so end-of-turn and death saves call commands."
+      "notes": "2026-12-29: review notes added (p.69 blind draw, discharged, opportunity reset, Q14 temp HP); depends on RF-147 so end-of-turn and death saves call commands; on RF-136 for the charge-check command."
     },
     {
       "id": "RF-129",
@@ -2843,210 +2844,40 @@
       "status": "done",
       "status_note": "Every item is fixed, closed or moved to a new task. item_status numbers follow the acceptance list. Vector JSON was not regenerated (the JS is frozen); the replay tests allowlist the diverging vectors.",
       "item_status": [
-        {
-          "item": 1,
-          "status": "fixed",
-          "page": "p.59",
-          "note": "Rolls go STR, CON, DEX, INT, WIS, CHA."
-        },
-        {
-          "item": 2,
-          "status": "closed",
-          "page": "p.34",
-          "note": "overcharge_bonus() and the sheet card use only the primary's source; bonus2 is stored for reference."
-        },
-        {
-          "item": 3,
-          "status": "fixed",
-          "page": "pp.30, 56",
-          "note": "user ruling: reroll (deviates from p.30). create_character rerolls the secondary from `origins` until it differs and never produces Engineered Human; callers must pass the pool. Engineered Human overcharge as a secondary origin: n/a: EH never produced. The fixture row and its /quick-characters/ exclusion stay."
-        },
-        {
-          "item": 4,
-          "status": "moved",
-          "page": "p.33",
-          "note": "Moved to RF-139: UBER_FEATURES is stored whole on characters and compared by discard_alpha, so paraphrasing needs a data migration."
-        },
-        {
-          "item": 5,
-          "status": "fixed",
-          "page": "p.34",
-          "note": "set_over_charge_mod removed from the domain."
-        },
-        {
-          "item": 6,
-          "status": "fixed",
-          "page": "p.75",
-          "note": "No cap: every 20 rolls twice more."
-        },
-        {
-          "item": 7,
-          "status": "fixed",
-          "page": "p.31",
-          "note": "Numbers are added, not joined."
-        },
-        {
-          "item": 8,
-          "status": "fixed",
-          "page": "p.59",
-          "note": "Ability names are read in any case."
-        },
-        {
-          "item": 9,
-          "status": "fixed",
-          "page": "p.60",
-          "note": "user ruling: the player picks one skill for +4. skill_totals(char, choice_skill=); without it nothing is counted."
-        },
-        {
-          "item": 10,
-          "status": "fixed",
-          "page": "-",
-          "note": "user ruling: fast healing 3 is regeneration 3 (heal 3 HP at the start of each turn above 0 HP)."
-        },
-        {
-          "item": 11,
-          "status": "fixed",
-          "page": "p.24",
-          "note": "The first frequency keyword after the name counts."
-        },
-        {
-          "item": 12,
-          "status": "closed",
-          "page": "p.74",
-          "note": "The book writes 'Con' for Constitution (Str/Con); no shipped text has another 'con'."
-        },
-        {
-          "item": 13,
-          "status": "closed",
-          "page": "p.31",
-          "note": "Base speed is 6; a stored 0 means unset. Immobilized is handled apart."
-        },
-        {
-          "item": 14,
-          "status": "closed",
-          "page": "p.22",
-          "note": "Current hit points can't exceed the maximum."
-        },
-        {
-          "item": 15,
-          "status": "fixed",
-          "page": "p.72",
-          "note": "user ruling: heavy wins a tie between light and heavy."
-        },
-        {
-          "item": 16,
-          "status": "fixed",
-          "page": "p.22",
-          "note": "take_damage treats negative damage as 0."
-        },
-        {
-          "item": 17,
-          "status": "fixed",
-          "page": "p.34",
-          "note": "user ruling: the same trait from both origins stacks (Omega Charge +4; also two flying attack penalties)."
-        },
-        {
-          "item": 18,
-          "status": "closed",
-          "page": "p.31",
-          "note": "Display only; an Origins bonus of 0 does not change a total."
-        },
-        {
-          "item": 19,
-          "status": "fixed",
-          "page": "pp.16, 18, 85",
-          "note": "Surprise dice are maxed on a critical, skipped on a miss, and halved with the whole total."
-        },
-        {
-          "item": 20,
-          "status": "fixed",
-          "page": "p.85",
-          "note": "defenses(ranged_nonadjacent=True) gives +2 while prone."
-        },
-        {
-          "item": 21,
-          "status": "fixed",
-          "page": "pp.66, 68",
-          "note": "7 is a minimum only. The sheet's frozen JS still caps at 7."
-        },
-        {
-          "item": 22,
-          "status": "moved",
-          "page": "p.66",
-          "note": "Moved to RF-134/RF-135. user ruling: GM deck boosters will be a per-character setting."
-        },
-        {
-          "item": 23,
-          "status": "moved",
-          "page": "pp.67, 69",
-          "note": "Moved to RF-134/RF-135 with item 22 (by user ruling GM deck boosters will be a per-character setting): needs stored GM-deck discards."
-        },
-        {
-          "item": 24,
-          "status": "closed",
-          "page": "p.67",
-          "note": "user ruling: keep."
-        },
-        {
-          "item": 25,
-          "status": "fixed",
-          "page": "p.67",
-          "note": "refresh_alpha(gm_only=True) draws the new cards from the GM's deck (all slots at once)."
-        },
-        {
-          "item": 26,
-          "status": "fixed",
-          "page": "pp.68-69",
-          "note": "blind_draw needs a 7 card deck. The command must run omega_check first; GM draws need no passing check."
-        },
-        {
-          "item": 27,
-          "status": "closed",
-          "page": "p.64",
-          "note": "The book asks for two or three questions and gives no way to pick them."
-        },
-        {
-          "item": 28,
-          "status": "fixed",
-          "page": "pp.66, 68",
-          "note": "Copy-limit messages cite p.66 (Alpha) and p.68 (Omega)."
-        },
-        {
-          "item": 29,
-          "status": "fixed",
-          "page": "p.27",
-          "note": "A second Hit line is parsed as hit2 and numbered as damage2; the first set is unchanged. Showing it is RF-132's job."
-        },
-        {
-          "item": 30,
-          "status": "fixed",
-          "page": "pp.27, 50",
-          "note": "A modifier directly after the dice counts."
-        },
-        {
-          "item": 31,
-          "status": "fixed",
-          "page": "p.27",
-          "note": "'Half DMG' counts as half damage."
-        },
-        {
-          "item": 32,
-          "status": "fixed",
-          "page": "p.18",
-          "note": "Fixed attack bonuses are added, including 'your level + N' attacks with no ability."
-        },
-        {
-          "item": 33,
-          "status": "fixed",
-          "page": "p.24",
-          "note": "'MoveAction' is read as a move action."
-        },
-        {
-          "item": 34,
-          "status": "fixed",
-          "page": "pp.24, 74",
-          "note": "power_numbers, fill_numbers and describe_power take weapon=index into basic_attacks; the UI still has to pass it."
-        }
+        {"item": 1, "status": "fixed", "page": "p.59", "note": "Rolls go STR, CON, DEX, INT, WIS, CHA."},
+        {"item": 2, "status": "closed", "page": "p.34", "note": "overcharge_bonus() and the sheet card use only the primary's source; bonus2 is stored for reference."},
+        {"item": 3, "status": "fixed", "page": "pp.30, 56", "note": "user ruling: reroll (deviates from p.30). create_character rerolls the secondary from `origins` until it differs and never produces Engineered Human; callers must pass the pool. Engineered Human overcharge as a secondary origin: n/a: EH never produced. The fixture row and its /quick-characters/ exclusion stay."},
+        {"item": 4, "status": "moved", "page": "p.33", "note": "Moved to RF-139: UBER_FEATURES is stored whole on characters and compared by discard_alpha, so paraphrasing needs a data migration."},
+        {"item": 5, "status": "fixed", "page": "p.34", "note": "set_over_charge_mod removed from the domain."},
+        {"item": 6, "status": "fixed", "page": "p.75", "note": "No cap: every 20 rolls twice more."},
+        {"item": 7, "status": "fixed", "page": "p.31", "note": "Numbers are added, not joined."},
+        {"item": 8, "status": "fixed", "page": "p.59", "note": "Ability names are read in any case."},
+        {"item": 9, "status": "fixed", "page": "p.60", "note": "user ruling: the player picks one skill for +4. skill_totals(char, choice_skill=); without it nothing is counted."},
+        {"item": 10, "status": "fixed", "page": "-", "note": "user ruling: fast healing 3 is regeneration 3 (heal 3 HP at the start of each turn above 0 HP)."},
+        {"item": 11, "status": "fixed", "page": "p.24", "note": "The first frequency keyword after the name counts."},
+        {"item": 12, "status": "closed", "page": "p.74", "note": "The book writes 'Con' for Constitution (Str/Con); no shipped text has another 'con'."},
+        {"item": 13, "status": "closed", "page": "p.31", "note": "Base speed is 6; a stored 0 means unset. Immobilized is handled apart."},
+        {"item": 14, "status": "closed", "page": "p.22", "note": "Current hit points can't exceed the maximum."},
+        {"item": 15, "status": "fixed", "page": "p.72", "note": "user ruling: heavy wins a tie between light and heavy."},
+        {"item": 16, "status": "fixed", "page": "p.22", "note": "take_damage treats negative damage as 0."},
+        {"item": 17, "status": "fixed", "page": "p.34", "note": "user ruling: the same trait from both origins stacks (Omega Charge +4; also two flying attack penalties)."},
+        {"item": 18, "status": "closed", "page": "p.31", "note": "Display only; an Origins bonus of 0 does not change a total."},
+        {"item": 19, "status": "fixed", "page": "pp.16, 18, 85", "note": "Surprise dice are maxed on a critical, skipped on a miss, and halved with the whole total."},
+        {"item": 20, "status": "fixed", "page": "p.85", "note": "defenses(ranged_nonadjacent=True) gives +2 while prone."},
+        {"item": 21, "status": "fixed", "page": "pp.66, 68", "note": "7 is a minimum only. The sheet's frozen JS still caps at 7."},
+        {"item": 22, "status": "moved", "page": "p.66", "note": "Moved to RF-134/RF-135. user ruling: GM deck boosters will be a per-character setting."},
+        {"item": 23, "status": "moved", "page": "pp.67, 69", "note": "Moved to RF-134/RF-135 with item 22 (by user ruling GM deck boosters will be a per-character setting): needs stored GM-deck discards."},
+        {"item": 24, "status": "closed", "page": "p.67", "note": "user ruling: keep."},
+        {"item": 25, "status": "fixed", "page": "p.67", "note": "refresh_alpha(gm_only=True) draws the new cards from the GM's deck (all slots at once)."},
+        {"item": 26, "status": "fixed", "page": "pp.68-69", "note": "blind_draw needs a 7 card deck. The command must run omega_check first; GM draws need no passing check."},
+        {"item": 27, "status": "closed", "page": "p.64", "note": "The book asks for two or three questions and gives no way to pick them."},
+        {"item": 28, "status": "fixed", "page": "pp.66, 68", "note": "Copy-limit messages cite p.66 (Alpha) and p.68 (Omega)."},
+        {"item": 29, "status": "fixed", "page": "p.27", "note": "A second Hit line is parsed as hit2 and numbered as damage2; the first set is unchanged. Showing it is RF-132's job."},
+        {"item": 30, "status": "fixed", "page": "pp.27, 50", "note": "A modifier directly after the dice counts."},
+        {"item": 31, "status": "fixed", "page": "p.27", "note": "'Half DMG' counts as half damage."},
+        {"item": 32, "status": "fixed", "page": "p.18", "note": "Fixed attack bonuses are added, including 'your level + N' attacks with no ability."},
+        {"item": 33, "status": "fixed", "page": "p.24", "note": "'MoveAction' is read as a move action."},
+        {"item": 34, "status": "fixed", "page": "pp.24, 74", "note": "power_numbers, fill_numbers and describe_power take weapon=index into basic_attacks; the UI still has to pass it."}
       ]
     },
     {
@@ -3108,11 +2939,13 @@
     {
       "id": "RF-136",
       "epic": "E9",
-      "title": "Pass GM boosters and discards through the Gamma deck commands",
+      "title": "Pass GM boosters and discards through the Gamma deck commands; add the Omega charge check",
       "why": "RF-109 adds the alpha-*/omega-* commands in services.py; they must read the character's boosters and discards and save the discards the domain returns, or RF-134/135 change nothing a player sees.",
       "scope": "backend",
       "files": [
         "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/views.py",
         "backend/app/games/gamma_world/tests/test_commands.py"
       ],
       "depends_on": [
@@ -3125,13 +2958,14 @@
         "omega-draw skips gm_discards.omega; an Omega card from the GM's deck that is discarded (failed charge check, p.69 step 4) is added to it; omega-rebuild empties it (p.69 step 5).",
         "Tests with fixed dice: a booster card can be drawn only when listed; a discarded GM card is not drawn again until a rebuild, for both decks.",
         "alpha-discard also calls RF-135's discard_gm_alpha(gm_discards, [old_card]) and saves the result, so a discarded GM card can't be redrawn.",
-        "flux_alpha returns {\"cards\", \"gm_discards\"} when gm_discards is passed in, not a list: alpha-flux reads both."
+        "flux_alpha returns {\"cards\", \"gm_discards\"} when gm_discards is passed in, not a list: alpha-flux reads both.",
+        "omega-charge-checks {index}: a d20 for a used readied card at encounter end, 10+ keeps it, else the server sets `discharged` (p.69 step 4), plus any origin charge bonus (the builder cites it); a GM's card that fails also joins gm_discards.omega. Fixed-dice tests."
       ],
       "tests": [
         "backend/app/games/gamma_world/tests/test_commands.py"
       ],
       "risk": "medium",
-      "size": "S",
+      "size": "M",
       "owner": "backend-engineer",
       "status": "todo",
       "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences. Book-silent default from RF-135 (every GM card discarded or readied: Alpha repeats a card, Omega too) is open question Q18; keep it until the user rules."
@@ -3241,9 +3075,12 @@
         "RF-155"
       ],
       "acceptance": [
-        "POST and PATCH answer 400 with a field error for: an ability outside −3..+6 (p.26), silver or omens below 0, max_hp below 1, hp above max_hp, hp below the book's floor (p.29 Broken/dead; the builder cites the line), powers_today below 0.",
+        "POST and PATCH answer 400 with a field error for: an ability outside −3..+6 (p.26), silver or omens below 0, max_hp below 1, hp above max_hp, powers_today below 0. HP has no floor: negative HP is dead (p.28), and a big hit must save.",
         "Cross-field checks on a partial PATCH read the saved value for the field not sent (hp vs max_hp).",
-        "400, not clamping: the player sees why. Saved characters that already break a limit still load and can change other fields.",
+        "The 400 names the field, so the player sees why.",
+        "Stored values already outside a limit still load and still work in commands (clamp on read, or a data migration): a command never 500s on a previously saved bad value, even in a field it patches.",
+        "Only a new write outside a limit gets a 400 (the client's write is not clamped).",
+        "Both are tested: a saved out-of-range hero loads and runs a command that patches the bad field; a new out-of-range write is a 400.",
         "Every command test still passes (a refused command patch would 500 in kernel run())."
       ],
       "tests": [
@@ -3272,7 +3109,10 @@
       "acceptance": [
         "POST and PATCH answer 400 for: an approach or skill outside 0..MAX_RANK (p.43, p.50), blood outside 0..blood_max and guts outside 0..guts_max, a bond minor outside 0..MAX_MINOR, xp_total or xp_unspent below 0, xp_unspent above xp_total, a power's have outside 0..max.",
         "Reuses the rules constants and the existing _ranks()/BondSerializer; no new limits module.",
-        "Partial PATCH reads saved values for cross-field checks; existing out-of-range heroes still load; command tests stay green."
+        "Partial PATCH reads saved values for cross-field checks; command tests stay green.",
+        "Stored values already outside a limit still load and still work in commands (clamp on read, or a data migration): a command never 500s on a previously saved bad value, even in a field it patches.",
+        "Only a new write outside a limit gets a 400 (the client's write is not clamped).",
+        "Both are tested: a saved out-of-range hero loads and runs a command that patches the bad field; a new out-of-range write is a 400."
       ],
       "tests": [
         "backend/app/games/arc/tests/test_api.py",
@@ -3299,9 +3139,12 @@
         "RF-134"
       ],
       "acceptance": [
-        "POST and PATCH answer 400 for: lvl outside 1..10 (p.33), xp below 0, an ability score outside the book's range (3d6, 16 or 18 at creation, p.30, plus level-up increases; the builder cites the top), death_fails outside 0..3 (p.23), hp below minus the bloodied value (p.23) or above max HP, temp outside 0..999 (Q17).",
+        "POST and PATCH answer 400 for: lvl outside 1..10 (p.33), xp below 0, an ability score outside the book's range (3d6, 16 or 18 at creation, p.30, plus level-up increases; the builder cites the top), death_fails outside 0..3 (p.23), hp above max HP (no hp floor: damage stores down to -2×max HP, past the p.23 death line), temp outside 0..999 (Q17).",
         "Reuses RF-112's existing caps (AC/Fort/Ref/Will 0-14, speed 0-20, armor bonus ±10, weight, quantity; Q20) in the same place rather than a second set.",
-        "Partial PATCH reads saved values; existing characters still load; test_commands.py and test_encounter.py stay green."
+        "Partial PATCH reads saved values; test_commands.py and test_encounter.py stay green.",
+        "Stored values already outside a limit still load and still work in commands (clamp on read, or a data migration): a command never 500s on a previously saved bad value, even in a field it patches.",
+        "Only a new write outside a limit gets a 400 (the client's write is not clamped).",
+        "Both are tested: a saved out-of-range hero loads and runs a command that patches the bad field; a new out-of-range write is a 400."
       ],
       "tests": [
         "backend/app/games/gamma_world/tests/test_api.py",
@@ -3336,7 +3179,7 @@
       "size": "S",
       "owner": "backend-engineer",
       "status": "todo",
-      "notes": "The brief says 'at the serializer'; the parser is the boundary every serializer shares, so one guard covers all three games and every command. If a parser can't see it, fall back to a kernel serializer mixin on the three CharacterSerializers."
+      "notes": "The brief says 'at the serializer'; the parser is the boundary every serializer shares, so one guard covers all three games and every command."
     },
     {
       "id": "RF-144",
@@ -3657,7 +3500,7 @@
         "RF-144"
       ],
       "acceptance": [
-        "Commands on /api/mork-borg/characters/<id>/: hp-losses {amount 1..999}, heals {amount 1..999, capped at max_hp}, hp-sets {hp} (a typed edit) and shield-breaks (p.31: the shield is destroyed; the builder cites the rule).",
+        "Commands on /api/mork-borg/characters/<id>/: hp-losses {amount 1..999}, heals {amount 1..999, capped at max_hp}, hp-sets {hp} (a typed edit) and shield-breaks (p.24: the shield is destroyed; the builder cites the rule).",
         "hp-losses and hp-sets that reach 0 or less roll Broken (p.29) through _reach(), as hits do, and log the result with today's page text.",
         "Fixed-dice tests for each, including a Broken roll and a death result; another user's sheet is a 404."
       ],
