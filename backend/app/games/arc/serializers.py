@@ -117,10 +117,16 @@ def _over_limit(data, saved):
 
 def _locked(data, saved):
     """{field: problem} for a change to a number commands own: XP (p.81), a
-    power's instances (p.57, p.86) and a bond's level (p.61)."""
+    power's instances (p.57, p.86) and a bond's level (p.61), or a raise of a
+    Blood or Guts modifier, which is bought with XP (p.81). The book gives no
+    way to lower one, but a GUIDE's consequence may be a permanent loss (p.117),
+    so a player may, within `_over_limit`."""
     errors = {name: ["Use the XP award or advancement command."]
               for name in ("xp_total", "xp_unspent")
               if name in data and data[name] != getattr(saved, name)}
+    errors.update({name: ["Raise it with the XP advancement command."]
+                   for name in ("blood_mod", "guts_mod")
+                   if name in data and data[name] > getattr(saved, name)})
     level = {"minor": 0, "gained": 0}  # `gained`: what a command may undo
     if "bonds" in data and _renumbered(data["bonds"], saved.bonds, level, level):
         errors["bonds"] = ["Use the bond gain or sacrifice command."]
