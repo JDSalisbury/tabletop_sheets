@@ -2,6 +2,7 @@
   <div class="weapons-tab">
     <div class="ammo">
       <v-switch
+        :key="ammoKey"
         :input-value="char.has_ammo"
         color="green"
         hide-details
@@ -159,7 +160,7 @@ const blank = () => ({
 });
 
 export default {
-  props: ["char"],
+  props: ["char", "ammoKey"],
   components: { CatalogPicker },
   data() {
     return {
