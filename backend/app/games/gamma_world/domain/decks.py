@@ -342,7 +342,7 @@ def flux_alpha(cards, index, owned, catalog, *, boosters=(), gm_discards=None, d
     return out if gm_discards is None else {"cards": out, "gm_discards": spent}
 
 
-def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
+def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, fill=True, dice: Dice):
     """End of an encounter or a rest: discard the readied cards (bar an Uber Keep
     card, p.33) and draw again (p.67, step 4). An extended rest or new session
     first returns discarded cards to your deck (step 6).
@@ -350,6 +350,8 @@ def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
     At the end of an encounter you may take the new cards from the GM's deck
     instead of yours (step 4): `gm_only`. After a rest they are drawn as in
     step 1, from your own deck.
+
+    fill=False only discards: a Doppelganger picks each new card (p.38).
 
     Reads char's gm_alpha_boosters and gm_discards; the latter comes back only
     if char has it."""
@@ -368,10 +370,13 @@ def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
                              if _truthy(_get(c, "keep")) and _truthy(_get(c, "name"))))
         discards = discard_gm_alpha(discards, gone)
     boosters = _get(char, "gm_alpha_boosters")
-    filled = fill_alpha(
-        kept, owned, catalog, gm_only=_truthy(gm_only) and not _truthy(rebuild),
-        boosters=() if boosters is _MISSING else boosters, gm_discards=discards, dice=dice
-    )
+    if fill:
+        filled = fill_alpha(
+            kept, owned, catalog, gm_only=_truthy(gm_only) and not _truthy(rebuild),
+            boosters=() if boosters is _MISSING else boosters, gm_discards=discards, dice=dice
+        )
+    else:
+        filled = _with_discards({"cards": kept, "owned": owned}, discards)
     return _with_discards(
         {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]},
         filled.get("gm_discards"))
