@@ -114,14 +114,21 @@ def omega_check(*, dice: Dice):
     return {"roll": roll, "ownDeckAllowed": roll >= 10}
 
 
+def _gm_held(readied):
+    """Names of the GM deck's readied cards. A player-deck card of the same name is
+    another card: the decks are kept apart (p.15)."""
+    return {_get(r, "name") for r in readied
+            if isinstance(r, dict) and r.get("source") == "gm"}
+
+
 def draw_from_gm(catalog, readied_now=(), *, gm_discards=None, dice: Dice):
-    """A card from the GM's deck (p.68-69). Readied names are skipped, and cards in
+    """A card from the GM's deck (p.68-69). Readied GM cards are skipped, and cards in
     gm_discards["omega"] stay out until the rebuild (p.69). A GM deck that runs out mid-session is reshuffled
     and "omega" comes back empty (p.15).
 
     Returns the card or None; given gm_discards, {"card", "gm_discards"}."""
     out = (gm_discards or {}).get("omega") or []
-    names = {_get(r, "name") for r in readied_now}
+    names = _gm_held(readied_now)
     # user ruling 2026-12-29 (Q18): refuse when every GM card is readied (book silent)
     unreadied = [c for c in catalog if _get(c, "name") not in names]
     pool = [c for c in unreadied if _get(c, "id") not in out]
@@ -213,7 +220,7 @@ def _with_discards(result, gm_discards):
 def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm_discards=None,
                dice: Dice):
     """One card: from your own deck when it has 7 cards or more and has cards left, else from
-    the GM's deck (p.66-67). GM draws skip discarded cards and names already
+    the GM's deck (p.66-67). GM draws skip discarded cards and GM cards already
     readied; when the discards leave nothing, the GM's deck is reshuffled and
     gm_discards["alpha"] comes back empty (p.15). Returns the card and the owned
     list with it marked drawn."""
@@ -225,7 +232,7 @@ def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm
             "card": _readied(card, "deck", drawn),
             "owned": [{**o, "drawn": True} if _get(o, "uid") == drawn else o for o in owned],
         }, gm_discards)
-    names = {_get(r, "name") for r in readied_now}
+    names = _gm_held(readied_now)
     out = (gm_discards or {}).get("alpha") or []
     # user ruling 2026-12-29 (Q18): refuse when every GM card is readied (book silent)
     unreadied = [g for g in gm_deck(catalog, boosters) if _get(g, "name") not in names]
