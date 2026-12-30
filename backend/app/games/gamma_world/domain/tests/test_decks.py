@@ -282,9 +282,10 @@ class GmDeckStateTest(unittest.TestCase):
     def test_keep_card_is_not_discarded_p33(self):  # p.33
         from games.gamma_world.domain.character import UBER_FEATURES
         kept = {"name": "Phasing", "source": "gm", "card_id": 2, "keep": True}
-        char = {"lvl": 10, "uber_feature": UBER_FEATURES[2], "gm_discards": {}, "gm_alpha_boosters": [3],
+        char = {"lvl": 10, "uber_feature": UBER_FEATURES[2], "gm_discards": {},
                 "alpha_mutations": [{"name": "Carapace", "source": "gm", "card_id": 1}, kept]}
-        got = d.refresh_alpha(char, ALPHA, dice=zero())
+        big = [{"id": i, "name": f"C{i}", "set": "Core starter"} for i in range(3, 13)]  # no reshuffle
+        got = d.refresh_alpha(char, ALPHA + big, dice=zero())
         self.assertEqual(got["gm_discards"], {"alpha": [1]})
 
     def test_rebuild_returns_gm_alpha_cards_p67(self):  # p.67, step 6
