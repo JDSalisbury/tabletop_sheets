@@ -210,6 +210,84 @@ class AlphaTest(unittest.TestCase):
         self.assertEqual(sum(c["drawn"] for c in got["alpha_cards"]), 2)
 
 
+class GmDeckStateTest(unittest.TestCase):
+    """GM boosters and discards (pp.66-67, 69)."""
+
+    def test_boosters_join_the_gm_deck_p66(self):  # p.66
+        self.assertEqual([c["id"] for c in d.gm_deck(ALPHA, [3])], [1, 2, 3])
+        last = Dice(lambda: 0.999)
+        self.assertEqual(d.draw_alpha([], ALPHA, dice=last)["card"]["card_id"], 2)
+        for got in (d.draw_alpha([], ALPHA, boosters=[3], dice=last)["card"],
+                    d.fill_alpha([d.blank_alpha()], [], ALPHA, boosters=[3], dice=last)["cards"][0],
+                    d.flux_alpha([{}], 0, [], ALPHA, boosters=[3], dice=last)[0]):
+            self.assertEqual(got["card_id"], 3)
+
+    def test_draw_skips_discards_p67(self):  # p.67
+        gone = {"alpha": [1], "omega": [9]}
+        got = d.draw_alpha([], ALPHA, gm_discards=gone, dice=zero())
+        self.assertEqual((got["card"]["card_id"], got["gm_discards"]), (2, gone))
+        filled = d.fill_alpha([d.blank_alpha()], [], ALPHA, gm_discards=gone, dice=zero())
+        self.assertEqual((filled["cards"][0]["card_id"], filled["gm_discards"]), (2, gone))
+        deck = d.draw_alpha(alpha_deck(), ALPHA, gm_discards=gone, dice=zero())
+        self.assertEqual(deck["gm_discards"], gone)
+
+    def test_all_discarded_or_readied_repeats(self):  # the book is silent
+        for kw in ({"gm_discards": {"alpha": [1, 2]}},
+                   {"readied_now": [{"name": "Phasing"}], "gm_discards": {"alpha": [1]}}):
+            self.assertEqual(d.draw_alpha([], ALPHA, dice=zero(), **kw)["card"]["card_id"], 1)
+
+    def test_only_gm_cards_are_recorded_p67(self):  # p.67
+        cards = [{"source": "gm", "card_id": 1}, {"source": "deck", "card_id": 2},
+                 {"source": "gm", "card_id": None}, None, d.blank_alpha(),
+                 {"source": "gm", "card_id": 1}]
+        self.assertEqual(d.discard_gm_alpha({}, cards), {"alpha": [1]})
+        self.assertEqual(d.discard_gm_alpha({"alpha": [1], "omega": [4]}, cards),
+                         {"alpha": [1], "omega": [4]})
+
+    def test_flux_discards_the_gm_card_p67(self):  # p.67, step 5
+        hand = [{"name": "Carapace", "source": "gm", "card_id": 1}]
+        got = d.flux_alpha(hand, 0, [], ALPHA, gm_discards={}, dice=zero())
+        self.assertEqual((got["cards"][0]["card_id"], got["gm_discards"]), (2, {"alpha": [1]}))
+        for index, catalog in ((5, []), (-1, ALPHA), (0, [])):
+            got = d.flux_alpha(hand, index, [], catalog, gm_discards={}, dice=zero())
+            self.assertEqual(got, {"cards": hand, "gm_discards": {}})
+
+    def test_refresh_discards_then_draws_p67(self):  # p.67, step 4
+        char = {"lvl": 1, "gm_discards": {"omega": [9]}, "gm_alpha_boosters": [3],
+                "alpha_mutations": [{"name": "Carapace", "source": "gm", "card_id": 1}]}
+        got = d.refresh_alpha(char, ALPHA, dice=zero())
+        self.assertEqual(got["alpha_mutations"][0]["card_id"], 2)
+        self.assertEqual(got["gm_discards"], {"omega": [9], "alpha": [1]})
+        got = d.refresh_alpha(char, ALPHA, dice=Dice(lambda: 0.999))
+        self.assertEqual(got["alpha_mutations"][0]["card_id"], 3)
+        empty = d.refresh_alpha({**char, "gm_discards": None}, ALPHA, dice=zero())
+        self.assertEqual(empty["gm_discards"], {"alpha": [1]})
+        self.assertNotIn("gm_discards", d.refresh_alpha({"lvl": 1}, ALPHA, dice=zero()))
+
+    def test_keep_card_is_not_discarded_p33(self):  # p.33
+        from games.gamma_world.domain.character import UBER_FEATURES
+        kept = {"name": "Phasing", "source": "gm", "card_id": 2, "keep": True}
+        char = {"lvl": 10, "uber_feature": UBER_FEATURES[2], "gm_discards": {},
+                "alpha_mutations": [{"name": "Carapace", "source": "gm", "card_id": 1}, kept]}
+        got = d.refresh_alpha(char, ALPHA, dice=zero())
+        self.assertEqual(got["gm_discards"], {"alpha": [1]})
+
+    def test_rebuild_returns_gm_alpha_cards_p67(self):  # p.67, step 6
+        char = {"lvl": 1, "gm_discards": {"alpha": [1], "omega": [9]},
+                "alpha_mutations": [{"name": "Phasing", "source": "gm", "card_id": 2}]}
+        got = d.refresh_alpha(char, ALPHA, rebuild=True, dice=zero())
+        self.assertEqual(got["gm_discards"], {"alpha": [], "omega": [9]})
+        self.assertEqual(got["alpha_mutations"][0]["card_id"], 1)
+
+    def test_omega_discards_and_rebuild_p69(self):  # p.69
+        deck = [omega(1, "A"), omega(2, "B")]
+        self.assertEqual(d.draw_from_gm(deck, [1], dice=zero())["id"], 2)
+        self.assertEqual(d.draw_from_gm(deck, [1, 2], dice=zero())["id"], 1)
+        self.assertEqual(d.rebuild_gm_omega({"alpha": [3], "omega": [1]}),
+                         {"alpha": [3], "omega": []})
+        self.assertEqual(d.rebuild_gm_omega(None), {"omega": []})
+
+
 class TodaysBehaviorTest(unittest.TestCase):
     """What the JS does with odd or missing values, each confirmed with node."""
 
