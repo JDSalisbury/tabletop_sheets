@@ -3647,6 +3647,28 @@
       "size": "S",
       "owner": "frontend-engineer",
       "status": "done"
+    },
+    {
+      "id": "RF-162",
+      "epic": "E1",
+      "title": "Make the long-power-text timing test deterministic",
+      "why": "test_long_text_is_cut_and_fast asserted under 0.05s of wall clock; it failed once at 0.062s under load and passed on rerun.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/tests/test_powers.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "The test does not fail because the machine is slow or loaded.",
+        "It still fails if parse_power or fill_numbers stops cutting long text, or parsing becomes pathologically slow."
+      ],
+      "tests": [
+        "test_long_text_is_cut_and_fast: asserts the 2000-char cut on both functions, then a 1s CPU-time ceiling per call"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "test-engineer",
+      "status": "done"
     }
   ]
 }

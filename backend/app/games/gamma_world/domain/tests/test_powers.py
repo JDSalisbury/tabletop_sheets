@@ -130,14 +130,18 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(p.parse_power("A\x1c-\x1cDaily")["name"], "A\x1c-\x1cDaily")
 
     def test_long_text_is_cut_and_fast(self):
+        # the cut comes first: without it the calls below would run for hours
+        long = "a" * 5000
+        self.assertEqual(len(p.parse_power(long)["text"]), 2000)
+        self.assertEqual(sum(len(x["text"]) for x in p.fill_numbers(ELLAN, long)), 2000)
+        # CPU time and a ceiling far above the real cost, so a loaded machine passes
         n = 100_000
         for text in ("hit:" + "1" * n, "attack:" + "a" * n, "hit:" + " " * n, " " * n):
             for call in (p.parse_power, lambda t: p.fill_numbers(ELLAN, t)):
                 with self.subTest(text=text[:8]):
-                    start = time.perf_counter()
+                    start = time.process_time()
                     call(text)
-                    self.assertLess(time.perf_counter() - start, 0.05)
-        self.assertEqual(len(p.parse_power("a" * n)["text"]), 2000)
+                    self.assertLess(time.process_time() - start, 1)
 
     def test_not_a_string(self):
         for bad in (5, ["x"]):
