@@ -2300,7 +2300,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Clamps stored AC/Fort/Ref/Will 0-14, speed 0-20, armor bonus ±10, weight 0-100000 lb, quantity 9999 (refused on save outside); the book sets none; kept per Q20 (decided 2026-12-29)."
     },
     {
@@ -2545,8 +2545,8 @@
       "risk": "medium",
       "size": "M",
       "owner": "sheet-builder",
-      "status": "todo",
-      "notes": "Lose HP, Heal, a typed HP edit (the client-side Broken roll, p.29) and Break shield have no command yet: RF-155 adds them, RF-156 switches the sheet."
+      "notes": "Carve-out: Lose HP / typed HP edits (client-side Broken roll, p.29), Heal and Break shield stay client-side and keep the `broken` import from config/morkborg.js until RF-155 adds the commands and RF-156 switches the sheet. RF-127 depends on RF-156.",
+      "status": "done"
     },
     {
       "id": "RF-126",
@@ -2916,7 +2916,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "rules-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Field names are fixed by RF-134, so the two can run in parallel. decks.py is in no cleared task. Refuse-draw ruling is Q18 (decided 2026-12-29); build it as stated. Known follow-up after PR #77: decks.py matches readied names without checking source, so a player-deck card readied under the same name hides the GM copy and can cause a false Q18 refusal; skip only source \"gm\" entries (p.15 keeps decks apart)."
     },
     {

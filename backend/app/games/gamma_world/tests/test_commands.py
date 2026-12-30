@@ -211,7 +211,9 @@ class RollTests(ApiCase):
     def test_rules_tables_are_public(self):
         r = APIClient().get("/api/gamma-world/rules/")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(set(r.data), {"SKILLS", "ADVANCEMENT", "POWER_PICKS"})
+        self.assertEqual(set(r.data), {
+            "SKILLS", "ADVANCEMENT", "POWER_PICKS", "WEAPON_TABLE", "ARMOR_TABLE",
+            "CONDITIONS", "SITUATIONS", "DAMAGE_TYPES"})
         for text in rules.UBER_FEATURES:
             self.assertNotIn(text, r.content.decode())
 
@@ -345,6 +347,20 @@ class DeckTests(ApiCase):
         models.AlphaCard.objects.all().delete()
         self.refused("deck is empty", "omega-draws")
         self.refused("deck is empty", "alpha-draws", body={"index": 0})
+
+    def test_every_gm_card_readied_is_refused(self):  # user ruling Q18
+        self.check(9)
+        omega = self.starters(models.OmegaCard)
+        self.refused("Every GM card is in play", "omega-draws",
+                     omega_tech=[{"name": c.name} for c in omega])
+        held = [{"name": c.name} for c in self.starters(models.AlphaCard)]
+        # level 10: three slots, the first two hold the whole GM deck
+        models.AlphaCard.objects.exclude(name__in=[c["name"] for c in held[:2]]).delete()
+        sheet = {"lvl": 10, "alpha_mutations": held[:2]}
+        self.refused("Every GM card is in play", "alpha-draws", body={"index": 2}, **sheet)
+        self.refused("Every GM card is in play", "alpha-fills", **sheet)
+        self.refused("Every GM card is in play", "alpha-fluxes", body={"index": 2},
+                     lvl=10, alpha_mutations=[*held[:2], {"name": "Old"}])
 
     def test_alpha_draw_and_fill(self):
         gm = self.starters(models.AlphaCard)

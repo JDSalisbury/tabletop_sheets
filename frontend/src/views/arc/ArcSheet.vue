@@ -1,6 +1,12 @@
 <template>
   <div class="arc-page arc-sheet">
-    <p v-if="!c" class="caption">Loading…</p>
+    <p
+      v-if="!c || !ref"
+      class="caption"
+      :class="{ 'arc-sheet__error': failed }"
+    >
+      {{ failed ? "Couldn't load the rules. Reload the page." : "Loading…" }}
+    </p>
     <template v-else>
       <!-- header: name, pronouns, portrait -->
       <div class="arc-sheet__head">
@@ -114,7 +120,11 @@
               <a href="#" @click.prevent="pendingHarm = 0">Done</a>
             </p>
             <div class="arc-sheet__rings">
-              <div v-for="a in approaches" :key="a" class="arc-sheet__ring">
+              <div
+                v-for="a in rules.APPROACHES"
+                :key="a"
+                class="arc-sheet__ring"
+              >
                 <div class="arc-ring">{{ signed(c.approaches[a] || 0) }}</div>
                 <div class="arc-sheet__ring-name">{{ a }}</div>
                 <div>
@@ -125,7 +135,7 @@
                     small
                     icon
                     flat
-                    :disabled="(c.healthy_approaches[a] || 0) >= maxRank"
+                    :disabled="(c.healthy_approaches[a] || 0) >= rules.MAX_RANK"
                     :title="`Raise for ${c.derived.costs.approach[a]} XP`"
                     @click="raiseApproach(a)"
                   >
@@ -148,7 +158,7 @@
             </div>
             <ul v-if="c.consequences.length" class="arc-sheet__cons">
               <li v-for="n in c.consequences" :key="n">
-                {{ fallenText[n - 1] }}
+                {{ rules.FALLEN[n - 1] }}
               </li>
             </ul>
           </section>
@@ -162,7 +172,7 @@
                 Approach
                 <select v-model="approach">
                   <option
-                    v-for="a in approaches"
+                    v-for="a in rules.APPROACHES"
                     :key="a"
                     :value="a"
                     :selected="a === approach"
@@ -175,7 +185,7 @@
                 Difficulty
                 <select v-model.number="difficulty">
                   <option
-                    v-for="[n, label] in difficulties"
+                    v-for="[n, label] in rules.DIFFICULTY"
                     :key="n"
                     :value="n"
                     :selected="n === difficulty"
@@ -217,7 +227,7 @@
             </p>
             <div class="arc-skills">
               <div
-                v-for="(list, g) in groups"
+                v-for="(list, g) in rules.SKILL_GROUPS"
                 :key="g"
                 class="arc-skills__group"
               >
@@ -533,7 +543,7 @@
               </div>
               <div class="arc-sheet__gains">
                 <button
-                  v-for="([label, n], g) in gains"
+                  v-for="([label, n], g) in rules.BOND_GAINS"
                   :key="label"
                   type="button"
                   :title="label"
@@ -586,8 +596,8 @@
               <v-btn small flat class="arc-ghost" @click="award(12)">+12</v-btn>
             </div>
             <p class="caption">
-              {{ xpAwards }} Spend with the + buttons on Approaches and skill
-              pips: Approach 3× its new value, skill 2×.
+              {{ rules.XP_AWARDS }} Spend with the + buttons on Approaches and
+              skill pips: Approach 3× its new value, skill 2×.
             </p>
             <div v-for="t in tracks" :key="t" class="arc-sheet__row">
               <v-btn small flat class="arc-ghost" @click="raiseMod(t)">
@@ -600,7 +610,7 @@
           <section class="arc-panel">
             <h3>Who they are</h3>
             <v-textarea
-              v-for="[k, q] in questions"
+              v-for="[k, q] in rules.QUESTIONS"
               :key="k"
               :value="c.answers[k] || ''"
               :label="q"
@@ -628,7 +638,7 @@
           <section class="arc-panel">
             <PortraitPrompt :prompt="prompt" />
             <p class="caption">
-              Initiative (p.77): {{ initiative.join(" → ") }}.
+              Initiative (p.77): {{ rules.INITIATIVE.join(" → ") }}.
             </p>
           </section>
         </div>
@@ -639,11 +649,14 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import * as arc from "../../config/arc.js";
+// ponytail: the one frozen import left; `derived` has no best item bonuses yet
+import { bestBonus } from "../../config/arc.js";
 import BondBoxes from "./BondBoxes.vue";
+import { portraitPrompt } from "./portrait.js";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
+import { signed } from "../../lib/format.js";
 import rollLog from "../../lib/rolllog.js";
 
 export default {
@@ -667,19 +680,15 @@ export default {
       plan: { sessions: 1, hours: 3 },
       newItem: "",
       tracks: ["blood", "guts"],
-      approaches: arc.APPROACHES,
-      groups: arc.SKILL_GROUPS,
-      difficulties: arc.DIFFICULTY,
-      questions: arc.QUESTIONS,
-      gains: arc.BOND_GAINS,
-      fallenText: arc.FALLEN,
-      initiative: arc.INITIATIVE,
-      xpAwards: arc.XP_AWARDS,
-      maxRank: arc.MAX_RANK,
+      failed: false, // the rules or hero didn't load
     };
   },
   computed: {
     ...mapGetters(["arcCharacter"]),
+    // the book's tables, from /api/arc/rules/
+    rules() {
+      return this.ref.rules;
+    },
     // the saved hero with every list and map filled in
     c() {
       const c = this.arcCharacter;
@@ -695,19 +704,29 @@ export default {
         consequences: c.consequences || [],
       };
     },
+    // a hero with no clock yet shows a blank one
     doom() {
-      return { ...arc.blankDoom(), ...(this.c.doom || {}) };
+      const omens = Array.from({ length: this.rules.START_OMENS }, () => ({
+        text: "",
+        resolved: false,
+      }));
+      const blank = { moments: 0, used: 0, every: "", softer: false, omens };
+      return { ...blank, ...(this.c.doom || {}) };
     },
     prompt() {
-      return arc.portraitPrompt(this.c);
+      return portraitPrompt(this.c);
     },
   },
   async created() {
-    const [ref] = await Promise.all([
-      this.fetchArcRef(),
-      this.fetchArcCharacter(this.$route.params.id),
-    ]);
-    this.ref = ref;
+    try {
+      const [ref] = await Promise.all([
+        this.fetchArcRef(),
+        this.fetchArcCharacter(this.$route.params.id),
+      ]);
+      this.ref = ref;
+    } catch {
+      this.failed = true;
+    }
   },
   mounted() {
     this.timer = setInterval(() => (this.now = Date.now()), 15000);
@@ -722,7 +741,7 @@ export default {
       "saveArcCharacter",
       "arcCommand",
     ]),
-    signed: arc.signed,
+    signed,
     int: (v) => Number(v) || 0,
     async save(patch) {
       const ok = await this.saveArcCharacter(patch);
@@ -750,9 +769,10 @@ export default {
       return null;
     },
     verbs(g) {
-      return arc.APPROACHES.map(
-        (a, i) => `${a}: ${arc.APPROACH_VERBS[g][i]}`
-      ).join("\n");
+      const verbs = this.rules.APPROACH_VERBS[g];
+      return this.rules.APPROACHES.map((a, i) => `${a}: ${verbs[i]}`).join(
+        "\n"
+      );
     },
     // preview only: the server's TN wins
     tnFor(skill) {
@@ -765,7 +785,7 @@ export default {
       return this.attacking ? t - (this.defense || 0) : t;
     },
     bonus(track, kind) {
-      return arc.bestBonus(this.c.inventory, track, kind);
+      return bestBonus(this.c.inventory, track, kind);
     },
 
     // ---- skill checks and attacks (p.68-75)
@@ -809,16 +829,14 @@ export default {
       this.run("health", "long-rest-rolls");
     },
     longRestHeal() {
+      const points = this.rules.LONG_REST_HEAL;
       const b = prompt(
-        `Long rest: split ${arc.LONG_REST_HEAL} points. How many to Blood?`,
-        String(Math.ceil(arc.LONG_REST_HEAL / 2))
+        `Long rest: split ${points} points. How many to Blood?`,
+        String(Math.ceil(points / 2))
       );
       if (b === null) return;
-      const blood = Math.max(0, Math.min(arc.LONG_REST_HEAL, Number(b) || 0));
-      this.run("health", "long-rest-heals", {
-        blood,
-        guts: arc.LONG_REST_HEAL - blood,
-      });
+      const blood = Math.max(0, Math.min(points, Number(b) || 0));
+      this.run("health", "long-rest-heals", { blood, guts: points - blood });
     },
     lowerApproach(a) {
       const v = this.c.approaches[a] || 0;
@@ -875,7 +893,7 @@ export default {
     },
     newClock() {
       if (confirm("Start a new Doomsday Clock and Omens?"))
-        this.save({ doom: arc.blankDoom() });
+        this.save({ doom: {} });
     },
     setOmen(i, patch) {
       this.saveDoom({
@@ -899,7 +917,8 @@ export default {
 
     // ---- Spells & Techniques (p.86-87)
     resting(p) {
-      return arc.restingMs(p, this.now);
+      // time left on the rest the server set
+      return Math.max(0, (p.rest_until || 0) - this.now);
     },
     info(p) {
       return (this.ref && this.ref.powers.find((r) => r.name === p.name)) || {};
@@ -1012,6 +1031,9 @@ export default {
   font-family: var(--arc-label);
   letter-spacing: 2px;
   color: var(--arc-ink);
+}
+.arc-sheet p.arc-sheet__error {
+  color: var(--arc-ember);
 }
 .arc-sheet__dead {
   margin-top: 6px;

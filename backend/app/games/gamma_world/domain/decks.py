@@ -114,9 +114,28 @@ def omega_check(*, dice: Dice):
     return {"roll": roll, "ownDeckAllowed": roll >= 10}
 
 
-def draw_from_gm(catalog, *, dice: Dice):
-    """A card from the GM's deck (p.68-69)."""
-    return dice.pick(catalog) if len(catalog) else None
+def draw_from_gm(catalog, readied_now=(), *, gm_discards=None, dice: Dice):
+    """A card from the GM's deck (p.68-69). Readied names are skipped, and cards in
+    gm_discards["omega"] stay out until the rebuild (p.69). A GM deck that runs out mid-session is reshuffled
+    and "omega" comes back empty (p.15).
+
+    Returns the card or None; given gm_discards, {"card", "gm_discards"}."""
+    out = (gm_discards or {}).get("omega") or []
+    names = {_get(r, "name") for r in readied_now}
+    # user ruling 2026-12-29 (Q18): refuse when every GM card is readied (book silent)
+    unreadied = [c for c in catalog if _get(c, "name") not in names]
+    pool = [c for c in unreadied if _get(c, "id") not in out]
+    if not pool and out:
+        gm_discards = rebuild_gm_omega(gm_discards)
+        pool = unreadied
+    card = dice.pick(pool) if len(pool) else None
+    return card if gm_discards is None else _with_discards({"card": card}, gm_discards)
+
+
+def rebuild_gm_omega(gm_discards):
+    """Extended rest or session end (p.69, step 5), or the GM's deck running out
+    (p.15): the GM's discarded Omega cards return to that deck."""
+    return {**(gm_discards or {}), "omega": []}
 
 
 def blind_draw(owned, *, dice: Dice):
@@ -141,9 +160,11 @@ def can_salvage(level, card, bonus=0):
 # ---- Alpha Mutations (pp.66-67) ----
 
 
-def gm_deck(catalog=()):
-    """The core starter set's Alpha cards (p.66)."""
-    return [c for c in catalog if _get(c, "set") == "Core starter"]
+def gm_deck(catalog=(), boosters=()):
+    """The core starter set's cards, plus the booster cards (ids) the GM added
+    (p.66)."""
+    return [c for c in catalog
+            if _get(c, "set") == "Core starter" or _get(c, "id") in (boosters or ())]
 
 
 def owned_alpha(card, in_deck=False, *, dice: Dice):
@@ -176,49 +197,83 @@ def _readied(card, source, owned_uid=_MISSING):
     })
 
 
-def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, dice: Dice):
+def discard_gm_alpha(gm_discards, cards):
+    """gm_discards with the GM-sourced cards among `cards` added to "alpha": they
+    stay out of the GM's deck until the rebuild (p.67, steps 4-6)."""
+    ids = [_get(c, "card_id") for c in cards if isinstance(c, dict) and c.get("source") == "gm"]
+    old = (gm_discards or {}).get("alpha") or []
+    return {**(gm_discards or {}), "alpha": list(dict.fromkeys([*old, *filter(_truthy, ids)]))}
+
+
+def _with_discards(result, gm_discards):
+    """gm_discards rides along only for a caller that passed it in."""
+    return result if gm_discards is None else {**result, "gm_discards": gm_discards}
+
+
+def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm_discards=None,
+               dice: Dice):
     """One card: from your own deck when it has 7 cards or more and has cards left, else from
-    the GM's deck (p.66-67). GM draws skip names already readied, unless that
-    leaves nothing. Returns the card and the owned list with it marked drawn."""
+    the GM's deck (p.66-67). GM draws skip discarded cards and names already
+    readied; when the discards leave nothing, the GM's deck is reshuffled and
+    gm_discards["alpha"] comes back empty (p.15). Returns the card and the owned
+    list with it marked drawn."""
     pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
     if not gm_only and deck_ready(owned) and pool:
         card = dice.pick(pool)
         drawn = _get(card, "uid")
-        return {
+        return _with_discards({
             "card": _readied(card, "deck", drawn),
             "owned": [{**o, "drawn": True} if _get(o, "uid") == drawn else o for o in owned],
-        }
+        }, gm_discards)
     names = {_get(r, "name") for r in readied_now}
-    gm = gm_deck(catalog)
-    choices = [g for g in gm if _get(g, "name") not in names] or gm
-    return {"card": _readied(dice.pick(choices), "gm") if choices else None, "owned": owned}
+    out = (gm_discards or {}).get("alpha") or []
+    # user ruling 2026-12-29 (Q18): refuse when every GM card is readied (book silent)
+    unreadied = [g for g in gm_deck(catalog, boosters) if _get(g, "name") not in names]
+    choices = [g for g in unreadied if _get(g, "id") not in out]
+    if not choices and out:
+        # the GM's deck ran out mid-session: reshuffle it and play on (p.15)
+        gm_discards = {**gm_discards, "alpha": []}
+        choices = unreadied
+    card = _readied(dice.pick(choices), "gm") if choices else None
+    return _with_discards({"card": card, "owned": owned}, gm_discards)
 
 
-def fill_alpha(cards, owned, catalog, *, gm_only=False, dice: Dice):
+def fill_alpha(cards, owned, catalog, *, gm_only=False, boosters=(), gm_discards=None,
+               dice: Dice):
     """Draw into every empty readied slot (p.67, step 1)."""
     out = [dict(c) if isinstance(c, dict) else {} for c in cards]
     for i in range(len(out)):
         # a slot emptied by a discard waits for the next refresh (p.67)
         if _truthy(_get(out[i], "name")) or _truthy(_get(out[i], "discarded")):
             continue
-        drew = draw_alpha(owned, catalog, out, gm_only, dice=dice)
+        drew = draw_alpha(owned, catalog, out, gm_only, boosters=boosters,
+                          gm_discards=gm_discards, dice=dice)
+        gm_discards = drew.get("gm_discards")  # emptied by a reshuffle (p.15)
         if not drew["card"]:
             continue
         out[i] = drew["card"]
         owned = drew["owned"]
-    return {"cards": out, "owned": owned}
+    return _with_discards({"cards": out, "owned": owned}, gm_discards)
 
 
-def flux_alpha(cards, index, owned, catalog, *, dice: Dice):
+def flux_alpha(cards, index, owned, catalog, *, boosters=(), gm_discards=None, dice: Dice):
     """Alpha flux: swap one readied card for a draw from the GM's deck (p.67,
-    step 5). A discarded deck card stays out until the deck is rebuilt."""
+    step 5). A discarded card stays out until the decks are rebuilt.
+
+    Returns the readied list; given gm_discards, {"cards", "gm_discards"}."""
     rest = [c for i, c in enumerate(cards) if i != index]
-    drew = draw_alpha(owned, catalog, rest, gm_only=True, dice=dice)
+    old = [cards[index]] if 0 <= index < len(cards) else []
+    spent = None if gm_discards is None else discard_gm_alpha(gm_discards, old)
+    drew = draw_alpha(owned, catalog, rest, gm_only=True, boosters=boosters,
+                      gm_discards=spent, dice=dice)
     out = [dict(c) if isinstance(c, dict) else {} for c in cards]
     if drew["card"] and index >= 0:  # past the end, JS grows the list with holes
         out += [None] * (index + 1 - len(out))
         out[index] = drew["card"]
-    return out
+        spent = drew.get("gm_discards")  # emptied by a reshuffle (p.15)
+    else:
+        spent = gm_discards  # nothing was swapped, so nothing was discarded
+    return out if gm_discards is None else {"cards": out, "gm_discards": spent}
 
 
 def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
@@ -228,12 +283,29 @@ def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
 
     At the end of an encounter you may take the new cards from the GM's deck
     instead of yours (step 4): `gm_only`. After a rest they are drawn as in
-    step 1, from your own deck."""
+    step 1, from your own deck.
+
+    Reads char's gm_alpha_boosters and gm_discards; the latter comes back only
+    if char has it."""
     kept = discard_alpha(char)
+    discards = _get(char, "gm_discards")
+    discards = None if discards is _MISSING else discards or {}
     owned = _or(_get(char, "alpha_cards"), [])
     if rebuild:
         owned = rebuild_deck(owned, [c for c in kept if _truthy(_get(c, "name"))])
+        if discards is not None:
+            discards = {**discards, "alpha": []}  # p.67, step 6
+    elif discards is not None:
+        gone = list(_or(_get(char, "alpha_mutations"), []))
+        if _truthy(_get(kept[0], "name")):  # the Keep card is not discarded (p.33)
+            gone.remove(next(c for c in gone
+                             if _truthy(_get(c, "keep")) and _truthy(_get(c, "name"))))
+        discards = discard_gm_alpha(discards, gone)
+    boosters = _get(char, "gm_alpha_boosters")
     filled = fill_alpha(
-        kept, owned, catalog, gm_only=_truthy(gm_only) and not _truthy(rebuild), dice=dice
+        kept, owned, catalog, gm_only=_truthy(gm_only) and not _truthy(rebuild),
+        boosters=() if boosters is _MISSING else boosters, gm_discards=discards, dice=dice
     )
-    return {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]}
+    return _with_discards(
+        {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]},
+        filled.get("gm_discards"))

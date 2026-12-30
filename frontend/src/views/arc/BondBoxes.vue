@@ -22,8 +22,6 @@
 </template>
 
 <script>
-import { majorLevels } from "../../config/arc.js";
-
 export default {
   name: "BondBoxes",
   props: {
@@ -33,7 +31,8 @@ export default {
   },
   computed: {
     major() {
-      return majorLevels(this.value);
+      // full boxes, four quadrants each
+      return Math.floor(this.value / 4);
     },
   },
   methods: {

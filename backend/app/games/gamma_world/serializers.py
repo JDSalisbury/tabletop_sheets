@@ -32,12 +32,16 @@ class OriginsSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', ]
 
 
+# a weight past a float's range would break the JSON of the whole sheet
+_WEIGHT = {"min_value": 0, "max_value": services.MAX_WEIGHT}
+
+
 class GearSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Gear
         fields = "__all__"
-        extra_kwargs = {"name": {
+        extra_kwargs = {"weight": _WEIGHT, "name": {
             "required": True, "allow_null": False, "allow_blank": False,
             "error_messages": dict.fromkeys(
                 ("required", "null", "blank"), "Name is required."),
@@ -49,6 +53,7 @@ class WeaponSerializer(serializers.ModelSerializer):
     class Meta:
         model = Weapon
         fields = "__all__"
+        extra_kwargs = {"weight": _WEIGHT}
 
 
 class InventoryItemSerializer(serializers.ModelSerializer):
@@ -56,6 +61,7 @@ class InventoryItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = InventoryItem
         fields = "__all__"
+        extra_kwargs = {"weight": _WEIGHT}
 
     def to_internal_value(self, data):
         # an empty quantity, or none on a new row, means one of it
@@ -195,6 +201,47 @@ class ActionSerializer(serializers.Serializer):
     opportunity_used = serializers.BooleanField(default=False)
     name = serializers.CharField(max_length=100, default="", allow_blank=True)
     run = serializers.BooleanField(default=False)
+
+
+# ---- the create page's preview (RF-129): book limits on every number
+class _ArmorSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=255, default="", allow_blank=True, allow_null=True)
+    armor_type = serializers.ChoiceField(list(encounter.ARMOR_TABLE))
+    ac_bonus = serializers.IntegerField(min_value=0, max_value=10)
+
+
+def _score():
+    return serializers.IntegerField(
+        min_value=services.MIN_ABILITY, max_value=services.MAX_ABILITY)
+
+
+def _base_defense():
+    return serializers.IntegerField(
+        min_value=0, max_value=services.MAX_DEFENSE_BASE, default=10)
+
+
+def _trait_text(max_length):
+    return serializers.CharField(
+        max_length=max_length, default="", allow_blank=True, allow_null=True)
+
+
+class DraftSerializer(serializers.Serializer):
+    strength = _score()
+    constitution = _score()
+    dexterity = _score()
+    intelligence = _score()
+    wisdom = _score()
+    charisma = _score()
+    ac = _base_defense()
+    fort = _base_defense()
+    ref = _base_defense()
+    will = _base_defense()
+    defense1 = _trait_text(255)
+    defense2 = _trait_text(255)
+    defense_ability1 = _trait_text(9255)
+    defense_ability2 = _trait_text(9255)
+    # the chosen armor and shield
+    gear = serializers.ListField(child=_ArmorSerializer(), max_length=2, default=list)
 
 
 class RollSerializer(serializers.Serializer):
