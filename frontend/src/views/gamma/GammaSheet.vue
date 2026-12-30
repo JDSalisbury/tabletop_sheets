@@ -340,7 +340,8 @@ export default {
     // are refreshed. An extended rest also untaps readied Omega Tech.
     rest(extended) {
       this.save({
-        hp: maxHP(this.char),
+        // the server's max holds old out-of-range stats to their limits (Q12)
+        hp: (this.char.derived || {}).max_hp || maxHP(this.char),
         temp: "",
         death_fails: 0,
         // discard and redraw; an extended rest returns your deck first (p.68)

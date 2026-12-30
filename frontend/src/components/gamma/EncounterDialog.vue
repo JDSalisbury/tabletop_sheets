@@ -1075,7 +1075,12 @@ export default {
         ...refreshAlpha(this.char, this.alphaCatalog),
         omega_tech: omega,
         ...(this.state.ammoUses > 1 ? { has_ammo: false } : {}),
-        ...(shortRest ? { hp: this.max, death_fails: 0 } : {}),
+        ...(shortRest
+          ? {
+              hp: (this.char.derived || {}).max_hp || this.max,
+              death_fails: 0,
+            }
+          : {}),
       });
       this.state = fresh();
       this.charges = [];

@@ -211,6 +211,9 @@ def _over_limit(data, saved):
     old = saved or Character()
     if "lvl" in data and data["lvl"] is None and (saved is None or saved.lvl is not None):
         errors["lvl"] = [f"Must be 1 to {services.MAX_LEVEL}."]
+    for name in services.ABILITIES:  # clearing CON would lift the HP limit
+        if name in data and data[name] is None and getattr(old, name):
+            errors[name] = [f"Must be {services.MIN_ABILITY} to {services.MAX_ABILITY}."]
 
     # no floor: damage stores HP below the death line (p.23)
     hp = data.get("hp", old.hp)

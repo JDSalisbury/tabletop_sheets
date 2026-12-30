@@ -217,7 +217,7 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         url, client = self.hero(), self.as_(self.owner)
         for body in ({"lvl": 10, "hp": 71, "xp": 0, "death_fails": 3, "temp": "999"},
                      {"strength": 3, "wisdom": 20, "ac": 14, "speed": 0, "temp": ""},
-                     {"hp": -999, "charisma": None, "roleplay": {}, "omega_tech": [{}]}):
+                     {"hp": -999, "roleplay": {}, "omega_tech": [{}]}):
             r = client.patch(url, body, format="json")
             self.assertEqual(r.status_code, 200, r.data)
         r = client.post(self.url, {"name": "New"}, format="json")
@@ -228,6 +228,23 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         for body in ({"lvl": 1}, {"constitution": 10}):
             r = client.patch(url, body, format="json")
             self.assertEqual((r.status_code, list(r.data)), (400, ["hp"]), body)
+
+    def test_a_set_ability_cannot_be_cleared(self):
+        url, client = self.hero(), self.as_(self.owner)
+        r = client.patch(url, {"constitution": None, "hp": 5000}, format="json")
+        self.assertEqual((r.status_code, list(r.data)), (400, ["constitution"]), r.data)
+        r = client.patch(url, {"wisdom": None}, format="json")
+        self.assertEqual((r.status_code, list(r.data)), (400, ["wisdom"]), r.data)
+
+    def test_a_rest_saves_a_damaged_old_sheet_at_the_servers_max(self):
+        url = self.hero(constitution=25, hp=5)
+        client = self.as_(self.owner)
+        top = client.get(url).data["derived"]["max_hp"]
+        self.assertEqual(top, 37)
+        # the sheet's rest PUT: the stored level, and HP at derived.max_hp
+        rest = {"name": "Sheet", "lvl": 2, "temp": "", "hp": top, "xp": 0, "death_fails": 0}
+        r = client.put(url, rest, format="json")
+        self.assertEqual((r.status_code, r.data.get("hp")), (200, 37), r.data)
 
     def test_an_old_bad_value_may_stay_or_move_toward_the_limit(self):
         url = self.hero(strength=99, lvl=15, hp=500, temp="soon", xp=-5,
