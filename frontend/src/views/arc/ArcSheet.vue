@@ -50,23 +50,28 @@
               <input
                 type="number"
                 class="arc-num"
-                title="Modifier"
+                title="Modifier: raise it with XP, below (p.81)"
+                :max="c[`${t}_mod`]"
                 :value="c[`${t}_mod`]"
-                @change="(e) => save({ [`${t}_mod`]: int(e.target.value) })"
+                @change="
+                  (e) => save({ [`${t}_mod`]: int(e.target.value) }, 'health')
+                "
               />
               = max
               <input
                 type="number"
                 class="arc-num"
                 :value="c[`${t}_max`]"
-                @change="(e) => save({ [`${t}_max`]: int(e.target.value) })"
+                @change="
+                  (e) => save({ [`${t}_max`]: int(e.target.value) }, 'health')
+                "
               />
               <span class="arc-track__current" :class="{ low: c[t] <= 0 }">
                 <input
                   type="number"
                   class="arc-num"
                   :value="c[t]"
-                  @change="(e) => save({ [t]: int(e.target.value) })"
+                  @change="(e) => save({ [t]: int(e.target.value) }, 'health')"
                 />
                 current
               </span>
@@ -745,10 +750,13 @@ export default {
     ]),
     signed,
     int: (v) => Number(v) || 0,
-    async save(patch) {
-      await this.saveArcCharacter(patch).catch(() =>
-        this.problem("", "Couldn't save that change.")
-      );
+    // a refusal shows the server's reason in `section`
+    async save(patch, section = "") {
+      await this.saveArcCharacter(patch).catch((e) => {
+        const { status, data } = e.response || {};
+        const why = status === 400 && Object.values(data).flat().join(" ");
+        this.problem(section, why || "Couldn't save that change.");
+      });
     },
     // a failure shows on the page only, never in the saved log
     problem(section, text) {

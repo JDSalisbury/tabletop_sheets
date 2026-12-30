@@ -3517,10 +3517,11 @@
       "epic": "E5",
       "title": "Raise ARC Blood and Guts modifiers only by spending XP",
       "why": "PR #115 review: a player PATCH can set blood_mod/guts_mod anywhere in 0-100 for free, skipping the XP cost (p.81). User ruling 2026-12-30: mods rise only via the XP-spend command.",
-      "scope": "backend",
+      "scope": "both",
       "files": [
         "backend/app/games/arc/serializers.py",
-        "backend/app/games/arc/tests/test_api.py"
+        "backend/app/games/arc/tests/test_api.py",
+        "frontend/src/views/arc/ArcSheet.vue"
       ],
       "depends_on": [
         "RF-163"
