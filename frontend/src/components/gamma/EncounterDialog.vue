@@ -665,7 +665,8 @@ export default {
     // numbers the way the sheet's Bloodied flag does (p.22-23)
     hpState() {
       const hp = Number(this.char.hp);
-      if (hp <= -this.bloodiedAt) return "dead";
+      // no Constitution, no bloodied value: never "dead" (null would read as 0)
+      if (this.bloodiedAt != null && hp <= -this.bloodiedAt) return "dead";
       if (hp <= 0) return "dying";
       return hp <= this.bloodiedAt ? "bloodied" : "ok";
     },
@@ -785,8 +786,8 @@ export default {
   },
   methods: {
     ...mapActions(["fetchGammaRules", "encounterDerived"]),
-    run(command, body) {
-      return this.sheetRun(command, body, "encounter");
+    run(command, body, at = "encounter") {
+      return this.sheetRun(command, body, at);
     },
     logLines(lines) {
       lines.forEach((l) => this.log(l.text, l.kind));
@@ -986,7 +987,6 @@ export default {
         run: item.key === "run",
       });
       if (!paid.ok) return;
-      this.logLines(paid.result.lines);
       if (roll && !(await roll()).ok) return;
       if (item.special === "secondWind") {
         const r = await this.run("heals", {
@@ -1000,6 +1000,8 @@ export default {
         this.logLines(r.result.lines);
         this.consequences(r.result);
       }
+      // only now: a refused roll or second wind spends and logs nothing
+      this.logLines(paid.result.lines);
       s.spent = paid.result.spent;
       s.immediateUsed = paid.result.immediate_used;
       s.opportunityUsed = paid.result.opportunity_used;

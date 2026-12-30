@@ -197,7 +197,8 @@ export default {
           conditions: this.conditions,
           ...body,
         },
-        "powers"
+        // no tab or dialog shows this one: the refusal shows here only
+        "roller"
       );
       if (r.ok)
         r.result.lines.forEach((l) => this.$emit("log", l.text, l.kind));

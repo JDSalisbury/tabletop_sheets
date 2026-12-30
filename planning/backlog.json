@@ -3702,14 +3702,15 @@
         "backend/app/games/gamma_world/tests/test_commands.py",
         "frontend/src/components/gamma/AlphaMutations.vue",
         "frontend/src/components/gamma/PowersTab.vue",
-        "frontend/src/components/gamma/EncounterDialog.vue"
+        "frontend/src/components/gamma/EncounterDialog.vue",
+        "frontend/src/components/gamma/EncounterActions.vue"
       ],
       "depends_on": [],
       "acceptance": [
         "Each of the three goes through a server command with server dice and one PlayLog entry, owner scoping, and no 500 on any input.",
         "The page shows the result and no longer rolls or patches these itself.",
         "Rules cite printed pages.",
-        "RF-130 leftovers: initiative (EncounterDialog) and overcharge (AlphaMutations) no longer import d20 from config/encounter.js, and EncounterActions greys out unpayable actions from encounter-derived (or another server field) instead of importing payFor."
+        "RF-130 leftovers: initiative (EncounterDialog) and overcharge (AlphaMutations) no longer import d20 from config/encounter.js, and EncounterActions greys out unpayable actions from encounter-derived (or another server field) instead of importing payFor. The server also sends the hp state (dead/dying/bloodied, pp.22-23; e.g. `hp_state` in encounter-derived) and EncounterDialog's `hpState` reads it instead of copying the rule."
       ],
       "tests": [
         "Django command tests patching kernel.commands.Dice"
