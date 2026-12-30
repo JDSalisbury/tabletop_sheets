@@ -265,6 +265,12 @@ class GmDeckStateTest(unittest.TestCase):
         self.assertEqual(d.draw_alpha([], ALPHA, mine, dice=zero())["card"]["name"], "Carapace")
         self.assertEqual(d.draw_from_gm([omega(1, "A")], mine, dice=zero())["name"], "A")
 
+    def test_discharged_item_is_not_readied_p69(self):  # p.69, step 4
+        spent = [{"name": "A", "source": "gm", "discharged": True}]
+        self.assertEqual(d.draw_from_gm([omega(1, "A")], spent, dice=zero())["id"], 1)
+        kept = [{**spent[0], "discharged": False}]
+        self.assertIsNone(d.draw_from_gm([omega(1, "A")], kept, dice=zero()))
+
     def test_only_gm_cards_are_recorded_p67(self):  # p.67
         cards = [{"source": "gm", "card_id": 1}, {"source": "deck", "card_id": 2},
                  {"source": "gm", "card_id": None}, None, d.blank_alpha(),
@@ -319,6 +325,81 @@ class GmDeckStateTest(unittest.TestCase):
         self.assertEqual(d.rebuild_gm_omega({"alpha": [3], "omega": [1]}),
                          {"alpha": [3], "omega": []})
         self.assertEqual(d.rebuild_gm_omega(None), {"omega": []})
+
+
+class TwoPossibilitiesTest(unittest.TestCase):
+    """A Doppelganger draws two Alpha cards and keeps one (p.38)."""
+
+    def test_two_from_your_deck_p38(self):
+        owned = alpha_deck()
+        got = d.draw_alpha(owned, ALPHA, two=True, dice=zero())
+        self.assertEqual([(c["name"], c["source"]) for c in got["cards"]],
+                         [("A0", "deck"), ("A1", "deck")])
+        self.assertEqual(got["owned"], owned)  # nothing is drawn until the pick
+        gone = {"alpha": [1]}
+        got = d.draw_alpha(owned, ALPHA, gm_discards=gone, two=True, dice=zero())
+        self.assertEqual(got["gm_discards"], gone)
+
+    def test_keep_readies_one_and_bottoms_the_other_p38(self):
+        owned = alpha_deck()
+        first, second = d.draw_alpha(owned, ALPHA, two=True, dice=zero())["cards"]
+        got = d.keep_alpha(owned, second, first)
+        self.assertEqual(got["card"], second)
+        self.assertEqual([c["drawn"] for c in got["owned"]], [False, True] + [False] * 5)
+        self.assertEqual([c.get("bottom") for c in got["owned"]], [1] + [None] * 6)
+        self.assertNotIn("bottom", owned[0])  # the input is left alone
+        # the bottom card waits for the rest of the deck
+        self.assertEqual(d.draw_alpha(got["owned"], ALPHA, dice=zero())["card"]["name"], "A2")
+
+    def test_bottom_cards_come_up_in_the_order_put_there_p38(self):
+        owned = [{**c, "drawn": i > 1} for i, c in enumerate(alpha_deck())]
+        owned[0]["bottom"], owned[1]["bottom"] = 2, 1
+        self.assertEqual(d.draw_alpha(owned, ALPHA, dice=zero())["card"]["name"], "A1")
+        got = d.draw_alpha(owned, ALPHA, two=True, dice=zero())
+        self.assertEqual([c["name"] for c in got["cards"]], ["A1", "A0"])
+        kept = d.keep_alpha(owned, *got["cards"])["owned"]
+        self.assertNotIn("bottom", kept[1])
+        self.assertEqual(kept[0]["bottom"], 3)
+
+    def test_rebuild_shuffles_the_bottom_away_p67(self):  # p.67, step 6
+        owned = [{**alpha_deck()[0], "bottom": 1}]
+        self.assertNotIn("bottom", d.rebuild_deck(owned)[0])
+
+    def test_junk_bottom_is_ignored(self):
+        owned = [{**c, "bottom": "x"} for c in alpha_deck()]
+        self.assertEqual(d.draw_alpha(owned, ALPHA, dice=zero())["card"]["name"], "A0")
+
+    def test_last_card_of_your_deck_is_one_candidate(self):  # book silent
+        owned = [{**c, "drawn": i > 0} for i, c in enumerate(alpha_deck())]
+        got = d.draw_alpha(owned, ALPHA, two=True, dice=zero())
+        self.assertEqual([c["name"] for c in got["cards"]], ["A0"])
+        kept = d.keep_alpha(owned, got["cards"][0])["owned"]
+        self.assertTrue(all(c["drawn"] for c in kept))
+
+    def test_two_from_the_gm_deck_p38(self):
+        owned = alpha_deck()
+        got = d.draw_alpha(owned, ALPHA, gm_only=True, two=True, dice=zero())
+        self.assertEqual([(c["card_id"], c["source"]) for c in got["cards"]],
+                         [(1, "gm"), (2, "gm")])
+        self.assertEqual(d.keep_alpha(owned, *got["cards"])["owned"], owned)
+
+    def test_gm_reshuffles_for_the_second_card_p15(self):  # p.15
+        got = d.draw_alpha([], ALPHA, gm_discards={"alpha": [1], "omega": [9]}, two=True,
+                           dice=zero())
+        self.assertEqual(([c["card_id"] for c in got["cards"]], got["gm_discards"]),
+                         ([2, 1], {"alpha": [], "omega": [9]}))
+        got = d.draw_alpha([], ALPHA, gm_discards={"alpha": [1, 2]}, two=True, dice=zero())
+        self.assertEqual(([c["card_id"] for c in got["cards"]], got["gm_discards"]),
+                         ([1, 2], {"alpha": []}))
+
+    def test_gm_deck_that_cannot_give_two(self):  # book silent; user ruling Q18
+        held = [{"name": "Carapace", "source": "gm"}]
+        gone = {"alpha": [1]}  # the readied card's own id: no reshuffle for it
+        got = d.draw_alpha([], ALPHA, held, gm_discards=gone, two=True, dice=zero())
+        self.assertEqual(([c["name"] for c in got["cards"]], got["gm_discards"]),
+                         (["Phasing"], gone))
+        held.append({"name": "Phasing", "source": "gm"})
+        self.assertEqual(d.draw_alpha([], ALPHA, held, two=True, dice=fixed())["cards"], [])
 
 
 class TodaysBehaviorTest(unittest.TestCase):

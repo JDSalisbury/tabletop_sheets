@@ -68,9 +68,10 @@ def deck_blocker(owned, name, page=68):
 
 def rebuild_deck(owned, readied=()):
     """Extended rest or session end: discarded cards return to the deck, readied
-    ones stay out (p.67, 69)."""
+    ones stay out (p.67, 69). The shuffle forgets which cards were on the bottom."""
     out = {u for u in (_get(r, "owned_uid") for r in readied) if _truthy(u)}
-    return [{**c, "drawn": _get(c, "uid") in out} for c in owned]
+    return [{**{k: v for k, v in c.items() if k != "bottom"}, "drawn": _get(c, "uid") in out}
+            for c in owned]
 
 
 # ---- Omega Tech (pp.68-69) ----
@@ -116,9 +117,11 @@ def omega_check(*, dice: Dice):
 
 def _gm_held(readied):
     """Names of the GM deck's readied cards. A player-deck card of the same name is
-    another card: the decks are kept apart (p.15)."""
+    another card: the decks are kept apart (p.15). A discharged Omega item was
+    discarded (p.69, step 4), so it isn't readied, though the sheet still lists it."""
     return {_get(r, "name") for r in readied
-            if isinstance(r, dict) and r.get("source") == "gm"}
+            if isinstance(r, dict) and r.get("source") == "gm"
+            and r.get("discharged") is not True}
 
 
 def draw_from_gm(catalog, readied_now=(), *, gm_discards=None, dice: Dice):
@@ -217,16 +220,39 @@ def _with_discards(result, gm_discards):
     return result if gm_discards is None else {**result, "gm_discards": gm_discards}
 
 
+def _depth(card):
+    """How far down a card was put: 0 if it never was (p.38)."""
+    depth = card.get("bottom")
+    return depth if type(depth) is int and depth > 0 else 0
+
+
+def _top(pool):
+    """The cards a draw can turn up: those never put on the bottom, else the one
+    put there first (p.38)."""
+    return [c for c in pool if not _depth(c)] or [min(pool, key=_depth)]
+
+
 def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm_discards=None,
-               dice: Dice):
+               two=False, dice: Dice):
     """One card: from your own deck when it has 7 cards or more and has cards left, else from
     the GM's deck (p.66-67). GM draws skip discarded cards and GM cards already
     readied; when the discards leave nothing, the GM's deck is reshuffled and
     gm_discards["alpha"] comes back empty (p.15). Returns the card and the owned
-    list with it marked drawn."""
+    list with it marked drawn.
+
+    two=True is a Doppelganger's draw (p.38): {"cards", "owned"}, two candidates
+    from the same deck for keep_alpha, neither marked drawn yet. Fewer when that
+    deck can't give two (book silent): the last card of yours, or none."""
     pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
     if not gm_only and deck_ready(owned) and pool:
-        card = dice.pick(pool)
+        card = dice.pick(_top(pool))
+        if two:
+            rest = [c for c in pool if c is not card]
+            picks = [card, dice.pick(_top(rest))] if rest else [card]
+            return _with_discards({
+                "cards": [_readied(c, "deck", _get(c, "uid")) for c in picks],
+                "owned": owned,
+            }, gm_discards)
         drawn = _get(card, "uid")
         return _with_discards({
             "card": _readied(card, "deck", drawn),
@@ -241,8 +267,41 @@ def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm
         # the GM's deck ran out mid-session: reshuffle it and play on (p.15)
         gm_discards = {**gm_discards, "alpha": []}
         choices = unreadied
-    card = _readied(dice.pick(choices), "gm") if choices else None
-    return _with_discards({"card": card, "owned": owned}, gm_discards)
+    card = dice.pick(choices) if choices else None
+    if not two:
+        return _with_discards(
+            {"card": _readied(card, "gm") if choices else None, "owned": owned}, gm_discards)
+    picks = [card] if choices else []
+    if picks:
+        rest = [g for g in choices if g is not card]
+        if not rest and out:
+            # no second card left: reshuffle the GM's deck for it (p.15)
+            rest = [g for g in unreadied if g is not card]
+            if rest:
+                gm_discards = {**gm_discards, "alpha": []}
+        if rest:
+            picks.append(dice.pick(rest))
+    return _with_discards(
+        {"cards": [_readied(g, "gm") for g in picks], "owned": owned}, gm_discards)
+
+
+def keep_alpha(owned, kept, other=None):
+    """A Doppelganger's choice between draw_alpha's two candidates (p.38). `kept`
+    becomes readied; `other`, if there was one, goes to the bottom of your deck.
+    A GM card needs no record: the other just goes back.
+
+    Returns {"card", "owned"}."""
+    drawn = kept.get("owned_uid") if kept.get("source") == "deck" else None
+    under = other.get("owned_uid") if other and other.get("source") == "deck" else None
+    depth = 1 + max((_depth(c) for c in owned), default=0)
+    out = []
+    for c in owned:
+        if drawn and c.get("uid") == drawn:
+            c = {**{k: v for k, v in c.items() if k != "bottom"}, "drawn": True}
+        elif under and c.get("uid") == under:
+            c = {**c, "bottom": depth}
+        out.append(c)
+    return {"card": kept, "owned": out}
 
 
 def fill_alpha(cards, owned, catalog, *, gm_only=False, boosters=(), gm_discards=None,
