@@ -389,3 +389,30 @@ test("a refused gammaCommand returns the server's reason and reloads", async () 
   assert.deepEqual(r, { ok: false, problems: ["No XP (p.32)."] });
   assert.equal(g("char").name, "Saved");
 });
+
+// RF-160: the item tabs show the refusal; an item the server no longer has
+// also leaves the list
+for (const [action, list, id] of [
+  ["deleteWeapon", "weapons", 30],
+  ["updateWeapon", "weapons", 30],
+  ["deleteGear", "gear", 20],
+  ["updateGear", "gear", 20],
+  ["deleteInventory", "inventory_items", 10],
+  ["updateInventory", "inventory_items", 10],
+]) {
+  for (const [status, left] of [
+    [404, 0],
+    [400, 1],
+  ]) {
+    test(`${action} refused with ${status} rejects and leaves ${left} item`, async () => {
+      sheet();
+      reply = () => {
+        throw Object.assign(new Error(`${status}`), {
+          response: { status, data: { detail: "No." } },
+        });
+      };
+      await assert.rejects(store.dispatch(action, { key, id, data: {} }));
+      assert.equal(g("char")[list].length, left);
+    });
+  }
+}

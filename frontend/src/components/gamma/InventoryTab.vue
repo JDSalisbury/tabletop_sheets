@@ -1,6 +1,8 @@
 <template>
   <div>
     <CatalogPicker :kinds="['gear', 'kit', 'junk']" junk @add="fromCatalog" />
+    <!-- a failed catalog add, or a card the server no longer has -->
+    <p v-if="listError" class="form-error" role="alert">{{ listError }}</p>
     <!-- Carrying, lifting, dragging (p.77) -->
     <div class="load" :class="load.status">
       <div class="load__bar">
@@ -213,6 +215,11 @@ export default {
   },
   computed: {
     ...mapGetters(["getKey", "editStatus", "catalog"]),
+    listError() {
+      const { id, text } = this.cardError;
+      const items = this.char.inventory_items || [];
+      return items.some((i) => i.id === id) ? "" : text;
+    },
     load() {
       return carrying(this.char);
     },
@@ -224,7 +231,7 @@ export default {
   methods: {
     ...mapActions(["addInventory", "deleteInventory", "updateInventory"]),
     // kits unpack into their contents (p.76)
-    fromCatalog(item, note) {
+    async fromCatalog(item, note) {
       const entries =
         item.kind === "kit"
           ? item.contents.map((name) => {
@@ -242,12 +249,19 @@ export default {
                 quantity: item.quantity || 1,
               },
             ];
-      entries.forEach((e) =>
-        this.addInventory({
-          key: this.getKey.key,
-          data: { ...e, cost: "", gammaCharacterSheet: this.char.id },
-        })
-      );
+      this.cardError = {};
+      try {
+        await Promise.all(
+          entries.map((e) =>
+            this.addInventory({
+              key: this.getKey.key,
+              data: { ...e, cost: "", gammaCharacterSheet: this.char.id },
+            })
+          )
+        );
+      } catch (e) {
+        this.cardError = { text: errorMessage(e) };
+      }
     },
     reset() {
       this.$refs.form.reset();
@@ -273,12 +287,13 @@ export default {
         this.error = errorMessage(e);
       }
     },
-    deleteItem(id) {
-      const info = {
-        key: this.getKey.key,
-        id: id,
-      };
-      this.deleteInventory(info);
+    async deleteItem(id) {
+      this.cardError = {};
+      try {
+        await this.deleteInventory({ key: this.getKey.key, id });
+      } catch (e) {
+        this.cardError = { id, text: errorMessage(e) };
+      }
     },
     async editItem(item) {
       this.cardError = {};

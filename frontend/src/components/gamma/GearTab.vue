@@ -5,6 +5,8 @@
       label="Add armor from the catalog (p.73)"
       @add="fromCatalog"
     />
+    <!-- a failed catalog add, or a card the server no longer has -->
+    <p v-if="listError" class="form-error" role="alert">{{ listError }}</p>
     <div v-if="char.gear && char.gear.length > 0" class="item-cards">
       <div
         v-for="(item, index) in char.gear"
@@ -167,7 +169,13 @@ export default {
       cardError: {},
     };
   },
-  computed: { ...mapGetters(["getKey", "editStatus"]) },
+  computed: {
+    ...mapGetters(["getKey", "editStatus"]),
+    listError() {
+      const { id, text } = this.cardError;
+      return (this.char.gear || []).some((i) => i.id === id) ? "" : text;
+    },
+  },
 
   components: { CatalogPicker },
   methods: {
@@ -182,8 +190,16 @@ export default {
         ? current
         : book;
     },
+    async add(info) {
+      this.cardError = {};
+      try {
+        await this.addGear(info);
+      } catch (e) {
+        this.cardError = { text: errorMessage(e) };
+      }
+    },
     fromCatalog(item) {
-      this.addGear({
+      this.add({
         key: this.getKey.key,
         data: {
           gammaCharacterSheet: this.char.id,
@@ -222,12 +238,13 @@ export default {
         this.error = errorMessage(e);
       }
     },
-    deleteItem(id) {
-      const info = {
-        key: this.getKey.key,
-        id: id,
-      };
-      this.deleteGear(info);
+    async deleteItem(id) {
+      this.cardError = {};
+      try {
+        await this.deleteGear({ key: this.getKey.key, id });
+      } catch (e) {
+        this.cardError = { id, text: errorMessage(e) };
+      }
     },
     async editItem(item) {
       this.cardError = {};

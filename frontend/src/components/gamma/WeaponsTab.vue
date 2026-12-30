@@ -20,6 +20,8 @@
       label="Add a weapon from the catalog (p.73-74)"
       @add="fromCatalog"
     />
+    <!-- a failed catalog add, or a card the server no longer has -->
+    <p v-if="listError" class="form-error" role="alert">{{ listError }}</p>
 
     <div v-if="char.weapons && char.weapons.length" class="item-cards">
       <div
@@ -53,7 +55,7 @@
           >
           <label>
             <input
-              :value="weapon.weight"
+              :value="shown(weapon).weight"
               type="number"
               min="0"
               class="weight-input"
@@ -69,9 +71,12 @@
             lb
           </label>
         </div>
+        <p v-if="cardError.id === weapon.id" class="form-error" role="alert">
+          {{ cardError.text }}
+        </p>
         <div class="item-card__actions">
           <v-switch
-            :input-value="weapon.equipped"
+            :input-value="shown(weapon).equipped"
             color="green"
             label="Equipped"
             hide-details
@@ -166,13 +171,22 @@ export default {
     return {
       form: blank(),
       error: "",
+      cardError: {},
+      // weapon id -> changes not saved yet; kept on screen while offline
+      unsaved: {},
       categories: WEAPON_TABLE.map((w) => ({
         text: `${w.group}: ${w.name} (${w.pair} +${w.accuracy}, ${w.dice})`,
         value: w.key,
       })),
     };
   },
-  computed: mapGetters(["getKey"]),
+  computed: {
+    ...mapGetters(["getKey"]),
+    listError() {
+      const { id, text } = this.cardError;
+      return (this.char.weapons || []).some((w) => w.id === id) ? "" : text;
+    },
+  },
   methods: {
     ...mapActions(["addWeapon", "updateWeapon", "deleteWeapon"]),
     categoryName(key) {
@@ -191,9 +205,12 @@ export default {
           `${row.group} ${row.name.replace("*", "")}`.toLowerCase(),
       });
     },
-    fromCatalog(item) {
+    shown(weapon) {
+      return { ...weapon, ...this.unsaved[weapon.id] };
+    },
+    async fromCatalog(item) {
       const row = WEAPON_TABLE.find((w) => w.key === item.weapon_category);
-      this.addWeapon({
+      const info = {
         key: this.getKey.key,
         data: {
           gammaCharacterSheet: this.char.id,
@@ -207,7 +224,13 @@ export default {
           bonus: 0,
           equipped: false,
         },
-      });
+      };
+      this.cardError = {};
+      try {
+        await this.addWeapon(info);
+      } catch (e) {
+        this.cardError = { text: errorMessage(e) };
+      }
     },
     async add() {
       this.error = "";
@@ -225,16 +248,31 @@ export default {
         this.error = errorMessage(e);
       }
     },
-    update(weapon, patch) {
-      this.updateWeapon({
-        key: this.getKey.key,
-        id: weapon.id,
-        data: { ...weapon, ...patch },
-      });
+    async update(weapon, patch) {
+      const changes = { ...this.unsaved[weapon.id], ...patch };
+      this.$set(this.unsaved, weapon.id, changes);
+      this.cardError = {};
+      try {
+        await this.updateWeapon({
+          key: this.getKey.key,
+          id: weapon.id,
+          data: { ...weapon, ...changes },
+        });
+        this.$delete(this.unsaved, weapon.id);
+      } catch (e) {
+        // refused: back to the saved values
+        if (e.response) this.$delete(this.unsaved, weapon.id);
+        this.cardError = { id: weapon.id, text: errorMessage(e) };
+      }
     },
-    remove(weapon) {
-      if (confirm(`Remove ${weapon.name}?`))
-        this.deleteWeapon({ key: this.getKey.key, id: weapon.id });
+    async remove(weapon) {
+      if (!confirm(`Remove ${weapon.name}?`)) return;
+      this.cardError = {};
+      try {
+        await this.deleteWeapon({ key: this.getKey.key, id: weapon.id });
+      } catch (e) {
+        this.cardError = { id: weapon.id, text: errorMessage(e) };
+      }
     },
   },
 };

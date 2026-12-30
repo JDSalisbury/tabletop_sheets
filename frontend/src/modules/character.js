@@ -14,6 +14,13 @@ const { gammaCommand } = gameStore({
   ref: {},
 }).actions;
 
+// a 404 means the item is already gone on the server: take it off the list,
+// then reject so the tab can say why
+const dropIfGone = (commit, mutation, id) => (e) => {
+  if (e.response && e.response.status === 404) commit(mutation, id);
+  throw e;
+};
+
 const state = {
   character: [],
   characters: [],
@@ -146,7 +153,9 @@ const actions = {
   },
 
   async deleteInventory({ commit }, info) {
-    await api.delete(`${API}/inventory-items/${info.id}/`, ACCEPT);
+    await api
+      .delete(`${API}/inventory-items/${info.id}/`, ACCEPT)
+      .catch(dropIfGone(commit, "removeFromInventory", info.id));
     commit("removeFromInventory", info.id);
   },
 
@@ -167,7 +176,8 @@ const actions = {
         setTimeout(function () {
           commit("updateSuccess", { status: false, id: 0 });
         }, 2000);
-      });
+      })
+      .catch(dropIfGone(commit, "removeFromInventory", info.id));
     return callBack;
   },
 
@@ -181,7 +191,9 @@ const actions = {
   },
 
   async deleteGear({ commit }, info) {
-    await api.delete(`${API}/gear/${info.id}/`, ACCEPT);
+    await api
+      .delete(`${API}/gear/${info.id}/`, ACCEPT)
+      .catch(dropIfGone(commit, "removeFromGear", info.id));
     commit("removeFromGear", info.id);
   },
 
@@ -192,13 +204,17 @@ const actions = {
   },
 
   async updateWeapon({ commit }, info) {
-    const response = await api.put(`${API}/weapons/${info.id}/`, info.data);
+    const response = await api
+      .put(`${API}/weapons/${info.id}/`, info.data)
+      .catch(dropIfGone(commit, "removeFromWeapons", info.id));
     commit("editWeapon", response.data);
     return response;
   },
 
   async deleteWeapon({ commit }, info) {
-    await api.delete(`${API}/weapons/${info.id}/`);
+    await api
+      .delete(`${API}/weapons/${info.id}/`)
+      .catch(dropIfGone(commit, "removeFromWeapons", info.id));
     commit("removeFromWeapons", info.id);
   },
 
@@ -219,7 +235,8 @@ const actions = {
         setTimeout(function () {
           commit("updateSuccess", { status: false, id: 0 });
         }, 2000);
-      });
+      })
+      .catch(dropIfGone(commit, "removeFromGear", info.id));
     return callBack;
   },
 };
