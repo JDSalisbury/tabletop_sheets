@@ -207,6 +207,7 @@ html.theme-mork-page body {
   color: var(--mb-bone) !important;
 }
 .theme-mork .level-dialog .v-btn.v-btn--disabled,
+.theme-mork .encounter-end .v-btn.v-btn--disabled,
 .theme-mork .weapon-form .v-btn.v-btn--disabled {
   color: var(--mb-bone) !important;
   opacity: 0.5;
@@ -219,4 +220,15 @@ html.theme-mork-page body {
 }
 .theme-mork .weapon-form h4 {
   color: var(--mb-pink);
+}
+
+/* Gamma's encounter keeps pale boxes, so the look's light inks go dark there */
+.theme-mork .encounter-body {
+  --mb-yellow: #7a6200;
+  --mb-pink: #c2187f;
+  --mb-bone: #222;
+}
+.theme-mork .encounter-end {
+  --enc-warn: #ff8a80;
+  --enc-good: #81c784;
 }

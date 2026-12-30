@@ -314,6 +314,7 @@ html.theme-arc-page body {
   color: var(--arc-ink) !important;
 }
 .theme-arc .level-dialog .v-btn.v-btn--disabled,
+.theme-arc .encounter-end .v-btn.v-btn--disabled,
 .theme-arc .weapon-form .v-btn.v-btn--disabled {
   color: var(--arc-ink) !important;
   opacity: 0.5;
@@ -326,4 +327,15 @@ html.theme-arc-page body {
 }
 .theme-arc .weapon-form h4 {
   color: var(--arc-gold);
+}
+
+/* Gamma's encounter keeps pale boxes, so the look's light inks go dark there */
+.theme-arc .encounter-body {
+  --arc-ink: #222;
+  --arc-gold: #8a6510;
+  --arc-teal: #23756b;
+}
+.theme-arc .encounter-end {
+  --enc-warn: #ff8a80;
+  --enc-good: #81c784;
 }

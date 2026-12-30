@@ -493,7 +493,7 @@
     </v-dialog>
 
     <v-dialog v-model="confirmEnd" max-width="480">
-      <v-card>
+      <v-card class="encounter-end">
         <v-card-title class="headline">End the encounter?</v-card-title>
         <v-card-text class="text-xs-left">
           <p>
@@ -1326,11 +1326,9 @@ export default {
   border-left: 3px solid #b0bec5;
   margin-bottom: 4px;
   font-size: 13px;
-  opacity: 0.7;
 }
 .log-entry.latest {
   font-size: 16px;
-  opacity: 1;
   font-weight: bold;
 }
 .log-entry.roll {
@@ -1369,11 +1367,46 @@ export default {
 }
 </style>
 <style>
+/* --enc-*: the dark looks set them where this sits on a dark card */
 .warn {
-  color: #c62828 !important;
+  color: var(--enc-warn, #c62828) !important;
 }
 .good {
-  color: #2e7d32 !important;
+  color: var(--enc-good, #2e7d32) !important;
+}
+/* small text on the pale boxes isn't faded: unavailable actions already
+   have a disabled button and "On your turn" */
+.encounter .encounter-body .caption,
+.encounter .action-row.unavailable .action-row__main > :not(.roller) {
+  opacity: 1;
+}
+/* the Omega and Alpha cards: a darker top stop, spent cards desaturate
+   instead of fading to white, and the hint text stays legible */
+.encounter .omega-card:not(.salvaged):not(.add) {
+  background: linear-gradient(160deg, #00796b, #004d40);
+}
+.encounter .omega-card.used,
+.encounter .alpha-card.used {
+  opacity: 1;
+  filter: saturate(0.3);
+}
+.encounter .omega-card ::placeholder,
+.encounter .alpha-card ::placeholder {
+  opacity: 0.85;
+}
+.encounter .encounter-body .v-btn.v-btn--disabled {
+  color: #37474f !important;
+}
+/* no grey fill to mark these off, so a lighter ink */
+.encounter .encounter-body .v-btn.v-btn--flat.v-btn--disabled {
+  color: #5c6970 !important;
+}
+.encounter .encounter-body .v-btn.v-btn--disabled .v-icon {
+  color: inherit !important;
+}
+/* white on Vuetify's green darken-2 is 4.1:1; the gamma look's own wins */
+.encounter-end .green.darken-2 {
+  background-color: #2e7d32 !important;
 }
 .situation {
   display: block;
