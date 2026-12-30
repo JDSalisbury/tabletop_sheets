@@ -20,6 +20,8 @@
       label="Add a weapon from the catalog (p.73-74)"
       @add="fromCatalog"
     />
+    <!-- a failed catalog add, or a card the server no longer has -->
+    <p v-if="listError" class="form-error" role="alert">{{ listError }}</p>
 
     <div v-if="char.weapons && char.weapons.length" class="item-cards">
       <div
@@ -53,7 +55,7 @@
           >
           <label>
             <input
-              :value="weapon.weight"
+              :value="shown(weapon).weight"
               type="number"
               min="0"
               class="weight-input"
@@ -69,9 +71,12 @@
             lb
           </label>
         </div>
+        <p v-if="cardErrors[weapon.id]" class="form-error" role="alert">
+          {{ cardErrors[weapon.id] }}
+        </p>
         <div class="item-card__actions">
           <v-switch
-            :input-value="weapon.equipped"
+            :input-value="shown(weapon).equipped"
             color="green"
             label="Equipped"
             hide-details
@@ -166,13 +171,20 @@ export default {
     return {
       form: blank(),
       error: "",
+      // weapon id -> why its last change failed
+      cardErrors: {},
+      listError: "",
+      // weapon id -> changes not saved yet; kept on screen while offline
+      unsaved: {},
       categories: WEAPON_TABLE.map((w) => ({
         text: `${w.group}: ${w.name} (${w.pair} +${w.accuracy}, ${w.dice})`,
         value: w.key,
       })),
     };
   },
-  computed: mapGetters(["getKey"]),
+  computed: {
+    ...mapGetters(["getKey"]),
+  },
   methods: {
     ...mapActions(["addWeapon", "updateWeapon", "deleteWeapon"]),
     categoryName(key) {
@@ -191,9 +203,12 @@ export default {
           `${row.group} ${row.name.replace("*", "")}`.toLowerCase(),
       });
     },
-    fromCatalog(item) {
+    shown(weapon) {
+      return { ...weapon, ...this.unsaved[weapon.id] };
+    },
+    async fromCatalog(item) {
       const row = WEAPON_TABLE.find((w) => w.key === item.weapon_category);
-      this.addWeapon({
+      const info = {
         key: this.getKey.key,
         data: {
           gammaCharacterSheet: this.char.id,
@@ -207,7 +222,13 @@ export default {
           bonus: 0,
           equipped: false,
         },
-      });
+      };
+      this.listError = "";
+      try {
+        await this.addWeapon(info);
+      } catch (e) {
+        this.listError = errorMessage(e);
+      }
     },
     async add() {
       this.error = "";
@@ -225,16 +246,41 @@ export default {
         this.error = errorMessage(e);
       }
     },
-    update(weapon, patch) {
-      this.updateWeapon({
-        key: this.getKey.key,
-        id: weapon.id,
-        data: { ...weapon, ...patch },
-      });
+    clearError(id) {
+      this.listError = "";
+      this.$delete(this.cardErrors, id);
     },
-    remove(weapon) {
-      if (confirm(`Remove ${weapon.name}?`))
-        this.deleteWeapon({ key: this.getKey.key, id: weapon.id });
+    // a weapon the server no longer has leaves the list, so say it above
+    showError(id, e) {
+      if (this.char.weapons.some((w) => w.id === id))
+        this.$set(this.cardErrors, id, errorMessage(e));
+      else this.listError = errorMessage(e);
+    },
+    async update(weapon, patch) {
+      const changes = { ...this.unsaved[weapon.id], ...patch };
+      this.$set(this.unsaved, weapon.id, changes);
+      this.clearError(weapon.id);
+      try {
+        await this.updateWeapon({
+          key: this.getKey.key,
+          id: weapon.id,
+          data: { ...weapon, ...changes },
+        });
+        this.$delete(this.unsaved, weapon.id);
+      } catch (e) {
+        // refused: back to the saved values
+        if (e.response) this.$delete(this.unsaved, weapon.id);
+        this.showError(weapon.id, e);
+      }
+    },
+    async remove(weapon) {
+      if (!confirm(`Remove ${weapon.name}?`)) return;
+      this.clearError(weapon.id);
+      try {
+        await this.deleteWeapon({ key: this.getKey.key, id: weapon.id });
+      } catch (e) {
+        this.showError(weapon.id, e);
+      }
     },
   },
 };
