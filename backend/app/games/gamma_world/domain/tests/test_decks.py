@@ -231,10 +231,25 @@ class GmDeckStateTest(unittest.TestCase):
         deck = d.draw_alpha(alpha_deck(), ALPHA, gm_discards=gone, dice=zero())
         self.assertEqual(deck["gm_discards"], gone)
 
-    def test_all_discarded_or_readied_repeats(self):  # the book is silent
-        for kw in ({"gm_discards": {"alpha": [1, 2]}},
-                   {"readied_now": [{"name": "Phasing"}], "gm_discards": {"alpha": [1]}}):
-            self.assertEqual(d.draw_alpha([], ALPHA, dice=zero(), **kw)["card"]["card_id"], 1)
+    def test_all_discarded_reshuffles_p15(self):  # p.15
+        gone = {"alpha": [1, 2], "omega": [9]}
+        back = {"alpha": [], "omega": [9]}
+        got = d.draw_alpha([], ALPHA, gm_discards=gone, dice=zero())
+        self.assertEqual((got["card"]["card_id"], got["gm_discards"]), (1, back))
+        got = d.draw_alpha([], ALPHA, [{"name": "Carapace"}], gm_discards=gone, dice=zero())
+        self.assertEqual((got["card"]["card_id"], got["gm_discards"]), (2, back))
+        got = d.fill_alpha([d.blank_alpha(), d.blank_alpha()], [], ALPHA, gm_discards=gone,
+                           dice=zero())
+        self.assertEqual(([c["card_id"] for c in got["cards"]], got["gm_discards"]), ([1, 2], back))
+        got = d.flux_alpha([{}], 0, [], ALPHA, gm_discards=gone, dice=zero())
+        self.assertEqual((got["cards"][0]["card_id"], got["gm_discards"]), (1, back))
+        got = d.refresh_alpha({"lvl": 1, "gm_discards": gone, "alpha_mutations": []}, ALPHA,
+                              dice=zero())
+        self.assertEqual((got["alpha_mutations"][0]["card_id"], got["gm_discards"]), (1, back))
+
+    def test_all_readied_repeats(self):  # the book is silent
+        readied = [{"name": "Carapace"}, {"name": "Phasing"}]
+        self.assertEqual(d.draw_alpha([], ALPHA, readied, dice=zero())["card"]["card_id"], 1)
 
     def test_only_gm_cards_are_recorded_p67(self):  # p.67
         cards = [{"source": "gm", "card_id": 1}, {"source": "deck", "card_id": 2},
@@ -267,7 +282,7 @@ class GmDeckStateTest(unittest.TestCase):
     def test_keep_card_is_not_discarded_p33(self):  # p.33
         from games.gamma_world.domain.character import UBER_FEATURES
         kept = {"name": "Phasing", "source": "gm", "card_id": 2, "keep": True}
-        char = {"lvl": 10, "uber_feature": UBER_FEATURES[2], "gm_discards": {},
+        char = {"lvl": 10, "uber_feature": UBER_FEATURES[2], "gm_discards": {}, "gm_alpha_boosters": [3],
                 "alpha_mutations": [{"name": "Carapace", "source": "gm", "card_id": 1}, kept]}
         got = d.refresh_alpha(char, ALPHA, dice=zero())
         self.assertEqual(got["gm_discards"], {"alpha": [1]})

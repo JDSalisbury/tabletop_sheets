@@ -116,15 +116,18 @@ def omega_check(*, dice: Dice):
 
 def draw_from_gm(catalog, discarded=(), *, dice: Dice):
     """A card from the GM's deck (p.68-69). `discarded` is gm_discards["omega"]:
-    those stay out until the rebuild (p.69)."""
-    # the book is silent on a GM deck with every card discarded: repeat one
+    those stay out until the rebuild (p.69).
+
+    A GM deck that runs out mid-session is reshuffled (p.15): the draw then comes
+    from the whole catalog. That is the case exactly when the returned card's id
+    is in `discarded`, and the caller (RF-136) then runs rebuild_gm_omega."""
     pool = [c for c in catalog if _get(c, "id") not in discarded] or catalog
     return dice.pick(pool) if len(pool) else None
 
 
 def rebuild_gm_omega(gm_discards):
-    """Extended rest or session end: the GM's discarded Omega cards return to
-    that deck (p.69, step 5)."""
+    """Extended rest or session end (p.69, step 5), or the GM's deck running out
+    (p.15): the GM's discarded Omega cards return to that deck."""
     return {**(gm_discards or {}), "omega": []}
 
 
@@ -204,8 +207,9 @@ def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm
                dice: Dice):
     """One card: from your own deck when it has 7 cards or more and has cards left, else from
     the GM's deck (p.66-67). GM draws skip discarded cards and names already
-    readied, unless that leaves nothing. Returns the card and the owned list
-    with it marked drawn."""
+    readied; when the discards leave nothing, the GM's deck is reshuffled and
+    gm_discards["alpha"] comes back empty (p.15). Returns the card and the owned
+    list with it marked drawn."""
     pool = [c for c in deck_of(owned) if not _truthy(_get(c, "drawn"))]
     if not gm_only and deck_ready(owned) and pool:
         card = dice.pick(pool)
@@ -217,8 +221,14 @@ def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm
     names = {_get(r, "name") for r in readied_now}
     out = (gm_discards or {}).get("alpha") or []
     gm = gm_deck(catalog, boosters)
-    # the book is silent on every GM card being discarded or readied: repeat one
-    choices = [g for g in gm if _get(g, "name") not in names and _get(g, "id") not in out] or gm
+    unreadied = [g for g in gm if _get(g, "name") not in names]
+    choices = [g for g in unreadied if _get(g, "id") not in out]
+    if not choices and out:
+        # the GM's deck ran out mid-session: reshuffle it and play on (p.15)
+        gm_discards = {**gm_discards, "alpha": []}
+        choices = unreadied
+    # the book is silent on every GM card being readied: repeat one
+    choices = choices or gm
     card = _readied(dice.pick(choices), "gm") if choices else None
     return _with_discards({"card": card, "owned": owned}, gm_discards)
 
@@ -233,6 +243,7 @@ def fill_alpha(cards, owned, catalog, *, gm_only=False, boosters=(), gm_discards
             continue
         drew = draw_alpha(owned, catalog, out, gm_only, boosters=boosters,
                           gm_discards=gm_discards, dice=dice)
+        gm_discards = drew.get("gm_discards")  # emptied by a reshuffle (p.15)
         if not drew["card"]:
             continue
         out[i] = drew["card"]
@@ -254,6 +265,7 @@ def flux_alpha(cards, index, owned, catalog, *, boosters=(), gm_discards=None, d
     if drew["card"] and index >= 0:  # past the end, JS grows the list with holes
         out += [None] * (index + 1 - len(out))
         out[index] = drew["card"]
+        spent = drew.get("gm_discards")  # emptied by a reshuffle (p.15)
     else:
         spent = gm_discards  # nothing was swapped, so nothing was discarded
     return out if gm_discards is None else {"cards": out, "gm_discards": spent}
@@ -290,4 +302,5 @@ def refresh_alpha(char, catalog, rebuild=False, *, gm_only=False, dice: Dice):
         boosters=() if boosters is _MISSING else boosters, gm_discards=discards, dice=dice
     )
     return _with_discards(
-        {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]}, discards)
+        {"alpha_mutations": filled["cards"], "alpha_cards": filled["owned"]},
+        filled.get("gm_discards"))
