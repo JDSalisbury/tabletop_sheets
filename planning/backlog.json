@@ -3566,6 +3566,34 @@
       "status": "done"
     },
     {
+      "id": "RF-172",
+      "epic": "E5",
+      "title": "Fix the remaining look contrast nits in the theme CSS",
+      "why": "Batch 22/23 visual QA nits.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/assets/css/gamma-theme.css",
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css"
+      ],
+      "depends_on": [
+        "RF-164"
+      ],
+      "acceptance": [
+        "Gamma .rest-note reaches 4.5:1 (was 3.39:1).",
+        "Disabled .overcharge buttons (Alpha flux, Draw) look disabled in every look.",
+        "In mork and arc, disabled buttons (Add booster, Draw readied cards, Level up) read at 4.5:1 or clearly as disabled; inactive sheet tabs are not dim; the Mörk weapon Equipped switch track is visible when off.",
+        "Only theme CSS files change, every rule scoped under .theme-<look>, colors from variables."
+      ],
+      "tests": [
+        "Headless-Chrome contrast check in all four looks"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
+      "status": "done"
+    },
+    {
       "id": "RF-165",
       "epic": "E5",
       "title": "Tell DeckManager it is the Alpha deck with a prop",
