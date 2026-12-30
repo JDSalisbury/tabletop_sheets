@@ -3644,6 +3644,33 @@
       "status": "done"
     },
     {
+      "id": "RF-174",
+      "epic": "E5",
+      "title": "Refuse blank Gamma weapon names and revert only refused weapon fields",
+      "why": "RF-173 follow-up: WeaponSerializer still saves a blank name, and WeaponsTab drops every unsaved field on a refused save (InventoryTab drops only the refused keys after #120).",
+      "scope": "both",
+      "files": [
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/tests/test_api.py",
+        "frontend/src/components/gamma/WeaponsTab.vue"
+      ],
+      "depends_on": [
+        "RF-173"
+      ],
+      "acceptance": [
+        "A missing, null, empty or whitespace-only weapon name gets a 400 naming the field on create, PUT and PATCH (reuse _NAME_REQUIRED); PATCH without a name still passes.",
+        "After a refused weapon save, only the fields named in the 400 go back to saved values; other typed fields and fields retyped during the save stay, as InventoryTab does.",
+        "No input gives a 500."
+      ],
+      "tests": [
+        "Django API tests for blank and whitespace weapon names"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "done"
+    },
+    {
       "id": "RF-166",
       "epic": "E5",
       "title": "Show an error when the ARC character list fails to load",
