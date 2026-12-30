@@ -2888,7 +2888,7 @@
       "risk": "low",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "No file overlap with the cleared RF-103/106/109/015/123. serializers.py is also in RF-112 (todo): land in either order. Migration 0003 must land before RF-139's migration. Omega boosters (p.68) are not part of the ruling; not added."
     },
     {
@@ -3003,7 +3003,7 @@
       "risk": "low",
       "size": "S",
       "owner": "rules-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "encounter.py is in no cleared task. RF-110 (todo) will read this shape when it moves encounter rolls to the server."
     },
     {
@@ -3176,7 +3176,9 @@
         "backend/app/games/mork_borg/services.py",
         "backend/app/games/mork_borg/serializers.py",
         "backend/app/games/mork_borg/tests/test_creation.py",
-        "backend/app/games/mork_borg/domain/tests/"
+        "backend/app/games/mork_borg/domain/tests/",
+        "backend/app/games/mork_borg/tests/test_api.py",
+        "frontend/src/config/morkborg.vectors.mjs"
       ],
       "depends_on": [],
       "acceptance": [
@@ -3192,7 +3194,7 @@
       "risk": "low",
       "size": "S",
       "owner": "rules-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Blank-name golden vectors diverge from the frozen JS: allowlist them with reason 'user ruling Q16'. RF-126 depends on this. After merge, reload game data."
     },
     {
@@ -3210,7 +3212,7 @@
       ],
       "depends_on": [],
       "acceptance": [
-        "Commands on /api/arc/characters/<id>/ (Q9 plural routes, kernel/commands.py recipe): heals {amount 1..99} (capped at blood_max/guts_max), power-performs {name} (base version spends one instance, p.86), power-rituals {name} (have = max, p.86), bond-sacrifices {bond} (minor − 1 for a reroll, p.76; refused at 0), deaths (dead = true; logs the 3× minor bond XP each ally gains, p.80), xp-awards {amount 1..99} (xp_total and xp_unspent, p.81).",
+        "Commands on /api/arc/characters/<id>/ (Q9 plural routes, kernel/commands.py recipe): heals {amount 1..99} (capped at blood_max/guts_max), power-performs {name} (base version spends one instance, p.86), power-rituals {name} (have = max, p.86), bond-sacrifices {bond} (minor − 1 for a reroll, p.76; refused at 0), deaths (dead = true; the log states the 3× minor bond XP rule for allies, p.81, and a death takes one Moment off the Doomsday Clock, user ruling 2026-12-29, p.81), xp-awards {amount 1..99} (xp_total and xp_unspent, p.81).",
         "Each logs one entry with the text the page writes today; refusals are 400s with the book's reason.",
         "`derived.best_bonuses` is on the sheet (arc/serializers.py), with the same numbers as config/arc.js bestBonus for the same hero.",
         "Tests with throwaway users: each command's patch and log line; another user's hero is a 404; best_bonuses for a hero with items."
@@ -3222,7 +3224,7 @@
       "risk": "low",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "RF-122 (frontend) depends on this; its rest lands in PR rf-122-arc-sheet-rules."
     },
     {
@@ -3521,6 +3523,37 @@
       "owner": "sheet-builder",
       "status": "todo",
       "notes": "RF-127 depends on this."
+    },
+    {
+      "id": "RF-157",
+      "epic": "E9",
+      "title": "Refill Mörk Borg Power uses when infected, and roll them at creation",
+      "why": "Since #80 removed the morning button, a night's sleep is the only refill, and it skipped infected characters; p.34 says to roll Presence+d4 every morning and infection (p.31) only stops healing. New characters had no Power uses until their first night. User rulings 2026-12-29.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/mork_borg/services.py",
+        "backend/app/games/mork_borg/domain/creation.py",
+        "backend/app/games/mork_borg/domain/tests/test_creation.py",
+        "backend/app/games/mork_borg/tests/test_commands.py",
+        "backend/app/games/mork_borg/tests/test_creation.py"
+      ],
+      "depends_on": [
+        "RF-144"
+      ],
+      "acceptance": [
+        "A night's sleep rerolls Presence+d4 powers_today even when infected (p.34); infection still blocks the healing and keeps its d6 HP loss (p.31).",
+        "A new character from the server's creation roll has powers_today = Presence+d4, never below 0 (p.34).",
+        "The JS exporter and vectors.json are unchanged; createCharacter is in DIVERGES with a stale check."
+      ],
+      "tests": [
+        "backend/app/games/mork_borg/domain/tests/test_creation.py",
+        "backend/app/games/mork_borg/tests/test_commands.py",
+        "backend/app/games/mork_borg/tests/test_creation.py"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "done"
     }
   ]
 }
