@@ -552,9 +552,120 @@ class DeckTests(ApiCase):
         self.assertEqual(self.hero.roleplay, {})
         self.assertLogged("roleplay", f"Personality: {', '.join(answers.values())}.")
 
+    def twin(self, **sheet):
+        models.Character.objects.filter(pk=self.hero.pk).update(
+            origin2_second="Doppelganger", **sheet)
+
+    def offered(self, data):
+        offer = data["result"]["offer"]
+        self.assertEqual(data["log"]["data"], {"alpha_offer": offer})
+        return offer["slot"], [c["name"] for c in offer["cards"]]
+
+    def keep(self, slot, pick, *values):
+        return self.ok("alpha-keeps", *values, body={"slot": slot, "pick": pick})
+
+    def names(self):
+        return [c["name"] for c in self.hero.alpha_mutations]
+
+    def test_doppelganger_draws_two_and_keeps_one(self):  # p.38
+        self.twin(alpha_cards=self.deck(*self.SEVEN))
+        body = {"slot": 0, "pick": 1}
+        self.refused("No Alpha card offer", "alpha-keeps", body=body)
+        data = self.ok("alpha-draws", 0, 0, body={"index": 0})
+        self.assertEqual(self.offered(data), (0, ["A", "B"]))
+        self.assertLogged("alpha", "Choose: A or B (p.38).")
+        self.assertEqual(self.names(), [""])
+        self.assertFalse(any(c["drawn"] for c in self.hero.alpha_cards))
+        # no second offer while this one waits
+        for action, sent in (("alpha-draws", {"index": 0}), ("alpha-fills", {}),
+                             ("alpha-refreshes", {}), ("alpha-refreshes", {"rebuild": True})):
+            self.refused("offered Alpha cards first", action, body=sent)
+        self.refused("No Alpha card offer", "alpha-keeps", body={"slot": 1, "pick": 0})
+        for bad in ({}, {"slot": 0}, {"pick": 0}, {"slot": 0, "pick": 2},
+                    {"slot": -1, "pick": 0}, {"slot": 3, "pick": 0},
+                    {"slot": 0, "pick": "B"}, {"slot": [0], "pick": {}}):
+            self.assertEqual(self.post("alpha-keeps", body=bad).status_code, 400, bad)
+        # a client can neither name a card nor forge an offer
+        self.as_(self.owner).post(f"{self.url}log/", {
+            "text": "x", "data": {"alpha_offer": {"slot": 0, "cards": []}}}, format="json")
+        data = self.ok("alpha-keeps", body={**body, "name": "G", "card": {"name": "G"}})
+        self.assertEqual((data["result"]["card"]["name"], data["result"]["offer"]), ("B", None))
+        self.assertEqual(self.names(), ["B"])
+        self.assertEqual([(c["drawn"], c.get("bottom")) for c in self.hero.alpha_cards][:2],
+                         [(False, 1), (True, None)])
+        self.assertLogged("alpha", "Kept B.")
+        self.refused("No Alpha card offer", "alpha-keeps", body=body)
+        # emptied by a PATCH, the slot doesn't bring the used offer back
+        self.twin(alpha_mutations=[])
+        self.refused("No Alpha card offer", "alpha-keeps", body=body)
+
+    def test_doppelganger_fill_offers_slot_by_slot(self):  # p.38, 67
+        self.twin(lvl=4, alpha_cards=self.deck(*self.SEVEN))
+        self.assertEqual(self.offered(self.ok("alpha-fills", 0, 0)), (0, ["A", "B"]))
+        # A went to the bottom, so the next offer is from the rest
+        data = self.keep(0, 1, 0, 0)
+        self.assertEqual(data["result"]["offer"]["slot"], 1)
+        self.assertEqual([c["name"] for c in data["result"]["offer"]["cards"]], ["C", "D"])
+        self.assertLogged("alpha", "Kept B. Choose: C or D (p.38).")
+        self.assertIsNone(self.keep(1, 0)["result"]["offer"])
+        self.assertEqual(self.names(), ["B", "C"])
+
+    def test_doppelganger_refresh_keeps_the_gm_deck_choice(self):  # p.38, 67
+        gm = [c.name for c in self.starters(models.AlphaCard)]
+        self.twin(lvl=4, alpha_cards=self.deck(*self.SEVEN),
+                  alpha_mutations=[{"name": "Old"}])
+        data = self.ok("alpha-refreshes", 0, 0, body={"gm_only": True})
+        self.assertEqual(self.offered(data), (0, gm[:2]))
+        self.assertEqual(self.names(), ["", ""])
+        data = self.keep(0, 0, 0, 0)
+        self.assertEqual([c["source"] for c in data["result"]["offer"]["cards"]], ["gm", "gm"])
+        self.assertEqual(data["result"]["offer"]["cards"][0]["name"], gm[1])
+        self.keep(1, 0)
+        self.assertEqual(self.names(), gm[:2])
+        self.assertFalse(any(c["drawn"] or c.get("bottom") for c in self.hero.alpha_cards))
+
+    def test_doppelganger_flux_offers_two_gm_cards(self):  # p.38, p.67 step 5
+        gm = self.starters(models.AlphaCard)
+        self.twin(alpha_mutations=[{"name": gm[0].name, "card_id": gm[0].pk, "source": "gm"}])
+        data = self.ok("alpha-fluxes", 0, 0, body={"index": 0})
+        self.assertEqual(self.offered(data), (0, [gm[1].name, gm[2].name]))
+        self.assertEqual(self.hero.gm_discards["alpha"], [gm[0].pk])
+        self.assertEqual(self.hero.alpha_mutations,
+                         [{**decks.blank_alpha(), "discarded": True}])
+        self.refused("offered Alpha cards first", "alpha-fluxes", body={"index": 0})
+        self.refused("offered Alpha cards first", "alpha-draws", body={"index": 0})
+        self.keep(0, 1)
+        self.assertEqual(self.names(), [gm[2].name])
+
+    def test_doppelganger_single_candidate_and_none(self):  # book silent, Q18
+        owned = [{**c, "drawn": i > 0} for i, c in enumerate(self.deck(*self.SEVEN))]
+        self.twin(alpha_cards=owned)
+        self.assertEqual(self.offered(self.ok("alpha-draws", 0, body={"index": 0})),
+                         (0, ["A"]))
+        self.refused("Only one card", "alpha-keeps", body={"slot": 0, "pick": 1})
+        self.keep(0, 0)
+        self.assertEqual(self.names(), ["A"])
+        models.AlphaCard.objects.all().delete()
+        self.twin(alpha_mutations=[], alpha_cards=[])
+        self.refused("deck is empty", "alpha-draws", body={"index": 0})
+        self.refused("deck is empty", "alpha-fills")
+        self.assertIsNone(self.ok("alpha-refreshes")["result"]["offer"])
+
+    def test_doppelganger_junk_is_no_500(self):
+        junk = [1, "x", {"in_deck": True}, *({"name": "J", "in_deck": True, "uid": bad,
+                "bottom": bad, "card_id": bad} for bad in ([1], {"a": 1}, 10**30, "7"))]
+        self.twin(lvl=10**9, alpha_cards=junk * 2, alpha_mutations=junk,
+                  gm_discards="x", gm_alpha_boosters="x")
+        for cards in ("x", {"a": 1}, []):
+            self.twin(alpha_mutations=cards)
+            if self.post("alpha-fills", *[0] * 2).status_code == 200:
+                self.assertIn(self.post("alpha-keeps", *[0] * 2,
+                                        body={"slot": 0, "pick": 0}).status_code, (200, 400))
+
     def test_owner_only(self):
         for action in ("omega-checks", "omega-draws", "omega-blind-draws", "omega-rebuilds",
-                       "omega-salvages", "alpha-draws", "alpha-fills", "alpha-fluxes",
+                       "omega-salvages", "alpha-draws", "alpha-keeps", "alpha-fills",
+                       "alpha-fluxes",
                        "alpha-refreshes", "alpha-discards", "personality-rolls",
                        "omega-charge-checks"):
             with self.subTest(action=action):
