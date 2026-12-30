@@ -47,7 +47,7 @@
           </p>
           <ul>
             <li>
-              <b>+5 maximum hit points</b>: {{ maxHP(char) }} →
+              <b>+5 maximum hit points</b>: {{ sheetMaxHP(char) }} →
               {{ newMax }} (bloodied {{ Math.floor(newMax / 2) }}). The extended
               rest restores you to full.
             </li>
@@ -127,9 +127,9 @@ import {
   advancementFor,
   levelUpPatch,
   levelUpPick,
-  maxHP,
   UBER_FEATURES,
 } from "../../config/config.js";
+import { sheetMaxHP } from "./sheetMaxHp.js";
 
 import PowerCard from "./PowerCard";
 
@@ -152,7 +152,7 @@ export default {
       return advancementFor(Number(this.char.lvl) + 1);
     },
     newMax() {
-      return maxHP({ ...this.char, lvl: this.next.level });
+      return sheetMaxHP(this.char, 1);
     },
     // every choice this level asks for has been made
     ready() {
@@ -191,7 +191,7 @@ export default {
     },
   },
   methods: {
-    maxHP,
+    sheetMaxHP,
     open() {
       this.choice = null;
       this.uber = null;
@@ -200,6 +200,7 @@ export default {
     confirm() {
       this.$emit("save", {
         ...levelUpPatch(this.char, this.choice, this.uber),
+        hp: this.newMax,
         xp: this.xp,
       });
       this.dialog = false;

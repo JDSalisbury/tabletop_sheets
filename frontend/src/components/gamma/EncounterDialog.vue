@@ -505,8 +505,8 @@ import OmegaTech from "./OmegaTech";
 import EncounterActions from "./EncounterActions";
 import { mapGetters } from "vuex";
 import { fillAlpha, refreshAlpha } from "../../config/alpha.js";
+import { sheetMaxHP } from "./sheetMaxHp.js";
 import {
-  maxHP,
   bloodied,
   advancementFor,
   UBER_FEATURES,
@@ -585,7 +585,7 @@ export default {
       return `gw-encounter-${this.char.id}`;
     },
     max() {
-      return maxHP(this.char);
+      return sheetMaxHP(this.char);
     },
     bloodiedAt() {
       return bloodied(this.char);
@@ -963,7 +963,8 @@ export default {
       this.amount = null;
     },
     healBy(amount = this.amount, reason = "") {
-      const hp = heal(this.char, amount);
+      // heal() caps at the sheet's raw max, which the server may refuse
+      const hp = Math.min(heal(this.char, amount), this.max);
       this.emitSave({ hp });
       this.log(
         `Healed ${amount}${reason ? ` (${reason})` : ""}: ${hp} HP.`,
@@ -1075,12 +1076,7 @@ export default {
         ...refreshAlpha(this.char, this.alphaCatalog),
         omega_tech: omega,
         ...(this.state.ammoUses > 1 ? { has_ammo: false } : {}),
-        ...(shortRest
-          ? {
-              hp: (this.char.derived || {}).max_hp || this.max,
-              death_fails: 0,
-            }
-          : {}),
+        ...(shortRest ? { hp: this.max, death_fails: 0 } : {}),
       });
       this.state = fresh();
       this.charges = [];

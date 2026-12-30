@@ -51,7 +51,7 @@
                               label="HP"
                               type="number"
                               v-model.number="char.hp"
-                              :suffix="`/ ${maxHP(char)}`"
+                              :suffix="`/ ${sheetMaxHP(char)}`"
                               hide-details
                             ></v-text-field>
                           </v-flex>
@@ -262,9 +262,9 @@ import {
   abilityMod,
   setOverChargeMod,
   addToCompareTwo,
-  maxHP,
   bloodied,
 } from "../../config/config.js";
+import { sheetMaxHP } from "../../components/gamma/sheetMaxHp.js";
 import { refreshAlpha } from "../../config/alpha.js";
 import AlphaMutations from "@/components/gamma/AlphaMutations";
 import ProfileImage from "@/components/gamma/ProfileImage";
@@ -328,7 +328,7 @@ export default {
     abilityMod,
     setOverChargeMod,
     addToCompareTwo,
-    maxHP,
+    sheetMaxHP,
     bloodied,
     originHint(first, second) {
       return first + " " + second;
@@ -340,8 +340,7 @@ export default {
     // are refreshed. An extended rest also untaps readied Omega Tech.
     rest(extended) {
       this.save({
-        // the server's max holds old out-of-range stats to their limits (Q12)
-        hp: (this.char.derived || {}).max_hp || maxHP(this.char),
+        hp: sheetMaxHP(this.char),
         temp: "",
         death_fails: 0,
         // discard and redraw; an extended rest returns your deck first (p.68)

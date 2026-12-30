@@ -245,6 +245,9 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         rest = {"name": "Sheet", "lvl": 2, "temp": "", "hp": top, "xp": 0, "death_fails": 0}
         r = client.put(url, rest, format="json")
         self.assertEqual((r.status_code, r.data.get("hp")), (200, 37), r.data)
+        # and its level-up: the next level, 5 more HP (p.32)
+        r = client.put(url, {**rest, "lvl": 3, "hp": top + 5}, format="json")
+        self.assertEqual((r.status_code, r.data.get("hp")), (200, 42), r.data)
 
     def test_an_old_bad_value_may_stay_or_move_toward_the_limit(self):
         url = self.hero(strength=99, lvl=15, hp=500, temp="soon", xp=-5,
