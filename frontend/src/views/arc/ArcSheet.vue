@@ -1,6 +1,12 @@
 <template>
   <div class="arc-page arc-sheet">
-    <p v-if="!c || !ref" class="caption">Loading…</p>
+    <p
+      v-if="!c || !ref"
+      class="caption"
+      :class="{ 'arc-sheet__error': failed }"
+    >
+      {{ failed ? "Couldn't load the rules. Reload the page." : "Loading…" }}
+    </p>
     <template v-else>
       <!-- header: name, pronouns, portrait -->
       <div class="arc-sheet__head">
@@ -674,6 +680,7 @@ export default {
       plan: { sessions: 1, hours: 3 },
       newItem: "",
       tracks: ["blood", "guts"],
+      failed: false, // the rules or hero didn't load
     };
   },
   computed: {
@@ -711,11 +718,15 @@ export default {
     },
   },
   async created() {
-    const [ref] = await Promise.all([
-      this.fetchArcRef(),
-      this.fetchArcCharacter(this.$route.params.id),
-    ]);
-    this.ref = ref;
+    try {
+      const [ref] = await Promise.all([
+        this.fetchArcRef(),
+        this.fetchArcCharacter(this.$route.params.id),
+      ]);
+      this.ref = ref;
+    } catch {
+      this.failed = true;
+    }
   },
   mounted() {
     this.timer = setInterval(() => (this.now = Date.now()), 15000);
@@ -1020,6 +1031,9 @@ export default {
   font-family: var(--arc-label);
   letter-spacing: 2px;
   color: var(--arc-ink);
+}
+.arc-sheet p.arc-sheet__error {
+  color: var(--arc-ember);
 }
 .arc-sheet__dead {
   margin-top: 6px;
