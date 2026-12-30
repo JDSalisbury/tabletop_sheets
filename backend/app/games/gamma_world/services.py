@@ -105,6 +105,8 @@ def derived(c):
         "bloodied": rules.bloodied(sheet),
         "skills": rules.skill_totals(sheet),
         "powers": rules.unlocked_powers(sheet),
+        # so the page can show a waiting pick, also after a reload (p.38)
+        "alpha_offer": _open_offer(c, _slots(c)) if _doppelganger(c) else None,
         **_encounter_numbers(c, sheet),
     }
 

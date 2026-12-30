@@ -559,6 +559,7 @@ class DeckTests(ApiCase):
     def offered(self, data):
         offer = data["result"]["offer"]
         self.assertEqual(data["log"]["data"], {"alpha_offer": offer})
+        self.assertEqual(data["character"]["derived"]["alpha_offer"], offer)
         return offer["slot"], [c["name"] for c in offer["cards"]]
 
     def keep(self, slot, pick, *values):
@@ -588,7 +589,11 @@ class DeckTests(ApiCase):
         # a client can neither name a card nor forge an offer
         self.as_(self.owner).post(f"{self.url}log/", {
             "text": "x", "data": {"alpha_offer": {"slot": 0, "cards": []}}}, format="json")
+        # a reload still finds it
+        self.assertEqual(self.as_(self.owner).get(self.url).data["derived"]["alpha_offer"],
+                         data["result"]["offer"])
         data = self.ok("alpha-keeps", body={**body, "name": "G", "card": {"name": "G"}})
+        self.assertIsNone(data["character"]["derived"]["alpha_offer"])
         self.assertEqual((data["result"]["card"]["name"], data["result"]["offer"]), ("B", None))
         self.assertEqual(self.names(), ["B"])
         self.assertEqual([(c["drawn"], c.get("bottom")) for c in self.hero.alpha_cards][:2],

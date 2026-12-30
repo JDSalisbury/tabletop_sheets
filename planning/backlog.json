@@ -3356,7 +3356,8 @@
         "backend/app/games/gamma_world/services.py",
         "backend/app/games/gamma_world/serializers.py",
         "backend/app/games/gamma_world/views.py",
-        "backend/app/games/gamma_world/tests/test_commands.py"
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "frontend/src/components/gamma/AlphaMutations.vue"
       ],
       "depends_on": [
         "RF-149",
@@ -3374,7 +3375,7 @@
       "size": "M",
       "owner": "backend-engineer",
       "status": "done",
-      "notes": "The page's pick-one control rides with RF-137 or a follow-up once RF-128 lands."
+      "notes": "The page's pick-one control is in AlphaMutations.vue and reads derived.alpha_offer, so it survives a reload."
     },
     {
       "id": "RF-151",
