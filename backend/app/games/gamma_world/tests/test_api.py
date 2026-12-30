@@ -154,6 +154,32 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         sheet.refresh_from_db()
         self.assertEqual((sheet.gm_alpha_boosters, sheet.gm_discards), ([], {}))
 
+    def test_repeated_gm_discards_are_400(self):
+        sheet = self.make(self.owner, "Sheet")
+        for key, model in (("alpha", models.AlphaCard), ("omega", models.OmegaCard)):
+            pk = model.objects.first().pk
+            r = self.as_(self.owner).patch(
+                f"{self.url}{sheet.id}/", {"gm_discards": {key: [pk] * 3}}, format="json")
+            self.assertEqual((r.status_code, list(r.data)), (400, ["gm_discards"]))
+
+    def test_a_form_patch_never_clears_gm_discards(self):
+        sheet = self.make(self.owner, "Sheet")
+        url = f"{self.url}{sheet.id}/"
+        client = self.as_(self.owner)
+        kept = {"alpha": [models.AlphaCard.objects.first().pk]}
+        client.patch(url, {"gm_discards": kept}, format="json")
+        for form in ("multipart/form-data", "application/x-www-form-urlencoded"):
+            for body, status in (("gm_discards=x", 400), ("gm_discards=", 400), ("name=New", 200)):
+                with self.subTest(form=form, body=body):
+                    data = dict([body.split("=")])
+                    if form == "multipart/form-data":
+                        r = client.patch(url, data, format="multipart")
+                    else:
+                        r = client.patch(url, body, content_type=form)
+                    self.assertEqual(r.status_code, status, r.data)
+                    sheet.refresh_from_db()
+                    self.assertEqual(sheet.gm_discards, kept)
+
     # gear, weapons and inventory rows
 
     ITEMS = {

@@ -85,9 +85,17 @@ def _card_ids():
         max_length=MAX_CARD_IDS, required=False)
 
 
+class _DiscardsField(serializers.DictField):
+    """DictField reads a form-encoded body as {} when the value is no dict, or
+    absent, which would clear the stored discards."""
+
+    def get_value(self, dictionary):
+        return dictionary.get(self.field_name, serializers.empty)
+
+
 class CharacterSerializer(serializers.ModelSerializer):
     gm_alpha_boosters = _card_ids()
-    gm_discards = serializers.DictField(child=_card_ids(), required=False)
+    gm_discards = _DiscardsField(child=_card_ids(), required=False)
     gear = GearSerializer(many=True, read_only=True,)
     weapons = WeaponSerializer(many=True, read_only=True,)
     inventory_items = InventoryItemSerializer(many=True, read_only=True,)
@@ -109,8 +117,9 @@ class CharacterSerializer(serializers.ModelSerializer):
         if set(value) - set(decks):
             raise serializers.ValidationError('Only "alpha" and "omega".')
         for key, ids in value.items():
-            if decks[key].objects.filter(pk__in=ids).count() != len(set(ids)):
-                raise serializers.ValidationError(f"Unknown {key} card id.")
+            # an unknown or repeated id leaves the count short
+            if decks[key].objects.filter(pk__in=ids).count() != len(ids):
+                raise serializers.ValidationError(f"Known {key} card ids only, each one once.")
         return value
 
     class Meta:
@@ -143,6 +152,9 @@ class AlphaRefreshSerializer(serializers.Serializer):
 class ReadiedOmegaSerializer(serializers.Serializer):
     # no book limit on readied Omega cards (p.69); this only bounds the number
     index = serializers.IntegerField(min_value=0, max_value=999)
+
+
+class OmegaSalvageSerializer(ReadiedOmegaSerializer):
     rested = serializers.BooleanField()  # a short rest (p.77)
 
 
