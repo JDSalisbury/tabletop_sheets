@@ -205,6 +205,18 @@ class CommandTests(HeroCase):
         self.assertEqual((d["costs"]["skill"]["academic"], d["costs"]["skill"]["guile"]), (6, 2))
         self.assertEqual(d["costs"]["mod"], {"blood": 5, "guts": 3})
 
+    def test_derived_can_upgrade_follows_the_last_check(self):
+        def read():
+            return self.as_(self.owner).get(self.url).data["derived"]["can_upgrade"]
+
+        self.assertFalse(read())  # no check yet
+        data = self.check([6])
+        self.assertTrue(data["character"]["derived"]["can_upgrade"])
+        self.assertTrue(read())
+        r = self.post("upgrades", {"track": "blood"})
+        self.assertFalse(r.data["character"]["derived"]["can_upgrade"])
+        self.assertFalse(self.check([1, 2])["character"]["derived"]["can_upgrade"])
+
     def test_a_malformed_sheet_still_reads_and_rolls(self):
         models.Character.objects.filter(pk=self.hero.pk).update(
             approaches=[1], healthy_approaches="x", skills={"academic": "2"},

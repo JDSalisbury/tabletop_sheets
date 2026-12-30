@@ -3,13 +3,17 @@ from rest_framework import serializers
 from games.arc import services
 from games.arc.domain import rules
 from games.arc.models import Character
+from kernel.models import PlayLog
 
 
 class CharacterSerializer(serializers.ModelSerializer):
     derived = serializers.SerializerMethodField()
 
     def get_derived(self, character):
-        return services.derived(character)
+        last = PlayLog.objects.filter(  # the entry `services.upgrade` acts on
+            game="arc", character_id=character.pk, data__has_key="check").first()
+        return {**services.derived(character),
+                "can_upgrade": rules.can_upgrade(last.data["check"] if last else None)}
 
     class Meta:
         model = Character
