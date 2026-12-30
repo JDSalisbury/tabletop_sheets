@@ -70,7 +70,9 @@ const actions = {
     commit("removeCharacter", info.id);
   },
 
-  async updateCharacter({ commit }, info) {
+  // a refused save reloads the saved character, then rejects so the sheet can
+  // show why
+  async updateCharacter({ commit, dispatch, state }, info) {
     commit("updateSuccess", { status: false, id: false });
 
     let callBack;
@@ -87,6 +89,11 @@ const actions = {
         setTimeout(function () {
           commit("updateSuccess", { status: false, id: false });
         }, 2000);
+      })
+      .catch(async (e) => {
+        if (state.character.id === Number(info.id))
+          await dispatch("fetchCharacter", info).catch(() => {});
+        throw e;
       });
     return callBack;
   },

@@ -8,6 +8,7 @@
           : "Start encounter"
       }}
     </v-btn>
+    <RollResult :entry="saveError" />
 
     <v-dialog
       v-model="dialog"
@@ -30,6 +31,7 @@
           <v-spacer></v-spacer>
           <v-btn flat @click="openEnd">End encounter</v-btn>
         </v-toolbar>
+        <RollResult :entry="saveError" />
 
         <v-card-text class="encounter-body">
           <div class="encounter-grid">
@@ -555,7 +557,7 @@ const fresh = () => ({
 const uid = () => Date.now() + Math.random();
 
 export default {
-  props: ["char"],
+  props: ["char", "saveError"],
   components: { AlphaMutations, OmegaTech, EncounterActions, RollResult },
   data() {
     return {

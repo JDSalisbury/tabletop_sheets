@@ -202,6 +202,38 @@ test("a failed updateCharacter rejects and leaves the flag off", async () => {
   assert.deepEqual(g("editStatus"), { status: false, id: false });
 });
 
+test("a refused updateCharacter reloads the saved character and rejects with the refusal", async () => {
+  sheet();
+  store.commit("setCharacter", { ...store.state.Character.character, hp: 999 });
+  reply = (c) => {
+    if (c.method === "put")
+      throw Object.assign(new Error("400"), {
+        response: { status: 400, data: { hp: ["Too high."] } },
+      });
+    return { id: 1, hp: 12, gear: [] };
+  };
+  // the sheet's id comes from the route, so it is a string
+  await assert.rejects(
+    store.dispatch("updateCharacter", { key, id: "1", data: { hp: 999 } }),
+    (e) => e.response.data.hp[0] === "Too high."
+  );
+  assert.equal(g("char").hp, 12);
+});
+
+test("a refused save of a character no longer shown does not reload it", async () => {
+  sheet();
+  reply = () => {
+    throw new Error("500");
+  };
+  await assert.rejects(
+    store.dispatch("updateCharacter", { key, id: 2, data: {} })
+  );
+  assert.deepEqual(
+    calls.map((c) => c.method),
+    ["put"]
+  );
+});
+
 test("deleteCharacter DELETEs with the token and drops it from the list", async () => {
   store.commit("setCharacters", [{ id: 1 }, { id: 2 }]);
   await store.dispatch("deleteCharacter", { key, id: 1 });

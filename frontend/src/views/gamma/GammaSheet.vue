@@ -23,13 +23,20 @@
                 <v-container fluid grid-list-lg>
                   <v-layout row wrap>
                     <v-flex xs12>
-                      <EncounterDialog :char="char" @save="save" />
+                      <EncounterDialog
+                        :char="char"
+                        :save-error="errorAt('encounter')"
+                        @save="(patch) => save(patch, 'encounter')"
+                      />
                     </v-flex>
                     <v-flex xs12>
                       <v-card color="blue-grey lighten-1">
                         <ProfileImage :img="char.image" />
 
-                        <LevelUp :char="char" @save="save">
+                        <LevelUp
+                          :char="char"
+                          @save="(patch) => save(patch, 'level')"
+                        >
                           <v-text-field
                             dark
                             v-model.number="char.xp"
@@ -39,6 +46,7 @@
                             hide-details
                           ></v-text-field>
                         </LevelUp>
+                        <RollResult :entry="errorAt('level')" />
                       </v-card>
                     </v-flex>
 
@@ -95,6 +103,7 @@
                             >Extended rest</v-btn
                           >
                         </div>
+                        <RollResult :entry="errorAt('rests')" />
                         <v-divider light></v-divider>
 
                         <AbilityCard :char="char" />
@@ -128,6 +137,7 @@
                             label="Picture URL"
                           />
                         </v-flex>
+                        <RollResult :entry="errorAt('submit')" />
                         <div class="buttons pa-1">
                           <div
                             v-if="
@@ -174,7 +184,11 @@
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="2" flat>
-                    <PowersTab :char="char" @save="save" />
+                    <RollResult :entry="errorAt('powers')" />
+                    <PowersTab
+                      :char="char"
+                      @save="(patch) => save(patch, 'powers')"
+                    />
                   </v-card>
                 </v-tab-item>
                 <v-tab-item lazy>
@@ -189,25 +203,40 @@
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="5" flat>
-                    <WeaponTab :char="char" @save="save" />
+                    <RollResult :entry="errorAt('weapons')" />
+                    <WeaponTab
+                      :char="char"
+                      @save="(patch) => save(patch, 'weapons')"
+                    />
                   </v-card>
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="6" flat class="pa-3">
-                    <AlphaMutations :char="char" manage @save="save" />
+                    <RollResult :entry="errorAt('alpha')" />
+                    <AlphaMutations
+                      :char="char"
+                      manage
+                      @save="(patch) => save(patch, 'alpha')"
+                    />
                   </v-card>
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="7" flat class="pa-3">
-                    <OmegaTech :char="char" manage @save="save" />
+                    <RollResult :entry="errorAt('omega')" />
+                    <OmegaTech
+                      :char="char"
+                      manage
+                      @save="(patch) => save(patch, 'omega')"
+                    />
                   </v-card>
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="8" flat class="pa-3">
+                    <RollResult :entry="errorAt('details')" />
                     <RoleplayDetails
                       :value="char.roleplay"
                       :origins="`${char.origin1_first} ${char.origin2_second}`"
-                      @input="(roleplay) => save({ roleplay })"
+                      @input="(roleplay) => save({ roleplay }, 'details')"
                     />
                     <PortraitPrompt :prompt="portrait" />
                   </v-card>
@@ -221,6 +250,11 @@
   </div>
 </template>
 <style scope>
+/* border follows the text, so it reads on any look's card */
+.roll-result.save-error {
+  border-left-color: currentColor;
+  font-weight: bold;
+}
 .rests {
   margin-top: 6px;
   display: flex;
@@ -277,6 +311,8 @@ import { rebuildDeck } from "../../config/omega.js";
 import RoleplayDetails from "@/components/gamma/RoleplayDetails";
 import PictureInput from "@/components/PictureInput";
 import PortraitPrompt from "@/components/PortraitPrompt";
+import RollResult from "@/components/RollResult";
+import { errorMessage } from "../../modules/user.js";
 import { sheetPortraitPrompt } from "../../config/roleplay.js";
 import AbilityCard from "@/components/gamma/AbilityCard";
 import ChipSet from "@/components/gamma/ChipSet";
@@ -293,6 +329,7 @@ export default {
       id: this.$route.params.id,
       changePicture: false,
       active: 0,
+      saveError: null, // { id, kind, text, at }: why the last save was refused
     };
   },
   name: "play",
@@ -309,6 +346,7 @@ export default {
     RoleplayDetails,
     PictureInput,
     PortraitPrompt,
+    RollResult,
     SkillsCard,
     OverChargeCard,
     InventoryTab,
@@ -339,7 +377,7 @@ export default {
     // Rests (p.24): both restore all HP and reset death saves; Alpha cards
     // are refreshed. An extended rest also untaps readied Omega Tech.
     rest(extended) {
-      this.save({
+      const patch = {
         hp: sheetMaxHP(this.char),
         temp: "",
         death_fails: 0,
@@ -358,14 +396,20 @@ export default {
               ),
             }
           : {}),
-      });
+      };
+      this.save(patch, "rests");
     },
     handleSubmit() {
       this.save();
     },
+    errorAt(at) {
+      return this.saveError && this.saveError.at === at ? this.saveError : null;
+    },
     // Saves the editable fields plus any extra changes (level up, power picks).
-    save(patch = {}) {
-      this.updateCharacter({
+    // A refusal shows where the player saved (`at`).
+    async save(patch = {}, at = "submit") {
+      this.saveError = null;
+      const request = {
         key: this.getKey.key,
         id: this.id,
         data: {
@@ -377,7 +421,13 @@ export default {
           xp: Number(this.char.xp) || 0,
           ...patch,
         },
-      });
+      };
+      try {
+        await this.updateCharacter(request);
+      } catch (e) {
+        const text = errorMessage(e);
+        this.saveError = { id: Date.now(), kind: "save-error", text, at };
+      }
     },
   },
   created() {
