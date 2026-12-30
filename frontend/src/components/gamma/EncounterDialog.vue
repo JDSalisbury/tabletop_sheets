@@ -786,8 +786,10 @@ export default {
   },
   methods: {
     ...mapActions(["fetchGammaRules", "encounterDerived"]),
-    run(command, body, at = "encounter") {
-      return this.sheetRun(command, body, at);
+    // the roller shows its own refusals; everything else in the dialog
+    // (AlphaMutations' "alpha" too) shows them at the dialog
+    run(command, body, at) {
+      return this.sheetRun(command, body, at === "roller" ? at : "encounter");
     },
     logLines(lines) {
       lines.forEach((l) => this.log(l.text, l.kind));
