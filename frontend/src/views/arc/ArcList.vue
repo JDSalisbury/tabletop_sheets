@@ -63,7 +63,8 @@ export default {
     },
   },
   async created() {
-    this.fetchArcRef(); // only names the card stats: don't hold the list on it
+    // only names the card stats: don't hold the list on it, or fail with it
+    this.fetchArcRef().catch(() => {});
     await this.fetchArcCharacters();
     this.loaded = true;
   },
