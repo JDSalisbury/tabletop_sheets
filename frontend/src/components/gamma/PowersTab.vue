@@ -126,7 +126,6 @@ import { mapActions, mapGetters } from "vuex";
 import { POWER_PICKS, pickPatch } from "../../config/config.js";
 import PowerCard from "./PowerCard";
 import AttackRoller from "./AttackRoller";
-import { basicAttacks } from "../../config/encounter.js";
 
 export default {
   props: ["char"],
@@ -141,7 +140,10 @@ export default {
       return (this.gammaRules || {}).UBER_FEATURES || [];
     },
     basics() {
-      return this.char.lvl ? basicAttacks(this.char) : [];
+      return ((this.char.derived || {}).basic_attacks || []).map((b, i) => ({
+        ...b,
+        command: { source: "basic", index: i },
+      }));
     },
     lvl() {
       return Number(this.char.lvl) || 1;

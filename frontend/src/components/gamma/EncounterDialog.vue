@@ -481,6 +481,7 @@
                   :char="char"
                   :state="state"
                   :effects="effects"
+                  :speed="speed"
                   :advantage="startCAActive || state.invisible"
                   @use="use"
                   @log="log"
@@ -579,24 +580,16 @@ import AlphaMutations from "./AlphaMutations";
 import OmegaTech from "./OmegaTech";
 import EncounterActions from "./EncounterActions";
 import { mapActions, mapGetters } from "vuex";
+// ponytail: d20 (initiative) is the one roll left here, no command for it yet
 import {
   d20,
-  initiativeMod,
-  defenses,
-  payFor,
-  takeDamage,
-  heal,
-  hpState,
-  speedOf,
-  traits,
-  adjustDamage,
-  attackEffects,
-  ongoingTotal,
   CONDITIONS,
   DAMAGE_TYPES,
   SITUATIONS,
-  activeConditional,
 } from "../../config/encounter.js";
+
+// until the server's first answer
+const NO_EFFECTS = { modifier: 0 };
 
 const fresh = () => ({
   active: false,
@@ -652,6 +645,7 @@ export default {
       state: fresh(),
       where: "", // the panel last clicked
       click: 0,
+      numbers: null, // the server's numbers under this encounter state
     };
   },
   computed: {
@@ -667,45 +661,60 @@ export default {
     bloodiedAt() {
       return (this.char.derived || {}).bloodied;
     },
+    // ponytail: the server sends no hp state with the sheet; this compares its
+    // numbers the way the sheet's Bloodied flag does (p.22-23)
     hpState() {
-      return hpState(this.char);
+      const hp = Number(this.char.hp);
+      // no Constitution, no bloodied value: never "dead" (null would read as 0)
+      if (this.bloodiedAt != null && hp <= -this.bloodiedAt) return "dead";
+      if (hp <= 0) return "dying";
+      return hp <= this.bloodiedAt ? "bloodied" : "ok";
+    },
+    traits() {
+      return (this.char.derived || {}).traits || {};
     },
     rules() {
-      return traits(this.char).rules;
+      return { situations: [], notes: [], immune: [], ...this.traits.rules };
     },
-    // conditions in effect, including unconscious while dying (p.85) unless
-    // a trait keeps you conscious until your first failed death save (Mythic)
+    // conditions in effect: the server adds unconscious while dying (p.85)
     conditionNames() {
-      const names = this.state.conditions.map((c) => c.name);
-      const awake = this.rules.dyingConscious && !Number(this.char.death_fails);
-      if (this.hpState === "dead" || (this.hpState === "dying" && !awake))
-        names.push("unconscious");
-      return [...new Set(names)];
+      return (
+        (this.numbers || {}).conditions ||
+        this.state.conditions.map((c) => c.name)
+      );
     },
     effects() {
-      return attackEffects(this.conditionNames, {
-        running: this.state.running,
-        char: this.char,
-        situations: this.state.situations,
-      });
+      return (this.numbers || {}).effects || NO_EFFECTS;
     },
-    healPenalty() {
-      return this.state.healPenaltyUntil >= this.state.turnsTaken
-        ? this.rules.healPenalty || 0
-        : 0;
+    // what to ask the server, or null while the dialog is closed
+    query() {
+      if (!this.dialog || !this.char.id) return null;
+      const s = this.state;
+      return JSON.stringify({
+        body: {
+          conditions: s.conditions.map((c) => c.name),
+          situations: s.situations,
+          running: s.running,
+          second_wind_active: s.secondWindActive,
+          second_wind_used: s.secondWindUsed,
+          heal_penalty: s.healPenaltyUntil >= s.turnsTaken,
+        },
+        // asked again when the saved sheet changes these
+        sheet: [this.char.hp, this.char.death_fails, this.char.derived],
+      });
     },
     // Lagomorph: combat advantage until the end of your first turn
     startCAActive() {
       return !!this.rules.startCA && this.state.turnsTaken === 0;
     },
     needsAttackKind() {
-      const t = traits(this.char);
-      return [...t.resist, ...t.vulnerable].some(
+      const { resist = [], vulnerable = [] } = this.traits;
+      return [...resist, ...vulnerable].some(
         (e) => e.when && e.when !== "bloodied"
       );
     },
     needsChosenResist() {
-      return traits(this.char).resist.some((e) => e.type === "chosen");
+      return (this.traits.resist || []).some((e) => e.type === "chosen");
     },
     blockers() {
       return this.conditionNames
@@ -713,23 +722,19 @@ export default {
         .join(", ");
     },
     defenseScores() {
-      return defenses(this.char, {
-        secondWind: this.state.secondWindActive,
-        conditions: this.conditionNames,
-        situations: this.state.situations,
-        healPenalty: this.healPenalty,
-      });
+      return (
+        (this.numbers || {}).defenses || (this.char.derived || {}).defenses
+      );
     },
     speed() {
-      return speedOf(this.char, this.conditionNames, this.state.situations);
+      const n = this.numbers || this.char.derived || {};
+      return n.speed;
     },
     // global save bonus + situational ones (Weather Witch outdoors)
     saveBonus() {
-      return (
-        traits(this.char).saves +
-        activeConditional(this.char, {
-          situations: this.state.situations,
-        }).reduce((sum, c) => sum + (c.saves || 0), 0)
+      return ((this.numbers || {}).conditional || []).reduce(
+        (sum, c) => sum + (c.saves || 0),
+        this.traits.saves || 0
       );
     },
     alphaSlots() {
@@ -747,10 +752,21 @@ export default {
     },
   },
   watch: {
+    async query(query) {
+      if (!query) return;
+      const id = this.char.id;
+      const numbers = await this.encounterDerived({
+        id,
+        body: JSON.parse(query).body,
+      }).catch(() => null); // keep the last ones; commands report failures
+      // a later question may have overtaken this one
+      if (numbers && query === this.query) this.numbers = numbers;
+    },
     "char.id": {
       immediate: true,
       handler(id) {
         if (!id) return;
+        this.numbers = null;
         const saved = localStorage.getItem(this.storageKey);
         this.state = saved ? { ...fresh(), ...JSON.parse(saved) } : fresh();
       },
@@ -769,9 +785,11 @@ export default {
     this.fetchGammaRules();
   },
   methods: {
-    ...mapActions(["fetchGammaRules"]),
-    run(command, body) {
-      return this.sheetRun(command, body, "encounter");
+    ...mapActions(["fetchGammaRules", "encounterDerived"]),
+    // the roller shows its own refusals; everything else in the dialog
+    // (AlphaMutations' "alpha" too) shows them at the dialog
+    run(command, body, at) {
+      return this.sheetRun(command, body, at === "roller" ? at : "encounter");
     },
     logLines(lines) {
       lines.forEach((l) => this.log(l.text, l.kind));
@@ -837,7 +855,7 @@ export default {
     },
     rollInitiative() {
       const roll = d20();
-      const mod = initiativeMod(this.char);
+      const mod = (this.char.derived || {}).initiative || 0;
       this.state.initiative = { roll, mod, total: roll + mod };
       this.log(`Initiative ${roll + mod} (d20 ${roll} + ${mod})`, "roll");
       if (roll === 1) this.alphaFlux();
@@ -864,8 +882,15 @@ export default {
         }.`
       );
     },
-    startTurn() {
+    // ongoing damage, then any healing your traits give (p.28)
+    async startTurn() {
       const s = this.state;
+      const r = await this.run("ongoing-damage", {
+        ongoing: s.ongoing.map(({ type, amount }) => ({ type, amount })),
+        chosen: s.chosenResist,
+        situations: s.situations,
+      });
+      if (!r.ok) return;
       Object.assign(s, {
         myTurn: true,
         surpriseRound: false,
@@ -875,19 +900,17 @@ export default {
         running: false, // run penalties last until the start of your next turn (p.21)
         conditions: s.conditions.filter((c) => c.duration !== "startMine"),
       });
-      this.log("Your turn: standard, move and minor actions ready.");
-      // ongoing damage at the start of your turn (p.28)
-      ongoingTotal(s.ongoing).forEach((o) =>
-        this.applyDamage(o.amount, o.type, "ongoing")
-      );
-      // Reanimated / regeneration: heal at the start of your turn with 1+ HP
-      if (this.rules.startHeal && Number(this.char.hp) >= 1) {
-        const n =
-          this.rules.startHeal === "level"
-            ? Number(this.char.lvl)
-            : this.rules.startHeal;
-        this.healBy(n, "start of turn");
-      }
+      this.logLines(r.result.lines);
+      this.consequences(r.result);
+    },
+    // what a command's result did to the encounter itself
+    consequences({ add_condition, heal_penalty }) {
+      // the reply's lines already say so
+      if (add_condition) this.putCondition(add_condition, "endMine");
+      // Entropic: -2 to all defenses until the end of your next turn
+      if (heal_penalty)
+        this.state.healPenaltyUntil =
+          this.state.turnsTaken + (this.state.myTurn ? 1 : 0);
     },
     // a saving throw against each "save ends" effect (p.18); true if rolled
     async rollSaves(effects) {
@@ -906,9 +929,7 @@ export default {
       });
       if (!r.ok) return false;
       this.logLines(r.result.lines);
-      if (r.result.heal_penalty)
-        this.state.healPenaltyUntil =
-          this.state.turnsTaken + (this.state.myTurn ? 1 : 0);
+      this.consequences(r.result);
       return true;
     },
     async endTurn() {
@@ -947,129 +968,87 @@ export default {
         surprise ? "Surprise round over: roll on to round 1." : "Turn ended."
       );
     },
-    saveAgainst(what, onSuccess, extra = 0, onFail = () => {}) {
-      const roll = d20();
-      const bonus = this.saveBonus + extra;
-      const total = roll + bonus;
-      const ok = total >= 10;
-      this.log(
-        `Saving throw vs ${what}: ${total}${
-          bonus ? ` (d20 ${roll} +${bonus})` : ""
-        }, ${ok ? "it ends" : "it continues"}.`,
-        ok ? "heal" : "roll"
-      );
-      if (ok) onSuccess();
-      else onFail();
-      if (roll === 1) this.alphaFlux();
-    },
-    use(item) {
+    // the server says which action pays; the attack (`roll`) or second wind
+    // goes next, and nothing is spent if it is refused
+    async use(item, roll) {
       const s = this.state;
-      if (["standard", "move", "minor"].includes(item.action)) {
-        const slot = payFor(item.action, s.spent, {
-          dazed: this.effects.dazed,
+      const conditions = s.conditions.map((c) => c.name);
+      const spoken = !item.special && item.key !== "drop" && !roll;
+      const paid = await this.run("action-payments", {
+        action: item.action,
+        spent: {
+          standard: !!s.spent.standard,
+          move: !!s.spent.move,
+          minor: !!s.spent.minor,
+        },
+        conditions,
+        my_turn: s.myTurn,
+        immediate_used: s.immediateUsed,
+        opportunity_used: s.opportunityUsed,
+        name: spoken && item.key !== "run" ? item.name.slice(0, 100) : "",
+        run: item.key === "run",
+      });
+      if (!paid.ok) return;
+      if (roll && !(await roll()).ok) return;
+      if (item.special === "secondWind") {
+        const r = await this.run("heals", {
+          second_wind: true,
+          second_wind_used: s.secondWindUsed,
+          conditions,
         });
-        this.$set(s.spent, slot, true);
-        if (this.effects.dazed)
-          ["standard", "move", "minor"].forEach((a) =>
-            this.$set(s.spent, a, true)
-          );
-        else if (slot !== item.action)
-          this.log(`Used your ${slot} action as a ${item.action} action.`);
+        if (!r.ok) return;
+        s.secondWindUsed = true;
+        s.secondWindActive = true;
+        this.logLines(r.result.lines);
+        this.consequences(r.result);
       }
-      if (item.action === "immediate") s.immediateUsed = true;
-      if (item.action === "opportunity") s.opportunityUsed = true;
+      // only now: a refused roll or second wind spends and logs nothing
+      this.logLines(paid.result.lines);
+      s.spent = paid.result.spent;
+      s.immediateUsed = paid.result.immediate_used;
+      s.opportunityUsed = paid.result.opportunity_used;
       if (item.key === "run") s.running = true;
       if (item.gun) s.ammoUses += 1;
-      // attacking ends Gelatinous invisibility
-      if (item.attackBonus !== undefined && s.invisible) {
-        s.invisible = false;
-        this.log("You attacked: no longer invisible.");
-      }
+      // attacking ends Gelatinous invisibility (the attack's lines say so)
+      if (roll) s.invisible = false;
       if (item.cardIndex !== undefined) {
-        const list = item.source === "Omega" ? "omega_tech" : "alpha_mutations";
-        const cards = this.char[list].map((c, i) =>
-          i === item.cardIndex ? { ...c, used: true } : c
-        );
-        this.emitSave({ [list]: cards });
+        // an attack already marked its card
+        if (!roll) {
+          const list =
+            item.source === "Omega" ? "omega_tech" : "alpha_mutations";
+          const cards = this.char[list].map((c, i) =>
+            i === item.cardIndex ? { ...c, used: true } : c
+          );
+          this.emitSave({ [list]: cards });
+        }
       } else if (item.frequency === "encounter" && !item.special) {
         s.usedPowers.push(item.key);
       }
 
-      if (item.special === "secondWind") return this.secondWind();
       if (item.special === "save")
-        return this.rollSaves([{ what: "an effect", end: () => {} }]);
-      if (item.special === "stand") return this.removeConditionByName("prone");
-      if (item.key === "drop") return this.addCondition("prone", "manual");
-      if (item.attackBonus !== undefined) return; // the row's roller logs it
-      this.log(
-        item.key === "run"
-          ? "Running: -5 to attack rolls and you grant combat advantage until your next turn."
-          : `${item.name}.`
-      );
+        await this.rollSaves([{ what: "an effect", end: () => {} }]);
+      if (item.special === "stand") this.removeConditionByName("prone");
+      if (item.key === "drop") this.addCondition("prone", "manual");
     },
-    secondWind() {
-      Object.assign(this.state, {
-        secondWindUsed: true,
-        secondWindActive: true,
-      });
-      this.healBy(this.bloodiedAt, "second wind, +2 to all defenses");
-    },
-    applyDamage(amount, type, source = "") {
-      const adjusted = adjustDamage(this.char, amount, type, {
-        bloodied: ["bloodied", "dying"].includes(this.hpState),
-        attackKind: source ? "" : this.attackKind,
+    async damage() {
+      const r = await this.run("damage-taken", {
+        amount: this.amount,
+        type: this.damageType,
+        attack_kind: this.attackKind,
         chosen: this.state.chosenResist,
+        situations: this.state.situations,
       });
-      const { hp, temp } = takeDamage(
-        this.char.hp,
-        this.char.temp,
-        adjusted.amount
-      );
-      this.emitSave({ hp, temp: temp ? String(temp) : "" });
-      const notes = [
-        adjusted.resist && `resist ${adjusted.resist}`,
-        adjusted.vulnerable && `vulnerable ${adjusted.vulnerable}`,
-      ].filter(Boolean);
-      this.log(
-        `Took ${adjusted.amount}${type ? ` ${type}` : ""}${
-          source ? ` ${source}` : ""
-        } damage${
-          notes.length ? ` (${amount}, ${notes.join(", ")})` : ""
-        }: ${hp} HP left.`,
-        "crit"
-      );
-      if (hp <= -this.bloodiedAt) this.log("Your character dies.", "crit");
-      // Vampire: fire/radiation/radiant damage forces a save or you're dazed
-      if (adjusted.amount && (this.rules.dazeOn || []).includes(type))
-        this.saveAgainst(
-          `being dazed by ${type}`,
-          () => {},
-          0,
-          () => this.addCondition("dazed", "endMine")
-        );
-    },
-    damage() {
-      this.applyDamage(this.amount, this.damageType);
+      if (!r.ok) return;
       this.amount = null;
+      this.logLines(r.result.lines);
+      this.consequences(r.result);
     },
-    healBy(amount = this.amount, reason = "") {
-      // heal() caps at the sheet's raw max, which the server may refuse
-      const hp = Math.min(heal(this.char, amount), this.max);
-      this.emitSave({ hp });
-      this.log(
-        `Healed ${amount}${reason ? ` (${reason})` : ""}: ${hp} HP.`,
-        "heal"
-      );
-      // Entropic: -2 to all defenses until the end of your next turn
-      if (this.rules.healPenalty) {
-        this.state.healPenaltyUntil =
-          this.state.turnsTaken + (this.state.myTurn ? 1 : 0);
-        this.log(
-          `Your origin: -${this.rules.healPenalty} to all defenses until the end of your next turn.`,
-          "crit"
-        );
-      }
+    async healBy() {
+      const r = await this.run("heals", { amount: this.amount });
+      if (!r.ok) return;
       this.amount = null;
+      this.logLines(r.result.lines);
+      this.consequences(r.result);
     },
     // temporary hit points stack (user ruling Q14)
     async setTemp() {
@@ -1084,17 +1063,20 @@ export default {
         this.newCondition = "";
         return;
       }
-      // a condition is on or off; keep the longest duration (p.85)
+      this.putCondition(name, duration);
+      this.log(
+        `${name} (${this.durationLabel(duration)}): ${CONDITIONS[name].text}`
+      );
+      this.newCondition = "";
+    },
+    // a condition is on or off; keep the longest duration (p.85)
+    putCondition(name, duration) {
       const rank = { endMine: 0, startMine: 0, save: 1, manual: 2 };
       const existing = this.state.conditions.find((c) => c.name === name);
       if (existing) {
         if (rank[duration] > rank[existing.duration])
           existing.duration = duration;
       } else this.state.conditions.push({ id: uid(), name, duration });
-      this.log(
-        `${name} (${this.durationLabel(duration)}): ${CONDITIONS[name].text}`
-      );
-      this.newCondition = "";
     },
     removeCondition(id) {
       this.state.conditions = this.state.conditions.filter((c) => c.id !== id);

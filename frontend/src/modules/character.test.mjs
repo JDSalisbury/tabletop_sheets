@@ -287,12 +287,18 @@ for (const { name, path, list, add, update, del, reset } of [
   },
 ]) {
   const oldId = { inventory_items: 10, gear: 20, weapons: 30 }[list];
+  // a weapon change refetches the sheet for its basic attacks
+  const after = () =>
+    name === "weapon" ? [req("get", `${API}/characters/1/`)] : [];
 
   test(`${add} POSTs with the token and appends the server copy`, async () => {
     sheet();
     reply = () => ({ id: 99, name: "new" });
     const r = await store.dispatch(add, { key, data: { name: "new" } });
-    assert.deepEqual(calls, [req("post", `${API}/${path}/`, { name: "new" })]);
+    assert.deepEqual(calls, [
+      req("post", `${API}/${path}/`, { name: "new" }),
+      ...after(),
+    ]);
     assert.deepEqual(
       g("char")[list].map((x) => x.id),
       [oldId, 99]
@@ -310,6 +316,7 @@ for (const { name, path, list, add, update, del, reset } of [
     });
     assert.deepEqual(calls, [
       req("put", `${API}/${path}/${oldId}/`, { name: "renamed" }),
+      ...after(),
     ]);
     assert.deepEqual(g("char")[list], [{ id: oldId, name: "renamed" }]);
     assert.deepEqual(r.data, { id: oldId, name: "renamed" });
@@ -339,10 +346,35 @@ for (const { name, path, list, add, update, del, reset } of [
   test(`${del} DELETEs with the token and drops it from the ${name} list`, async () => {
     sheet();
     await store.dispatch(del, { key, id: oldId });
-    assert.deepEqual(calls, [req("delete", `${API}/${path}/${oldId}/`)]);
+    assert.deepEqual(calls, [
+      req("delete", `${API}/${path}/${oldId}/`),
+      ...after(),
+    ]);
     assert.deepEqual(g("char")[list], []);
   });
 }
+
+test("a weapon change takes the new derived and nothing else", async () => {
+  sheet();
+  reply = (c) =>
+    c.method === "get" ? { id: 1, name: "server", derived: { n: 1 } } : "";
+  await store.dispatch("deleteWeapon", { id: 30 });
+  assert.deepEqual(g("char").derived, { n: 1 });
+  assert.notEqual(g("char").name, "server");
+});
+
+test("encounterDerived POSTs the encounter state and saves nothing", async () => {
+  sheet();
+  const before = g("char");
+  reply = () => ({ speed: 2 });
+  const body = { conditions: ["slowed"] };
+  const r = await store.dispatch("encounterDerived", { id: 1, body });
+  assert.deepEqual(calls, [
+    req("post", `${API}/characters/1/encounter-derived/`, body),
+  ]);
+  assert.deepEqual(r, { speed: 2 });
+  assert.deepEqual(g("char"), before);
+});
 
 test("deleting gear leaves gearAc as it was", async () => {
   sheet();

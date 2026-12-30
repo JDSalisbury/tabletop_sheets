@@ -84,6 +84,23 @@ const actions = {
       payload
     );
   },
+  // the sheet's numbers under the page's encounter state; saves nothing
+  async encounterDerived(_, { id, body }) {
+    const r = await api.post(
+      `${API}/characters/${id}/encounter-derived/`,
+      body
+    );
+    return r.data;
+  },
+  // basic attacks come in `derived`, so a weapon change refetches it; only it,
+  // so what is typed on the sheet stays
+  async refreshDerived({ commit, state }) {
+    const id = state.character.id;
+    const r = await api
+      .get(`${API}/characters/${id}/`, ACCEPT)
+      .catch(() => null); // the weapon change itself went through
+    if (r && state.character.id === id) commit("setDerived", r.data.derived);
+  },
   // loaded once; the catalog is the same for everyone
   async fetchCatalog({ commit, state }) {
     if (state.catalog.length) return state.catalog;
@@ -200,23 +217,26 @@ const actions = {
     commit("removeFromGear", info.id);
   },
 
-  async addWeapon({ commit }, info) {
+  async addWeapon({ commit, dispatch }, info) {
     const response = await api.post(`${API}/weapons/`, info.data);
     commit("addToWeapons", response.data);
+    await dispatch("refreshDerived");
     return response;
   },
 
-  async updateWeapon({ commit }, info) {
+  async updateWeapon({ commit, dispatch }, info) {
     const response = await api
       .put(`${API}/weapons/${info.id}/`, info.data)
       .catch(dropIfGone(commit, "removeFromWeapons", info.id));
     commit("editWeapon", response.data);
+    await dispatch("refreshDerived");
     return response;
   },
 
-  async deleteWeapon({ commit }, info) {
+  async deleteWeapon({ commit, dispatch }, info) {
     await api.delete(`${API}/weapons/${info.id}/`).catch(ignoreGone);
     commit("removeFromWeapons", info.id);
+    await dispatch("refreshDerived");
   },
 
   async updateGear({ commit }, info) {
@@ -255,6 +275,8 @@ const mutations = {
       (characters) => characters.id !== id
     )),
   editCharacter: (state, character) => (state.character = character),
+  setDerived: (state, derived) =>
+    (state.character = { ...state.character, derived }),
   addToInventory: (state, item) => state.character.inventory_items.push(item),
   removeFromInventory: (state, id) =>
     (state.character.inventory_items = state.character.inventory_items.filter(
