@@ -3076,7 +3076,7 @@
       "risk": "low",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "After RF-144 and RF-155 only because they edit mork_borg/serializers.py."
     },
     {
