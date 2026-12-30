@@ -2696,7 +2696,8 @@
       "risk": "high",
       "size": "M",
       "owner": "sheet-builder",
-      "status": "todo"
+      "status": "done",
+      "notes": "Initiative and Alpha overcharge d20 rolls and the payFor greying in EncounterActions are left in the browser for RF-168 (no server command yet). The dialog's defenses, speed, effects and conditions already come from encounter-derived."
     },
     {
       "id": "RF-131",
@@ -3707,7 +3708,8 @@
       "acceptance": [
         "Each of the three goes through a server command with server dice and one PlayLog entry, owner scoping, and no 500 on any input.",
         "The page shows the result and no longer rolls or patches these itself.",
-        "Rules cite printed pages."
+        "Rules cite printed pages.",
+        "RF-130 leftovers: initiative (EncounterDialog) and overcharge (AlphaMutations) no longer import d20 from config/encounter.js, and EncounterActions greys out unpayable actions from encounter-derived (or another server field) instead of importing payFor."
       ],
       "tests": [
         "Django command tests patching kernel.commands.Dice"
