@@ -120,6 +120,11 @@ class Character(models.Model):
     # in the player's deck; the rest are their collection.
     omega_cards = models.JSONField(default=list, blank=True)
     alpha_cards = models.JSONField(default=list, blank=True)
+    # Booster cards the GM added to the Alpha deck: [AlphaCard id] (p.66)
+    gm_alpha_boosters = models.JSONField(default=list, blank=True)
+    # The GM decks' discards: {"alpha": [card ids], "omega": [card ids]}
+    # (pp.67, 69)
+    gm_discards = models.JSONField(default=dict, blank=True)
     # Ammunition is abstract: you have it or you don't (p.74)
     has_ammo = models.BooleanField(default=True)
     # Failed death saves; reset by a short or extended rest (p.24)
