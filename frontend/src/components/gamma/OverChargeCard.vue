@@ -13,7 +13,7 @@
 </template>
 
 <script>
-import { capString } from "../../config/config.js";
+import { capString } from "../../lib/format.js";
 export default {
   props: ["char"],
   methods: { capString },

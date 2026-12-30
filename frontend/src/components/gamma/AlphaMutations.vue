@@ -50,8 +50,11 @@
           {{ card.keywords }}
         </div>
         <div class="alpha-card__foot">
+          <span v-if="!card.name && card.discarded" class="caption">
+            Discarded; redraws at the next refresh
+          </span>
           <button
-            v-if="!card.name"
+            v-else-if="!card.name"
             type="button"
             class="overcharge"
             @click="drawOne(i)"
@@ -96,31 +99,25 @@
       v-if="manage"
       :owned="owned"
       :catalog="alphaCatalog"
-      :readied="cards"
       :page="67"
       :facts="facts"
       :to-owned="ownedAlpha"
       @change="setOwned"
+      @rebuild="rebuild"
     />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { advancementFor, UBER_FEATURES } from "../../config/config.js";
-import { deckOf, deckReady } from "../../config/omega.js";
-import {
-  blankAlpha as blank,
-  ownedAlpha,
-  drawAlpha,
-  fillAlpha,
-  fluxAlpha,
-} from "../../config/alpha.js";
+import { UBER_FEATURES } from "../../config/config.js";
+import { deckOf, deckReady, ownedAlpha } from "./deck.js";
 import DeckManager from "./DeckManager";
 import { d20, describePower, overchargeBonus } from "../../config/encounter.js";
 
 export default {
   components: { DeckManager },
+  inject: ["run"],
   props: {
     char: { type: [Object, Array], required: true },
     // the sheet's tab manages the deck; the encounter only draws and uses
@@ -130,9 +127,9 @@ export default {
     return { cards: [], owned: [] };
   },
   computed: {
-    ...mapGetters(["alphaCatalog"]),
+    ...mapGetters(["alphaCatalog", "gammaRules"]),
     hasEmpty() {
-      return this.cards.some((c) => !c.name);
+      return this.cards.some((c) => !c.name && !c.discarded);
     },
     deckReadyNow() {
       return deckReady(this.owned);
@@ -141,7 +138,9 @@ export default {
       return deckOf(this.owned).filter((c) => !c.drawn).length;
     },
     slots() {
-      return (advancementFor(this.char.lvl) || advancementFor(1)).alpha;
+      const rows = (this.gammaRules || {}).ADVANCEMENT || [];
+      const row = rows.find((r) => r.level === Number(this.char.lvl));
+      return row ? row.alpha : 1;
     },
     // Uber feature 3: keep one readied card at the end of an encounter
     canKeep() {
@@ -160,9 +159,10 @@ export default {
   },
   created() {
     this.fetchAlphaCatalog();
+    this.fetchGammaRules();
   },
   methods: {
-    ...mapActions(["fetchAlphaCatalog"]),
+    ...mapActions(["fetchAlphaCatalog", "fetchGammaRules"]),
     ownedAlpha,
     facts(c) {
       return [c.energy, c.keywords].filter(Boolean).join(" · ");
@@ -171,41 +171,36 @@ export default {
       this.owned = list;
       this.save();
     },
+    async command(name, body) {
+      const r = await this.run(name, body, "alpha");
+      if (r.ok && r.log) this.$emit("log", r.log.text, r.log.kind);
+    },
     drawAll() {
-      const next = fillAlpha(this.cards, this.owned, this.alphaCatalog);
-      this.cards = next.cards;
-      this.owned = next.owned;
-      this.save();
-      this.$emit("log", `Readied: ${this.names()}.`, "heal");
+      return this.command("alpha-fills", {});
     },
     drawOne(i) {
-      const drew = drawAlpha(this.owned, this.alphaCatalog, this.cards);
-      if (!drew.card) return;
-      this.cards.splice(i, 1, drew.card);
-      this.owned = drew.owned;
-      this.save();
-      this.$emit("log", `Drew ${drew.card.name}.`, "heal");
+      return this.command("alpha-draws", { index: i });
     },
     flux(i) {
-      const old = this.cards[i].name;
-      this.cards = fluxAlpha(this.cards, i, this.owned, this.alphaCatalog);
-      this.save();
-      this.$emit(
-        "log",
-        `Alpha flux: discarded ${old}, drew ${this.cards[i].name} from the GM's deck.`,
-        "flux"
-      );
+      return this.command("alpha-fluxes", { index: i });
     },
-    names() {
-      return this.cards
-        .map((c) => c.name)
-        .filter(Boolean)
-        .join(", ");
+    // the server rebuilds only as part of a refresh (p.67, step 6)
+    rebuild() {
+      if (
+        confirm(
+          "Rebuild your deck? As at an extended rest: your readied cards are discarded and new ones drawn (p.67)."
+        )
+      )
+        this.command("alpha-refreshes", { rebuild: true });
     },
     load() {
       const saved = this.char.alpha_mutations || [];
       this.cards = Array.from({ length: this.slots }, (_, i) => ({
-        ...blank(),
+        name: "",
+        text: "",
+        used: false,
+        keep: false,
+        overcharged: false,
         ...saved[i],
       }));
     },

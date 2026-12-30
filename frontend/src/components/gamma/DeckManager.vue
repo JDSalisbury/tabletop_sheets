@@ -68,7 +68,7 @@
       >
         Add
       </v-btn>
-      <v-btn small flat :disabled="!owned.length" @click="rebuild">
+      <v-btn small flat :disabled="!owned.length" @click="$emit('rebuild')">
         Rebuild deck
       </v-btn>
     </div>
@@ -76,22 +76,16 @@
 </template>
 
 <script>
-import {
-  DECK_SIZE,
-  deckOf,
-  collectionOf,
-  deckBlocker,
-  rebuildDeck,
-} from "../../config/omega.js";
+import { DECK_SIZE, deckOf, collectionOf, deckBlocker } from "./deck.js";
 
 // The player's own deck and collection, shared by Omega Tech and Alpha
-// Mutations. Emits the whole owned list on every change.
+// Mutations. Emits the whole owned list on every change, and "rebuild" for the
+// parent to run as a server command.
 export default {
   props: {
     owned: { type: Array, required: true },
     catalog: { type: Array, default: () => [] },
-    readied: { type: Array, default: () => [] },
-    page: { type: Number, default: 69 },
+    page: { type: Number, default: 68 },
     facts: { type: Function, required: true },
     // catalog card -> owned card
     toOwned: { type: Function, required: true },
@@ -135,9 +129,6 @@ export default {
         this.toOwned(this.pick, !this.blocker(this.pick.name)),
       ]);
       this.pick = null;
-    },
-    rebuild() {
-      this.change(rebuildDeck(this.owned, this.readied));
     },
   },
 };

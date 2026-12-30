@@ -78,6 +78,8 @@ import {
 } from "../../config/roleplay.js";
 
 export default {
+  // the sheet's command runner; the create page has no character to run it on
+  inject: { run: { default: null } },
   props: {
     value: { type: Object, default: () => ({}) },
     origins: { type: String, default: "" },
@@ -111,8 +113,11 @@ export default {
     setBackground(key, v) {
       this.set("background", { ...(this.details.background || {}), [key]: v });
     },
-    randomize() {
-      this.set("personality", randomPersonality());
+    async randomize() {
+      // ponytail: the create page still rolls here until RF-129 gives it a roll
+      if (!this.run) return this.set("personality", randomPersonality());
+      const r = await this.run("personality-rolls", {}, "details");
+      if (r.ok) this.set("personality", r.result.personality);
     },
   },
 };
