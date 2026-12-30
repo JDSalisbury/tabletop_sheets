@@ -336,8 +336,10 @@ export default {
         if (this.unsaved[item.id] === changes)
           this.$delete(this.unsaved, item.id);
       } catch (e) {
-        // refused: back to the saved values
-        if (e.response) this.$delete(this.unsaved, item.id);
+        // refused fields go back to the saved values; keep the rest typed
+        const typed = this.unsaved[item.id];
+        if (typed && e.response && e.response.status === 400)
+          Object.keys(e.response.data).forEach((k) => this.$delete(typed, k));
         this.showError(item.id, e);
       }
     },
