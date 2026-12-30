@@ -83,8 +83,8 @@
             <div class="nav">
               <v-btn
                 color="light-blue darken-3"
-                :dark="chosen !== null"
-                :disabled="chosen === null"
+                :dark="!!sheet"
+                :disabled="!sheet"
                 @click="step = 2"
               >
                 Next: stats
@@ -103,7 +103,7 @@
                     hint="Rolled at random; type your own or roll again"
                     persistent-hint
                     append-outer-icon="casino"
-                    @click:append-outer="sheet.name = randomName()"
+                    @click:append-outer="rollName"
                   ></v-text-field>
                 </v-flex>
                 <v-flex xs12 sm6 class="px-2">
@@ -122,17 +122,17 @@
                 <div v-for="a in abilityList" :key="a.key" class="ability">
                   <div class="caption">{{ a.label }}</div>
                   <div class="big">{{ sheet[a.key] }}</div>
-                  <div class="caption">{{ signed(mod(sheet[a.key])) }}</div>
+                  <div class="caption">{{ signed(mods[a.roll]) }}</div>
                 </div>
               </div>
               <div class="numbers">
                 <span
-                  ><b>{{ hp }}</b> HP (12 + Constitution)</span
+                  ><b>{{ sheet.hp }}</b> HP (12 + Constitution)</span
                 >
                 <span v-for="(v, k) in defs" :key="k"
                   ><b>{{ v }}</b> {{ k }}</span
                 >
-                <span
+                <span v-if="init !== null"
                   ><b>{{ init }}</b> initiative</span
                 >
               </div>
@@ -214,7 +214,7 @@
                 <input
                   v-model="tradeKit"
                   type="checkbox"
-                  :disabled="!!gearRolls"
+                  :disabled="!!gearRolls || rollingGear"
                 />
                 Trade the explorer's kit for an extra Starting Gear roll
               </label>
@@ -229,6 +229,7 @@
                 color="teal darken-2"
                 :dark="!gearRolls"
                 :disabled="!!gearRolls"
+                :loading="rollingGear"
                 @click="rollGear"
               >
                 <v-icon left>casino</v-icon>Roll starting gear
@@ -302,7 +303,7 @@
               <h2>{{ sheet.name }}</h2>
               <p>
                 {{ sheet.origin1_first }} {{ sheet.origin2_second }} ·
-                {{ hp }} HP
+                {{ sheet.hp }} HP
               </p>
               <ul class="summary">
                 <li v-if="armor">
@@ -324,9 +325,6 @@
 
               <PortraitPrompt :prompt="portrait" />
             </template>
-            <v-alert :value="!!error" type="error" color="red">{{
-              error
-            }}</v-alert>
             <div class="nav">
               <v-btn flat @click="step = 4">Back</v-btn>
               <v-btn
@@ -340,6 +338,7 @@
             </div>
           </v-stepper-content>
         </v-stepper-items>
+        <v-alert :value="!!error" type="error" color="red">{{ error }}</v-alert>
       </v-stepper>
     </div>
   </div>
@@ -348,23 +347,10 @@
 <script>
 import api from "../../lib/api";
 import { mapActions, mapGetters } from "vuex";
-import { createCharacter, randomName } from "@/components/gamma/createGWC";
-import { portraitPrompt } from "../../config/roleplay.js";
+import { portraitPrompt } from "./portrait.js";
 import RoleplayDetails from "@/components/gamma/RoleplayDetails";
 import PictureInput from "@/components/PictureInput";
 import PortraitPrompt from "@/components/PortraitPrompt";
-import { abilityMod, setStartHP } from "../../config/config.js";
-import {
-  defenses,
-  initiativeMod,
-  WEAPON_TABLE,
-} from "../../config/encounter.js";
-import {
-  startingGearRolls,
-  itemsForRolls,
-  isMelee,
-  isRanged,
-} from "../../config/catalog.js";
 
 const API = "/api/gamma-world";
 
@@ -377,6 +363,9 @@ export default {
       pairs: [],
       chosen: null,
       sheet: null,
+      mods: {}, // ability modifiers of the rolled scores
+      preview: null, // the server's defenses and initiative for the draft
+      rollingGear: false,
       armor: null,
       shield: null,
       melee: null,
@@ -386,17 +375,17 @@ export default {
       saving: false,
       error: "",
       abilityList: [
-        { key: "strength", label: "STR" },
-        { key: "constitution", label: "CON" },
-        { key: "dexterity", label: "DEX" },
-        { key: "intelligence", label: "INT" },
-        { key: "wisdom", label: "WIS" },
-        { key: "charisma", label: "CHA" },
+        { key: "strength", label: "STR", roll: "STR" },
+        { key: "constitution", label: "CON", roll: "CON" },
+        { key: "dexterity", label: "DEX", roll: "DEX" },
+        { key: "intelligence", label: "INT", roll: "INT" },
+        { key: "wisdom", label: "WIS", roll: "WIS" },
+        { key: "charisma", label: "CHA", roll: "CHA" },
       ],
     };
   },
   computed: {
-    ...mapGetters(["getKey", "catalog"]),
+    ...mapGetters(["catalog", "gammaRules"]),
     armorItems() {
       return this.catalog.filter(
         (c) => c.kind === "armor" && c.armor_type !== "shield"
@@ -406,28 +395,39 @@ export default {
       return this.catalog.filter((c) => c.armor_type === "shield");
     },
     meleeItems() {
-      return this.catalog.filter(isMelee);
+      return this.weaponsOf("melee");
     },
     rangedItems() {
-      return this.catalog.filter(isRanged);
+      return this.weaponsOf("ranged");
     },
     kit() {
       return this.catalog.find((c) => c.name === "Explorer's kit");
     },
-    hp() {
-      return this.sheet ? setStartHP(this.sheet.constitution) : 0;
-    },
-    preview() {
-      const gear = [this.armor, this.shield]
-        .filter(Boolean)
-        .map((g) => ({ ...g, equipped: true }));
-      return { ...this.sheet, lvl: 1, gear };
+    // what the preview depends on; a change asks the server again
+    draft() {
+      if (!this.sheet) return "";
+      const s = this.sheet;
+      const keys = [
+        ...this.abilityList.map((a) => a.key),
+        ...["ac", "fort", "ref", "will", "defense1", "defense2"],
+        ...["defense_ability1", "defense_ability2"],
+      ];
+      return JSON.stringify({
+        ...Object.fromEntries(keys.map((k) => [k, s[k]])),
+        gear: [this.armor, this.shield]
+          .filter(Boolean)
+          .map(({ name, armor_type, ac_bonus }) => ({
+            name,
+            armor_type,
+            ac_bonus,
+          })),
+      });
     },
     defs() {
-      return this.sheet ? defenses(this.preview) : {};
+      return (this.preview && this.preview.defenses) || {};
     },
     init() {
-      return this.sheet ? initiativeMod(this.preview) : 0;
+      return this.preview ? this.preview.initiative : null;
     },
     skillLine() {
       if (!this.sheet) return "";
@@ -439,9 +439,7 @@ export default {
         .join(", ");
     },
     rolledItems() {
-      return this.gearRolls
-        ? itemsForRolls(this.gearRolls.results, this.catalog)
-        : [];
+      return this.gearRolls ? this.gearRolls.items : [];
     },
     // kits unpack into their contents (p.76)
     inventory() {
@@ -498,39 +496,132 @@ export default {
       );
     },
   },
+  watch: {
+    async draft(body) {
+      this.preview = null;
+      if (!body) return;
+      const r = await this.gammaCommand({
+        command: "rolls/derived",
+        body: JSON.parse(body),
+      });
+      if (body !== this.draft) return; // a later change is on its way
+      if (r.ok) this.preview = r;
+      else this.fail("Couldn't work out your defenses.", r.problems);
+    },
+  },
   created() {
     this.fetchCatalog();
+    this.fetchGammaRules();
   },
   methods: {
-    ...mapActions(["fetchCatalog"]),
-    async rollOrigins() {
-      const rolls = await Promise.all(
-        [0, 1, 2].map(() =>
-          api.get(`${API}/quick-characters/`, { public: true })
-        )
+    ...mapActions(["fetchCatalog", "fetchGammaRules", "gammaCommand"]),
+    weaponsOf(range) {
+      return this.catalog.filter((c) =>
+        (c.weapon_category || "").includes(range)
       );
-      this.pairs = rolls.map((r) => r.data);
+    },
+    fail(message, problems = []) {
+      this.error = [message, ...problems].join(" ");
+    },
+    // a roll that saves nothing; null if it failed
+    async roll(body) {
+      this.error = "";
+      const r = await this.gammaCommand({ command: "rolls", body });
+      if (r.ok) return r.result;
+      this.fail("The roll failed. Try again.", r.problems);
+      return null;
+    },
+    async rollOrigins() {
+      this.error = "";
       this.chosen = null;
       this.sheet = null;
+      try {
+        const rolls = await Promise.all(
+          [0, 1, 2].map(() =>
+            api.get(`${API}/quick-characters/`, { public: true })
+          )
+        );
+        this.pairs = rolls.map((r) => r.data);
+      } catch (e) {
+        this.fail("The roll failed. Try again.");
+      }
     },
-    pick(i) {
+    // ability scores, skills and name are rolled once per pick
+    async pick(i) {
       this.chosen = i;
-      // ability scores, skills and defenses are rolled once per pick
-      this.sheet = { ...createCharacter(...this.pairs[i]), roleplay: {} };
+      this.sheet = null;
+      const pair = this.pairs[i];
+      const origins = pair.map((o) => o.id);
+      const [abilities, skill, name] = await Promise.all([
+        this.roll({ kind: "abilities", origins }),
+        this.roll({ kind: "skill", origins }),
+        this.roll({ kind: "name" }),
+      ]);
+      // another pair was picked or rolled meanwhile
+      if (this.pairs[this.chosen] !== pair) return;
+      if (!abilities || !skill || !name) {
+        this.chosen = null;
+        return;
+      }
+      this.mods = abilities.ability_mods;
+      this.sheet = this.newSheet(pair, abilities, skill.skills, name.name);
     },
-    randomName,
+    // the character as it will be saved: origin texts plus the server's rolls
+    newSheet([primary, secondary], abilities, skills, name) {
+      const { scores, overcharge, hp, defenses } = abilities;
+      return {
+        name,
+        origin1_first: primary.origin,
+        origin2_second: secondary.origin,
+        hp,
+        ...Object.fromEntries(
+          this.abilityList.map((a) => [a.key, scores[a.roll]])
+        ),
+        skill1: skills.skill1ability,
+        skill1_mod: skills.skill1mod,
+        skill2: skills.skill2ability,
+        skill2_mod: skills.skill2mod,
+        skill3: skills.skill3ability,
+        skill3_mod: skills.skill3mod,
+        overcharge_bonus1: overcharge.overChargeBonus1,
+        overcharge_bonus2: overcharge.overChargeBonus2,
+        ...defenses,
+        defense1: primary.defense,
+        defense2: secondary.defense,
+        defense_ability1: primary.lvl_1,
+        defense_ability2: secondary.lvl_1,
+        critical1: primary.lvl_2_or_6,
+        critical2: secondary.lvl_2_or_6,
+        novice_1: primary.novice,
+        novice_2: secondary.novice,
+        utility_1: primary.utility,
+        utility_2: secondary.utility,
+        expert_1: primary.expert,
+        expert_2: secondary.expert,
+        roleplay: {},
+      };
+    },
+    async rollName() {
+      const sheet = this.sheet;
+      const r = await this.roll({ kind: "name" });
+      if (r) sheet.name = r.name;
+    },
     powerName(text) {
       return (text || "").split(" - ")[0];
     },
-    mod(score) {
-      return Number(abilityMod(score)) || 0;
-    },
     signed: (n) => (n >= 0 ? `+${n}` : `${n}`),
-    rollGear() {
-      this.gearRolls = startingGearRolls({ tradeKit: this.tradeKit });
+    async rollGear() {
+      this.rollingGear = true;
+      this.gearRolls = await this.roll({
+        kind: "gear",
+        trade_kit: this.tradeKit,
+      });
+      this.rollingGear = false;
     },
     weaponData(item, id) {
-      const row = WEAPON_TABLE.find((w) => w.key === item.weapon_category);
+      const row = this.gammaRules.WEAPON_TABLE.find(
+        (w) => w.key === item.weapon_category
+      );
       return {
         gammaCharacterSheet: id,
         name: item.name,
@@ -548,10 +639,11 @@ export default {
       this.saving = true;
       this.error = "";
       try {
-        const { data: sheet } = await api.post(`${API}/characters/`, {
-          ...this.sheet,
-          hp: this.hp,
-        });
+        await this.fetchGammaRules();
+        const { data: sheet } = await api.post(
+          `${API}/characters/`,
+          this.sheet
+        );
         const posts = [];
         [this.armor, this.shield].filter(Boolean).forEach((g) =>
           posts.push(

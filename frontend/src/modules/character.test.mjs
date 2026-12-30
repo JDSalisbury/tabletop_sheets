@@ -390,6 +390,21 @@ test("a refused gammaCommand returns the server's reason and reloads", async () 
   assert.equal(g("char").name, "Saved");
 });
 
+// RF-129: the create page rolls before there is a character
+test("a gammaCommand without an id returns the roll and changes nothing", async () => {
+  sheet();
+  reply = () => ({ result: { name: "Wen" }, dice: [11] });
+  const r = await store.dispatch("gammaCommand", {
+    command: "rolls",
+    body: { kind: "name" },
+  });
+  assert.deepEqual(calls, [
+    req("post", `${API}/characters/rolls/`, { kind: "name" }),
+  ]);
+  assert.deepEqual(r, { ok: true, result: { name: "Wen" }, dice: [11] });
+  assert.equal(g("char").id, 1);
+});
+
 // RF-160: the item tabs show the refusal; an item the server no longer has
 // also leaves the list, and deleting one counts as done
 for (const [action, list, id] of [

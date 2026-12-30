@@ -25,15 +25,21 @@
     >
       Add
     </v-btn>
-    <v-btn v-if="junk" flat color="teal darken-2" @click="rollJunk">
+    <v-btn
+      v-if="junk"
+      flat
+      color="teal darken-2"
+      :loading="rolling"
+      @click="rollJunk"
+    >
       <v-icon left small>casino</v-icon>Roll Ancient junk
     </v-btn>
+    <span v-if="error" role="alert">{{ error }}</span>
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { junkRoll } from "../../config/catalog.js";
 
 export default {
   props: {
@@ -43,7 +49,7 @@ export default {
     junk: { type: Boolean, default: false },
   },
   data() {
-    return { item: null };
+    return { item: null, rolling: false, error: "" };
   },
   computed: {
     ...mapGetters(["catalog"]),
@@ -55,7 +61,7 @@ export default {
     this.fetchCatalog();
   },
   methods: {
-    ...mapActions(["fetchCatalog"]),
+    ...mapActions(["fetchCatalog", "gammaCommand"]),
     subtitle(c) {
       if (c.kind === "junk") return `Ancient junk ${c.junk_roll} (p.81)`;
       if (c.kind === "kit") return c.contents.join(", ");
@@ -65,13 +71,18 @@ export default {
       this.$emit("add", this.item);
       this.item = null;
     },
-    rollJunk() {
-      const roll = junkRoll();
-      const item = this.catalog.find(
-        (c) => c.kind === "junk" && c.junk_roll === roll
-      );
+    async rollJunk() {
+      this.rolling = true;
+      this.error = "";
+      const r = await this.gammaCommand({
+        command: "rolls",
+        body: { kind: "junk" },
+      });
+      this.rolling = false;
+      const { roll, item } = r.result || {};
       if (item)
         this.$emit("add", item, `Rolled ${roll} on the Ancient Junk table`);
+      else this.error = "The roll failed. Try again.";
     },
   },
 };
