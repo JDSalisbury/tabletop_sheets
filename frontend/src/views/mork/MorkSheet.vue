@@ -68,13 +68,13 @@
 
           <section class="mb-panel">
             <h3>Hit points</h3>
-            <RollResult :entry="latest.hp" />
+            <RollResult :entry="hpEntry" />
             <div class="hp-row">
               <input
                 type="number"
                 class="big-num"
                 :value="c.hp"
-                @change="(e) => setHp(Number(e.target.value))"
+                @change="(e) => setHp(e.target)"
               />
               <span class="big-sep">/</span>
               <input
@@ -99,14 +99,16 @@
               <button
                 type="button"
                 class="roll-btn"
-                @click="setHp(c.hp - (amount || 0))"
+                :disabled="!amount"
+                @click="loseHp"
               >
                 Lose HP
               </button>
               <button
                 type="button"
                 class="roll-btn"
-                @click="setHp(Math.min(c.max_hp, c.hp + (amount || 0)))"
+                :disabled="!amount"
+                @click="heal"
               >
                 Heal
               </button>
@@ -519,7 +521,6 @@ import { mapActions, mapGetters } from "vuex";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
-import { broken } from "../../config/morkborg.js";
 import api from "../../lib/api.js";
 import rollLog from "../../lib/rolllog.js";
 import { portraitPrompt } from "./portrait.js";
@@ -607,6 +608,13 @@ export default {
     powerBlock() {
       return this.c.derived.can_use_powers;
     },
+    // a Broken or dead line is old news once HP is back above 0
+    hpEntry() {
+      const e = this.latest.hp;
+      const stale =
+        e && this.c.hp > 0 && /Broken \(d4|Below zero HP: dead/.test(e.text);
+      return stale ? null : e;
+    },
     prompt() {
       return portraitPrompt(this.c, this.cls && this.cls.name);
     },
@@ -693,16 +701,16 @@ export default {
     takeHit() {
       this.run("hp", "hits", { damage: this.amount || 0 });
     },
-    // a hand edit of HP: no command rolls for it yet
-    // ponytail: kept client-side until an HP command lands (follow-up task)
-    setHp(hp) {
-      this.save({ hp });
-      if (hp === 0) {
-        const b = broken();
-        this.note("hp", `Broken (d4 ${b.r}): ${b.text}`, "bad");
-        // a 4 on the Broken table is death (p.29)
-        if (b.dead) this.save({ hp: -1 });
-      } else if (hp < 0) this.note("hp", "Below zero HP: dead.", "bad");
+    loseHp() {
+      this.run("hp", "hp-losses", { amount: this.amount || 0 });
+    },
+    heal() {
+      this.run("hp", "heals", { amount: this.amount || 0 });
+    },
+    setHp(input) {
+      // a cleared box is not 0 HP, which would roll Broken
+      if (input.value === "") input.value = this.c.hp;
+      else this.run("hp", "hp-sets", { hp: Number(input.value) });
     },
     doRest(kind) {
       this.run("hp", "rests", { kind });
@@ -718,12 +726,7 @@ export default {
       this.save({ armor: { name: a.name, tier, current_tier: tier } });
     },
     breakShield() {
-      this.save({ shield: false });
-      this.note(
-        "violence",
-        "The shield breaks, but you ignore all damage from that attack.",
-        "good"
-      );
+      this.run("violence", "shield-breaks");
     },
     read(scroll) {
       this.run("powers", "scroll-readings", { scroll });
