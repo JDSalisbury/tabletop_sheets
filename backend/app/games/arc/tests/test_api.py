@@ -87,6 +87,15 @@ class ArcLimitTests(ApiCase):
         self.assertEqual(self.patch({"xp_total": 3}).status_code, 400)  # 4 unspent
         self.assertEqual(self.patch({"blood_max": 12, "blood": 12}).status_code, 200)
 
+    def test_negative_blood_and_guts_may_only_heal(self):
+        """p.80: they sit at zero or less, so a write toward 0 passes."""
+        for track in ("blood", "guts"):
+            models.Character.objects.filter(pk=self.hero.pk).update(**{track: -7})
+            for value, status in ((-9, 400), (-7, 200), (-4, 200), (0, 200), (-1, 400)):
+                with self.subTest(track=track, value=value):
+                    r = self.patch({track: value})
+                    self.assertEqual(r.status_code, status, r.data)
+
     def test_the_limits_themselves_are_allowed(self):
         r = self.patch({"approaches": {"creative": 3, "careful": 0}, "skills": {"focus": 3},
                         "bonds": [{"name": "Bo", "minor": 12}], "blood": 0, "guts": 8,

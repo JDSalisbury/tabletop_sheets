@@ -74,7 +74,9 @@ def _over_limit(data, saved):
     for name, top in (("blood", "blood_max"), ("guts", "guts_max"), ("xp_unspent", "xp_total")):
         value, high = data.get(name, getattr(saved, name)), data.get(top, getattr(saved, top))
         changed = value != getattr(saved, name)
-        if changed and value < 0:
+        # p.80: Blood & Guts sit at zero or less, so healing toward 0 passes
+        healing = name in ("blood", "guts") and value >= getattr(saved, name)
+        if changed and value < 0 and not healing:
             errors[name] = ["Can't be below 0."]
         elif (changed or high != getattr(saved, top)) and value > high:
             errors[name] = [f"Can't be above {top} ({high})."]
