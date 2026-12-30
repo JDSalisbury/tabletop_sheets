@@ -53,6 +53,29 @@ class CreationTests(ApiCase):
             self.assertEqual(
                 models.CharacterClass.objects.get(pk=got["result"]["mb_class"]).number, face)
 
+    def test_name_kind_rolls_d6_d8_and_saves_nothing(self):  # Frontpapers I
+        counts = models.Character.objects.count(), PlayLog.objects.count()
+        with fixed(0.999, 0):
+            got = self.roll(kind="name")
+        self.assertEqual(got, {"result": {"name": "Urm", "d6": 6, "d8": 1}, "dice": [6, 1]})
+        self.assertEqual((models.Character.objects.count(), PlayLog.objects.count()), counts)
+
+    def test_blank_name_rolls_on_the_name_table(self):
+        with fixed():
+            draft = self.roll(kind="character", mb_class=1)
+        d6, d8 = draft["dice"][-2:]
+        self.assertEqual(draft["result"]["name"], models.TableEntry.objects.get(
+            table="names", low=(d6 - 1) * 8 + d8).text)
+
+    def test_no_name_table_is_400(self):
+        models.TableEntry.objects.filter(table="names").delete()
+        for data in ({"kind": "name"}, {"kind": "character", "mb_class": 1}):
+            with self.subTest(data["kind"]):
+                r = self.post(ROLLS, data)
+                self.assertEqual(r.status_code, 400)
+                self.assertIn("load_game_data", str(r.data["name"]))
+        self.roll(kind="character", mb_class=1, name="Vera")  # a given name needs no table
+
     def test_name_description_and_image_are_kept(self):
         kept = {"name": "Vera", "description": " one eye\n",
                 "image": "data:image/png;base64,AAAA"}

@@ -278,9 +278,18 @@ def read_scroll(character, dice, scroll):
 
 # ---------------------------------------------------------------- creation; nothing is saved or logged
 
+def _roll_name(names, dice):
+    if not names:
+        raise ValidationError({"name": "Name table not loaded; run load_game_data."})
+    return creation.random_name(names, dice=dice)
+
+
 def roll_draft(dice, kind, mb_class=None, name="", description="", image=""):
     """A new wretch to look at before saving (p.18-28). "class" rolls the d6
-    for an optional class first (p.46); "character" takes the class picked."""
+    for an optional class first (p.46); "character" takes the class picked;
+    "name" rolls only a name (Frontpapers I)."""
+    if kind == "name":
+        return _roll_name(list(models.TableEntry.objects.filter(table="names").values()), dice)
     classes = list(models.CharacterClass.objects.values())
     if kind == "class":
         number = creation.roll_class(dice=dice)
@@ -293,7 +302,9 @@ def roll_draft(dice, kind, mb_class=None, name="", description="", image=""):
            "scrolls": list(models.Scroll.objects.values()),
            "tables": list(models.TableEntry.objects.values())}
     draft = creation.create_character(ref, cls, dice=dice)
-    # p.19: name your character if you wish; a blank one gets a grim name
-    draft.update(name=name or creation.random_name(dice=dice),
-                 description=description, image=image)
+    # p.19: name your character if you wish; a blank one rolls on the name table
+    if not name:
+        names = [e for e in ref["tables"] if e["table"] == "names"]
+        name = _roll_name(names, dice)["name"]
+    draft.update(name=name, description=description, image=image)
     return draft

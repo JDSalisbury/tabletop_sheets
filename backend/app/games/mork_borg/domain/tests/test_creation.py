@@ -52,6 +52,11 @@ def resolve(fn, args):
     return out
 
 
+NAMES = [r for r in REF["tables"] if r["table"] == "names"]
+# user ruling Q16: names come off the book's table, not the JS syllables
+DIVERGES = {"randomName": "user ruling Q16"}
+
+
 class VectorTest(unittest.TestCase):
     def test_every_creation_vector(self):
         n = 0
@@ -64,11 +69,16 @@ class VectorTest(unittest.TestCase):
                 dice = Dice(lambda: next(floats))
                 fn = getattr(creation, snake(v["fn"]))
                 args = resolve(v["fn"], json.loads(json.dumps(v["args"])))
+                if v["fn"] in DIVERGES:
+                    args = [NAMES]
                 if "dice" in inspect.signature(fn).parameters:
                     out = fn(*args, dice=dice)
                 else:
                     out = fn(*args)
-                self.assertEqual(json.loads(json.dumps(out)), v["out"])
+                if v["fn"] in DIVERGES:
+                    self.assertNotEqual(out["name"], v["out"], "stale allowlist entry")
+                else:
+                    self.assertEqual(json.loads(json.dumps(out)), v["out"])
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(n, 287)
 
@@ -245,9 +255,17 @@ class SpecialtyTest(unittest.TestCase):
 
 
 class NameTest(unittest.TestCase):
-    def test_name_is_first_plus_last(self):
-        self.assertEqual(creation.random_name(dice=fixed(0, 0)), "Agna")
-        self.assertEqual(creation.random_name(dice=fixed(0.999, 0.999)), "Yryx")
+    def test_d6_column_d8_row(self):  # Frontpapers I
+        for floats, want in (((0, 0), ("Aerg-Tval", 1, 1)), ((0, 0.999), ("Daeru", 1, 8)),
+                             ((0.2, 0), ("Eldar", 2, 1)), ((0.999, 0.999), ("Wemut", 6, 8))):
+            d = fixed(*floats)
+            got = creation.random_name(NAMES, dice=d)
+            self.assertEqual((got["name"], got["d6"], got["d8"]), want)
+            self.assertEqual(d.rolled, list(want[1:]))
+
+    def test_one_name_per_roll(self):  # Frontpapers I: 48 names
+        self.assertEqual([r["low"] for r in NAMES], list(range(1, 49)))
+        self.assertTrue(all(r["low"] == r["high"] for r in NAMES))
 
 
 if __name__ == "__main__":
