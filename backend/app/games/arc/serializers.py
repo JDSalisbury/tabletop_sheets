@@ -20,6 +20,68 @@ class CharacterSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ["id", "user"]
 
+    def validate(self, data):
+        """The book's limits on what a player writes. A command's patch is the
+        server's own: it may go below zero (p.80) or carry an old bad value
+        along. A value resent as saved passes, so old sheets stay editable."""
+        if getattr(self.context.get("view"), "action", None) in ("create", "update", "partial_update"):
+            errors = _over_limit(data, self.instance or Character())
+            if errors:
+                raise serializers.ValidationError(errors)
+        return data
+
+
+def _problems(field, value):
+    try:
+        field.run_validation(value)
+    except serializers.ValidationError as e:
+        return e.detail
+
+
+def _dicts(value):
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+def _over_limit(data, saved):
+    """{field: problem} for the values in `data` that are new and out of bounds."""
+    errors = {}
+    for name in ("approaches", "healthy_approaches", "skills"):  # p.43, p.50
+        if name not in data:
+            continue
+        new, old = data[name], getattr(saved, name)
+        if isinstance(new, dict) and isinstance(old, dict):
+            new = {k: v for k, v in new.items() if k not in old or v != old[k]}
+        bad = _problems(serializers.DictField(child=_ranks()), new)
+        if bad:
+            errors[name] = bad
+    old = [b.get("minor") for b in _dicts(saved.bonds)]
+    for bond in _dicts(data.get("bonds")):
+        minor = bond.get("minor", 0)
+        bad = minor not in old and _problems(BondSerializer().fields["minor"], minor)  # p.60
+        if bad:
+            errors["bonds"] = bad
+    old = [(p.get("name"), p.get("have"), p.get("max")) for p in _dicts(saved.powers)]
+    for power in _dicts(data.get("powers")):
+        have, high = power.get("have", 0), power.get("max")
+        if (power.get("name"), power.get("have"), high) in old:
+            continue
+        bad = _problems(serializers.IntegerField(
+            min_value=0, max_value=high if type(high) is int else 0), have)  # p.57
+        if bad:
+            errors["powers"] = bad
+    if saved.pk is None:  # POST: `perform_create` replaces these with its own
+        return errors
+    for name, top in (("blood", "blood_max"), ("guts", "guts_max"), ("xp_unspent", "xp_total")):
+        value, high = data.get(name, getattr(saved, name)), data.get(top, getattr(saved, top))
+        changed = value != getattr(saved, name)
+        if changed and value < 0:
+            errors[name] = ["Can't be below 0."]
+        elif (changed or high != getattr(saved, top)) and value > high:
+            errors[name] = [f"Can't be above {top} ({high})."]
+    if data.get("xp_total", 0) < 0 and data["xp_total"] != saved.xp_total:
+        errors["xp_total"] = ["Can't be below 0."]
+    return errors
+
 
 # Bounds on everything a client sends to the creation endpoints, so no request
 # can make the server roll or count without limit.

@@ -38,3 +38,93 @@ class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
             "/api/arc/item/",
         ):
             self.assertEqual(self.as_(self.owner).get(url).status_code, 404, url)
+
+
+class ArcLimitTests(ApiCase):
+    """RF-141: a player's writes stay inside the book's limits."""
+
+    def setUp(self):
+        super().setUp()
+        self.hero = models.Character.objects.create(
+            user=self.owner, name="Ash", blood=5, blood_max=10, guts=5, guts_max=8,
+            xp_total=10, xp_unspent=4,
+            powers=[{"name": "A", "kind": "spell", "have": 1, "max": 2}],
+            bonds=[{"name": "Bo", "minor": 3}])
+        self.url = f"/api/arc/characters/{self.hero.pk}/"
+
+    def patch(self, body):
+        return self.as_(self.owner).patch(self.url, body, format="json")
+
+    def power(self, have, top=2):
+        return {"powers": [{"name": "A", "kind": "spell", "have": have, "max": top}]}
+
+    def bad_writes(self):
+        for name in ("approaches", "healthy_approaches"):
+            for value in (-1, 4, None, "x"):
+                yield name, {name: {"creative": value}}
+            yield name, {name: [1]}
+        for value in (-1, 4):
+            yield "skills", {"skills": {"focus": value}}
+        for value in (-1, 13, None):
+            yield "bonds", {"bonds": [{"name": "Bo", "minor": value}]}
+        for value in (-1, 3, "x"):
+            yield "powers", self.power(value)
+        for name, value in (("blood", -1), ("blood", 11), ("guts", -1), ("guts", 9),
+                            ("xp_unspent", -1), ("xp_unspent", 11), ("xp_total", -1)):
+            yield name, {name: value}
+
+    def test_patch_out_of_range_is_400_and_saves_nothing(self):
+        before = models.Character.objects.values().get(pk=self.hero.pk)
+        for name, body in self.bad_writes():
+            with self.subTest(body=body):
+                r = self.patch(body)
+                self.assertEqual(r.status_code, 400, r.data)
+                self.assertIn(name, r.data)
+        self.assertEqual(models.Character.objects.values().get(pk=self.hero.pk), before)
+
+    def test_cross_field_checks_read_the_saved_value(self):
+        self.assertEqual(self.patch({"blood_max": 4}).status_code, 400)  # blood is 5
+        self.assertEqual(self.patch({"xp_total": 3}).status_code, 400)  # 4 unspent
+        self.assertEqual(self.patch({"blood_max": 12, "blood": 12}).status_code, 200)
+
+    def test_the_limits_themselves_are_allowed(self):
+        r = self.patch({"approaches": {"creative": 3, "careful": 0}, "skills": {"focus": 3},
+                        "bonds": [{"name": "Bo", "minor": 12}], "blood": 0, "guts": 8,
+                        "xp_unspent": 10, **self.power(2)})
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_post_out_of_range_is_400(self):
+        hero = {"approaches": {"creative": 2, "careful": 1, "concerted": 0},
+                "skills": {"academic": 2, "guile": 2, "focus": 1, "trade": 1, "observe": 1}}
+        for body in ({"bonds": [{"minor": 13}]}, self.power(3),
+                     {"approaches": {"creative": 4}}, {"skills": {"focus": 4}}):
+            with self.subTest(body=body):
+                r = self.as_(self.owner).post(
+                    "/api/arc/characters/", {**hero, **body}, format="json")
+                self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(models.Character.objects.count(), 1)
+        # blood, guts and XP are the server's on POST: what's sent is dropped
+        r = self.as_(self.owner).post(
+            "/api/arc/characters/", {**hero, "blood": -1, "xp_unspent": 99}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual((r.data["blood"], r.data["xp_unspent"]), (r.data["blood_max"], 0))
+
+    def test_a_saved_bad_value_loads_stays_editable_and_works_in_commands(self):
+        bad = {"name": "A", "kind": "spell", "have": 9, "max": 2}
+        models.Character.objects.filter(pk=self.hero.pk).update(
+            blood=-7, skills={"focus": 9}, approaches={"creative": 9},
+            bonds=[{"name": "Bo", "minor": 99}, {"name": "Cy", "minor": 1}],
+            powers=[bad], xp_total=1, xp_unspent=5)
+        self.assertEqual(self.as_(self.owner).get(self.url).status_code, 200)
+        # resent as saved, beside a good edit
+        r = self.patch({"skills": {"focus": 9, "guile": 1}, "blood": -7, "blood_max": 11,
+                        "bonds": [{"name": "Bob", "minor": 99}], "powers": [bad]})
+        self.assertEqual(r.status_code, 200, r.data)
+        # each command patches the field that holds the bad value
+        for command, body in (("damages", {"track": "blood", "amount": 1}),
+                              ("heals", {"amount": 1}),
+                              ("bond-sacrifices", {"bond": 0}),
+                              ("xp-awards", {"amount": 3})):
+            with self.subTest(command=command):
+                r = self.as_(self.owner).post(f"{self.url}{command}/", body, format="json")
+                self.assertEqual(r.status_code, 200, r.data)
