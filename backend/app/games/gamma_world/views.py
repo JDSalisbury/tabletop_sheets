@@ -142,6 +142,15 @@ class CharacterViewSet(OwnedViewSet):
     def turn_starts(self, request, **kwargs):
         return self._command(request, services.start_turn, serializers.OngoingSerializer)
 
+    @action(detail=True, methods=["post"], url_path="turn-end-saves")
+    def turn_end_saves(self, request, **kwargs):
+        return self._command(
+            request, services.end_turn_saves, serializers.TurnEndSaveSerializer)
+
+    @action(detail=True, methods=["post"], url_path="death-saves")
+    def death_saves(self, request, **kwargs):
+        return self._command(request, services.death_save, serializers.DeathSaveSerializer)
+
     @action(detail=True, methods=["post"], url_path="action-payments")
     def action_payments(self, request, **kwargs):
         return self._command(request, services.pay, serializers.ActionSerializer)

@@ -3291,7 +3291,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Encounter state comes from the page until RF-111. services.py is also in RF-111/136 (todo): atc sequences. RF-128 depends on this."
     },
     {
