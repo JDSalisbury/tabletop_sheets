@@ -114,17 +114,20 @@ def omega_check(*, dice: Dice):
     return {"roll": roll, "ownDeckAllowed": roll >= 10}
 
 
-def draw_from_gm(catalog, *, gm_discards=None, dice: Dice):
-    """A card from the GM's deck (p.68-69). Cards in gm_discards["omega"] stay out
-    until the rebuild (p.69). A GM deck that runs out mid-session is reshuffled
+def draw_from_gm(catalog, readied_now=(), *, gm_discards=None, dice: Dice):
+    """A card from the GM's deck (p.68-69). Readied names are skipped, and cards in
+    gm_discards["omega"] stay out until the rebuild (p.69). A GM deck that runs out mid-session is reshuffled
     and "omega" comes back empty (p.15).
 
     Returns the card or None; given gm_discards, {"card", "gm_discards"}."""
     out = (gm_discards or {}).get("omega") or []
-    pool = [c for c in catalog if _get(c, "id") not in out]
+    names = {_get(r, "name") for r in readied_now}
+    # user ruling 2026-12-29 (Q18): refuse when every GM card is readied (book silent)
+    unreadied = [c for c in catalog if _get(c, "name") not in names]
+    pool = [c for c in unreadied if _get(c, "id") not in out]
     if not pool and out:
         gm_discards = rebuild_gm_omega(gm_discards)
-        pool = catalog
+        pool = unreadied
     card = dice.pick(pool) if len(pool) else None
     return card if gm_discards is None else _with_discards({"card": card}, gm_discards)
 
@@ -224,15 +227,13 @@ def draw_alpha(owned, catalog, readied_now=(), gm_only=False, *, boosters=(), gm
         }, gm_discards)
     names = {_get(r, "name") for r in readied_now}
     out = (gm_discards or {}).get("alpha") or []
-    gm = gm_deck(catalog, boosters)
-    unreadied = [g for g in gm if _get(g, "name") not in names]
+    # user ruling 2026-12-29 (Q18): refuse when every GM card is readied (book silent)
+    unreadied = [g for g in gm_deck(catalog, boosters) if _get(g, "name") not in names]
     choices = [g for g in unreadied if _get(g, "id") not in out]
     if not choices and out:
         # the GM's deck ran out mid-session: reshuffle it and play on (p.15)
         gm_discards = {**gm_discards, "alpha": []}
         choices = unreadied
-    # the book is silent on every GM card being readied: repeat one
-    choices = choices or gm
     card = _readied(dice.pick(choices), "gm") if choices else None
     return _with_discards({"card": card, "owned": owned}, gm_discards)
 

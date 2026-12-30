@@ -28,6 +28,7 @@ DIVERGES = {
     196: "a 7 card deck is not full, 7 is the minimum (p.66, 68)",
     197: "the Omega copy limit is on p.68",
     211: "an 8 card deck is ready (p.66, 68)",
+    240: "every GM card readied is refused, not repeated (user ruling Q18)",
 }
 
 
@@ -247,9 +248,12 @@ class GmDeckStateTest(unittest.TestCase):
                               dice=zero())
         self.assertEqual((got["alpha_mutations"][0]["card_id"], got["gm_discards"]), (1, back))
 
-    def test_all_readied_repeats(self):  # the book is silent
+    def test_all_readied_is_refused(self):  # user ruling Q18
         readied = [{"name": "Carapace"}, {"name": "Phasing"}]
-        self.assertEqual(d.draw_alpha([], ALPHA, readied, dice=zero())["card"]["card_id"], 1)
+        self.assertIsNone(d.draw_alpha([], ALPHA, readied, dice=zero())["card"])
+        deck = [omega(1, "A"), omega(2, "B")]
+        self.assertEqual(d.draw_from_gm(deck, [{"name": "A"}], dice=zero())["id"], 2)
+        self.assertIsNone(d.draw_from_gm(deck, [{"name": "A"}, {"name": "B"}], dice=zero()))
 
     def test_only_gm_cards_are_recorded_p67(self):  # p.67
         cards = [{"source": "gm", "card_id": 1}, {"source": "deck", "card_id": 2},
