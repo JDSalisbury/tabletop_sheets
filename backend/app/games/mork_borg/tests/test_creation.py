@@ -67,6 +67,15 @@ class CreationTests(ApiCase):
         self.assertEqual(draft["result"]["name"], models.TableEntry.objects.get(
             table="names", low=(d6 - 1) * 8 + d8).text)
 
+    def test_no_name_table_is_400(self):
+        models.TableEntry.objects.filter(table="names").delete()
+        for data in ({"kind": "name"}, {"kind": "character", "mb_class": 1}):
+            with self.subTest(data["kind"]):
+                r = self.post(ROLLS, data)
+                self.assertEqual(r.status_code, 400)
+                self.assertIn("load_game_data", str(r.data["name"]))
+        self.roll(kind="character", mb_class=1, name="Vera")  # a given name needs no table
+
     def test_name_description_and_image_are_kept(self):
         kept = {"name": "Vera", "description": " one eye\n",
                 "image": "data:image/png;base64,AAAA"}
