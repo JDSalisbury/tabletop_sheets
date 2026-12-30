@@ -347,6 +347,15 @@ class HealSerializer(serializers.Serializer):
         return data
 
 
+class EncounterStateSerializer(serializers.Serializer):
+    conditions = _choices(encounter.CONDITIONS)
+    situations = _choices(encounter.SITUATIONS)
+    running = serializers.BooleanField(default=False)
+    second_wind_active = serializers.BooleanField(default=False)  # +2 defenses (p.22)
+    second_wind_used = serializers.BooleanField(default=False)
+    heal_penalty = serializers.BooleanField(default=False)  # a trait's, after healing
+
+
 class OngoingEffectSerializer(serializers.Serializer):
     type = serializers.ChoiceField(powers.DAMAGE_TYPES)
     amount = serializers.IntegerField(min_value=1, max_value=MAX_DAMAGE)

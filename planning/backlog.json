@@ -3690,7 +3690,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Reads state from the request until RF-111 stores it. After RF-148 only to sequence services.py edits. RF-132 depends on this."
     },
     {
@@ -3877,6 +3877,27 @@
       ],
       "tests": [
         "test_long_text_is_cut_and_fast: asserts the 2000-char cut on both functions, then a 1s CPU-time ceiling per call"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "test-engineer",
+      "status": "done"
+    },
+    {
+      "id": "RF-170",
+      "epic": "E5",
+      "title": "Stop test_refresh_without_fill_only_discards_p38 from flaking",
+      "why": "It called alpha_deck() twice and compared; card ids come from the current millisecond.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/tests/test_decks.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "The test builds the deck once; 20 runs pass"
+      ],
+      "tests": [
+        "test_refresh_without_fill_only_discards_p38"
       ],
       "risk": "low",
       "size": "S",

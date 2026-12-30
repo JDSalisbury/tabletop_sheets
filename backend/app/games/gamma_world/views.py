@@ -68,6 +68,12 @@ class CharacterViewSet(OwnedViewSet):
         data = _validated(serializers.LevelUpSerializer, request)
         return commands.run(self, character, partial(services.level_up, **data))
 
+    @action(detail=True, methods=["post"], url_path="encounter-derived")
+    def encounter_derived(self, request, **kwargs):
+        character = self.get_object()  # first: another user's is a 404
+        data = _validated(serializers.EncounterStateSerializer, request)
+        return Response(services.encounter_derived(character, **data))
+
     def _command(self, request, service, body=None):
         character = self.get_object()  # first: another user's is a 404
         data = _validated(body, request) if body else {}

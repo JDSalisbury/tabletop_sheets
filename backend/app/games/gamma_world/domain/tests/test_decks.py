@@ -1,5 +1,6 @@
 """Gamma World decks and personality: golden-vector replay plus branch tests
 ported from omega.check.mjs and alpha.check.mjs."""
+import copy
 import inspect
 import json
 import unittest
@@ -341,10 +342,13 @@ class TwoPossibilitiesTest(unittest.TestCase):
         self.assertEqual(got["gm_discards"], gone)
 
     def test_refresh_without_fill_only_discards_p38(self):
-        char = {"lvl": 1, "alpha_mutations": [{"name": "x"}], "alpha_cards": alpha_deck()}
+        owned = alpha_deck()  # once: card ids come from the current millisecond
+        char = {"lvl": 1, "alpha_mutations": [{"name": "x"}], "alpha_cards": owned}
+        before = copy.deepcopy(owned)
         got = d.refresh_alpha(char, ALPHA, fill=False, dice=fixed())
         self.assertEqual(got, {"alpha_mutations": [d.blank_alpha()],
-                               "alpha_cards": alpha_deck()})
+                               "alpha_cards": before})
+        self.assertEqual(owned, before)  # the input is left alone
 
     def test_keep_readies_one_and_bottoms_the_other_p38(self):
         owned = alpha_deck()
