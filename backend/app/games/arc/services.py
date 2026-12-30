@@ -148,12 +148,13 @@ def derived(c):
     approaches, healthy = _map(c.approaches), _map(c.healthy_approaches)
     skills = _map(c.skills)
     carried = _carried(c.inventory)
+    bonds = c.bonds if isinstance(c.bonds, list) else []
     return {
         "fallen": rules.fallen({a: _num(approaches.get(a)) for a in rules.APPROACHES}),
         "best_bonuses": {t: {k: rules.best_bonus(carried, t, k) for k in ("damage", "defense")}
                          for t in ("blood", "guts")},
-        "major_levels": [rules.major_levels(_num(_map(b).get("minor")))
-                         for b in (c.bonds if isinstance(c.bonds, list) else [])],
+        "major_levels": [rules.major_levels(_num(_map(b).get("minor"))) for b in bonds],
+        "bond_undos": [_undoable(_map(b)) for b in bonds],
         "costs": {
             # on the healthy score, not a damaged one (p.80-81)
             "approach": {a: rules.approach_cost(_clamp(healthy.get(a), rules.MAX_RANK)) for a in rules.APPROACHES},
@@ -363,8 +364,19 @@ def _bond(character, bond):
             str(bonds[bond].get("name") or "an ally")[:120])
 
 
-def _with_minor(bonds, bond, minor):
-    return [{**b, "minor": minor} if i == bond else b for i, b in enumerate(bonds)]
+def _with_minor(bonds, bond, minor, gained=None):
+    new = {"minor": minor} if gained is None else {"minor": minor, "gained": gained}
+    return [{**b, **new} if i == bond else b for i, b in enumerate(bonds)]
+
+
+def _gained(row):
+    """Levels a bond got from gains and can still undo. Kept on the row, so it
+    follows a rename or a removed neighbour; a player's write can't change it."""
+    return _clamp(row.get("gained"), rules.MAX_MINOR)
+
+
+def _undoable(row):
+    return bool(_gained(row) and _clamp(row.get("minor"), rules.MAX_MINOR))
 
 
 def bond_gain(character, dice, bond, gain):
@@ -374,7 +386,7 @@ def bond_gain(character, dice, bond, gain):
     minor = rules.gain_bond(have, levels, box)
     if minor == have:
         _refuse("That can't raise this bond any further.")
-    bonds = _with_minor(bonds, bond, minor)
+    bonds = _with_minor(bonds, bond, minor, _gained(bonds[bond]) + minor - have)
     # the page logs nothing here
     text = f"Bond with {name}: +{minor - have} minor (now {minor})."
     return ({"bond": bond, "minor": minor}, {"bonds": bonds},
@@ -386,8 +398,21 @@ def bond_sacrifice(character, dice, bond):
     bonds, have, name = _bond(character, bond)
     if not have:
         _refuse("No minor bond levels to sacrifice.")
-    return ({"bond": bond, "minor": have - 1}, {"bonds": _with_minor(bonds, bond, have - 1)},
+    gained = _gained(bonds[bond])  # the newest level goes first
+    bonds = _with_minor(bonds, bond, have - 1, gained - 1 if gained else None)
+    return ({"bond": bond, "minor": have - 1}, {"bonds": bonds},
             _entry("bonds", "", f"Sacrificed a bond level with {name}: reroll."))
+
+
+def bond_gain_undo(character, dice, bond):
+    """Take back one level a gain added: a misclick, so no reroll."""
+    bonds, have, name = _bond(character, bond)
+    if not _undoable(bonds[bond]):
+        _refuse("No bond gain to undo.")
+    gained = _gained(bonds[bond])
+    return ({"bond": bond, "minor": have - 1},
+            {"bonds": _with_minor(bonds, bond, have - 1, gained - 1)},
+            _entry("bonds", "", f"Undid a bond level with {name} (now {have - 1})."))
 
 
 def award_xp(character, dice, amount):
@@ -397,7 +422,33 @@ def award_xp(character, dice, amount):
     patch = {"xp_total": character.xp_total + amount,
              "xp_unspent": character.xp_unspent + amount}
     text = f"Gained {amount} XP (total {patch['xp_total']}, {patch['xp_unspent']} unspent)."
-    return patch, patch, _entry("xp", "success", text)
+    return patch, patch, {**_entry("xp", "success", text), "data": {"xp_award": amount}}
+
+
+def last_award(character_id):
+    """(log id, amount) of the newest XP award not yet undone, else None."""
+    log = PlayLog.objects.filter(game="arc", character_id=character_id)  # newest first
+    undone = [_map(e.data).get("xp_undo") for e in log.filter(data__has_key="xp_undo")]
+    for entry in log.filter(data__has_key="xp_award"):
+        amount = _num(_map(entry.data).get("xp_award"))
+        if amount > 0 and entry.pk not in undone:
+            return entry.pk, amount
+    return None
+
+
+def xp_award_undo(character, dice):
+    """Take back an XP award made by mistake, unless it has been spent."""
+    award = last_award(character.pk)
+    if award is None:
+        _refuse("No XP award to undo.")
+    entry_id, amount = award
+    if character.xp_unspent < amount:
+        _refuse(f"That {amount} XP has already been spent.")
+    patch = {"xp_total": max(0, character.xp_total - amount),
+             "xp_unspent": character.xp_unspent - amount}
+    text = (f"Undid an award of {amount} XP (total {patch['xp_total']}, "
+            f"{patch['xp_unspent']} unspent).")
+    return patch, patch, {**_entry("xp", "", text), "data": {"xp_undo": entry_id}}
 
 
 def spend_xp(character, dice, kind, name):

@@ -13,7 +13,10 @@ class CharacterSerializer(ModelSerializer):
     def get_derived(self, character):
         last = PlayLog.objects.filter(  # the entry `services.upgrade` acts on
             game="arc", character_id=character.pk, data__has_key="check").first()
+        award = services.last_award(character.pk)
         return {**services.derived(character),
+                # 0 once spent, as `services.xp_award_undo` refuses
+                "xp_undo": award[1] if award and character.xp_unspent >= award[1] else 0,
                 "can_upgrade": rules.can_upgrade(last.data["check"] if last else None)}
 
     class Meta:
@@ -22,11 +25,15 @@ class CharacterSerializer(ModelSerializer):
         read_only_fields = ["id", "user"]
 
     def validate(self, data):
-        """The book's limits on what a player writes. A command's patch is the
-        server's own: it may go below zero (p.80) or carry an old bad value
-        along. A value resent as saved passes, so old sheets stay editable."""
-        if getattr(self.context.get("view"), "action", None) in ("create", "update", "partial_update"):
+        """The book's limits on what a player writes, and the numbers only
+        commands change. A command's patch is the server's own: it may go below
+        zero (p.80) or carry an old bad value along. A value resent as saved
+        passes, so old sheets stay editable."""
+        action = getattr(self.context.get("view"), "action", None)
+        if action in ("create", "update", "partial_update"):
             errors = _over_limit(data, self.instance or Character())
+            if action != "create":  # POST takes these from the checked draft
+                errors.update(_locked(data, self.instance))
             if errors:
                 raise serializers.ValidationError(errors)
         return data
@@ -82,19 +89,61 @@ def _over_limit(data, saved):
             errors["powers"] = bad
     if saved.pk is None:  # POST: `perform_create` replaces these with its own
         return errors
-    for name, top in (("blood", "blood_max"), ("guts", "guts_max"), ("xp_unspent", "xp_total")):
+    for name, top in (("blood", "blood_max"), ("guts", "guts_max")):
         value, high = data.get(name, getattr(saved, name)), data.get(top, getattr(saved, top))
         changed = value != getattr(saved, name)
         # p.80: Blood & Guts sit at zero or less, so healing toward 0 passes
-        healing = name in ("blood", "guts") and value >= getattr(saved, name)
+        healing = value >= getattr(saved, name)
         if changed and value < 0 and not healing:
             errors[name] = ["Can't be below 0."]
-        # an old excess may stay or shrink (the sheet's XP awards raise both)
+        # an old excess may stay or shrink
         elif value > high and value - high > getattr(saved, name) - getattr(saved, top):
             errors[name] = [f"Can't be above {top} ({high})."]
-    if data.get("xp_total", 0) < 0 and data["xp_total"] != saved.xp_total:
-        errors["xp_total"] = ["Can't be below 0."]
     return errors
+
+
+def _locked(data, saved):
+    """{field: problem} for a change to a number commands own: XP (p.81), a
+    power's instances (p.57, p.86) and a bond's level (p.61)."""
+    errors = {name: ["Use the XP award or advancement command."]
+              for name in ("xp_total", "xp_unspent")
+              if name in data and data[name] != getattr(saved, name)}
+    level = {"minor": 0, "gained": 0}  # `gained`: what a command may undo
+    if "bonds" in data and _renumbered(data["bonds"], saved.bonds, level, level):
+        errors["bonds"] = ["Use the bond gain or sacrifice command."]
+    if "powers" in data and _renumbered(
+            data["powers"], saved.powers, {"have": 0, "max": None}, {"have": 1, "max": 1},
+            by_name=True):
+        errors["powers"] = ["Use the power command."]
+    return errors
+
+
+def _renumbered(new, old, numbers, fresh, by_name=False):
+    """Does a row of `new` carry numbers it didn't get from `old`? Each saved
+    row excuses one row: itself resent, or else itself renamed. A row that is
+    neither is an added one and starts at `fresh`. `by_name`: commands find the
+    row by its name, so one not resent as saved can't take any saved row's."""
+    def split(rows):
+        return [(str(r.get("name") or ""), {k: r.get(k, v) for k, v in numbers.items()}) for r in _dicts(rows)]
+
+    old, changed = split(old), []
+    names = [n for n, _ in old]
+    for row in split(new):
+        if row in old:
+            old.remove(row)
+        else:
+            changed.append(row)
+    for name, values in changed:
+        if by_name and name in names:  # `services._held` takes the first
+            return True
+        if any(name == n for n, _ in old):  # same row, other numbers
+            return True
+        same = next((row for row in old if row[1] == values), None)
+        if same:
+            old.remove(same)
+        elif values != fresh:
+            return True
+    return False
 
 
 # Bounds on everything a client sends to the creation endpoints, so no request

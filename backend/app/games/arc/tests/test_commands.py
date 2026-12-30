@@ -304,7 +304,7 @@ class HarmAndAdvancementTests(HeroCase):
 
     def test_bond_gain(self):
         data = self.run_command("bond-gains", {"bond": 0, "gain": 2})
-        self.assertEqual(self.hero.bonds, [{"name": "Bo", "minor": 12}])
+        self.assertEqual(self.hero.bonds, [{"name": "Bo", "minor": 12, "gained": 3}])
         self.assertLogged(data, "bonds", "success", "Bond with Bo: +3 minor (now 12).")
         self.assertRefused("bond-gains", {"bond": 0, "gain": 2})  # full
         self.assertRefused("bond-gains", {"bond": 0, "gain": 0})  # 1st box only
@@ -315,7 +315,7 @@ class HarmAndAdvancementTests(HeroCase):
         self.patch(bonds=bonds)
         self.assertRefused("bond-gains", {"bond": 1, "gain": 2})
         self.run_command("bond-gains", {"bond": 2, "gain": 2})
-        self.assertEqual(self.hero.bonds, [bonds[0], "junk", {"name": "Cy", "minor": 4}])
+        self.assertEqual(self.hero.bonds, [bonds[0], "junk", {"name": "Cy", "minor": 4, "gained": 4}])
 
     def test_power_commands_keep_rows_that_are_not_powers(self):
         row, body = self.held()
@@ -548,6 +548,94 @@ class SheetCommandTests(HeroCase):
                 r = APIClient().post(f"{self.url}{command}/", {}, format="json")
                 self.assertEqual(r.status_code, 401)
         self.assertFalse(PlayLog.objects.exists())
+
+
+class UndoTests(HeroCase):
+    """RF-146: taking back a mistaken XP award or bond gain."""
+
+    def ok(self, command, body=None):
+        r = self.post(command, body or {})
+        self.assertEqual(r.status_code, 200, r.data)
+        self.hero.refresh_from_db()
+        return r.data
+
+    def refused(self, command, body=None):
+        before = models.Character.objects.values().get(pk=self.hero.pk)
+        r = self.post(command, body or {})
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(models.Character.objects.values().get(pk=self.hero.pk), before)
+
+    def xp(self):
+        return self.hero.xp_total, self.hero.xp_unspent
+
+    def test_awards_are_undone_newest_first_once_each(self):
+        models.Character.objects.filter(pk=self.hero.pk).update(xp_total=10, xp_unspent=4)
+        self.refused("xp-award-undos")
+        self.ok("xp-awards", {"amount": 3})
+        self.assertEqual(self.ok("xp-awards", {"amount": 12})["character"]["derived"]["xp_undo"], 12)
+        data = self.ok("xp-award-undos")
+        self.assertEqual((self.xp(), data["character"]["derived"]["xp_undo"]), ((13, 7), 3))
+        self.assertEqual(data["log"]["text"], "Undid an award of 12 XP (total 13, 7 unspent).")
+        self.assertEqual(self.ok("xp-award-undos")["character"]["derived"]["xp_undo"], 0)
+        self.assertEqual(self.xp(), (10, 4))
+        self.refused("xp-award-undos")
+
+    def test_spent_xp_cannot_be_undone(self):
+        self.ok("xp-awards", {"amount": 3})
+        models.Character.objects.filter(pk=self.hero.pk).update(xp_unspent=2)
+        self.refused("xp-award-undos")
+        r = self.as_(self.owner).get(f"/api/arc/characters/{self.hero.pk}/")
+        self.assertEqual(r.data["derived"]["xp_undo"], 0)  # no Undo to offer
+
+    def test_a_deleted_or_edited_log_entry_does_not_crash(self):
+        log = PlayLog.objects.filter(game="arc", character_id=self.hero.pk)
+        self.ok("xp-awards", {"amount": 3})
+        for data in ([1], "x", {"xp_award": "9"}, {"xp_award": -5}, {"xp_award": [1]},
+                     {"xp_undo": [{}]}, {}):
+            with self.subTest(data=data):
+                log.update(data=data)
+                self.refused("xp-award-undos")
+        log.delete()
+        self.refused("xp-award-undos")
+
+    def test_only_gained_levels_are_undone(self):
+        self.hero.bonds = [{"name": "Bo", "minor": 1}, {"name": "Cy", "minor": 0}]
+        self.hero.save()
+        body = {"bond": 0}
+        self.refused("bond-gain-undos", body)  # its level was never gained
+        self.ok("bond-gains", {"bond": 0, "gain": 1})  # +2
+        self.refused("bond-gain-undos", {"bond": 1})
+        data = self.ok("bond-gain-undos", body)
+        self.assertEqual(data["character"]["derived"]["bond_undos"], [True, False])
+        self.assertEqual(data["log"]["text"], "Undid a bond level with Bo (now 2).")
+        self.ok("bond-sacrifices", body)  # spends the other gained level
+        self.assertEqual(self.hero.bonds[0], {"name": "Bo", "minor": 1, "gained": 0})
+        self.refused("bond-gain-undos", body)
+        r = self.as_(self.owner).get(f"/api/arc/characters/{self.hero.pk}/")
+        self.assertEqual(r.data["derived"]["bond_undos"], [False, False])
+        self.refused("bond-gain-undos", {"bond": 9})
+        for bad in ({}, {"bond": -1}, {"bond": 100}, {"bond": "x"}):
+            self.refused("bond-gain-undos", bad)
+
+    def test_gained_follows_a_rename_and_cannot_be_written(self):
+        self.hero.bonds = [{"name": "Bo", "minor": 0}]
+        self.hero.save()
+        self.ok("bond-gains", {"bond": 0, "gain": 0})
+        url = f"/api/arc/characters/{self.hero.pk}/"
+        for bonds, status in (([{"name": "Bo", "minor": 1, "gained": 5}], 400),
+                              ([{"name": "Bo", "minor": 1}], 400),
+                              ([{"name": "", "minor": 0, "gained": 2}], 400),
+                              ([{"name": "Bea", "minor": 1, "gained": 1}], 200)):
+            with self.subTest(bonds=bonds):
+                r = self.as_(self.owner).patch(url, {"bonds": bonds}, format="json")
+                self.assertEqual(r.status_code, status, r.data)
+        self.ok("bond-gain-undos", {"bond": 0})
+        self.refused("bond-gain-undos", {"bond": 0})  # level 0
+
+    def test_another_users_hero_is_404(self):
+        for command in ("xp-award-undos", "bond-gain-undos"):
+            r = self.post(command, {"bond": 0}, user=self.other)
+            self.assertEqual(r.status_code, 404, command)
 
 
 class ClockTests(HeroCase):

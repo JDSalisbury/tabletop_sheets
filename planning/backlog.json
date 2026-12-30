@@ -3238,7 +3238,12 @@
       "scope": "backend",
       "files": [
         "backend/app/games/arc/serializers.py",
-        "backend/app/games/arc/tests/test_api.py"
+        "backend/app/games/arc/tests/test_api.py",
+        "backend/app/games/arc/services.py",
+        "backend/app/games/arc/views.py",
+        "backend/app/games/arc/tests/test_commands.py",
+        "frontend/src/views/arc/ArcSheet.vue",
+        "frontend/src/views/arc/BondBoxes.vue"
       ],
       "depends_on": [
         "RF-122",
@@ -3247,7 +3252,9 @@
       "acceptance": [
         "Per Q19 (decided 2026-12-29): a player PATCH that changes xp_total, xp_unspent, a power's uses or a bond's level answers 400 (\"Use the … command.\"); names, and adding or removing powers and bonds, stay plain edits. Commands still change the locked fields (kernel run() saves through the serializer with a context flag that allows it).",
         "Creation (POST) still sets them from the draft.",
-        "Tests: PATCH xp_unspent is 400; PATCH of a power's uses or a bond's level is 400; xp-awards still works; a name edit and adding a power still save."
+        "Tests: PATCH xp_unspent is 400; PATCH of a power's uses or a bond's level is 400; xp-awards still works; a name edit and adding a power still save.",
+        "User ruling 2026-12-29: POST xp-award-undos takes back the newest XP award not yet undone (from its play-log entry), lowers xp_total and xp_unspent and logs it; refused with nothing to undo or if the XP was already spent.",
+        "User ruling 2026-12-29: POST bond-gain-undos {bond} lowers that bond one level, with no sacrifice or reroll, and logs it; only levels from bond gains not yet undone, refused otherwise and at level 0."
       ],
       "tests": [
         "backend/app/games/arc/tests/test_api.py"
@@ -3255,7 +3262,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "RF-141 tells player writes from command patches by view.action in CharacterSerializer.validate; reuse that, no kernel context flag needed. Scope per Q19 (decided 2026-12-29)."
     },
     {

@@ -17,7 +17,7 @@ class LoneSurrogateTests(ApiCase):
         ("/api/mork-borg/characters/", MorkCharacter, "notes",
          "weapons", lambda text: [{"name": text}]),
         ("/api/arc/characters/", ArcCharacter, "notes",
-         "bonds", lambda text: [{"name": text, "minor": 1}]),
+         "bonds", lambda text: [{"name": text, "minor": 0}]),
     ]
 
     def patch(self, url, body):

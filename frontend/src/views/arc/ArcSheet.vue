@@ -534,10 +534,7 @@
                   placeholder="Another hero"
                   @change="(e) => setBond(i, { name: e.target.value })"
                 />
-                <BondBoxes
-                  :value="b.minor"
-                  @input="(minor) => setBond(i, { minor })"
-                />
+                <BondBoxes :value="b.minor" readonly />
                 <button type="button" class="arc-x" @click="removeBond(i)">
                   ×
                 </button>
@@ -551,6 +548,14 @@
                   @click="gain(i, g)"
                 >
                   +{{ n }}
+                </button>
+                <button
+                  v-if="c.derived.bond_undos[i]"
+                  type="button"
+                  title="Take back a gained level (no reroll)"
+                  @click="undoGain(i)"
+                >
+                  Undo
                 </button>
                 <button
                   type="button"
@@ -575,26 +580,24 @@
             <h3>XP</h3>
             <div class="arc-roll"><RollResult :entry="latest.xp" /></div>
             <div class="arc-sheet__row">
-              <label>
-                Total
-                <input
-                  type="number"
-                  class="arc-num"
-                  :value="c.xp_total"
-                  @change="(e) => save({ xp_total: int(e.target.value) })"
-                />
-              </label>
-              <label>
-                Unspent
-                <input
-                  type="number"
-                  class="arc-num"
-                  :value="c.xp_unspent"
-                  @change="(e) => save({ xp_unspent: int(e.target.value) })"
-                />
-              </label>
+              <span
+                >Total <b>{{ c.xp_total }}</b></span
+              >
+              <span
+                >Unspent <b>{{ c.xp_unspent }}</b></span
+              >
               <v-btn small flat class="arc-ghost" @click="award(3)">+3</v-btn>
               <v-btn small flat class="arc-ghost" @click="award(12)">+12</v-btn>
+              <v-btn
+                v-if="c.derived.xp_undo"
+                small
+                flat
+                class="arc-ghost"
+                :title="`Take back the last ${c.derived.xp_undo} XP award`"
+                @click="undoAward"
+              >
+                Undo
+              </v-btn>
             </div>
             <p class="caption">
               {{ rules.XP_AWARDS }} Spend with the + buttons on Approaches and
@@ -874,6 +877,9 @@ export default {
     award(amount) {
       this.run("xp", "xp-awards", { amount });
     },
+    undoAward() {
+      this.run("xp", "xp-award-undos");
+    },
 
     // ---- the Doomsday Clock and Omens (p.30-33)
     saveDoom(patch) {
@@ -974,6 +980,9 @@ export default {
     },
     gain(i, gain) {
       this.run("bonds", "bond-gains", { bond: i, gain });
+    },
+    undoGain(i) {
+      this.run("bonds", "bond-gain-undos", { bond: i });
     },
     sacrifice(i) {
       this.run("bonds", "bond-sacrifices", { bond: i });
