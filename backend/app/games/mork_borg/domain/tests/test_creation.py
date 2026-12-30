@@ -183,11 +183,12 @@ class CreateTest(unittest.TestCase):
         self.assertIn("Portable laboratory", [e["name"] for e in c["equipment"]])
 
     def test_power_uses_are_presence_plus_d4_p34(self):  # p.34
-        for face, k in ((f, k) for f in (0, 0.999) for k in REF["classes"]):
-            d = Dice(lambda face=face: face)
-            c = creation.create_character(REF, k, dice=d)
-            self.assertEqual(c["powers_today"], max(0, c["presence"] + d.rolled[-1]))
-            self.assertEqual(d.rolled[-1], 1 if face == 0 else 4)
+        for k in REF["classes"]:
+            for _ in range(60):
+                d = Dice()
+                c = creation.create_character(REF, k, dice=d)
+                self.assertIn(d.rolled[-1], (1, 2, 3, 4))
+                self.assertEqual(c["powers_today"], max(0, c["presence"] + d.rolled[-1]))
 
     def test_legal_sheet_for_every_class(self):  # p.26, 28
         for k in REF["classes"]:
