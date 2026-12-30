@@ -32,7 +32,8 @@ const ref = {
   classes: load("classes.json"),
   items: load("items.json"),
   scrolls: load("scrolls.json"),
-  tables: load("tables.json"),
+  // "names" is the server's alone (RF-144): the frozen JS never rolls it
+  tables: load("tables.json").filter((t) => t.table !== "names"),
 };
 const cls = (n) => ref.classes.find((c) => c.name === n);
 
