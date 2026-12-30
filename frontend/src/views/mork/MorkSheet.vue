@@ -1,6 +1,9 @@
 <template>
   <div class="mork-page">
-    <p v-if="!c || !rules" class="caption">Loading…</p>
+    <p v-if="loadError" class="load-error">
+      Couldn't load the sheet. Reload the page.
+    </p>
+    <p v-else-if="!c || !rules" class="caption">Loading…</p>
     <template v-else>
       <!-- Who -->
       <header class="sheet-head">
@@ -530,6 +533,7 @@ export default {
       ref: null,
       rules: null, // ABILITIES, ABILITY_USE, DRS, OMEN_USES
       busy: false, // one command at a time
+      loadError: false, // a fetch failed: say so instead of "Loading…"
       scumReroll: false, // offered after a Scum gets better
       dr: 12,
       amount: null,
@@ -624,11 +628,15 @@ export default {
     },
   },
   async created() {
-    [this.ref, this.rules] = await Promise.all([
-      this.fetchMbRef(),
-      api.get("/api/mork-borg/rules/", { public: true }).then((r) => r.data),
-      this.fetchMbCharacter(this.$route.params.id),
-    ]);
+    try {
+      [this.ref, this.rules] = await Promise.all([
+        this.fetchMbRef(),
+        api.get("/api/mork-borg/rules/", { public: true }).then((r) => r.data),
+        this.fetchMbCharacter(this.$route.params.id),
+      ]);
+    } catch (e) {
+      this.loadError = true;
+    }
   },
   methods: {
     ...mapActions([
@@ -798,6 +806,9 @@ export default {
   background: transparent;
   border: none;
   outline: none;
+}
+.load-error {
+  color: var(--mb-pink);
 }
 .sheet-class {
   font-size: 18px;

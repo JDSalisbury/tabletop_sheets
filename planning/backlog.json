@@ -2496,6 +2496,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "sheet-builder",
+      "notes": "Carve-out: Lose HP / typed HP edits (client-side Broken roll, p.29), Heal and Break shield stay client-side and keep the `broken` import from config/morkborg.js until the Mörk Borg HP commands task lands (filed in the batch-15 planning PR). RF-127 depends on it.",
       "status": "done"
     },
     {
