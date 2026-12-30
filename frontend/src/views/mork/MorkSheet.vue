@@ -1,6 +1,6 @@
 <template>
   <div class="mork-page">
-    <p v-if="!c" class="caption">Loading…</p>
+    <p v-if="!c || !rules" class="caption">Loading…</p>
     <template v-else>
       <!-- Who -->
       <header class="sheet-head">
@@ -37,14 +37,14 @@
               <label class="dr-pick">
                 Test DR
                 <select v-model.number="dr">
-                  <option v-for="[n, label] in drs" :key="n" :value="n">
+                  <option v-for="[n, label] in rules.DRS" :key="n" :value="n">
                     {{ n }} · {{ label }}
                   </option>
                 </select>
               </label>
             </div>
             <RollResult :entry="latest.abilities" />
-            <div v-for="a in abilities" :key="a" class="ability-row">
+            <div v-for="a in rules.ABILITIES" :key="a" class="ability-row">
               <input
                 type="number"
                 min="-3"
@@ -55,7 +55,7 @@
               />
               <div class="ability-row__name">
                 <b>{{ a }}</b>
-                <span class="caption">{{ uses[a] }}</span>
+                <span class="caption">{{ rules.ABILITY_USE[a] }}</span>
               </div>
               <button type="button" class="roll-btn" @click="doTest(a)">
                 Test
@@ -149,7 +149,7 @@
             <RollResult :entry="latest.omens" />
             <div class="omen-uses">
               <button
-                v-for="u in omenUses"
+                v-for="u in rules.OMEN_USES"
                 :key="u"
                 type="button"
                 class="omen-use"
@@ -185,7 +185,7 @@
             <button type="button" class="roll-btn hot" @click="better">
               Get better
             </button>
-            <div v-if="scumReroll" class="row-btns">
+            <div v-if="scumReroll && c.hp >= 0" class="row-btns">
               <span class="caption">Scum may reroll specialties (p.48):</span>
               <button
                 v-for="f in c.features"
@@ -234,7 +234,7 @@
                 </span>
               </div>
               <div class="row-btns">
-                <button type="button" class="roll-btn hot" @click="doAttack(w)">
+                <button type="button" class="roll-btn hot" @click="doAttack(i)">
                   Attack
                 </button>
                 <button
@@ -334,11 +334,11 @@
                   c.powers_today
                 }}</span>
               </h3>
-              <button type="button" class="roll-btn" @click="morning">
-                Morning: Presence+d4
-              </button>
             </div>
             <RollResult :entry="latest.powers" />
+            <p class="caption">
+              A night's sleep refills your daily Power uses (p.34).
+            </p>
             <p v-if="powerBlock" class="warn">{{ powerBlock }}</p>
             <div v-for="(s, i) in c.scrolls" :key="i" class="weapon-row">
               <div>
@@ -350,7 +350,7 @@
                   type="button"
                   class="roll-btn hot"
                   :disabled="!!powerBlock || !c.powers_today"
-                  @click="read(s)"
+                  @click="read(i)"
                 >
                   Read
                 </button>
@@ -513,13 +513,12 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import * as mb from "../../config/morkborg.js";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
+import api from "../../lib/api.js";
 import rollLog from "../../lib/rolllog.js";
-
-const ARMOR_DIE = [null, "d2", "d4", "d6"];
+import { portraitPrompt } from "./portrait.js";
 
 export default {
   name: "MorkSheet",
@@ -528,6 +527,8 @@ export default {
   data() {
     return {
       ref: null,
+      rules: null, // ABILITIES, ABILITY_USE, DRS, OMEN_USES
+      busy: false, // one command at a time
       scumReroll: false, // offered after a Scum gets better
       dr: 12,
       amount: null,
@@ -538,10 +539,6 @@ export default {
       draft: { description: "", notes: "" },
       wordsSaved: false,
       draftFor: null,
-      abilities: mb.ABILITIES,
-      uses: mb.ABILITY_USE,
-      drs: mb.DRS,
-      omenUses: mb.OMEN_USES,
     };
   },
   computed: {
@@ -553,21 +550,23 @@ export default {
         this.ref.classes.find((k) => k.id === this.mbCharacter.mb_class)
       );
     },
-    // the character plus its class rules, which the rules helpers read
+    // the saved character, its JSON fields never null
     c() {
       if (!this.mbCharacter) return null;
       return {
         ...this.mbCharacter,
         armor: this.mbCharacter.armor || {},
         traits: this.mbCharacter.traits || {},
-        classRules: this.cls ? this.cls.rules : "",
       };
     },
     omensDie() {
       return this.cls ? this.cls.omens_die : "d2";
     },
     armorDie() {
-      return ARMOR_DIE[this.c.armor.current_tier || 0];
+      // the catalog writes it "-d2"
+      const tier = this.c.armor.current_tier || 0;
+      const a = this.armorItems.find((i) => i.tier === tier);
+      return a && a.damage.replace("-", "");
     },
     armorItems() {
       return this.ref
@@ -591,7 +590,7 @@ export default {
         : [];
     },
     carry() {
-      return mb.load(this.c);
+      return this.c.derived.load;
     },
     dirty() {
       return (
@@ -601,10 +600,10 @@ export default {
       );
     },
     powerBlock() {
-      return mb.canUsePowers(this.c);
+      return this.c.derived.can_use_powers;
     },
     prompt() {
-      return mb.portraitPrompt(this.c, this.cls && this.cls.name);
+      return portraitPrompt(this.c, this.cls && this.cls.name);
     },
   },
   watch: {
@@ -624,16 +623,22 @@ export default {
     },
   },
   async created() {
-    [this.ref] = await Promise.all([
+    [this.ref, this.rules] = await Promise.all([
       this.fetchMbRef(),
+      api.get("/api/mork-borg/rules/", { public: true }).then((r) => r.data),
       this.fetchMbCharacter(this.$route.params.id),
     ]);
   },
   methods: {
-    ...mapActions(["fetchMbRef", "fetchMbCharacter", "saveMbCharacter"]),
+    ...mapActions([
+      "fetchMbRef",
+      "fetchMbCharacter",
+      "saveMbCharacter",
+      "mbCommand",
+    ]),
     async save(patch) {
       if (!(await this.saveMbCharacter(patch)))
-        this.say(
+        this.note(
           "",
           "Couldn't save that change; the sheet was reloaded.",
           "bad"
@@ -642,108 +647,61 @@ export default {
     clamp(v, lo, hi) {
       return Math.max(lo, Math.min(hi, Number(v) || 0));
     },
-    // every roll goes in the log, and shows in its own section too
-    say(section, text, kind = "") {
-      this.note(section, text, kind);
+    // shown in the section clicked, never saved to the log
+    tell(section, text) {
+      const id = `local-${Date.now()}`;
+      this.mergeLog({ id, local: true, section, kind: "bad", text });
     },
-    describe(r) {
-      const mods = r.mods.map((m) => `${mb.signed(m.dr)} ${m.why}`).join(", ");
-      const tag = r.crit ? " CRIT!" : r.fumble ? " FUMBLE!" : "";
-      return `d20 ${r.die} ${mb.signed(this.c[r.ability] || 0)} = ${
-        r.total
-      } vs DR${r.dr}${mods ? ` (${mods})` : ""}: ${
-        r.success ? "success" : "fail"
-      }${tag}`;
-    },
-    doTest(a) {
-      const r = mb.test(this.c, a, this.dr);
-      this.say(
-        "abilities",
-        `${a[0].toUpperCase() + a.slice(1)} test, ${this.describe(r)}`,
-        r.success ? "good" : "bad"
+    // the server rolls, applies and logs. Resolves to the reply, or null.
+    async run(section, command, body) {
+      if (this.busy) return null;
+      this.busy = true;
+      this.log = this.log.filter((e) => !e.local);
+      const r = await this.mbCommand({ id: this.c.id, command, body });
+      this.busy = false;
+      if (r.ok) {
+        this.mergeLog(r.log);
+        return r;
+      }
+      this.tell(
+        section,
+        r.problems.join(" ") || "That didn't go through. Try again."
       );
+      return null;
     },
-    doAttack(w) {
-      const r = mb.attack(this.c, w);
-      let text = `${w.name}: ${this.describe(r)}`;
-      if (r.success)
-        text += ` → ${r.damage} damage${
-          r.crit ? " (doubled; their armor drops a tier)" : ""
-        }`;
-      if (r.fumble) text += " → the weapon breaks or is lost";
-      this.say("violence", text, r.success ? "good" : "bad");
+    doTest(ability) {
+      this.run("abilities", "tests", { ability, dr: this.dr });
+    },
+    doAttack(weapon) {
+      this.run("violence", "attacks", { weapon });
     },
     defend() {
-      const r = mb.test(this.c, "agility", 12, { defence: true });
-      let text = `Defence: ${this.describe(r)}`;
-      if (r.crit) text += " → you get a free attack";
-      else if (r.fumble)
-        text += " → you take double damage and your armor drops a tier";
-      else if (!r.success)
-        text += " → you're hit; enter the damage and press Take a hit";
-      this.say("violence", text, r.success ? "good" : "bad");
-      if (r.fumble && this.c.armor.current_tier > 0)
-        this.save({
-          armor: {
-            ...this.c.armor,
-            current_tier: this.c.armor.current_tier - 1,
-          },
-        });
+      this.run("violence", "defences");
     },
     initiative() {
-      const side = mb.roll("d6");
-      const mine = this.c.agility + mb.roll("d6");
-      this.say(
-        "violence",
-        `Initiative: d6 ${side} → ${
-          side <= 3 ? "enemies go first" : "PCs go first"
-        }. Your own: Agility+d6 = ${mine}.`
-      );
+      this.run("violence", "initiatives");
     },
     takeHit() {
-      const dmg = this.amount || 0;
-      const s = mb.soak(this.c, dmg);
-      this.say(
-        "hp",
-        `Hit for ${dmg}: armor soaks ${s.armor}${
-          s.shield ? ", shield 1" : ""
-        } → ${s.taken} damage.`,
-        "bad"
-      );
-      this.setHp(this.c.hp - s.taken);
+      this.run("hp", "hits", { damage: this.amount || 0 });
     },
+    // a hand edit of HP. ponytail: no command rolls the Broken table for it,
+    // so the player is told to; add one server-side to roll it here too.
     setHp(hp) {
+      const was = this.c.hp;
+      this.log = this.log.filter((e) => !e.local);
       this.save({ hp });
-      if (hp === 0) {
-        const b = mb.broken();
-        this.say("hp", `Broken (d4 ${b.r}): ${b.text}`, "bad");
-        // a 4 on the Broken table is death (p.29)
-        if (b.dead) this.save({ hp: -1 });
-      } else if (hp < 0) this.say("hp", "Below zero HP: dead.", "bad");
+      if (hp < 0) this.note("hp", "Below zero HP: dead.", "bad");
+      else if (hp === 0 && was !== 0)
+        this.tell("hp", "Broken: roll d4 on the Broken table (p.29).");
     },
     doRest(kind) {
-      const r = mb.rest(this.c, kind);
-      this.say(
-        "hp",
-        `${kind === "night" ? "A night's sleep" : "Caught your breath"}: ${
-          r.text
-        }`,
-        "good"
-      );
-      this.setHp(r.hp);
+      this.run("hp", "rests", { kind });
     },
-    useOmen(u) {
-      this.save({ omens: this.c.omens - 1 });
-      this.say("omens", `Omen spent: ${u}.`, "good");
+    useOmen(use) {
+      this.run("omens", "omen-uses", { use });
     },
     regainOmens() {
-      const n = mb.roll(this.omensDie);
-      this.save({ omens: this.c.omens + n });
-      this.say(
-        "omens",
-        `Rested six hours: regained ${n} Omen${n > 1 ? "s" : ""}.`,
-        "good"
-      );
+      this.run("omens", "omen-regains");
     },
     setArmor(tier) {
       const a = this.armorItems.find((i) => i.tier === tier);
@@ -751,42 +709,14 @@ export default {
     },
     breakShield() {
       this.save({ shield: false });
-      this.say(
+      this.note(
         "violence",
         "The shield breaks, but you ignore all damage from that attack.",
         "good"
       );
     },
-    morning() {
-      const n = mb.dailyPowers(this.c);
-      this.save({ powers_today: n });
-      this.say(
-        "powers",
-        `Morning: Presence+d4 → ${n} Power use${n === 1 ? "" : "s"} today.`
-      );
-    },
-    read(s) {
-      const r = mb.readScroll(this.c);
-      const patch = {
-        powers_today: Math.max(0, this.c.powers_today - (r.success ? 1 : 0)),
-      };
-      if (r.success)
-        this.say(
-          "powers",
-          `${s.name}: ${this.describe(r)} → ${s.effect}`,
-          "good"
-        );
-      else {
-        patch.hp = this.c.hp - r.hpLost;
-        this.say(
-          "powers",
-          `${s.name}: ${this.describe(r)} → it fails, you lose ${
-            r.hpLost
-          } HP and are dizzy for an hour (Powers fail in the worst way).`,
-          "bad"
-        );
-      }
-      this.save(patch);
+    read(scroll) {
+      this.run("powers", "scroll-readings", { scroll });
     },
     async saveWords() {
       await this.save({ ...this.draft });
@@ -824,38 +754,16 @@ export default {
       this.save({ equipment: [...this.c.equipment, item] });
       this.pickGear = null;
     },
-    better() {
+    async better() {
       if (!confirm("Roll for getting better? This changes HP and abilities."))
         return;
-      const r = mb.getBetter(this.c);
-      const patch = { ...r.next };
-      if (r.scroll)
-        patch.scrolls = [
-          ...this.c.scrolls,
-          mb.randomScroll(this.ref.scrolls, r.scroll),
-        ];
-      // Scum (p.48): a second specialty the first time, rerolls after
-      const scum = mb.extraSpecialty(this.cls);
-      const feats = this.c.features || [];
-      if (scum && feats.length < 2) {
-        patch.features = mb.rollSpecialties(this.cls, feats);
-        r.changes.push(`New specialty: ${patch.features[1].name}`);
-      }
-      this.scumReroll = scum && feats.length >= 2;
-      this.save(patch);
-      this.say("better", `Getting better: ${r.changes.join("; ")}.`, "good");
+      const r = await this.run("better", "improvements");
+      if (r) this.scumReroll = r.result.can_reroll;
     },
     // reroll one specialty (by name) or both
-    rerollSpecialty(name) {
-      const keep = name ? this.c.features.filter((f) => f.name !== name) : [];
-      const features = mb.rollSpecialties(this.cls, keep);
-      this.scumReroll = false;
-      this.save({ features });
-      this.say(
-        "better",
-        `Specialties now: ${features.map((f) => f.name).join(", ")}.`,
-        "good"
-      );
+    async rerollSpecialty(name) {
+      if (await this.run("better", "specialty-rerolls", { name }))
+        this.scumReroll = false;
     },
   },
 };
