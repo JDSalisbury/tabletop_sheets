@@ -282,6 +282,10 @@ class EncounterDerivedTests(DerivedCase):
     def test_another_users_sheet_is_a_404(self):
         self.assertEqual(self.post(self.hero(), user=self.other).status_code, 404)
 
+    def test_needs_a_token(self):
+        url = f"{URL}{self.hero().pk}/encounter-derived/"
+        self.assertEqual(self.client.post(url, {}, format="json").status_code, 401)
+
 
 class RulesTests(ApiCase):
     def test_rules_carry_the_encounter_tables(self):
