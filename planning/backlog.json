@@ -156,7 +156,7 @@
     {
       "id": "Q18",
       "question": "Gamma decks, book silent: when every GM card is discarded or readied, what does a GM draw do?",
-      "decision": "Refuse the draw, for both Alpha and Omega. Applied in PR #77 (RF-135). The book is silent; an exhausted deck still reshuffles per p.15.",
+      "decision": "Refuse the draw, for both Alpha and Omega. Being applied in PR #77 (RF-135). The book is silent; an exhausted deck still reshuffles per p.15.",
       "why": "User ruling 2026-12-29: refuse the draw."
     },
     {
@@ -2907,7 +2907,7 @@
         "A GM-sourced Alpha card that is discarded by refresh (p.67 step 4) or flux (p.67 step 5) is added to gm_discards.alpha, and later GM Alpha draws skip ids in that list; the functions return the new gm_discards beside their other results.",
         "A rebuild (extended rest or new session, p.67 step 6) empties gm_discards.alpha.",
         "draw_from_gm(catalog, discarded=()) skips Omega ids in gm_discards.omega (p.69); omega rebuild (p.69 step 5) empties that list via a small helper. Recording an Omega discard is the command's job (RF-136).",
-        "Item 24 stays: GM Alpha draws still skip names already readied. If every GM card is discarded or readied, the draw is refused (Q18, decided 2026-12-29); a comment says the book is silent (an exhausted deck still reshuffles, p.15).",
+        "Item 24 stays: GM Alpha draws still skip names already readied. If every GM card (Alpha or Omega) is discarded or readied, the draw is refused (Q18, decided 2026-12-29); a comment says the book is silent (an exhausted deck still reshuffles, p.15).",
         "Pure Python, no Django; page cites in comments. Default arguments keep every current caller and the golden vector replays green."
       ],
       "tests": [
@@ -2951,7 +2951,7 @@
       "size": "M",
       "owner": "backend-engineer",
       "status": "todo",
-      "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences. Book-silent case from RF-135 (every GM card discarded or readied: the draw is refused, Q18 decided 2026-12-29)."
+      "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences. Book-silent case from RF-135 (every GM card discarded or readied: the draw is refused, Q18 decided 2026-12-29). PR #77 r4 nit: decks.py matches readied names without checking source, so a player-deck card readied under the same name hides the GM copy and can cause a false Q18 refusal; skip only source \"gm\" entries (p.15 keeps decks apart)."
     },
     {
       "id": "RF-137",
