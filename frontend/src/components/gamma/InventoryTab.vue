@@ -338,8 +338,11 @@ export default {
       } catch (e) {
         // refused fields go back to the saved values; keep the rest typed
         const typed = this.unsaved[item.id];
-        if (typed && e.response && e.response.status === 400)
-          Object.keys(e.response.data).forEach((k) => this.$delete(typed, k));
+        if (typed && changes && e.response && e.response.status === 400)
+          Object.keys(e.response.data).forEach((k) => {
+            // retyped while saving: keep that too
+            if (typed[k] === changes[k]) this.$delete(typed, k);
+          });
         this.showError(item.id, e);
       }
     },
