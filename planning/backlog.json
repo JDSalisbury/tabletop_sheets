@@ -3882,6 +3882,27 @@
       "size": "S",
       "owner": "test-engineer",
       "status": "done"
+    },
+    {
+      "id": "RF-170",
+      "epic": "E5",
+      "title": "Stop test_refresh_without_fill_only_discards_p38 from flaking",
+      "why": "It called alpha_deck() twice and compared; card ids come from the current millisecond.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/gamma_world/domain/tests/test_decks.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "The test builds the deck once; 20 runs pass"
+      ],
+      "tests": [
+        "test_refresh_without_fill_only_discards_p38"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "test-engineer",
+      "status": "done"
     }
   ]
 }

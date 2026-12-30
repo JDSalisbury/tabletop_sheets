@@ -341,10 +341,11 @@ class TwoPossibilitiesTest(unittest.TestCase):
         self.assertEqual(got["gm_discards"], gone)
 
     def test_refresh_without_fill_only_discards_p38(self):
-        char = {"lvl": 1, "alpha_mutations": [{"name": "x"}], "alpha_cards": alpha_deck()}
+        owned = alpha_deck()  # once: card ids come from the current millisecond
+        char = {"lvl": 1, "alpha_mutations": [{"name": "x"}], "alpha_cards": owned}
         got = d.refresh_alpha(char, ALPHA, fill=False, dice=fixed())
         self.assertEqual(got, {"alpha_mutations": [d.blank_alpha()],
-                               "alpha_cards": alpha_deck()})
+                               "alpha_cards": owned})
 
     def test_keep_readies_one_and_bottoms_the_other_p38(self):
         owned = alpha_deck()
