@@ -506,3 +506,28 @@ class ConditionsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SheetTextLimitTests(unittest.TestCase):
+    """Sheet text is player-written."""
+
+    def test_parse_dice_drops_text_past_the_cap(self):
+        self.assertEqual(e.parse_dice("x" * 1997 + "2d8"),
+                         {"count": 2, "sides": 8})
+        self.assertIsNone(e.parse_dice("x" * 2000 + "2d8"))
+        self.assertIsNone(e.parse_dice("1" * 100_000))  # quadratic if not cut
+
+    def test_huge_numbers_are_capped(self):
+        self.assertEqual(e.parse_dice("999999999d999999999"),
+                         {"count": 20, "sides": 100})
+        t = e.traits({"defense1": "resist " + "9" * 5000 + " to fire"})
+        self.assertEqual(t["resist"][0]["amount"], 100)
+
+    def test_a_5000_digit_salvage_level_is_no_bonus(self):
+        text = "effective level is increased by " + "9" * 5000 + " for the purposes of salvaging"
+        self.assertEqual(e.trait_rules({"defense1": text})["salvageLevel"], 0)
+
+    def test_start_heal(self):
+        self.assertEqual(e.start_heal({"startHeal": "level"}, 4), 4)
+        self.assertEqual(e.start_heal({"startHeal": 3}, 4), 3)
+        self.assertEqual(e.start_heal({}, 4), 0)

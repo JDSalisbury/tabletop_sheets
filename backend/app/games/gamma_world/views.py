@@ -111,6 +111,30 @@ class CharacterViewSet(OwnedViewSet):
     def personality_rolls(self, request, **kwargs):
         return self._command(request, services.personality_roll)
 
+    @action(detail=True, methods=["post"], url_path="attacks")
+    def attacks(self, request, **kwargs):
+        return self._command(request, services.attack, serializers.AttackSerializer)
+
+    @action(detail=True, methods=["post"], url_path="damage-rolls")
+    def damage_rolls(self, request, **kwargs):
+        return self._command(request, services.damage, serializers.DamageSerializer)
+
+    @action(detail=True, methods=["post"], url_path="damage-taken")
+    def damage_taken(self, request, **kwargs):
+        return self._command(request, services.take_damage, serializers.TakeDamageSerializer)
+
+    @action(detail=True, methods=["post"], url_path="heals")
+    def heals(self, request, **kwargs):
+        return self._command(request, services.heal, serializers.HealSerializer)
+
+    @action(detail=True, methods=["post"], url_path="ongoing-damage")
+    def turn_starts(self, request, **kwargs):
+        return self._command(request, services.start_turn, serializers.OngoingSerializer)
+
+    @action(detail=True, methods=["post"], url_path="action-payments")
+    def action_payments(self, request, **kwargs):
+        return self._command(request, services.pay, serializers.ActionSerializer)
+
 
 class SheetItemViewSet(viewsets.ModelViewSet):
     """Rows on a Gamma sheet: token required, only the sheet owner's rows

@@ -13,7 +13,7 @@ import re
 from itertools import islice
 
 from games.gamma_world.domain.character import _get, _num, _out, _str, _truthy
-from games.gamma_world.domain.encounter import _json, _mod, _n0, _or, parse_dice
+from games.gamma_world.domain.encounter import _capped, _json, _mod, _n0, _or, parse_dice
 
 # Damage type keywords (p.24)
 DAMAGE_TYPES = (
@@ -133,7 +133,7 @@ def _parse_hit(h):
         level_times = 1 if _HIT_LEVEL.search(rest) else 0
     hit = {
         "dice": "weapon" if weapon else parse_dice(h[1]),
-        "weaponTimes": (int(re.sub("[^0-9]", "", h[1]) or 0) or 1) if weapon else 0,
+        "weaponTimes": (_capped(re.sub("[^0-9]", "", h[1]) or "0", 10) or 1) if weapon else 0,
         "ability": _ability(abil[1]) if abil else None,
         "levelTimes": level_times,
     }
@@ -173,7 +173,7 @@ def parse_power(text=None):
         }
         fixed = _ATTACK_BONUS.search(t)
         if fixed:
-            attack["bonus"] = int(fixed[1])
+            attack["bonus"] = _capped(fixed[1])
 
     hits = [_parse_hit(h) for h in islice(_HIT.finditer(t), 2)]
     # half damage on a miss (p.27)

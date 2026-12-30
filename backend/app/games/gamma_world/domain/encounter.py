@@ -81,10 +81,24 @@ def _lvl(char):
 _DICE = re.compile(r"([0-9]+)\s*d\s*([0-9]+)", re.IGNORECASE)
 
 
+# Sheet text is player-written: _DICE backtracks quadratically, and a huge number
+# would roll without end. Far above anything in the book.
+_MAX_TEXT = 2000
+_MAX_DICE, _MAX_SIDES, _MAX_NUMBER = 20, 100, 100
+
+
+def _capped(digits, top=_MAX_NUMBER):
+    """A run of digits from sheet text as an int, never above `top`. Only six
+    digits are converted: int() refuses a run past 4300."""
+    return min(int(digits[:6]), top)
+
+
 def parse_dice(text=None):
-    """ "2d8" -> {count, sides}, or None (p.73)."""
-    m = _DICE.search(_str(text) if _truthy(text) else "")
-    return {"count": int(m[1]), "sides": int(m[2])} if m else None
+    """ "2d8" -> {count, sides}, or None (p.73). Text past _MAX_TEXT chars is
+    dropped, and the numbers are capped."""
+    m = _DICE.search(_str(text)[:_MAX_TEXT] if _truthy(text) else "")
+    return {"count": _capped(m[1], _MAX_DICE),
+            "sides": _capped(m[2], _MAX_SIDES)} if m else None
 
 
 def d20(*, dice: Dice):
@@ -351,7 +365,7 @@ def trait_rules(char):
         for m in filter(None, map(pattern.search, texts))
     )
     for rule_id, m, effect in matches:
-        args = [int(x) if re.fullmatch("[0-9]+", x) else x for x in m.groups() if x is not None]
+        args = [_capped(x) if re.fullmatch("[0-9]+", x) else x for x in m.groups() if x is not None]
         e = effect(*args)
         if e.get("when"):
             out["conditional"].append({"id": rule_id, **e})
@@ -367,6 +381,13 @@ def trait_rules(char):
                 both = isinstance(old, int) and isinstance(new, int) and not isinstance(new, bool)
                 out[k] = old + new if both else new
     return out
+
+
+def start_heal(rules, level):
+    """Hit points regained at the start of a turn with at least 1 HP
+    (Reanimated, Vampire, Hemokinetic traits, pp.35-57)."""
+    amount = rules.get("startHeal", 0)
+    return level if amount == "level" else amount
 
 
 _SENTENCE = re.compile(r"(?<=\.)\s+|\.\s*\Z")
@@ -393,12 +414,12 @@ def traits(char):
         "rules": trait_rules(char),
     }
     for s in filter(None, _SENTENCE.split(". ".join(_trait_texts(char)))):
-        out["initiative"] += sum(int(m[1]) for m in _INITIATIVE.finditer(s))
+        out["initiative"] += sum(_capped(m[1]) for m in _INITIATIVE.finditer(s))
         if not _NOT_GLOBAL_SAVE.search(s):
-            out["saves"] += sum(int(m[1]) for m in _SAVES.finditer(s))
+            out["saves"] += sum(_capped(m[1]) for m in _SAVES.finditer(s))
         speed = _SPEED.search(s) or _SPEED_REDUCE.search(s)
         if speed and not re.search("when you are not wearing heavy armor", s, re.I | re.A):
-            n = int(speed[1])
+            n = max(-_MAX_NUMBER, min(int(speed[1][:6]), _MAX_NUMBER))
             penalty = speed.re is _SPEED and speed[2] == "penalty"  # case-sensitive, as the JS
             if penalty or re.search("reduce", speed[0], re.I | re.A):
                 n = -abs(n)
@@ -419,18 +440,18 @@ def traits(char):
         chosen = re.search("type you specify", s, re.I | re.A)
         for m in _RESIST.finditer(s):
             kind = "chosen" if chosen else m[2].lower()
-            out["resist"].append({"amount": int(m[1]), "type": kind, "when": when})
+            out["resist"].append({"amount": _capped(m[1]), "type": kind, "when": when})
         for m in _VULNERABLE.finditer(s):
             kind = m[2].lower()
             out["vulnerable"].append(
                 {
-                    "amount": int(m[1]),
+                    "amount": _capped(m[1]),
                     "type": "all" if kind == "dmg" else kind,
                     "when": "area or close" if re.search("area and close", s, re.I | re.A) else "",
                 }
             )
         for m in _EXTRA.finditer(s):
-            out["vulnerable"].append({"amount": int(m[1]), "type": m[2].lower(), "when": ""})
+            out["vulnerable"].append({"amount": _capped(m[1]), "type": m[2].lower(), "when": ""})
     return out
 
 
@@ -768,7 +789,7 @@ def crit_extras(char):
     out = []
     for p in unlocked_powers(char):
         if p["kind"] == "Critical":
-            m = _CRIT_EXTRA.search(_str(p["text"]))
+            m = _CRIT_EXTRA.search(_str(p["text"])[:_MAX_TEXT])
             out.append({"text": p["text"], "dice": parse_dice(m[1] if m else None)})
     return out
 
