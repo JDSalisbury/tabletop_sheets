@@ -206,6 +206,12 @@ def omega_check(character, dice):
         f"Omega check: {result['roll']}.", "roll", result["ownDeckAllowed"])
 
 
+def _refuse_gm_draw(deck):
+    """No card came: the deck is empty, or all of it is readied (user ruling Q18)."""
+    _refuse("Every GM card is in play; nothing to draw." if deck
+            else "The Game Master's deck is empty.")
+
+
 def _ready(character, card):
     return {"omega_tech": _cards(character.omega_tech) + [card]}
 
@@ -214,9 +220,10 @@ def omega_draw(character, dice):
     """A card from the Game Master's deck; it becomes readied (p.69)."""
     if _open_check(character) is None:
         _refuse("Make an Omega check first (p.69).")
-    drawn = decks.draw_from_gm(decks.gm_deck(_catalog_of(models.OmegaCard)), dice=dice)
+    deck = decks.gm_deck(_catalog_of(models.OmegaCard))
+    drawn = decks.draw_from_gm(deck, _cards(character.omega_tech), dice=dice)
     if not drawn:
-        _refuse("The Game Master's deck is empty.")
+        _refuse_gm_draw(deck)
     card = decks.readied_from(drawn, "gm")
     return {"card": card}, _ready(character, card), _omega_entry(
         f"{card['name']}: readied.", "heal")
@@ -307,10 +314,10 @@ def alpha_draw(character, dice, index):
         _refuse("That slot already holds a card.")
     if cards[index].get("discarded"):
         _refuse("A discard opens no new draw; wait for the next refresh (p.67).")
-    drew = decks.draw_alpha(
-        _owned(character.alpha_cards, 66), _catalog_of(models.AlphaCard), cards, dice=dice)
+    catalog = _catalog_of(models.AlphaCard)
+    drew = decks.draw_alpha(_owned(character.alpha_cards, 66), catalog, cards, dice=dice)
     if not drew["card"]:
-        _refuse("The Game Master's deck is empty.")
+        _refuse_gm_draw(decks.gm_deck(catalog))
     cards[index] = drew["card"]
     return ({"card": drew["card"]}, _alpha_patch(cards, drew["owned"]),
             _alpha_entry(f"Drew {drew['card']['name']}."))
@@ -321,8 +328,10 @@ def alpha_fill(character, dice):
     cards = _slots(character)
     if all(c.get("name") or c.get("discarded") for c in cards):
         _refuse("No Alpha card slot is waiting for a draw (p.67).")
-    filled = decks.fill_alpha(
-        cards, _owned(character.alpha_cards, 66), _catalog_of(models.AlphaCard), dice=dice)
+    catalog = _catalog_of(models.AlphaCard)
+    filled = decks.fill_alpha(cards, _owned(character.alpha_cards, 66), catalog, dice=dice)
+    if filled["cards"] == cards:
+        _refuse_gm_draw(decks.gm_deck(catalog))
     patch = _alpha_patch(filled["cards"], filled["owned"])
     return patch, patch, _alpha_entry(f"Readied: {_names(filled['cards'])}.")
 
@@ -335,7 +344,12 @@ def alpha_flux(character, dice, index):
     if not old:
         _refuse("There is no card in that slot.")
     owned = _cards(character.alpha_cards)  # untouched: the draw is the GM's
-    cards = decks.flux_alpha(cards, index, owned, _catalog_of(models.AlphaCard), dice=dice)
+    catalog = _catalog_of(models.AlphaCard)
+    deck = decks.gm_deck(catalog)
+    held = {c.get("name") for i, c in enumerate(cards) if i != index}
+    if all(g["name"] in held for g in deck):  # flux_alpha would keep the old card
+        _refuse_gm_draw(deck)
+    cards = decks.flux_alpha(cards, index, owned, catalog, dice=dice)
     new = cards[index]["name"]
     return {"card": cards[index]}, {"alpha_mutations": cards}, _alpha_entry(
         f"Alpha flux: discarded {old}, drew {new} from the GM's deck.", "flux")
