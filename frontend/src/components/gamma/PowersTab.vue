@@ -122,7 +122,8 @@
 </template>
 
 <script>
-import { POWER_PICKS, UBER_FEATURES, pickPatch } from "../../config/config.js";
+import { mapActions, mapGetters } from "vuex";
+import { POWER_PICKS, pickPatch } from "../../config/config.js";
 import PowerCard from "./PowerCard";
 import AttackRoller from "./AttackRoller";
 import { basicAttacks } from "../../config/encounter.js";
@@ -132,9 +133,13 @@ export default {
   inject: ["busy"],
   components: { PowerCard, AttackRoller },
   data() {
-    return { choices: {}, uber: null, uberFeatures: UBER_FEATURES };
+    return { choices: {}, uber: null };
   },
   computed: {
+    ...mapGetters(["gammaRules"]),
+    uberFeatures() {
+      return (this.gammaRules || {}).UBER_FEATURES || [];
+    },
     basics() {
       return this.char.lvl ? basicAttacks(this.char) : [];
     },
@@ -174,7 +179,11 @@ export default {
       }).sort((a, b) => a.level - b.level);
     },
   },
+  created() {
+    this.fetchGammaRules();
+  },
   methods: {
+    ...mapActions(["fetchGammaRules"]),
     signed: (n) => (n >= 0 ? `+${n}` : `${n}`),
     choose(slot) {
       this.$emit(

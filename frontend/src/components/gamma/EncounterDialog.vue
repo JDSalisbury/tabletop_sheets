@@ -579,7 +579,6 @@ import AlphaMutations from "./AlphaMutations";
 import OmegaTech from "./OmegaTech";
 import EncounterActions from "./EncounterActions";
 import { mapActions, mapGetters } from "vuex";
-import { UBER_FEATURES } from "../../config/config.js";
 import {
   d20,
   initiativeMod,
@@ -740,7 +739,8 @@ export default {
     },
     // the Uber feature: one automatic Omega Charge success (p.33)
     uber() {
-      return this.char.uber_feature === UBER_FEATURES[1];
+      const auto = ((this.gammaRules || {}).UBER_FEATURES || [])[1];
+      return !!auto && this.char.uber_feature === auto;
     },
     unchecked() {
       return this.charges.filter((c) => !c.result && c.index !== this.uberPick);
