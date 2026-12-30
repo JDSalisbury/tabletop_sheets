@@ -120,7 +120,8 @@ export default {
       this.set("background", { ...(this.details.background || {}), [key]: v });
     },
     async randomize() {
-      // ponytail: the create page still rolls here until RF-129 gives it a roll
+      // ponytail: the create page still rolls here; the server has no
+      // personality roll without a saved character
       if (!this.run) return this.set("personality", randomPersonality());
       const r = await this.run("personality-rolls", {}, "details");
       if (r.ok) this.set("personality", r.result.personality);

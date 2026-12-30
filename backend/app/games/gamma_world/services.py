@@ -205,10 +205,16 @@ def roll(kind, dice, origins=(), trade_kit=False):
     """A roll that saves nothing (p.30, 59-60, 75, 81)."""
     if kind == "abilities":
         first, second = origins
+        scores = rules.ability_scores(
+            first.ability.strip(), second.ability.strip(), dice=dice)
         return {
-            "scores": rules.ability_scores(
-                first.ability.strip(), second.ability.strip(), dice=dice),
+            "scores": scores,
             "overcharge": rules.over_charge(first.bonus.strip(), second.bonus.strip()),
+            "hp": rules.set_start_hp(scores["CON"]),
+            "ability_mods": {a: int(rules.ability_mod(v)) for a, v in scores.items()},
+            # the sheet's base defenses; level and abilities are added later (p.31)
+            "defenses": {k: 10 + (getattr(first, k) or 0) + (getattr(second, k) or 0)
+                         for k in ("ac", "fort", "ref", "will")},
         }
     if kind == "skill":
         # the random +4, combined with both origins' skills (p.60)
