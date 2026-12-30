@@ -12,30 +12,31 @@ off. You don't fly: no code edits, commits, merges or PRs. Your only push is
 
 Run from the main checkout at /Users/jeffsalisbury/Documents/Code/mono_app/tabletop-sheets.
 
-1. **Land.** Only if `git status --short` is empty and the branch is `main`:
+1. **Land.** Only if `git status --short` is empty and the branch is `main`
+   (otherwise skip landing and say why):
    - Run `git pull --ff-only`.
-   - For each local branch other than `main`: if
-     `gh pr view <branch> --json state -q .state` says `MERGED`, run
-     `git branch -d <branch>` (never `-D`). If `-d` refuses, keep the branch
-     and list it: it holds commits that aren't on `main`.
-   - For each worktree under `.claude/worktrees/`: if `git -C <path> status --porcelain`
-     is empty, run `git worktree remove --force <path>`. If it isn't empty, leave
-     it and list it. Then run `git worktree prune`. Delete each leftover
-     `worktree-agent-*` branch with `git branch -d` only (never `-D`). If git
-     refuses because it holds unmerged commits, keep it and list it.
-   - For each worktree under `/tmp/` that `git worktree list` shows on a branch
-     whose PR is `MERGED`: same rule (clean → remove, dirty → keep and list).
+   - **Worktrees first** (git won't delete a branch checked out in one). For each
+     worktree under `.claude/worktrees/` or `/tmp/` that `git worktree list`
+     shows on a branch whose PR is `MERGED`: if `git -C <path> status --porcelain`
+     is empty, run `git worktree remove <path>`; otherwise keep it and list it.
+     Then run `git worktree prune`.
+   - **Local branches.** For each local branch other than `main` whose
+     `gh pr view <branch> --json state -q .state` says `MERGED`, and each leftover
+     `worktree-agent-*` branch: run `git branch -d <branch>` (never `-D`). If it
+     refuses, keep it and list it.
    - **Remote branches.** Run `git fetch --prune origin`. For each `origin/<b>`
-     other than `main`, delete it with `git push origin --delete <b>` only if
-     all of these hold:
-     - `gh pr list --head <b> --state all --json state,mergedAt` shows a
-       `MERGED` PR and no `OPEN` one;
-     - every commit in `git log origin/main..origin/<b> --format=%cI` is dated
-       at or before that PR's `mergedAt` (squash merges leave such commits; a
-       later one is unlanded work).
-     Otherwise keep it and list it with the reason. Pass names to
-     `git push` one per argument (`xargs`), not as one quoted string.
-   - If the tree is dirty or the branch isn't `main`, skip landing and say why.
+     other than `main` and `HEAD`, one branch at a time:
+     1. `gh pr list --head <b> --state all --json number,state,mergedAt,headRefOid`.
+        Keep the branch if any PR is `OPEN`, or if none is `MERGED`.
+     2. Keep it if `gh pr list --base <b> --state open` is not empty (deleting
+        it would close that PR).
+     3. Take the `MERGED` PR with the latest `mergedAt`. Keep the branch unless
+        `git rev-parse origin/<b>` equals its `headRefOid` exactly (a different
+        tip means work pushed after the merge).
+     4. Otherwise run
+        `git push --force-with-lease=<b>:<headRefOid> origin --delete <b>`,
+        so a push made after the check isn't lost.
+     List every kept branch with its reason.
 2. **Plan.** Run `python3 planning/atc.py --inflight <ids>`, passing the
    in-flight task ids the main session gave you, if any.
 3. **Report**, terse:
@@ -50,4 +51,5 @@ Run from the main checkout at /Users/jeffsalisbury/Documents/Code/mono_app/table
    For the checks, run `cd frontend && npm test` and
    `cd backend/app && ../.venv/bin/python manage.py test` on `main` after landing.
 
-Never delete `main`, a branch with an open PR, or a branch with no merged PR.
+Never delete `main`, a branch with an open PR (head or base), a branch with no
+merged PR, or a branch whose tip isn't the latest merged PR's head.
