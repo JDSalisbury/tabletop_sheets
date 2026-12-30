@@ -61,8 +61,8 @@
                 ? 'red darken-2'
                 : 'light-blue darken-3'
             "
-            :dark="!reason(item)"
-            :disabled="!!reason(item)"
+            :dark="!reason(item) && !busy()"
+            :disabled="!!reason(item) || busy()"
             @click="activate(item)"
           >
             {{ item.attackBonus !== undefined ? "Roll" : "Use" }}
@@ -75,7 +75,6 @@
 </template>
 
 <script>
-import { unlockedPowers } from "../../config/config.js";
 import PowerCard from "./PowerCard";
 import AttackRoller from "./AttackRoller";
 import {
@@ -114,6 +113,7 @@ const GROUPS = [
 
 export default {
   props: ["char", "state", "effects", "advantage"],
+  inject: ["busy"],
   components: { PowerCard, AttackRoller },
   computed: {
     rules() {
@@ -126,7 +126,7 @@ export default {
         this.state.situations
       );
       const prone = this.state.conditions.some((c) => c.name === "prone");
-      const powers = unlockedPowers(this.char)
+      const powers = ((this.char.derived || {}).powers || [])
         .filter((p) => p.kind !== "Critical")
         .map((p) => this.fromText(p.text, p.kind));
       const alpha = (this.char.alpha_mutations || [])
@@ -270,7 +270,9 @@ export default {
           item.source === "Omega"
             ? this.char.omega_tech
             : this.char.alpha_mutations;
-        if ((list[item.cardIndex] || {}).used) return "Used this encounter";
+        const card = list[item.cardIndex] || {};
+        if (card.discharged) return "Discharged";
+        if (card.used) return "Used this encounter";
       }
       if (item.gun && !this.char.has_ammo) return "Out of ammo";
       if (this.effects.noActions && item.action !== "free")
@@ -298,7 +300,10 @@ export default {
         if (s.myTurn) return "Not on your turn";
         if (s.immediateUsed) return "Used this round";
       }
-      if (item.action === "opportunity" && s.myTurn) return "Not on your turn";
+      if (item.action === "opportunity") {
+        if (s.myTurn) return "Not on your turn";
+        if (s.opportunityUsed) return "Used this enemy turn";
+      }
       return "";
     },
     signed: (n) => (n >= 0 ? `+${n}` : `${n}`),

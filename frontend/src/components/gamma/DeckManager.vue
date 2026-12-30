@@ -1,9 +1,11 @@
 <template>
   <div class="deck-manager">
-    <h4 class="omega__heading">My deck · {{ deck.length }}/{{ deckSize }}</h4>
+    <h4 class="omega__heading">
+      My deck · {{ deck.length }} (minimum {{ deckSize }})
+    </h4>
     <p class="caption">
-      Your own deck must have {{ deckSize }} cards before you can draw from it,
-      and no more than two of the same card (p.{{ page }}). Change it at an
+      Your own deck needs at least {{ deckSize }} cards before you can draw from
+      it, and no more than two of the same card (p.{{ page }}). Change it at an
       extended rest or between sessions.
     </p>
     <div class="owned-list">
@@ -19,7 +21,9 @@
             {{ facts(c) }}<span v-if="c.drawn"> · drawn</span>
           </div>
         </div>
-        <v-btn small flat @click="moveOut(c)">To collection</v-btn>
+        <v-btn small flat :disabled="busy()" @click="moveOut(c)">
+          To collection
+        </v-btn>
       </div>
       <div v-if="!deck.length" class="caption">No cards in your deck yet.</div>
     </div>
@@ -36,13 +40,15 @@
             small
             flat
             color="teal darken-2"
-            :disabled="!!blocker(c.name)"
+            :disabled="!!blocker(c.name) || busy()"
             :title="blocker(c.name)"
             @click="moveIn(c)"
           >
             Add to deck
           </v-btn>
-          <v-btn small flat color="red" @click="remove(c)">Remove</v-btn>
+          <v-btn small flat color="red" :disabled="busy()" @click="remove(c)">
+            Remove
+          </v-btn>
         </div>
       </div>
       <div v-if="!collection.length" class="caption">
@@ -62,13 +68,18 @@
       <v-btn
         small
         color="teal darken-2"
-        :dark="!!pick"
-        :disabled="!pick"
+        :dark="!!pick && !busy()"
+        :disabled="!pick || busy()"
         @click="add"
       >
         Add
       </v-btn>
-      <v-btn small flat :disabled="!owned.length" @click="rebuild">
+      <v-btn
+        small
+        flat
+        :disabled="!owned.length || busy()"
+        @click="$emit('rebuild')"
+      >
         Rebuild deck
       </v-btn>
     </div>
@@ -76,22 +87,17 @@
 </template>
 
 <script>
-import {
-  DECK_SIZE,
-  deckOf,
-  collectionOf,
-  deckBlocker,
-  rebuildDeck,
-} from "../../config/omega.js";
+import { DECK_SIZE, deckOf, collectionOf, deckBlocker } from "./deck.js";
 
 // The player's own deck and collection, shared by Omega Tech and Alpha
-// Mutations. Emits the whole owned list on every change.
+// Mutations. Emits the whole owned list on every change, and "rebuild" for the
+// parent to run as a server command.
 export default {
+  inject: ["busy"],
   props: {
     owned: { type: Array, required: true },
     catalog: { type: Array, default: () => [] },
-    readied: { type: Array, default: () => [] },
-    page: { type: Number, default: 69 },
+    page: { type: Number, default: 68 },
     facts: { type: Function, required: true },
     // catalog card -> owned card
     toOwned: { type: Function, required: true },
@@ -132,12 +138,13 @@ export default {
     add() {
       this.change([
         ...this.owned,
-        this.toOwned(this.pick, !this.blocker(this.pick.name)),
+        // into the deck only while it's short of the minimum
+        this.toOwned(
+          this.pick,
+          this.deck.length < DECK_SIZE && !this.blocker(this.pick.name)
+        ),
       ]);
       this.pick = null;
-    },
-    rebuild() {
-      this.change(rebuildDeck(this.owned, this.readied));
     },
   },
 };

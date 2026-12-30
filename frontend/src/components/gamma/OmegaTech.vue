@@ -2,22 +2,18 @@
   <div class="omega">
     <!-- Found a cache (p.70) -->
     <div class="omega__bar">
-      <v-btn small color="teal darken-2" dark @click="foundCache">
+      <v-btn
+        small
+        color="teal darken-2"
+        :dark="!busy()"
+        :disabled="busy()"
+        @click="foundCache"
+      >
         <v-icon left small>casino</v-icon>Found a cache: Omega check
       </v-btn>
-      <v-btn
-        v-if="manage"
-        small
-        flat
-        :disabled="!canBlindDraw"
-        :title="blindTitle"
-        @click="drawOwnDirect"
-      >
-        <v-icon left small>style</v-icon>Blind draw from my deck
-      </v-btn>
       <span class="caption">
-        Deck {{ deck.length }}/{{ deckSize
-        }}{{ deckReadyNow ? " · ready" : "" }}
+        Deck {{ deck.length }} (minimum {{ deckSize }})
+        {{ deckReadyNow ? " · ready" : "" }}
       </span>
     </div>
 
@@ -28,16 +24,27 @@
         v-for="(card, i) in cards"
         :key="i"
         class="omega-card"
-        :class="{ used: card.used, salvaged: card.salvaged }"
+        :class="{
+          used: card.used || card.discharged,
+          salvaged: card.salvaged,
+        }"
       >
         <div class="omega-card__head">
           <span class="caption">{{ card.origin || "Omega Tech" }}</span>
-          <v-btn icon small dark title="Discard" @click="discard(i)">
+          <v-btn
+            icon
+            small
+            dark
+            title="Discard"
+            :disabled="busy()"
+            @click="discard(i)"
+          >
             <v-icon small>close</v-icon>
           </v-btn>
         </div>
         <input
           v-model="card.name"
+          :readonly="busy()"
           class="omega-card__name"
           placeholder="Card name"
           @change="save"
@@ -54,27 +61,58 @@
         </div>
         <textarea
           v-model="card.text"
+          :readonly="busy()"
           rows="3"
           placeholder="Type the card's power from your card to add it to your encounter actions"
           @change="save"
         ></textarea>
         <div class="omega-card__foot">
           <label>
-            <input v-model="card.used" type="checkbox" @change="save" />
-            Used this encounter
-          </label>
-          <label :title="salvageTitle(card)">
             <input
-              v-model="card.salvaged"
+              v-model="card.used"
               type="checkbox"
-              :disabled="!salvageAllowed(card) && !card.salvaged"
+              :disabled="busy()"
               @change="save"
             />
-            Salvaged
+            Used this encounter
           </label>
+          <!-- a hand card isn't in the catalog, so the server can't salvage
+               it: the player's own toggle -->
+          <template v-if="!card.card_id">
+            <span v-if="card.discharged">Discharged</span>
+            <label
+              title="Salvaged items need no more Omega Charge checks (p.69)"
+            >
+              <input
+                type="checkbox"
+                :checked="card.salvaged"
+                :disabled="busy()"
+                @change="toggleSalvaged(card)"
+              />
+              Salvaged
+            </label>
+          </template>
+          <span v-else-if="card.salvaged">Salvaged</span>
+          <template v-else-if="card.discharged">
+            <span>Discharged</span>
+            <button
+              type="button"
+              class="salvage"
+              title="With a short rest, if your level reaches its salvage level (p.69)"
+              :disabled="busy()"
+              @click="salvage(i)"
+            >
+              Salvage
+            </button>
+          </template>
         </div>
       </div>
-      <button type="button" class="omega-card add" @click="addBlank">
+      <button
+        type="button"
+        class="omega-card add"
+        :disabled="busy()"
+        @click="addBlank"
+      >
         + Ready a card by hand
       </button>
     </div>
@@ -84,39 +122,47 @@
       v-if="manage"
       :owned="owned"
       :catalog="omegaCatalog"
-      :readied="cards"
       :facts="facts"
-      :to-owned="ownedFrom"
+      :to-owned="ownedOmega"
       @change="setOwned"
+      @rebuild="rebuild"
     />
 
-    <!-- A new card from a cache -->
-    <v-dialog v-model="dialog" max-width="520">
+    <!-- A new card from a cache; stays up until its card is drawn -->
+    <v-dialog v-model="dialog" max-width="520" :persistent="!drawn">
       <v-card class="omega-dialog">
         <v-card-title class="headline">
-          {{ check.roll ? `Omega check: ${check.roll}` : "Blind draw" }}
+          {{ check ? `Omega check: ${check.roll}` : "Omega check" }}
         </v-card-title>
         <v-card-text>
+          <p v-if="error" class="omega-dialog__error">{{ error }}</p>
           <template v-if="!drawn">
             <p>
               {{
-                check.ownDeckAllowed
-                  ? "10 or higher: draw from your own deck or the Game Master's (p.70)."
-                  : "9 or lower: you draw from the Game Master's deck (p.70)."
+                !check
+                  ? "Your last check is still waiting for its card (p.69)."
+                  : check.ownDeckAllowed
+                  ? "10 or higher: draw from your own deck or the Game Master's (p.69)."
+                  : "9 or lower: you draw from the Game Master's deck (p.69)."
               }}
             </p>
             <div class="omega-dialog__choices">
               <v-btn
-                v-if="check.ownDeckAllowed"
+                v-if="!check || check.ownDeckAllowed"
                 color="teal darken-2"
-                :dark="canBlindDraw"
-                :disabled="!canBlindDraw"
+                :dark="canBlindDraw && !busy()"
+                :disabled="!canBlindDraw || busy()"
                 :title="blindTitle"
-                @click="drawOwn"
+                @click="draw('omega-blind-draws')"
               >
                 Blind draw from my deck
               </v-btn>
-              <v-btn color="teal darken-2" dark @click="drawGM">
+              <v-btn
+                color="teal darken-2"
+                :dark="!busy()"
+                :disabled="busy()"
+                @click="draw('omega-draws')"
+              >
                 Draw from the GM's deck
               </v-btn>
             </div>
@@ -125,7 +171,8 @@
           <template v-else>
             <div class="drawn-card">
               <div class="caption">
-                {{ drawn.origin }} · {{ drawn.set || "your deck" }}
+                {{ drawn.origin }} ·
+                {{ drawn.source === "deck" ? "your deck" : "GM's deck" }}
               </div>
               <h3>{{ drawn.name }}</h3>
               <div class="caption">
@@ -136,57 +183,14 @@
                 <span v-else>· no salvage</span>
               </div>
             </div>
-            <p v-if="drawnFrom === 'deck'">
-              Drawn blind from your deck and readied.
-            </p>
-            <template v-else>
-              <p class="caption">
-                A drawn card is readied (p.70). You can also keep it as one of
-                your own cards.
-              </p>
-              <div class="omega-dialog__choices">
-                <v-btn color="teal darken-2" dark @click="keep('ready')"
-                  >Ready it now</v-btn
-                >
-                <v-btn
-                  color="teal darken-2"
-                  :dark="!deckFull && !blocker(drawn.name)"
-                  :disabled="deckFull || !!blocker(drawn.name)"
-                  :title="blocker(drawn.name)"
-                  @click="keep('deck')"
-                >
-                  Add to my deck
-                </v-btn>
-                <v-btn flat @click="keep('collection')"
-                  >Keep in my collection</v-btn
-                >
-                <v-btn flat @click="dialog = false">Give it back</v-btn>
-              </div>
-              <div v-if="deckFull" class="swap">
-                <span class="caption">Deck full: swap it in for</span>
-                <select v-model="swapOut">
-                  <option value="">choose a card…</option>
-                  <option v-for="c in deck" :key="c.uid" :value="c.uid">
-                    {{ c.name }}
-                  </option>
-                </select>
-                <v-btn
-                  small
-                  color="teal darken-2"
-                  :dark="!!swapOut"
-                  :disabled="!swapOut || !!swapBlocker"
-                  :title="swapBlocker"
-                  @click="keep('swap')"
-                >
-                  Swap
-                </v-btn>
-              </div>
-            </template>
+            <p>Drawn and readied.</p>
           </template>
         </v-card-text>
-        <v-card-actions v-if="drawnFrom === 'deck'">
+        <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn flat @click="dialog = false">Done</v-btn>
+          <v-btn flat @click="dialog = false">
+            {{ drawn ? "Done" : "Later" }}
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -195,23 +199,12 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import {
-  DECK_SIZE,
-  deckOf,
-  deckReady,
-  deckBlocker,
-  ownedFrom,
-  readiedFrom,
-  omegaCheck,
-  drawFromGM,
-  blindDraw,
-  canSalvage,
-} from "../../config/omega.js";
+import { DECK_SIZE, deckOf, deckReady, ownedOmega } from "./deck.js";
 import DeckManager from "./DeckManager";
-import { traits } from "../../config/encounter.js";
 
 export default {
   components: { DeckManager },
+  inject: ["run", "busy"],
   props: {
     char: { type: [Object, Array], required: true },
     // the sheet's Omega Tech tab manages the deck; the encounter only readies
@@ -223,10 +216,9 @@ export default {
       owned: [],
       deckSize: DECK_SIZE,
       dialog: false,
-      check: { roll: 0, ownDeckAllowed: false },
+      check: null, // { roll, ownDeckAllowed }; null for one rolled earlier
       drawn: null,
-      drawnFrom: "",
-      swapOut: "",
+      error: "",
     };
   },
   computed: {
@@ -237,25 +229,15 @@ export default {
     deckReadyNow() {
       return deckReady(this.owned);
     },
-    deckFull() {
-      return this.deck.length >= DECK_SIZE;
-    },
     canBlindDraw() {
-      return this.deckReadyNow && !!blindDraw(this.owned, () => 0);
+      return this.deckReadyNow && this.deck.some((c) => !c.drawn);
     },
     blindTitle() {
-      if (!this.deckReadyNow) return `Your deck needs ${DECK_SIZE} cards first`;
-      if (!blindDraw(this.owned, () => 0))
+      if (!this.deckReadyNow)
+        return `Your deck needs at least ${DECK_SIZE} cards first`;
+      if (!this.canBlindDraw)
         return "Every card has been drawn; rebuild at an extended rest";
       return "Draw a random card from your own deck";
-    },
-    swapBlocker() {
-      if (!this.swapOut || !this.drawn) return "";
-      const without = this.owned.filter((c) => c.uid !== this.swapOut);
-      return deckBlocker(without, this.drawn.name);
-    },
-    salvageBonus() {
-      return this.char.lvl ? traits(this.char).rules.salvageLevel || 0 : 0;
     },
   },
   watch: {
@@ -282,81 +264,51 @@ export default {
   },
   methods: {
     ...mapActions(["fetchOmegaCatalog"]),
-    blocker(name) {
-      return deckBlocker(this.owned, name);
+    async command(name, body) {
+      const r = await this.run(name, body, "omega");
+      this.error = r.ok
+        ? ""
+        : r.problems.join(" ") || "Couldn't reach the server.";
+      if (r.ok && r.log) this.$emit("log", r.log.text, r.log.kind);
+      return r;
     },
-    salvageAllowed(card) {
-      // hand-readied cards without catalog facts are left to the player
-      return (
-        !card.card_id || canSalvage(this.char.lvl, card, this.salvageBonus)
-      );
-    },
-    salvageTitle(card) {
-      if (!card.card_id)
-        return "Salvaged items no longer need Omega Charge checks (p.70)";
-      if (card.salvage_level == null) return "This card can't be salvaged";
-      return canSalvage(this.char.lvl, card, this.salvageBonus)
-        ? "Salvage it into a permanent item; no more Omega Charge checks (p.70)"
-        : `Salvage needs level ${card.salvage_level}`;
-    },
-    foundCache() {
-      this.check = omegaCheck();
+    async foundCache() {
+      const r = await this.command("omega-checks", {});
+      // refused because an earlier check has no card yet: offer the draw
+      // ponytail: matches the server's wording (refusals carry no code); if
+      // it changes, the draw isn't offered again. Give refusals a code then.
+      if (!r.ok && !/^Draw the card/.test(r.problems[0])) return;
+      this.check = r.ok ? r.result : null;
       this.drawn = null;
-      this.drawnFrom = "";
-      this.swapOut = "";
-      this.dialog = true;
-      this.$emit("log", `Omega check: ${this.check.roll}.`, "roll");
-    },
-    drawGM() {
-      this.drawn = drawFromGM(this.omegaCatalog);
-      this.drawnFrom = "gm";
+      this.error = "";
       this.dialog = true;
     },
-    // from the toolbar: no Omega check involved
-    drawOwnDirect() {
-      this.check = { roll: 0, ownDeckAllowed: true };
-      this.drawOwn();
+    async draw(command) {
+      const r = await this.command(command, {});
+      if (r.ok) this.drawn = r.result.card;
     },
-    drawOwn() {
-      const card = blindDraw(this.owned);
-      if (!card) return;
-      this.owned = this.owned.map((c) =>
-        c.uid === card.uid ? { ...c, drawn: true } : c
-      );
-      this.cards.push(readiedFrom(card, "deck", card.uid));
-      this.drawn = card;
-      this.drawnFrom = "deck";
-      this.dialog = true;
+    salvage(i) {
+      if (confirm(`Take a short rest to salvage ${this.cards[i].name}?`))
+        this.command("omega-salvages", { index: i, rested: true });
+    },
+    rebuild() {
+      if (
+        confirm(
+          "Rebuild your deck? As at an extended rest: discharged cards you haven't salvaged are discarded (p.69)."
+        )
+      )
+        this.command("omega-rebuilds", {});
+    },
+    toggleSalvaged(card) {
+      const salvaged = !card.salvaged;
+      // as the server's salvage, it clears `discharged`; unticking a mistake
+      // puts it back
+      if (salvaged) card.was_discharged = !!card.discharged;
+      card.discharged = !salvaged && !!card.was_discharged;
+      card.salvaged = salvaged;
       this.save();
-      this.$emit("log", `Drew ${card.name} from your deck.`, "heal");
     },
-    keep(where) {
-      const card = this.drawn;
-      if (where === "ready") this.cards.push(readiedFrom(card, "gm"));
-      if (where === "deck") this.owned.push(ownedFrom(card, true));
-      if (where === "collection") this.owned.push(ownedFrom(card, false));
-      if (where === "swap") {
-        this.owned = this.owned.map((c) =>
-          c.uid === this.swapOut ? { ...c, in_deck: false } : c
-        );
-        this.owned.push(ownedFrom(card, true));
-      }
-      this.dialog = false;
-      this.save();
-      this.$emit(
-        "log",
-        `${card.name}: ${
-          {
-            ready: "readied",
-            deck: "added to your deck",
-            collection: "kept in your collection",
-            swap: "swapped into your deck",
-          }[where]
-        }.`,
-        "heal"
-      );
-    },
-    ownedFrom,
+    ownedOmega,
     facts(c) {
       return [
         c.origin,
@@ -371,7 +323,18 @@ export default {
       this.save();
     },
     addBlank() {
-      this.cards.push(readiedFrom({ name: "" }, "hand"));
+      this.cards.push({
+        name: "",
+        text: "",
+        used: false,
+        salvaged: false,
+        card_id: null,
+        origin: "",
+        slot: "",
+        salvage_level: null,
+        source: "hand",
+        owned_uid: null,
+      });
       this.save();
     },
     discard(i) {
@@ -477,7 +440,9 @@ export default {
 }
 .omega-card__foot {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   font-size: 12px;
 }
 .owned-list {
@@ -535,20 +500,16 @@ export default {
 .drawn-card h3 {
   font-size: 22px;
 }
-.swap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  flex-wrap: wrap;
+.omega-card .salvage {
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-weight: bold;
 }
-.swap select {
-  padding: 4px 6px;
-  border: 1px solid #b0bec5;
-  border-radius: 4px;
-}
-.swap .v-btn {
-  margin: 0;
+.omega-dialog__error {
+  padding-left: 8px;
+  border-left: 4px solid currentColor;
+  font-weight: bold;
 }
 .theme-gamma .omega__heading {
   display: inline-block;

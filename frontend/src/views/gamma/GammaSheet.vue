@@ -33,10 +33,7 @@
                       <v-card color="blue-grey lighten-1">
                         <ProfileImage :img="char.image" />
 
-                        <LevelUp
-                          :char="char"
-                          @save="(patch) => save(patch, 'level')"
-                        >
+                        <LevelUp :char="char">
                           <v-text-field
                             dark
                             v-model.number="char.xp"
@@ -46,7 +43,7 @@
                             hide-details
                           ></v-text-field>
                         </LevelUp>
-                        <RollResult :entry="errorAt('level')" />
+                        <RollResult :entry="errorAt('level') || latest.level" />
                       </v-card>
                     </v-flex>
 
@@ -59,7 +56,7 @@
                               label="HP"
                               type="number"
                               v-model.number="char.hp"
-                              :suffix="`/ ${sheetMaxHP(char)}`"
+                              :suffix="`/ ${numbers.max_hp}`"
                               hide-details
                             ></v-text-field>
                           </v-flex>
@@ -75,12 +72,12 @@
                               >Dying</span
                             >
                             <span
-                              v-else-if="Number(char.hp) <= bloodied(char)"
+                              v-else-if="Number(char.hp) <= numbers.bloodied"
                               class="hp-flag"
                               >Bloodied</span
                             >
                             <div class="caption">
-                              Bloodied at {{ bloodied(char) }}
+                              Bloodied at {{ numbers.bloodied }}
                             </div>
                             <div v-if="char.death_fails" class="caption">
                               Death saves failed: {{ char.death_fails }}/3
@@ -91,6 +88,7 @@
                           <v-btn
                             small
                             flat
+                            :disabled="busy"
                             title="About 5 minutes: all HP back, encounter powers renew, Alpha cards refresh, death saves reset (p.24)"
                             @click="rest(false)"
                             >Short rest</v-btn
@@ -98,12 +96,13 @@
                           <v-btn
                             small
                             flat
-                            title="6 hours, once a day: as a short rest, and Omega Tech untaps. Needed before you level up (p.24)"
+                            :disabled="busy"
+                            title="6 hours, once a day: as a short rest, Omega Tech untaps, and discharged Omega cards you haven't salvaged are discarded. Needed before you level up (p.24, p.69)"
                             @click="rest(true)"
                             >Extended rest</v-btn
                           >
                         </div>
-                        <RollResult :entry="errorAt('rests')" />
+                        <RollResult :entry="errorAt('rests') || rested" />
                         <v-divider light></v-divider>
 
                         <AbilityCard :char="char" />
@@ -213,7 +212,7 @@
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="6" flat class="pa-3">
-                    <RollResult :entry="errorAt('alpha')" />
+                    <RollResult :entry="errorAt('alpha') || latest.alpha" />
                     <AlphaMutations
                       :char="char"
                       manage
@@ -223,7 +222,7 @@
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="7" flat class="pa-3">
-                    <RollResult :entry="errorAt('omega')" />
+                    <RollResult :entry="errorAt('omega') || latest.omega" />
                     <OmegaTech
                       :char="char"
                       manage
@@ -233,7 +232,9 @@
                 </v-tab-item>
                 <v-tab-item lazy>
                   <v-card :key="8" flat class="pa-3">
-                    <RollResult :entry="errorAt('details')" />
+                    <RollResult
+                      :entry="errorAt('details') || latest.roleplay"
+                    />
                     <RoleplayDetails
                       :key="refusals.details"
                       :value="char.roleplay"
@@ -293,15 +294,6 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import {
-  capString,
-  abilityMod,
-  setOverChargeMod,
-  addToCompareTwo,
-  bloodied,
-} from "../../config/config.js";
-import { sheetMaxHP } from "../../components/gamma/sheetMaxHp.js";
-import { refreshAlpha } from "../../config/alpha.js";
 import AlphaMutations from "@/components/gamma/AlphaMutations";
 import ProfileImage from "@/components/gamma/ProfileImage";
 import DefenseTabCard from "@/components/gamma/DefenseTabCard";
@@ -309,11 +301,12 @@ import PowersTab from "@/components/gamma/PowersTab";
 import LevelUp from "@/components/gamma/LevelUp";
 import EncounterDialog from "@/components/gamma/EncounterDialog";
 import OmegaTech from "@/components/gamma/OmegaTech";
-import { rebuildDeck } from "../../config/omega.js";
 import RoleplayDetails from "@/components/gamma/RoleplayDetails";
 import PictureInput from "@/components/PictureInput";
 import PortraitPrompt from "@/components/PortraitPrompt";
 import RollResult from "@/components/RollResult";
+import rollLog from "../../lib/rolllog.js";
+import serialQueue from "../../lib/serialQueue.js";
 import { errorMessage } from "../../modules/user.js";
 import { sheetPortraitPrompt } from "../../config/roleplay.js";
 import AbilityCard from "@/components/gamma/AbilityCard";
@@ -323,17 +316,24 @@ import OverChargeCard from "@/components/gamma/OverChargeCard";
 import InventoryTab from "@/components/gamma/InventoryTab";
 import GearTab from "@/components/gamma/GearTab";
 import WeaponTab from "@/components/gamma/WeaponsTab";
-//(Ability Score – 10) / 2
-
 export default {
+  mixins: [rollLog("gamma-world")],
+  provide() {
+    // `busy` is a function so the children's renders track it
+    return { run: this.run, busy: () => this.busy };
+  },
   data() {
     return {
       id: this.$route.params.id,
       changePicture: false,
       active: 0,
+      // a save or command is queued or running: command buttons and card
+      // inputs are off, so nothing runs twice or saves over a command's reply
+      busy: false,
       saveError: null, // { id, kind, text, at }: why the last save was refused
       // per tab: keys inputs that would keep showing refused text
       refusals: { weapons: 0, details: 0 },
+      rested: null, // the log entry of the last rest's Alpha redraw
     };
   },
   name: "play",
@@ -362,16 +362,19 @@ export default {
     portrait() {
       return sheetPortraitPrompt(this.char);
     },
-    ...mapGetters(["getKey", "editStatus", "char", "alphaCatalog"]),
+    ...mapGetters(["getKey", "editStatus", "char"]),
+    // the server's numbers for this sheet
+    numbers() {
+      return this.char.derived || {};
+    },
   },
   methods: {
-    ...mapActions(["fetchCharacter", "updateCharacter", "fetchAlphaCatalog"]),
-    capString,
-    abilityMod,
-    setOverChargeMod,
-    addToCompareTwo,
-    sheetMaxHP,
-    bloodied,
+    ...mapActions([
+      "fetchCharacter",
+      "updateCharacter",
+      "fetchAlphaCatalog",
+      "gammaCommand",
+    ]),
     originHint(first, second) {
       return first + " " + second;
     },
@@ -380,28 +383,43 @@ export default {
     },
     // Rests (p.24): both restore all HP and reset death saves; Alpha cards
     // are refreshed. An extended rest also untaps readied Omega Tech.
-    rest(extended) {
+    async rest(extended) {
+      // the deck rebuild below discards these, and they can't be salvaged after
+      const lost = (this.char.omega_tech || []).some(
+        (c) => c.discharged && !c.salvaged
+      );
+      if (
+        extended &&
+        lost &&
+        !confirm(
+          "Take an extended rest? Discharged cards you haven't salvaged are discarded (p.69)."
+        )
+      )
+        return;
+      this.rested = null;
       const patch = {
-        hp: sheetMaxHP(this.char),
+        hp: this.numbers.max_hp || this.char.hp,
         temp: "",
         death_fails: 0,
-        // discard and redraw; an extended rest returns your deck first (p.68)
-        ...refreshAlpha(this.char, this.alphaCatalog, { rebuild: extended }),
         ...(extended
           ? {
               omega_tech: (this.char.omega_tech || []).map((c) => ({
                 ...c,
                 used: false,
               })),
-              // discarded cards go back into your deck (p.70)
-              omega_cards: rebuildDeck(
-                this.char.omega_cards || [],
-                this.char.omega_tech || []
-              ),
             }
           : {}),
       };
-      this.save(patch, "rests");
+      if (!(await this.save(patch, "rests"))) return;
+      // discarded cards go back into your decks (p.69, p.67)
+      if (extended && !(await this.run("omega-rebuilds", {}, "rests")).ok)
+        return;
+      const r = await this.run(
+        "alpha-refreshes",
+        { rebuild: extended },
+        "rests"
+      );
+      if (r.ok) this.rested = r.log;
     },
     handleSubmit() {
       this.save();
@@ -409,9 +427,34 @@ export default {
     errorAt(at) {
       return this.saveError && this.saveError.at === at ? this.saveError : null;
     },
-    // Saves the editable fields plus any extra changes (level up, power picks).
-    // A refusal shows where the player saved (`at`).
-    async save(patch = {}, at = "submit") {
+    // Saves the editable fields plus any extra changes (rest, power picks).
+    // A refusal shows where the player saved (`at`). True if it saved.
+    save(patch = {}, at = "submit") {
+      return this.enqueue(() => this.put(patch, at));
+    },
+    // One server command. What's typed on the sheet is saved first: the
+    // command's reply replaces the character.
+    run(command, body, at) {
+      return this.enqueue(async () => {
+        if (!(await this.put({}, at)))
+          return { ok: false, problems: [this.saveError.text] };
+        const r = await this.gammaCommand({ id: this.id, command, body });
+        if (r.ok) this.mergeLog(r.log);
+        else {
+          const text = r.problems.join(" ") || "Couldn't reach the server.";
+          this.refuse(at, text, r.problems.length);
+        }
+        return r;
+      });
+    },
+    // `reloaded`: the sheet was refetched. Offline it isn't, so keep what
+    // was typed
+    refuse(at, text, reloaded) {
+      // only the tab that saved: a hidden one remounts clipped
+      if (reloaded && at in this.refusals) this.refusals[at]++;
+      this.saveError = { id: Date.now(), kind: "save-error", text, at };
+    },
+    async put(patch, at) {
       this.saveError = null;
       const request = {
         key: this.getKey.key,
@@ -428,22 +471,22 @@ export default {
       };
       try {
         await this.updateCharacter(request);
+        return true;
       } catch (e) {
-        const text = errorMessage(e);
-        // only the tab that saved: a hidden one remounts clipped. Offline
-        // there's no reload, so keep what was typed
-        if (e.response && at in this.refusals) this.refusals[at]++;
-        this.saveError = { id: Date.now(), kind: "save-error", text, at };
+        this.refuse(at, errorMessage(e), e.response);
+        return false;
       }
     },
   },
   created() {
+    // saves and commands go one at a time, so neither undoes the other
+    this.enqueue = serialQueue((busy) => (this.busy = busy));
     const info = {
       key: this.getKey.key,
       id: this.id,
     };
     this.fetchCharacter(info);
-    this.fetchAlphaCatalog(); // rests and encounters redraw Alpha cards
+    this.fetchAlphaCatalog(); // the Alpha deck editor
   },
 };
 </script>

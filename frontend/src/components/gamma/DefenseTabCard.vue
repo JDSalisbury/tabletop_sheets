@@ -124,7 +124,6 @@ import {
   ARMOR_TABLE,
   SITUATIONS,
 } from "../../config/encounter.js";
-import { bloodied } from "../../config/config.js";
 
 export default {
   props: ["char"],
@@ -167,7 +166,7 @@ export default {
       return this.t.saves;
     },
     bloodiedAt() {
-      return this.char.lvl ? bloodied(this.char) : 0;
+      return (this.char.derived || {}).bloodied || 0;
     },
     armorGear() {
       return (this.char.gear || []).filter((g) => ARMOR_TABLE[g.armor_type]);

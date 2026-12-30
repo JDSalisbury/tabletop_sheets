@@ -8,7 +8,7 @@
           : "Start encounter"
       }}
     </v-btn>
-    <RollResult :entry="saveError" />
+    <RollResult :entry="saveError || ended" />
 
     <v-dialog
       v-model="dialog"
@@ -29,7 +29,7 @@
             {{ char.name }} · Round {{ state.round }}
           </v-toolbar-title>
           <v-spacer></v-spacer>
-          <v-btn flat @click="openEnd">End encounter</v-btn>
+          <v-btn flat :disabled="busy()" @click="openEnd">End encounter</v-btn>
         </v-toolbar>
         <RollResult :entry="saveError" />
 
@@ -87,7 +87,13 @@
                       hpState === "dying" ? " and your death save" : ""
                     }}.
                   </p>
-                  <v-btn block color="red darken-2" dark @click="endTurn">
+                  <v-btn
+                    block
+                    color="red darken-2"
+                    dark
+                    :disabled="busy()"
+                    @click="endTurn"
+                  >
                     End turn
                   </v-btn>
                 </template>
@@ -104,14 +110,34 @@
                       }"
                       >immediate</span
                     >
+                    <span
+                      class="pip"
+                      :class="{
+                        spent:
+                          state.opportunityUsed ||
+                          effects.dazed ||
+                          effects.noActions,
+                      }"
+                      >opportunity</span
+                    >
                   </div>
+                  <v-btn
+                    v-if="state.opportunityUsed"
+                    small
+                    flat
+                    title="You get one opportunity action on each enemy's turn (p.17)"
+                    @click="state.opportunityUsed = false"
+                  >
+                    Next enemy turn
+                  </v-btn>
                   <p class="caption">
                     Start of turn: ongoing damage is applied automatically.
                   </p>
                   <v-btn
                     block
                     color="light-blue darken-3"
-                    dark
+                    :dark="!busy()"
+                    :disabled="busy()"
                     @click="startTurn"
                   >
                     Start my turn
@@ -201,8 +227,8 @@
                   <v-btn
                     small
                     color="red darken-2"
-                    :dark="!!amount"
-                    :disabled="!amount"
+                    :dark="!!amount && !busy()"
+                    :disabled="!amount || busy()"
                     @click="damage"
                   >
                     Damage
@@ -210,13 +236,17 @@
                   <v-btn
                     small
                     color="green darken-2"
-                    :dark="!!amount"
-                    :disabled="!amount"
+                    :dark="!!amount && !busy()"
+                    :disabled="!amount || busy()"
                     @click="healBy"
                   >
                     Heal
                   </v-btn>
-                  <v-btn small flat :disabled="!amount" @click="setTemp"
+                  <v-btn
+                    small
+                    flat
+                    :disabled="!amount || busy()"
+                    @click="setTemp"
                     >Temp</v-btn
                   >
                 </div>
@@ -422,10 +452,10 @@
                 />
                 <p class="caption">
                   {{ alphaSlots }} card{{ alphaSlots > 1 ? "s" : "" }}, drawn
-                  from your own deck if it's full, otherwise the GM's. Each
-                  power works once this encounter; the cards are discarded and
-                  redrawn when it ends. On a natural 1, press Alpha flux on one
-                  card to swap it for a GM draw (p.68).
+                  from your own deck if it has at least 7, otherwise the GM's.
+                  Each power works once this encounter; the cards are discarded
+                  and redrawn when it ends. On a natural 1, press Alpha flux on
+                  one card to swap it for a GM draw (p.68).
                 </p>
                 <AlphaMutations :char="char" @save="emitSave" @log="log" />
               </section>
@@ -473,15 +503,48 @@
             resets death saves.
           </p>
           <div v-if="charges.length">
-            <h4>Omega Charge checks (p.70)</h4>
-            <div v-for="c in charges" :key="c.index">
-              {{ c.name }}: d20 <b>{{ c.roll }}</b> →
-              <b :class="c.keep ? 'good' : 'warn'">{{
-                c.keep ? "stays readied" : "discarded"
-              }}</b>
-              <span v-if="c.uber" class="caption"> (Uber feature)</span>
+            <h4>Omega Charge checks (p.69)</h4>
+            <div v-if="uber" class="add-condition">
+              <span class="caption"
+                >Uber feature, succeeds without a roll:</span
+              >
+              <select
+                v-model="uberPick"
+                :disabled="charges.some((c) => c.result)"
+              >
+                <option
+                  v-for="c in charges"
+                  :key="c.index"
+                  :value="c.index"
+                  :selected="c.index === uberPick"
+                >
+                  {{ c.name }}
+                </option>
+              </select>
             </div>
+            <div v-for="c in charges" :key="c.index">
+              {{ c.name }}:
+              <template v-if="c.result">
+                <b>{{ c.result.total }}</b> →
+                <b :class="c.result.kept ? 'good' : 'warn'">{{
+                  c.result.kept ? "stays readied" : "discharged"
+                }}</b>
+              </template>
+              <span v-else-if="c.index === uberPick" class="good">
+                stays readied
+              </span>
+              <span v-else class="caption">not checked yet</span>
+            </div>
+            <v-btn
+              v-if="unchecked.length"
+              small
+              :disabled="busy()"
+              @click="rollCharges"
+            >
+              <v-icon left small>casino</v-icon>Roll charge checks
+            </v-btn>
           </div>
+          <RollResult :entry="saveError" />
           <p v-if="state.ammoUses > 1" class="warn">
             You used ammunition {{ state.ammoUses }} times: you're out of ammo
             (p.75).
@@ -490,8 +553,18 @@
         <v-card-actions>
           <v-btn flat @click="confirmEnd = false">Keep fighting</v-btn>
           <v-spacer></v-spacer>
-          <v-btn flat @click="endEncounter(false)">End</v-btn>
-          <v-btn color="green darken-2" dark @click="endEncounter(true)">
+          <v-btn
+            flat
+            :disabled="busy() || !!unchecked.length"
+            @click="endEncounter(false)"
+            >End</v-btn
+          >
+          <v-btn
+            color="green darken-2"
+            :dark="!unchecked.length"
+            :disabled="busy() || !!unchecked.length"
+            @click="endEncounter(true)"
+          >
             End + short rest
           </v-btn>
         </v-card-actions>
@@ -505,14 +578,8 @@ import RollResult from "../RollResult";
 import AlphaMutations from "./AlphaMutations";
 import OmegaTech from "./OmegaTech";
 import EncounterActions from "./EncounterActions";
-import { mapGetters } from "vuex";
-import { fillAlpha, refreshAlpha } from "../../config/alpha.js";
-import { sheetMaxHP } from "./sheetMaxHp.js";
-import {
-  bloodied,
-  advancementFor,
-  UBER_FEATURES,
-} from "../../config/config.js";
+import { mapActions, mapGetters } from "vuex";
+import { UBER_FEATURES } from "../../config/config.js";
 import {
   d20,
   initiativeMod,
@@ -541,6 +608,8 @@ const fresh = () => ({
   initiative: { roll: 0, mod: 0, total: 0 },
   spent: {},
   immediateUsed: false,
+  opportunityUsed: false, // one per enemy turn (p.17)
+  savesRolled: false, // this turn's "save ends" throws are done
   usedPowers: [],
   secondWindUsed: false,
   secondWindActive: false,
@@ -558,12 +627,19 @@ const uid = () => Date.now() + Math.random();
 
 export default {
   props: ["char", "saveError"],
+  inject: { sheetRun: { from: "run" }, busy: { from: "busy" } },
+  // what the cards and buttons in here refuse shows in the dialog
+  provide() {
+    return { run: this.run };
+  },
   components: { AlphaMutations, OmegaTech, EncounterActions, RollResult },
   data() {
     return {
       dialog: false,
       confirmEnd: false,
       charges: [],
+      uberPick: null, // the card the Uber feature keeps without a roll
+      ended: null, // the Alpha redraw after the last encounter
       amount: null,
       damageType: "",
       attackKind: "",
@@ -580,17 +656,17 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["alphaCatalog"]),
+    ...mapGetters(["gammaRules"]),
     // ponytail: encounter state lives in localStorage per character, so a
     // refresh or closing the modal mid-fight doesn't lose it
     storageKey() {
       return `gw-encounter-${this.char.id}`;
     },
     max() {
-      return sheetMaxHP(this.char);
+      return (this.char.derived || {}).max_hp;
     },
     bloodiedAt() {
-      return bloodied(this.char);
+      return (this.char.derived || {}).bloodied;
     },
     hpState() {
       return hpState(this.char);
@@ -658,7 +734,16 @@ export default {
       );
     },
     alphaSlots() {
-      return (advancementFor(this.char.lvl) || advancementFor(1)).alpha;
+      const rows = (this.gammaRules || {}).ADVANCEMENT || [];
+      const row = rows.find((r) => r.level === Number(this.char.lvl));
+      return row ? row.alpha : 1;
+    },
+    // the Uber feature: one automatic Omega Charge success (p.33)
+    uber() {
+      return this.char.uber_feature === UBER_FEATURES[1];
+    },
+    unchecked() {
+      return this.charges.filter((c) => !c.result && c.index !== this.uberPick);
     },
   },
   watch: {
@@ -680,7 +765,17 @@ export default {
       },
     },
   },
+  created() {
+    this.fetchGammaRules();
+  },
   methods: {
+    ...mapActions(["fetchGammaRules"]),
+    run(command, body) {
+      return this.sheetRun(command, body, "encounter");
+    },
+    logLines(lines) {
+      lines.forEach((l) => this.log(l.text, l.kind));
+    },
     emitSave(patch) {
       this.$emit("save", patch);
     },
@@ -709,7 +804,9 @@ export default {
       });
       this.state.log.splice(40);
     },
-    openEncounter() {
+    async openEncounter() {
+      this.ended = null;
+      this.dialog = true;
       if (!this.state.active) {
         this.where = "";
         this.state = {
@@ -717,7 +814,7 @@ export default {
           active: true,
           invisible: !!this.rules.startInvisible,
         };
-        this.drawAlphaCards();
+        await this.drawAlphaCards();
         if (this.rules.startCA)
           this.log(
             "Your origin gives you combat advantage against all targets until the end of your first turn.",
@@ -727,31 +824,16 @@ export default {
           this.log("You're invisible until you attack.", "heal");
         this.rollInitiative();
       }
-      this.dialog = true;
     },
     // start of an encounter: any empty Alpha slot gets a draw (p.68)
-    drawAlphaCards() {
+    async drawAlphaCards() {
       const cards = this.char.alpha_mutations || [];
-      const slots = Array.from(
+      const empty = Array.from(
         { length: this.alphaSlots },
-        (_, i) => cards[i] || { name: "" }
-      );
-      if (slots.every((c) => c.name)) return this.log("Encounter started.");
-      const next = fillAlpha(
-        slots,
-        this.char.alpha_cards || [],
-        this.alphaCatalog
-      );
-      this.emitSave({
-        alpha_mutations: next.cards,
-        alpha_cards: next.owned,
-      });
-      this.log(
-        `Encounter started. Alpha cards readied: ${next.cards
-          .map((c) => c.name)
-          .filter(Boolean)
-          .join(", ")}.`
-      );
+        (_, i) => cards[i] || {}
+      ).some((c) => !c.name && !c.discarded);
+      const r = empty && (await this.run("alpha-fills", {}));
+      this.log(`Encounter started.${r && r.ok ? ` ${r.log.text}` : ""}`);
     },
     rollInitiative() {
       const roll = d20();
@@ -788,6 +870,7 @@ export default {
         myTurn: true,
         surpriseRound: false,
         spent: {},
+        opportunityUsed: false,
         secondWindActive: false, // until the start of your next turn (p.23)
         running: false, // run penalties last until the start of your next turn (p.21)
         conditions: s.conditions.filter((c) => c.duration !== "startMine"),
@@ -806,27 +889,50 @@ export default {
         this.healBy(n, "start of turn");
       }
     },
-    endTurn() {
+    // a saving throw against each "save ends" effect (p.18); true if rolled
+    async rollSaves(effects) {
+      const r = await this.run("turn-end-saves", {
+        effects: effects.map((e) => e.what),
+        situations: this.state.situations,
+      });
+      if (!r.ok) return false;
+      this.logLines(r.result.lines);
+      r.result.effects.forEach((e, i) => e.ends && effects[i].end());
+      return true;
+    },
+    async deathSave() {
+      const r = await this.run("death-saves", {
+        situations: this.state.situations,
+      });
+      if (!r.ok) return false;
+      this.logLines(r.result.lines);
+      if (r.result.heal_penalty)
+        this.state.healPenaltyUntil =
+          this.state.turnsTaken + (this.state.myTurn ? 1 : 0);
+      return true;
+    },
+    async endTurn() {
       const s = this.state;
+      const effects = [
+        ...s.conditions
+          .filter((c) => c.duration === "save")
+          .map((c) => ({
+            what: c.name,
+            end: () => this.removeCondition(c.id),
+          })),
+        ...s.ongoing.map((o) => ({
+          what: `ongoing ${o.amount} ${o.type}`,
+          end: () => this.removeOngoing(o.id),
+        })),
+      ];
+      if (effects.length && !s.savesRolled) {
+        if (!(await this.rollSaves(effects))) return;
+        s.savesRolled = true;
+      }
+      if (this.hpState === "dying" && !(await this.deathSave())) return;
       // effects that last until the end of your next turn
       s.conditions = s.conditions.filter((c) => c.duration !== "endMine");
       if (s.healPenaltyUntil === s.turnsTaken) s.healPenaltyUntil = -1;
-      // a saving throw against each "save ends" effect (p.18)
-      s.conditions
-        .filter((c) => c.duration === "save")
-        .forEach((c) =>
-          this.saveAgainst(
-            c.name,
-            () => this.removeCondition(c.id),
-            (this.rules.saveVs || {})[c.name] || 0
-          )
-        );
-      s.ongoing.forEach((o) =>
-        this.saveAgainst(`ongoing ${o.amount} ${o.type}`, () =>
-          this.removeOngoing(o.id)
-        )
-      );
-      if (this.hpState === "dying") this.deathSave();
       const surprise = s.surpriseRound; // the surprise round comes before round 1
       Object.assign(s, {
         myTurn: false,
@@ -834,6 +940,8 @@ export default {
         turnsTaken: s.turnsTaken + 1,
         round: surprise ? s.round : s.round + 1,
         immediateUsed: false,
+        opportunityUsed: false,
+        savesRolled: false,
       });
       this.log(
         surprise ? "Surprise round over: roll on to round 1." : "Turn ended."
@@ -869,6 +977,7 @@ export default {
           this.log(`Used your ${slot} action as a ${item.action} action.`);
       }
       if (item.action === "immediate") s.immediateUsed = true;
+      if (item.action === "opportunity") s.opportunityUsed = true;
       if (item.key === "run") s.running = true;
       if (item.gun) s.ammoUses += 1;
       // attacking ends Gelatinous invisibility
@@ -888,7 +997,7 @@ export default {
 
       if (item.special === "secondWind") return this.secondWind();
       if (item.special === "save")
-        return this.saveAgainst("an effect", () => {});
+        return this.rollSaves([{ what: "an effect", end: () => {} }]);
       if (item.special === "stand") return this.removeConditionByName("prone");
       if (item.key === "drop") return this.addCondition("prone", "manual");
       if (item.attackBonus !== undefined) return; // the row's roller logs it
@@ -904,27 +1013,6 @@ export default {
         secondWindActive: true,
       });
       this.healBy(this.bloodiedAt, "second wind, +2 to all defenses");
-    },
-    deathSave() {
-      const roll = d20();
-      const total = roll + this.saveBonus;
-      const fails = (Number(this.char.death_fails) || 0) + (total < 10 ? 1 : 0);
-      if (total < 10) this.emitSave({ death_fails: fails });
-      // Undead: a passed death save heals your level
-      else if (this.rules.deathSaveHeal)
-        this.$nextTick(() =>
-          this.healBy(Number(this.char.lvl), "passed death save")
-        );
-      this.log(
-        `Death saving throw: ${total}. ${
-          total >= 10
-            ? "No change."
-            : fails >= 3
-            ? "Third failure: your character dies."
-            : `Failed (${fails}/3).`
-        }`,
-        total >= 10 ? "" : "crit"
-      );
     },
     applyDamage(amount, type, source = "") {
       const adjusted = adjustDamage(this.char, amount, type, {
@@ -983,12 +1071,12 @@ export default {
       }
       this.amount = null;
     },
-    setTemp() {
-      // keep the higher of the two values
-      const temp = Math.max(Number(this.char.temp) || 0, this.amount);
-      this.emitSave({ temp: String(temp) });
-      this.log(`Temporary hit points: ${temp}.`, "heal");
+    // temporary hit points stack (user ruling Q14)
+    async setTemp() {
+      const amount = this.amount;
       this.amount = null;
+      const r = await this.run("heals", { amount, temporary: true });
+      if (r.ok) this.logLines(r.result.lines);
     },
     addCondition(name, duration) {
       if (this.rules.immune.includes(name)) {
@@ -1043,39 +1131,33 @@ export default {
         manual: "until removed",
       }[d];
     },
-    // Omega Charge checks for used tech (p.70), rolled when ending.
+    // Omega Charge checks for used tech, at the end of the encounter (p.69)
     openEnd() {
-      const uber = this.char.uber_feature === UBER_FEATURES[1];
-      let uberUsed = false;
       this.charges = (this.char.omega_tech || [])
         .map((c, index) => ({ ...c, index }))
-        .filter((c) => c.used && !c.salvaged)
-        .map((c) => {
-          // origin modifiers to Omega Charge checks (Extraterrestrial, Prehistoric)
-          const roll = d20() + (this.rules.omegaCharge || 0);
-          let keep = roll >= 10;
-          let byUber = false;
-          if (!keep && uber && !uberUsed) keep = byUber = uberUsed = true;
-          return {
-            index: c.index,
-            name: c.name || "Omega Tech",
-            roll,
-            keep,
-            uber: byUber,
-          };
-        });
+        .filter((c) => c.name && c.used && !c.salvaged && !c.discharged)
+        .map((c) => ({ index: c.index, name: c.name, result: null }));
+      this.uberPick =
+        this.uber && this.charges.length ? this.charges[0].index : null;
       this.confirmEnd = true;
     },
-    endEncounter(shortRest) {
-      const lost = this.charges.filter((c) => !c.keep).map((c) => c.index);
-      const omega = (this.char.omega_tech || [])
-        .filter((_, i) => !lost.includes(i))
-        .map((c) => ({ ...c, used: false }));
-      // one save, so the changes can't overwrite each other
+    async rollCharges() {
+      for (const charge of this.unchecked) {
+        const r = await this.run("omega-charge-checks", {
+          index: charge.index,
+        });
+        if (!r.ok) break;
+        charge.result = r.result;
+        this.log(r.log.text, r.log.kind);
+      }
+    },
+    async endEncounter(shortRest) {
+      const omega = (this.char.omega_tech || []).map((c) => ({
+        ...c,
+        used: false,
+      }));
       this.$emit("save", {
         temp: "",
-        // discard and redraw the Alpha cards (p.68)
-        ...refreshAlpha(this.char, this.alphaCatalog),
         omega_tech: omega,
         ...(this.state.ammoUses > 1 ? { has_ammo: false } : {}),
         ...(shortRest ? { hp: this.max, death_fails: 0 } : {}),
@@ -1084,6 +1166,9 @@ export default {
       this.charges = [];
       this.confirmEnd = false;
       this.dialog = false;
+      // discard and redraw the Alpha cards (p.67); runs after the save above
+      const r = await this.run("alpha-refreshes", {});
+      if (r.ok) this.ended = r.log;
     },
   },
 };

@@ -1,9 +1,18 @@
 import api from "../lib/api.js";
+import gameStore from "../lib/gameStore.js";
 
 // the gamma calls (not weapons) always asked for JSON
 const ACCEPT = { headers: { Accept: "application/json" } };
 
 const API = "/api/gamma-world";
+
+// the shared command action (same contract as ARC and Mork Borg), run against
+// this module's own `character`
+const { gammaCommand } = gameStore({
+  path: "gamma-world",
+  name: "Gamma",
+  ref: {},
+}).actions;
 
 const state = {
   character: [],
@@ -13,6 +22,7 @@ const state = {
   },
   gearAc: 0,
   catalog: [], // rulebook gear catalog (catalog/)
+  gammaRules: null, // character tables (rules/)
   omegaCatalog: [], // Omega Tech card checklist (omega-cards/)
   alphaCatalog: [], // Alpha Mutation card checklist (alpha-cards/)
 };
@@ -23,6 +33,7 @@ const getters = {
   editStatus: (state) => state.updateSuccess,
   gearAc: (state) => state.gearAc,
   catalog: (state) => state.catalog,
+  gammaRules: (state) => state.gammaRules,
   omegaCatalog: (state) => state.omegaCatalog,
   alphaCatalog: (state) => state.alphaCatalog,
 };
@@ -39,6 +50,27 @@ const actions = {
     const response = await api.get(`${API}/omega-cards/`, { public: true });
     commit("setOmegaCatalog", response.data);
     return response.data;
+  },
+  async fetchGammaRules({ commit, state }) {
+    if (state.gammaRules) return state.gammaRules;
+    const response = await api.get(`${API}/rules/`, { public: true });
+    commit("setGammaRules", response.data);
+    return response.data;
+  },
+  // one server command: the server rolls, applies and logs it
+  gammaCommand({ commit, dispatch, state }, payload) {
+    return gammaCommand(
+      {
+        state: {
+          get gammaCharacter() {
+            return state.character;
+          },
+        },
+        commit: (_, character) => commit("editCharacter", character),
+        dispatch: (_, id) => dispatch("fetchCharacter", { id, reload: true }),
+      },
+      payload
+    );
   },
   // loaded once; the catalog is the same for everyone
   async fetchCatalog({ commit, state }) {
@@ -194,6 +226,7 @@ const actions = {
 
 const mutations = {
   setCatalog: (state, items) => (state.catalog = items),
+  setGammaRules: (state, rules) => (state.gammaRules = rules),
   setOmegaCatalog: (state, cards) => (state.omegaCatalog = cards),
   setAlphaCatalog: (state, cards) => (state.alphaCatalog = cards),
   setCharacter: (state, character) => (state.character = character),

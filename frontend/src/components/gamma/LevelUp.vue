@@ -22,7 +22,7 @@
             }}
           </div>
         </template>
-        <div v-else class="caption">Max level</div>
+        <div v-else-if="current" class="caption">Max level</div>
       </div>
     </div>
     <v-btn
@@ -47,9 +47,9 @@
           </p>
           <ul>
             <li>
-              <b>+5 maximum hit points</b>: {{ sheetMaxHP(char) }} →
-              {{ newMax }} (bloodied {{ Math.floor(newMax / 2) }}). The extended
-              rest restores you to full.
+              <b>+5 maximum hit points</b> (now
+              {{ (char.derived || {}).max_hp }}). The extended rest restores you
+              to full.
             </li>
             <li>
               <b>+1 level bonus</b> to AC, Fortitude, Reflex, Will, initiative,
@@ -78,7 +78,7 @@
               <v-radio
                 v-for="option in pick.options"
                 :key="option"
-                :value="char[option]"
+                :value="option"
                 color="light-blue darken-3"
               >
                 <PowerCard
@@ -110,8 +110,8 @@
           <v-btn flat @click="dialog = false">Cancel</v-btn>
           <v-btn
             color="light-blue darken-3"
-            :dark="ready"
-            :disabled="!ready"
+            :dark="ready && !busy()"
+            :disabled="!ready || busy()"
             @click="confirm"
           >
             Become level {{ next.level }}
@@ -123,19 +123,15 @@
 </template>
 
 <script>
-import {
-  advancementFor,
-  levelUpPatch,
-  levelUpPick,
-  UBER_FEATURES,
-} from "../../config/config.js";
-import { sheetMaxHP } from "./sheetMaxHp.js";
+import { mapActions, mapGetters } from "vuex";
+import { UBER_FEATURES } from "../../config/config.js";
 
 import PowerCard from "./PowerCard";
 
 export default {
   props: ["char"],
   components: { PowerCard },
+  inject: ["run", "busy"],
   data() {
     return {
       dialog: false,
@@ -145,14 +141,19 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(["gammaRules"]),
     current() {
-      return advancementFor(this.char.lvl) || advancementFor(1);
+      return this.row(Number(this.char.lvl));
     },
     next() {
-      return advancementFor(Number(this.char.lvl) + 1);
+      return this.current && this.row(Number(this.char.lvl) + 1);
     },
-    newMax() {
-      return sheetMaxHP(this.char, 1);
+    // the power pick this level involves (p.32)
+    involved() {
+      const level = this.next && this.next.level;
+      return this.gammaRules.POWER_PICKS.find(
+        (p) => p.first === level || p.second === level
+      );
     },
     // every choice this level asks for has been made
     ready() {
@@ -175,35 +176,46 @@ export default {
     },
     // a choice to make now: the first pick at 2/3/5, or a skipped one at 6/7/9
     pick() {
-      const pick = levelUpPick(this.char);
+      const pick = this.involved;
       return pick && !this.char[pick.fields[0]] ? pick : null;
     },
     // the second-origin option that arrives automatically at 6, 7 and 9
     gained() {
-      const pick = levelUpPick(this.char);
-      if (
-        !pick ||
-        pick.second !== this.next.level ||
-        !this.char[pick.fields[0]]
-      )
-        return null;
-      return { name: pick.name, text: levelUpPatch(this.char)[pick.fields[1]] };
+      const pick = this.involved;
+      const first = pick && this.char[pick.fields[0]];
+      if (!first || pick.second !== this.next.level) return null;
+      const text = pick.options
+        .map((o) => this.char[o])
+        .find((t) => t !== first);
+      return { name: pick.name, text };
     },
   },
+  created() {
+    this.fetchGammaRules();
+  },
   methods: {
-    sheetMaxHP,
+    ...mapActions(["fetchGammaRules"]),
+    row(level) {
+      const rows = (this.gammaRules || {}).ADVANCEMENT || [];
+      return rows.find((r) => r.level === level);
+    },
     open() {
       this.choice = null;
       this.uber = null;
       this.dialog = true;
     },
     confirm() {
-      this.$emit("save", {
-        ...levelUpPatch(this.char, this.choice, this.uber),
-        hp: this.newMax,
-        xp: this.xp,
-      });
       this.dialog = false;
+      // `rested`: the dialog says the extended rest comes first
+      this.run(
+        "level-ups",
+        {
+          rested: true,
+          ...(this.pick ? { pick: this.pick.name, choice: this.choice } : {}),
+          ...(this.next.level === 10 ? { uber: this.uber } : {}),
+        },
+        "level"
+      );
     },
   },
 };

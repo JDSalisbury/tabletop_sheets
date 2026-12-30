@@ -25,17 +25,17 @@
 </template>
 
 <script>
-import { capString, skillTotals } from "../../config/config.js";
+import { capString, signed } from "../../lib/format.js";
 export default {
   props: ["char"],
   computed: {
     skills() {
-      return skillTotals(this.char);
+      return (this.char.derived || {}).skills || [];
     },
   },
   methods: {
     capString,
-    signed: (n) => (n >= 0 ? `+${n}` : `${n}`),
+    signed,
   },
 };
 </script>

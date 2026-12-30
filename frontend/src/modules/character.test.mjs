@@ -351,3 +351,41 @@ test("deleting gear leaves gearAc as it was", async () => {
   // pins current behavior: gearAc only changes on fetchCharacter
   assert.equal(store.getters.gearAc, 1);
 });
+
+test("gammaCommand POSTs the command and swaps in the returned character", async () => {
+  sheet();
+  reply = () => ({
+    result: { roll: 7 },
+    dice: [7],
+    character: { id: 1, name: "Zed", hp: 9, gear: [] },
+    log: { id: 3, section: "omega", text: "Omega check: 7." },
+  });
+  const r = await store.dispatch("gammaCommand", {
+    id: "1",
+    command: "omega-checks",
+    body: {},
+  });
+  assert.deepEqual(calls, [
+    req("post", `${API}/characters/1/omega-checks/`, {}),
+  ]);
+  assert.equal(r.ok, true);
+  assert.equal(r.log.text, "Omega check: 7.");
+  assert.equal(g("char").hp, 9);
+});
+
+test("a refused gammaCommand returns the server's reason and reloads", async () => {
+  sheet();
+  reply = (c) => {
+    if (c.method === "get") return { id: 1, name: "Saved", gear: [] };
+    const e = new Error("400");
+    e.response = { status: 400, data: { detail: "No XP (p.32)." } };
+    throw e;
+  };
+  const r = await store.dispatch("gammaCommand", {
+    id: "1",
+    command: "level-ups",
+    body: { rested: true },
+  });
+  assert.deepEqual(r, { ok: false, problems: ["No XP (p.32)."] });
+  assert.equal(g("char").name, "Saved");
+});
