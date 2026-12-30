@@ -681,11 +681,10 @@ def _most_targets(item):
 def _item(character, sheet, source, index):
     """What is being used, built from the sheet, never from the request."""
     if source == "opportunity":  # a melee basic attack (pp.17, 20)
-        held = [w for w in sheet["weapons"] if w["equipped"]]
-        armed = [w for w in held if _is_melee(w)]
-        if held and not armed:
-            _refuse("An opportunity attack needs a melee weapon (p.20).")
-        melee = powers.basic_attacks({**sheet, "weapons": armed})[0]  # none held: unarmed
+        armed = [w for w in sheet["weapons"] if w["equipped"] and _is_melee(w)]
+        if not armed:
+            _refuse("An opportunity attack needs a melee weapon (p.17).")
+        melee = powers.basic_attacks({**sheet, "weapons": armed})[0]
         bonus = encounter.trait_rules(sheet).get("opportunity", 0)
         return {**melee, "name": "Opportunity attack", "action": "opportunity",
                 "attackBonus": melee["attackBonus"] + bonus, "gun": False, "range": ""}

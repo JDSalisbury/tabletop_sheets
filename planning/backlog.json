@@ -3318,7 +3318,7 @@
       "risk": "low",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "After RF-147 only because both edit services.py and test_encounter.py."
     },
     {
