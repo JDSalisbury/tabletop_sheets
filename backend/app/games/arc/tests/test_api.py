@@ -165,12 +165,36 @@ class ArcLimitTests(ApiCase):
 
     def test_mod_and_maximum_limits_follow_the_modifier(self):
         """p.45-46: the maximum is 2d6 + modifier."""
-        for body in ({"blood_mod": 100}, {"blood_mod": 0}, {"blood_mod": 6, "blood_max": 18},
+        models.Character.objects.filter(pk=self.hero.pk).update(blood_mod=100)
+        for body in ({"blood_mod": 100}, {"blood_mod": 6, "blood_max": 18},
                      {"blood_max": 8}, {"guts_mod": 0, "guts_max": 12}):
             with self.subTest(body=body):
                 r = self.patch(body)
                 self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(self.patch({"blood_max": 19}).status_code, 400)  # mod is 6
+
+    def test_a_mod_is_raised_only_by_spending_xp(self):
+        """RF-171 (p.81): PATCH and PUT may resend or lower it, never raise it."""
+        for track in ("blood", "guts"):
+            name = f"{track}_mod"
+            with self.subTest(name):
+                models.Character.objects.filter(pk=self.hero.pk).update(**{name: 3, "xp_unspent": 4})
+                for value in (4, "4"):
+                    r = self.patch({name: value})
+                    self.assertEqual(r.status_code, 400, r.data)
+                    self.assertIn("command.", r.data[name][0])
+                r = self.as_(self.owner).put(self.url, {"name": "Ash", name: 4}, format="json")
+                self.assertEqual(r.status_code, 400, r.data)
+                self.assertEqual(self.patch({name: 3}).status_code, 200)  # resent
+                r = self.as_(self.owner).post(
+                    f"{self.url}advancements/", {"kind": "mod", "name": track}, format="json")
+                self.assertEqual(r.status_code, 200, r.data)
+                self.assertEqual(r.data["character"][name], 4)
+                r = self.patch({name: 2})
+                self.assertEqual((r.status_code, r.data[name]), (200, 2))
+        # a saved bad value below zero is no exception
+        models.Character.objects.filter(pk=self.hero.pk).update(blood_mod=-5)
+        self.assertEqual(self.patch({"blood_mod": 0}).status_code, 400)
 
     def test_a_saved_bad_mod_or_maximum_may_only_move_toward_the_limit(self):
         models.Character.objects.filter(pk=self.hero.pk).update(blood_mod=999999, blood_max=999)
