@@ -205,6 +205,7 @@
                   <v-card :key="5" flat>
                     <RollResult :entry="errorAt('weapons')" />
                     <WeaponTab
+                      :key="refusals"
                       :char="char"
                       @save="(patch) => save(patch, 'weapons')"
                     />
@@ -234,6 +235,7 @@
                   <v-card :key="8" flat class="pa-3">
                     <RollResult :entry="errorAt('details')" />
                     <RoleplayDetails
+                      :key="refusals"
                       :value="char.roleplay"
                       :origins="`${char.origin1_first} ${char.origin2_second}`"
                       @input="(roleplay) => save({ roleplay }, 'details')"
@@ -330,6 +332,7 @@ export default {
       changePicture: false,
       active: 0,
       saveError: null, // { id, kind, text, at }: why the last save was refused
+      refusals: 0, // keys inputs that would keep showing refused text
     };
   },
   name: "play",
@@ -426,6 +429,7 @@ export default {
         await this.updateCharacter(request);
       } catch (e) {
         const text = errorMessage(e);
+        this.refusals++;
         this.saveError = { id: Date.now(), kind: "save-error", text, at };
       }
     },

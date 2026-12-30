@@ -234,6 +234,20 @@ test("a refused save of a character no longer shown does not reload it", async (
   );
 });
 
+test("a late reload does not replace the sheet opened meanwhile", async () => {
+  sheet();
+  reply = (c) => {
+    if (c.method === "put") throw new Error("500");
+    // sheet 2 lands while sheet 1 is still reloading
+    store.commit("setCharacter", { id: 2, gear: [] });
+    return { id: 1, gear: [] };
+  };
+  await assert.rejects(
+    store.dispatch("updateCharacter", { key, id: 1, data: {} })
+  );
+  assert.equal(g("char").id, 2);
+});
+
 test("deleteCharacter DELETEs with the token and drops it from the list", async () => {
   store.commit("setCharacters", [{ id: 1 }, { id: 2 }]);
   await store.dispatch("deleteCharacter", { key, id: 1 });
