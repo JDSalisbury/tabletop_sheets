@@ -517,22 +517,20 @@ import * as mb from "../../config/morkborg.js";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
+import rollLog from "../../lib/rolllog.js";
 
 const ARMOR_DIE = [null, "d2", "d4", "d6"];
 
 export default {
   name: "MorkSheet",
   components: { PictureInput, PortraitPrompt, RollResult },
+  mixins: [rollLog("mork-borg", "mb")],
   data() {
     return {
       ref: null,
       scumReroll: false, // offered after a Scum gets better
       dr: 12,
       amount: null,
-      // the rolls survive a reload (this browser only)
-      log: JSON.parse(
-        localStorage.getItem(`mb-log-${this.$route.params.id}`) || "[]"
-      ),
       pickWeapon: null,
       pickScroll: null,
       pickGear: null,
@@ -595,13 +593,6 @@ export default {
     carry() {
       return mb.load(this.c);
     },
-    // the latest result for each section, shown under its heading
-    latest() {
-      const out = {};
-      for (const e of this.log)
-        if (e.section && !out[e.section]) out[e.section] = e;
-      return out;
-    },
     dirty() {
       return (
         !!this.c &&
@@ -617,12 +608,6 @@ export default {
     },
   },
   watch: {
-    log(log) {
-      localStorage.setItem(
-        `mb-log-${this.$route.params.id}`,
-        JSON.stringify(log)
-      );
-    },
     // start the edit boxes from the saved text (and after a reload)
     mbCharacter: {
       immediate: true,
@@ -659,8 +644,7 @@ export default {
     },
     // every roll goes in the log, and shows in its own section too
     say(section, text, kind = "") {
-      this.log.unshift({ id: Date.now() + Math.random(), section, text, kind });
-      this.log.splice(30);
+      this.note(section, text, kind);
     },
     describe(r) {
       const mods = r.mods.map((m) => `${mb.signed(m.dr)} ${m.why}`).join(", ");
