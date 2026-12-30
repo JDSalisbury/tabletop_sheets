@@ -505,8 +505,10 @@ export default {
         body: JSON.parse(body),
       });
       if (body !== this.draft) return; // a later change is on its way
-      if (r.ok) this.preview = r;
-      else this.fail("Couldn't work out your defenses.", r.problems);
+      if (r.ok) {
+        this.preview = r;
+        this.error = "";
+      } else this.fail("Couldn't work out your defenses.", r.problems);
     },
   },
   created() {
