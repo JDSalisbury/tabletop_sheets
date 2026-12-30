@@ -268,8 +268,13 @@ export default {
         });
         this.$delete(this.unsaved, weapon.id);
       } catch (e) {
-        // refused: back to the saved values
-        if (e.response) this.$delete(this.unsaved, weapon.id);
+        // refused fields go back to the saved values; keep the rest typed
+        const typed = this.unsaved[weapon.id];
+        if (typed && changes && e.response && e.response.status === 400)
+          Object.keys(e.response.data).forEach((k) => {
+            // retyped while saving: keep that too
+            if (typed[k] === changes[k]) this.$delete(typed, k);
+          });
         this.showError(weapon.id, e);
       }
     },
