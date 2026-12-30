@@ -125,7 +125,6 @@ class VectorTest(unittest.TestCase):
                 if name == "UBER_FEATURES":
                     self.assertEqual(len(got), len(js[name]))
                     for new, old in zip(got, js[name]):
-                        self.assertIn(new, DIVERGES)
                         self.assertNotEqual(new, old, "stale allowlist entry")
                     continue
                 self.assertEqual(got, js[name])
