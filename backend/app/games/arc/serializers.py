@@ -54,16 +54,26 @@ def _over_limit(data, saved):
         bad = _problems(serializers.DictField(child=_ranks()), new)
         if bad:
             errors[name] = bad
-    old = [b.get("minor") for b in _dicts(saved.bonds)]
+    for name in ("bonds", "powers"):
+        if name in data and not isinstance(data[name], list) and data[name] != getattr(saved, name):
+            errors[name] = ["Expected a list."]
+    # Each saved row excuses one row resent as it was. Matched by name, not
+    # place, so removing an earlier row doesn't strand an old bad one.
+    old = [(b.get("name"), b.get("minor")) for b in _dicts(saved.bonds)]
     for bond in _dicts(data.get("bonds")):
-        minor = bond.get("minor", 0)
-        bad = minor not in old and _problems(BondSerializer().fields["minor"], minor)  # p.60
+        row = (bond.get("name"), bond.get("minor"))
+        if row in old:
+            old.remove(row)
+            continue
+        bad = _problems(BondSerializer().fields["minor"], bond.get("minor", 0))  # p.60
         if bad:
             errors["bonds"] = bad
     old = [(p.get("name"), p.get("have"), p.get("max")) for p in _dicts(saved.powers)]
     for power in _dicts(data.get("powers")):
         have, high = power.get("have", 0), power.get("max")
-        if (power.get("name"), power.get("have"), high) in old:
+        row = (power.get("name"), power.get("have"), high)
+        if row in old:
+            old.remove(row)
             continue
         bad = _problems(serializers.IntegerField(
             min_value=0, max_value=high if type(high) is int else 0), have)  # p.57
@@ -78,7 +88,8 @@ def _over_limit(data, saved):
         healing = name in ("blood", "guts") and value >= getattr(saved, name)
         if changed and value < 0 and not healing:
             errors[name] = ["Can't be below 0."]
-        elif (changed or high != getattr(saved, top)) and value > high:
+        # an old excess may stay or shrink (the sheet's XP awards raise both)
+        elif value > high and value - high > getattr(saved, name) - getattr(saved, top):
             errors[name] = [f"Can't be above {top} ({high})."]
     if data.get("xp_total", 0) < 0 and data["xp_total"] != saved.xp_total:
         errors["xp_total"] = ["Can't be below 0."]

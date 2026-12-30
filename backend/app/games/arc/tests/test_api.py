@@ -69,6 +69,8 @@ class ArcLimitTests(ApiCase):
             yield "bonds", {"bonds": [{"name": "Bo", "minor": value}]}
         for value in (-1, 3, "x"):
             yield "powers", self.power(value)
+        yield "bonds", {"bonds": {"x": {"minor": 500}}}
+        yield "powers", {"powers": {"x": {"have": 50, "max": 1}}}
         for name, value in (("blood", -1), ("blood", 11), ("guts", -1), ("guts", 9),
                             ("xp_unspent", -1), ("xp_unspent", 11), ("xp_total", -1)):
             yield name, {name: value}
@@ -86,6 +88,27 @@ class ArcLimitTests(ApiCase):
         self.assertEqual(self.patch({"blood_max": 4}).status_code, 400)  # blood is 5
         self.assertEqual(self.patch({"xp_total": 3}).status_code, 400)  # 4 unspent
         self.assertEqual(self.patch({"blood_max": 12, "blood": 12}).status_code, 200)
+
+    def test_a_saved_bad_row_excuses_only_itself(self):
+        bo = {"name": "Bo", "minor": 99}
+        cy = {"name": "Cy", "minor": 1}
+        bad = {"name": "A", "kind": "spell", "have": 9, "max": 2}
+        models.Character.objects.filter(pk=self.hero.pk).update(bonds=[cy, bo], powers=[bad])
+        for body in ({"bonds": [{**cy, "minor": 99}, bo]}, {"bonds": [cy, bo, bo]},
+                     {"bonds": [cy, bo, {"name": "New", "minor": 99}]},
+                     {"powers": [bad, bad]}, {"powers": [bad, {**bad, "name": "B"}]}):
+            with self.subTest(body=body):
+                self.assertEqual(self.patch(body).status_code, 400)
+        r = self.patch({"bonds": [bo]})  # an earlier bond removed
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_an_old_xp_excess_may_stay_or_shrink(self):
+        models.Character.objects.filter(pk=self.hero.pk).update(xp_total=1, xp_unspent=5)
+        for total, unspent, status in ((4, 9, 400), (4, 8, 200), (19, 23, 200), (19, 19, 200),
+                                       (19, 20, 400)):
+            with self.subTest(total=total, unspent=unspent):
+                r = self.patch({"xp_total": total, "xp_unspent": unspent})
+                self.assertEqual(r.status_code, status, r.data)
 
     def test_negative_blood_and_guts_may_only_heal(self):
         """p.80: they sit at zero or less, so a write toward 0 passes."""
@@ -127,7 +150,8 @@ class ArcLimitTests(ApiCase):
         self.assertEqual(self.as_(self.owner).get(self.url).status_code, 200)
         # resent as saved, beside a good edit
         r = self.patch({"skills": {"focus": 9, "guile": 1}, "blood": -7, "blood_max": 11,
-                        "bonds": [{"name": "Bob", "minor": 99}], "powers": [bad]})
+                        "bonds": [{"name": "Bo", "minor": 99}, {"name": "Cyn", "minor": 2}],
+                        "powers": [bad]})
         self.assertEqual(r.status_code, 200, r.data)
         # each command patches the field that holds the bad value
         for command, body in (("damages", {"track": "blood", "amount": 1}),
