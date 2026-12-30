@@ -211,7 +211,9 @@ class RollTests(ApiCase):
     def test_rules_tables_are_public(self):
         r = APIClient().get("/api/gamma-world/rules/")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(set(r.data), {"SKILLS", "ADVANCEMENT", "POWER_PICKS"})
+        self.assertEqual(set(r.data), {
+            "SKILLS", "ADVANCEMENT", "POWER_PICKS", "WEAPON_TABLE", "ARMOR_TABLE",
+            "CONDITIONS", "SITUATIONS", "DAMAGE_TYPES"})
         for text in rules.UBER_FEATURES:
             self.assertNotIn(text, r.content.decode())
 
