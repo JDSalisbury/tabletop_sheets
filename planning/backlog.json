@@ -3513,6 +3513,32 @@
       "status": "done"
     },
     {
+      "id": "RF-171",
+      "epic": "E5",
+      "title": "Raise ARC Blood and Guts modifiers only by spending XP",
+      "why": "PR #115 review: a player PATCH can set blood_mod/guts_mod anywhere in 0-100 for free, skipping the XP cost (p.81). User ruling 2026-12-30: mods rise only via the XP-spend command.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/serializers.py",
+        "backend/app/games/arc/tests/test_api.py"
+      ],
+      "depends_on": [
+        "RF-163"
+      ],
+      "acceptance": [
+        "A player PATCH that raises blood_mod or guts_mod gets a 400 naming the field; the XP-spend command is the only way up (p.81).",
+        "A value resent unchanged passes; a lower value follows the RF-163 limits (decide and cite whether the book allows lowering).",
+        "Create and the XP-spend / undo commands still set the mods; no input gives a 500."
+      ],
+      "tests": [
+        "Django API tests: raise refused, resend passes, XP spend still raises, undo still lowers, junk types 400"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
       "id": "RF-164",
       "epic": "E5",
       "title": "Make the Gamma Encounter dialog and catalog Add readable in every look",
