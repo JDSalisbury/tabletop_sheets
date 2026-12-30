@@ -1394,14 +1394,17 @@ export default {
 .encounter .alpha-card ::placeholder {
   opacity: 0.85;
 }
-.encounter .encounter-body .v-btn.v-btn--disabled {
+.encounter .encounter-body .v-btn.v-btn--disabled:not(.v-btn--icon) {
   color: #37474f !important;
 }
-/* no grey fill to mark these off, so a lighter ink */
-.encounter .encounter-body .v-btn.v-btn--flat.v-btn--disabled {
+/* icon buttons (the Omega card discard) keep their own color.
+   no grey fill to mark these off, so a lighter ink */
+.encounter
+  .encounter-body
+  .v-btn.v-btn--flat.v-btn--disabled:not(.v-btn--icon) {
   color: #5c6970 !important;
 }
-.encounter .encounter-body .v-btn.v-btn--disabled .v-icon {
+.encounter .encounter-body .v-btn.v-btn--disabled:not(.v-btn--icon) .v-icon {
   color: inherit !important;
 }
 /* white on Vuetify's green darken-2 is 4.1:1; the gamma look's own wins */
