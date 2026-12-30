@@ -313,9 +313,9 @@ html.theme-arc-page body {
 .theme-arc .powers-tab .v-radio .v-icon {
   color: var(--arc-ink) !important;
 }
-/* Vuetify's disabled black-on-slate vanishes: a dimmed outline instead */
+/* Vuetify's disabled black-on-slate vanishes: dimmed light ink and an outline
+   (raised buttons keep Vuetify's faint fill) */
 .theme-arc .v-btn.v-btn--disabled {
-  background: transparent !important;
   border: 1px solid var(--arc-line);
   color: var(--arc-ink) !important;
   opacity: 0.65;
@@ -344,6 +344,11 @@ html.theme-arc-page body {
   --arc-ink: #222;
   --arc-gold: #8a6510;
   --arc-teal: #23756b;
+}
+/* its own disabled inks already pass there: no dimming or outline */
+.theme-arc .encounter-body .v-btn.v-btn--disabled {
+  opacity: 1;
+  border: 0;
 }
 .theme-arc .encounter-end {
   --enc-warn: #ff8a80;

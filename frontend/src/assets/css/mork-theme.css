@@ -187,9 +187,9 @@ html.theme-mork-page body {
   filter: invert(0.92);
 }
 
-/* Vuetify's disabled black-on-black vanishes: a dimmed outline instead */
+/* Vuetify's disabled black-on-black vanishes: dimmed light ink and an outline
+   (raised buttons keep Vuetify's faint fill) */
 .theme-mork .v-btn.v-btn--disabled {
-  background: transparent !important;
   border: 1px solid var(--arc-line);
   color: var(--mb-bone) !important;
   opacity: 0.65;
@@ -232,6 +232,11 @@ html.theme-mork-page body {
   --mb-yellow: #7a6200;
   --mb-pink: #c2187f;
   --mb-bone: #222;
+}
+/* its own disabled inks already pass there: no dimming or outline */
+.theme-mork .encounter-body .v-btn.v-btn--disabled {
+  opacity: 1;
+  border: 0;
 }
 .theme-mork .encounter-end {
   --enc-warn: #ff8a80;
