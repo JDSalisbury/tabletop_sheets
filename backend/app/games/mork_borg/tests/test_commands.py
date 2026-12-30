@@ -207,6 +207,7 @@ class CommandTests(Base):
         self.assertEqual((r["hp"], r["broken"]["r"], self.hero.hp), (0, 1, 0))
         self.run_command("hp-losses", {"amount": 1}, [], "hp", "bad", "Below zero HP: dead.")
         self.assertEqual(self.hero.hp, -1)
+        self.patch(shield=True)  # so shield-breaks is refused for being dead, not shieldless
         for command in ("hp-losses", "heals", "shield-breaks"):
             self.assertEqual(self.post(command, COMMANDS[command]).status_code, 400, command)
 
