@@ -136,7 +136,6 @@ def _num(value):
 
 MAX_MOD = 100  # ponytail: the book sets no limit on a bought modifier; this is ours
 MAX_INSTANCES = 30  # ponytail: nor on power instances (p.57); as DraftSerializer
-MAX_BONDS = 30  # ponytail: as DraftSerializer; bounds the death log line
 MAX_XP = 100_000  # ponytail: nor on XP; keeps an award inside the column
 
 
@@ -280,17 +279,23 @@ def _fallen(character):
 
 
 def death(character, dice):
-    """A fallen hero who is let die: each ally gains 3x their minor bond
-    levels with them (p.80). The Doom Moment is the clock's own command."""
+    """A fallen hero who is let die: the Doomsday Clock consumes one Moment.
+    Each ally's XP comes from their own bond levels with this hero, which this
+    sheet doesn't hold (bonds can be uneven, p.60), so it is only told (p.80)."""
     if character.dead or not _fallen(character):
         _refuse("Only a fallen, living hero can die.")
-    allies = [{"name": str(b.get("name") or "an ally")[:120],
-               "xp": 3 * _clamp(b.get("minor"), rules.MAX_MINOR)}
-              for b in _rows(character.bonds)[:MAX_BONDS]]
-    allies = [a for a in allies if a["xp"]]
-    gains = ", ".join(f"{a['name']} +{a['xp']} XP" for a in allies)
-    text = f"Your hero dies. {f'Allies gain: {gains}.' if gains else 'No bonds to pass on XP.'}"
-    return {"allies": allies}, {"dead": True}, _entry("health", "fail", text)
+    patch = {"dead": True}
+    text = ("Your hero dies. Each ally gains XP equal to 3x their minor bond "
+            "levels with you (p.80).")
+    doom = _doom(character.doom)
+    moment = doom["used"] < doom["moments"]  # none to take: no clock, or all gone
+    if moment:  # p.80; no Omens passed, so no Omen dice (those are an advance's, p.33)
+        r = rules.advance_clock({**doom, "omens": []}, dice)
+        patch["doom"] = {**doom, "used": r["used"]}
+        tail = ("Every moment is gone: the Doom arrives." if r["doomed"]
+                else f"{doom['moments'] - r['used']} moments left.")
+        text += f" The Doomsday Clock consumes a moment. {tail}"
+    return {"moment": moment}, patch, _entry("health", "fail", text)
 
 
 def fall(character, dice):

@@ -481,19 +481,40 @@ class SheetCommandTests(HeroCase):
         for bond in (0, 1, 2):
             self.assertRefused("bond-sacrifices", {"bond": bond})
 
+    DIED = ("Your hero dies. Each ally gains XP equal to 3x their minor bond "
+            "levels with you (p.80).")
+
     def test_death(self):
         self.assertRefused("deaths")  # still standing
-        self.patch(approaches={}, bonds=[
-            {"name": "Bo", "minor": 9}, "junk", {"minor": 999}, {"name": "Cy", "minor": 0}])
+        self.patch(approaches={})
         data = self.run_command("deaths")
         self.assertTrue(self.hero.dead)
-        self.assertLogged(data, "health", "fail", "Your hero dies. Allies gain: Bo +27 XP, an ally +36 XP.")
+        self.assertEqual(self.hero.bonds, [{"name": "Bo", "minor": 9}])
+        self.assertLogged(data, "health", "fail", self.DIED)  # no clock built
         self.assertRefused("deaths")
 
-    def test_death_without_bonds(self):
-        self.patch(approaches={}, bonds={"not": "a list"})
+    def test_death_takes_a_moment_without_omen_dice(self):
+        omens = [{"text": "Crows", "resolved": False}]
+        self.patch(approaches={}, doom={"moments": 6, "used": 2, "omens": omens})
+        data = self.run_command("deaths")  # no faces: nothing may be rolled
+        self.assertEqual(self.hero.doom["used"], 3)
+        self.assertEqual(self.hero.doom["omens"], omens)
+        self.assertLogged(data, "health", "fail", f"{self.DIED} The Doomsday Clock "
+                          "consumes a moment. 3 moments left.")
+
+    def test_death_stops_at_the_last_moment(self):
+        self.patch(approaches={}, doom={"moments": 3, "used": 2})
         data = self.run_command("deaths")
-        self.assertLogged(data, "health", "fail", "Your hero dies. No bonds to pass on XP.")
+        self.assertEqual(self.hero.doom["used"], 3)
+        self.assertTrue(data["log"]["text"].endswith("Every moment is gone: the Doom arrives."))
+        for doom in ({"moments": 3, "used": 3}, {}):  # spent, or never built
+            with self.subTest(doom=doom):
+                PlayLog.objects.all().delete()
+                self.patch(dead=False, doom=doom)
+                data = self.run_command("deaths")
+                self.assertEqual(self.hero.doom, doom)
+                self.assertFalse(data["result"]["moment"])
+                self.assertEqual(data["log"]["text"], self.DIED)
 
     def test_xp_award(self):
         self.patch(xp_total=10, xp_unspent=4)
