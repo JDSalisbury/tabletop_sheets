@@ -345,6 +345,9 @@
         <ul v-if="problems.length" class="arc-problems">
           <li v-for="p in problems" :key="p">{{ p }}</li>
         </ul>
+        <p v-if="check && check.unchecked">
+          <a href="#" @click.prevent="recheck">Check again</a>
+        </p>
         <v-alert :value="!!error" type="error" color="red">{{ error }}</v-alert>
         <v-btn
           class="arc-btn"
@@ -487,16 +490,21 @@ export default {
   watch: {
     checked: "recheck",
   },
-  async created() {
-    await this.fetchArcRef();
-    await this.recheck();
+  created() {
+    this.recheck();
   },
   methods: {
     ...mapActions(["fetchArcRef", "arcCommand", "createArcCharacter"]),
     signed,
     async recheck() {
       const seq = ++this.checkSeq;
-      const r = await this.arcCommand({ command: "drafts", body: this.hero });
+      // the rules load first; "Check again" retries them too
+      const r = await this.fetchArcRef().then(
+        () => this.arcCommand({ command: "drafts", body: this.hero }),
+        () => ({
+          problems: ["Couldn't load the rules. Is the backend running?"],
+        })
+      );
       if (seq !== this.checkSeq) return; // a newer draft is being checked
       this.check = r.ok ? r : failedCheck(r.problems);
     },
