@@ -3344,7 +3344,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "rules-engineer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "RF-150",
