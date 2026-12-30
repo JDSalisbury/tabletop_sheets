@@ -437,6 +437,100 @@ class HarmAndAdvancementTests(HeroCase):
         self.assertFalse(PlayLog.objects.exists())
 
 
+class SheetCommandTests(HeroCase):
+    """RF-145: heal, perform, ritual, sacrifice, death and XP."""
+    run_command = HarmAndAdvancementTests.run_command
+    assertRefused = HarmAndAdvancementTests.assertRefused
+    patch = HarmAndAdvancementTests.patch
+
+    def test_heal_stops_at_the_maximum(self):
+        self.patch(blood=3, blood_max=12, guts=6, guts_max=7)
+        data = self.run_command("heals", {"amount": 5})
+        self.assertEqual((self.hero.blood, self.hero.guts), (8, 7))
+        self.assertLogged(data, "health", "success", "Healed 5 Blood and 5 Guts.")
+
+    def powers(self, name, **held):
+        self.patch(powers=["junk", {"name": name, "kind": "spell", "have": 1, "max": 3, **held}])
+
+    def test_power_perform(self):
+        name = models.Power.objects.exclude(effect="").first().name
+        self.powers(name)
+        data = self.run_command("power-performs", {"name": name})
+        self.assertEqual((self.hero.powers[0], self.hero.powers[1]["have"]), ("junk", 0))
+        self.assertLogged(data, "powers", "success", f"{name}: performed.")
+        self.assertRefused("power-performs", {"name": name})  # none left
+        self.assertRefused("power-performs", {"name": "Nope"})
+        self.powers(name, rest_until=10 ** 15)
+        self.assertRefused("power-performs", {"name": name})
+        enhanced_only = models.Power.objects.filter(effect="").first().name
+        self.powers(enhanced_only)
+        self.assertRefused("power-performs", {"name": enhanced_only})
+
+    def test_power_ritual(self):
+        self.powers("Homebrew", have=0)
+        data = self.run_command("power-rituals", {"name": "Homebrew"})
+        self.assertEqual(self.hero.powers[1]["have"], 3)
+        self.assertLogged(data, "powers", "success", "Homebrew: ritual done, all 3 restored.")
+        self.assertRefused("power-rituals", {"name": "Nope"})
+
+    def test_bond_sacrifice(self):
+        self.patch(bonds=[{"name": "Bo", "minor": 1}, "junk"])
+        data = self.run_command("bond-sacrifices", {"bond": 0})
+        self.assertEqual(self.hero.bonds, [{"name": "Bo", "minor": 0}, "junk"])
+        self.assertLogged(data, "bonds", "", "Sacrificed a bond level with Bo: reroll.")
+        for bond in (0, 1, 2):
+            self.assertRefused("bond-sacrifices", {"bond": bond})
+
+    def test_death(self):
+        self.assertRefused("deaths")  # still standing
+        self.patch(approaches={}, bonds=[
+            {"name": "Bo", "minor": 9}, "junk", {"minor": 999}, {"name": "Cy", "minor": 0}])
+        data = self.run_command("deaths")
+        self.assertTrue(self.hero.dead)
+        self.assertLogged(data, "health", "fail", "Your hero dies. Allies gain: Bo +27 XP, an ally +36 XP.")
+        self.assertRefused("deaths")
+
+    def test_death_without_bonds(self):
+        self.patch(approaches={}, bonds={"not": "a list"})
+        data = self.run_command("deaths")
+        self.assertLogged(data, "health", "fail", "Your hero dies. No bonds to pass on XP.")
+
+    def test_xp_award(self):
+        self.patch(xp_total=10, xp_unspent=4)
+        data = self.run_command("xp-awards", {"amount": 12})
+        self.assertEqual((self.hero.xp_total, self.hero.xp_unspent), (22, 16))
+        self.assertLogged(data, "xp", "success", "Gained 12 XP (total 22, 16 unspent).")
+        self.assertRefused("xp-awards", {"amount": 1}, xp_total=2 ** 63 - 1)
+
+    def test_best_bonuses(self):
+        def bonus(track, kind, n):
+            return {"track": track, "kind": kind, "bonus": n}
+        self.patch(inventory=[
+            {"name": "Sword", "bonuses": [bonus("blood", "damage", 2)]},
+            {"name": "Axe", "bonuses": [bonus("blood", "damage", 1), bonus("guts", "defense", 3)]},
+            "junk", {"name": "Fake", "bonuses": [bonus("blood", "defense", 50), "junk"]}])
+        data = self.as_(self.owner).get(self.url).data
+        self.assertEqual(data["derived"]["best_bonuses"], {
+            "blood": {"damage": 2, "defense": 3}, "guts": {"damage": 0, "defense": 3}})
+
+    def test_bad_input_and_owners(self):
+        for command in ("heals", "xp-awards"):
+            for amount in (0, 100, -1, "x", None):
+                with self.subTest(command=command, amount=amount):
+                    self.assertRefused(command, {"amount": amount})
+        for command, body in (("power-performs", {}), ("power-rituals", {"name": "x" * 61}),
+                              ("bond-sacrifices", {"bond": 100})):
+            with self.subTest(command):
+                self.assertRefused(command, body)
+        for command in ("heals", "power-performs", "power-rituals", "bond-sacrifices",
+                        "deaths", "xp-awards"):
+            with self.subTest(command):
+                self.assertEqual(self.post(command, {}, user=self.other).status_code, 404)
+                r = APIClient().post(f"{self.url}{command}/", {}, format="json")
+                self.assertEqual(r.status_code, 401)
+        self.assertFalse(PlayLog.objects.exists())
+
+
 class ClockTests(HeroCase):
     """RF-103: the Doomsday Clock and Omens (p.30-33)."""
 

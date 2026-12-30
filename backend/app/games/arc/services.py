@@ -136,6 +136,8 @@ def _num(value):
 
 MAX_MOD = 100  # ponytail: the book sets no limit on a bought modifier; this is ours
 MAX_INSTANCES = 30  # ponytail: nor on power instances (p.57); as DraftSerializer
+MAX_BONDS = 30  # ponytail: as DraftSerializer; bounds the death log line
+MAX_XP = 100_000  # ponytail: nor on XP; keeps an award inside the column
 
 
 def _clamp(value, high):
@@ -146,8 +148,11 @@ def derived(c):
     """What the domain says about a saved hero; never stored."""
     approaches, healthy = _map(c.approaches), _map(c.healthy_approaches)
     skills = _map(c.skills)
+    carried = _carried(c.inventory)
     return {
         "fallen": rules.fallen({a: _num(approaches.get(a)) for a in rules.APPROACHES}),
+        "best_bonuses": {t: {k: rules.best_bonus(carried, t, k) for k in ("damage", "defense")}
+                         for t in ("blood", "guts")},
         "major_levels": [rules.major_levels(_num(_map(b).get("minor")))
                          for b in (c.bonds if isinstance(c.bonds, list) else [])],
         "costs": {
@@ -166,12 +171,12 @@ def derived(c):
 ATTACK_TRACKS = {"physique": "blood", "weaponry": "blood", "insight": "guts", "impose": "guts"}
 
 
-def _damage_bonus(inventory, track):
-    carried = [{"bonuses": [{"track": b.get("track"), "kind": b.get("kind"),
-                             "bonus": _clamp(b.get("bonus"), rules.MAX_ITEM_BONUS)}
-                            for b in _rows(item.get("bonuses"))]}
-               for item in _rows(inventory)]
-    return rules.best_bonus(carried, track, "damage")
+def _carried(inventory):
+    """The inventory as `rules.best_bonus` can safely read it (p.54)."""
+    return [{"bonuses": [{"track": b.get("track"), "kind": b.get("kind"),
+                          "bonus": _clamp(b.get("bonus"), rules.MAX_ITEM_BONUS)}
+                         for b in _rows(item.get("bonuses"))]}
+            for item in _rows(inventory)]
 
 
 def _hit_text(hit, result):
@@ -194,7 +199,8 @@ def check(character, dice, skill=None, approach=None, difficulty=0, assist=0,
         target = rules.attack_tn(target, defense)
         track = ATTACK_TRACKS.get(skill)
         damage = rules.attack_damage(
-            target, _damage_bonus(character.inventory, track) if track else 0)
+            target,
+            rules.best_bonus(_carried(character.inventory), track, "damage") if track else 0)
         hit = f"for {damage}{f' {track}' if track else ''} damage."
     result = {**rules.skill_check(target, rank > 0, dice), "hit": hit}
     rolled = result["roll"]
@@ -261,11 +267,36 @@ def damage(character, dice, track, amount):
     return {"track": track, **result}, patch, _entry("health", "harm", text)
 
 
+def heal(character, dice, amount):
+    """The table's own healing: both tracks, never past today's maximum (p.81)."""
+    patch = {"blood": min(character.blood_max, character.blood + amount),
+             "guts": min(character.guts_max, character.guts + amount)}
+    return patch, patch, _entry("health", "success", f"Healed {amount} Blood and {amount} Guts.")
+
+
+def _fallen(character):
+    now = _map(character.approaches)
+    return rules.fallen({a: _num(now.get(a)) for a in rules.APPROACHES})
+
+
+def death(character, dice):
+    """A fallen hero who is let die: each ally gains 3x their minor bond
+    levels with them (p.80). The Doom Moment is the clock's own command."""
+    if character.dead or not _fallen(character):
+        _refuse("Only a fallen, living hero can die.")
+    allies = [{"name": str(b.get("name") or "an ally")[:120],
+               "xp": 3 * _clamp(b.get("minor"), rules.MAX_MINOR)}
+              for b in _rows(character.bonds)[:MAX_BONDS]]
+    allies = [a for a in allies if a["xp"]]
+    gains = ", ".join(f"{a['name']} +{a['xp']} XP" for a in allies)
+    text = f"Your hero dies. {f'Allies gain: {gains}.' if gains else 'No bonds to pass on XP.'}"
+    return {"allies": allies}, {"dead": True}, _entry("health", "fail", text)
+
+
 def fall(character, dice):
     """A fallen hero who lives: Approaches back and a new consequence; the
     sixth kills (p.80)."""
-    now = _map(character.approaches)
-    if character.dead or not rules.fallen({a: _num(now.get(a)) for a in rules.APPROACHES}):
+    if character.dead or not _fallen(character):
         _refuse("Only a fallen, living hero can roll a consequence.")
     stored = character.consequences if isinstance(character.consequences, list) else []
     have = sorted({n for n in stored if type(n) is int and 1 <= n <= len(rules.FALLEN)})
@@ -318,27 +349,55 @@ def long_rest_heal(character, dice, blood, guts):
 
 # ---------------------------------------------------------------- advancement
 
-def bond_gain(character, dice, bond, gain):
-    """One of the three ways a bond grows in play (p.61)."""
+def _bond(character, bond):
+    """(the bonds list, the minor levels and name of the one at `bond`)."""
     bonds = character.bonds if isinstance(character.bonds, list) else []
     if bond >= len(bonds) or not isinstance(bonds[bond], dict):
         _refuse("No such bond.")
+    return (bonds, _clamp(bonds[bond].get("minor"), rules.MAX_MINOR),
+            str(bonds[bond].get("name") or "an ally")[:120])
+
+
+def _with_minor(bonds, bond, minor):
+    return [{**b, "minor": minor} if i == bond else b for i, b in enumerate(bonds)]
+
+
+def bond_gain(character, dice, bond, gain):
+    """One of the three ways a bond grows in play (p.61)."""
+    bonds, have, name = _bond(character, bond)
     _, levels, box = rules.BOND_GAINS[gain]
-    have = _clamp(bonds[bond].get("minor"), rules.MAX_MINOR)
     minor = rules.gain_bond(have, levels, box)
     if minor == have:
         _refuse("That can't raise this bond any further.")
-    name = str(bonds[bond].get("name") or "an ally")[:120]
-    bonds = [{**b, "minor": minor} if i == bond else b for i, b in enumerate(bonds)]
+    bonds = _with_minor(bonds, bond, minor)
     # the page logs nothing here
     text = f"Bond with {name}: +{minor - have} minor (now {minor})."
     return ({"bond": bond, "minor": minor}, {"bonds": bonds},
             _entry("bonds", "success", text))
 
 
+def bond_sacrifice(character, dice, bond):
+    """Give up a minor level for an immediate reroll (p.70, p.76)."""
+    bonds, have, name = _bond(character, bond)
+    if not have:
+        _refuse("No minor bond levels to sacrifice.")
+    return ({"bond": bond, "minor": have - 1}, {"bonds": _with_minor(bonds, bond, have - 1)},
+            _entry("bonds", "", f"Sacrificed a bond level with {name}: reroll."))
+
+
+def award_xp(character, dice, amount):
+    """XP for time played (p.81)."""
+    if max(character.xp_total, character.xp_unspent) > MAX_XP - amount:
+        _refuse(f"XP can't go past {MAX_XP}.")
+    patch = {"xp_total": character.xp_total + amount,
+             "xp_unspent": character.xp_unspent + amount}
+    text = f"Gained {amount} XP (total {patch['xp_total']}, {patch['xp_unspent']} unspent)."
+    return patch, patch, _entry("xp", "success", text)
+
+
 def spend_xp(character, dice, kind, name):
     """Raise an Approach, Skill or modifier by one (p.81)."""
-    # XP is player-editable (PATCH) until an award-XP command exists
+    # XP stays player-editable by PATCH, beside `award_xp`
     if kind == "approach":
         healthy = _map(character.healthy_approaches)
         have = _clamp(healthy.get(name), rules.MAX_RANK)  # the healthy score (p.80-81)
@@ -395,6 +454,48 @@ def add_power(character, dice, name):
     return result, {"powers": _merge(character.powers, powers)}, _entry("powers", "success", text)
 
 
+def _refuse_resting(held, now):
+    """An enhanced version's 15 minutes (p.86)."""
+    until = held.get("rest_until")
+    if rules.resting_ms({"rest_until": until if type(until) in (int, float) else 0}, now) > 0:
+        _refuse(f"{held['name']} is still resting.")
+
+
+def _held(character, name):
+    powers = _powers(character)
+    held = next((p for p in powers if p["name"] == name), None)
+    if held is None:
+        _refuse(f"You don't hold {name}.")
+    return powers, held
+
+
+def _set_power(character, powers, held, **fields):
+    return {"powers": _merge(character.powers,
+                             [{**p, **fields} if p is held else p for p in powers])}
+
+
+def power_perform(character, dice, name):
+    """The base version: its effect applies and uses one instance (p.86)."""
+    powers, held = _held(character, name)
+    power = models.Power.objects.filter(name=name).first()
+    if power and not power.effect:  # a custom one has no row, and may
+        _refuse(f"{name} has no base version.")
+    if not held["have"]:
+        _refuse(f"No instances of {name} left.")
+    _refuse_resting(held, time.time_ns() // 1_000_000)
+    have = held["have"] - 1
+    return ({"name": name, "have": have}, _set_power(character, powers, held, have=have),
+            _entry("powers", "success", f"{name}: performed."))
+
+
+def power_ritual(character, dice, name):
+    """Its ritual done by the end of a long rest: every instance back (p.86)."""
+    powers, held = _held(character, name)
+    return ({"name": name, "have": held["max"]},
+            _set_power(character, powers, held, have=held["max"]),
+            _entry("powers", "success", f"{name}: ritual done, all {held['max']} restored."))
+
+
 def power_rest(character, dice, name, approach, difficulty=0):
     """The enhanced version: pay its Guts, check Arcana or Focus, use an
     instance even on a failure, then 15 minutes' rest (p.86)."""
@@ -403,13 +504,11 @@ def power_rest(character, dice, name, approach, difficulty=0):
     held = next((p for p in powers if p["name"] == name), None)
     if power is None or held is None or not power.enhanced:
         _refuse("You hold no enhanced version of that.")
-    # `have`, `rest_until` and bonds are player-editable until an award-XP command exists
+    # `have` and `rest_until` are player-editable by PATCH
     if not held["have"]:
         _refuse(f"No instances of {name} left.")
     now = time.time_ns() // 1_000_000
-    until = held.get("rest_until")
-    if rules.resting_ms({"rest_until": until if type(until) in (int, float) else 0}, now) > 0:
-        _refuse(f"{name} is still resting.")
+    _refuse_resting(held, now)
     if character.guts < power.guts:  # never more than you have (p.86)
         _refuse("Not enough guts.")
     skill = "arcana" if power.kind == "spell" else "focus"

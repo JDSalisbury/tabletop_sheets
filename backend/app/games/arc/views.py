@@ -69,6 +69,40 @@ class CharacterViewSet(OwnedViewSet):
     def falls(self, request, **kwargs):
         return commands.run(self, self.get_object(), services.fall)
 
+    @action(detail=True, methods=["post"])
+    def heals(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.AmountSerializer, request)
+        return commands.run(self, character, partial(services.heal, **data))
+
+    @action(detail=True, methods=["post"])
+    def deaths(self, request, **kwargs):
+        return commands.run(self, self.get_object(), services.death)
+
+    @action(detail=True, methods=["post"], url_path="bond-sacrifices")
+    def bond_sacrifices(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.BondSacrificeSerializer, request)
+        return commands.run(self, character, partial(services.bond_sacrifice, **data))
+
+    @action(detail=True, methods=["post"], url_path="xp-awards")
+    def xp_awards(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.AmountSerializer, request)
+        return commands.run(self, character, partial(services.award_xp, **data))
+
+    @action(detail=True, methods=["post"], url_path="power-performs")
+    def power_performs(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.AddPowerSerializer, request)
+        return commands.run(self, character, partial(services.power_perform, **data))
+
+    @action(detail=True, methods=["post"], url_path="power-rituals")
+    def power_rituals(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.AddPowerSerializer, request)
+        return commands.run(self, character, partial(services.power_ritual, **data))
+
     @action(detail=True, methods=["post"], url_path="short-rests")
     def short_rests(self, request, **kwargs):
         return commands.run(self, self.get_object(), services.short_rest)
