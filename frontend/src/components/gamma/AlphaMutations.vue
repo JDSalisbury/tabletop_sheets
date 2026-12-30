@@ -138,6 +138,7 @@
     <!-- The player's own Alpha deck (p.66) -->
     <DeckManager
       v-if="manage"
+      alpha
       :owned="owned"
       :catalog="alphaCatalog"
       :page="66"

@@ -84,7 +84,7 @@
       </v-btn>
     </div>
 
-    <template v-if="isGmDeck">
+    <template v-if="alpha">
       <h4 class="omega__heading">GM's deck boosters</h4>
       <p class="caption">
         The GM's deck is the core starter plus these cards (p.66).
@@ -154,6 +154,8 @@ export default {
   props: {
     owned: { type: Array, required: true },
     catalog: { type: Array, default: () => [] },
+    // Omega Tech shares this component; only Alpha has GM boosters (p.66)
+    alpha: { type: Boolean, default: false },
     page: { type: Number, default: 68 },
     facts: { type: Function, required: true },
     // catalog card -> owned card
@@ -168,10 +170,6 @@ export default {
     },
     collection() {
       return collectionOf(this.owned);
-    },
-    // Omega Tech shares this component; only Alpha has boosters (p.66)
-    isGmDeck() {
-      return this.catalog === this.$store.getters.alphaCatalog;
     },
     boosterList() {
       return boosterCards(this.catalog, this.gmBoosters.ids());
