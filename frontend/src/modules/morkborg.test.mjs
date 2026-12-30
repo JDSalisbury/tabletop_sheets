@@ -175,11 +175,10 @@ test("a save patches state before the server answers", async () => {
   assert.deepEqual(seen, { id: 3, name: "A", hp: 4 });
 });
 
-test("a successful save keeps the server copy and returns true", async () => {
+test("a successful save keeps the server copy", async () => {
   store.commit("setMbCharacter", { id: 3, name: "A", hp: 5 });
   reply = () => ({ id: 3, name: "A", hp: 4, updated: "now" });
-  const ok = await store.dispatch("saveMbCharacter", { hp: 4 });
-  assert.equal(ok, true);
+  await store.dispatch("saveMbCharacter", { hp: 4 });
   assert.deepEqual(g("mbCharacter"), {
     id: 3,
     name: "A",
@@ -188,14 +187,19 @@ test("a successful save keeps the server copy and returns true", async () => {
   });
 });
 
-test("a failed save refetches and returns false", async () => {
+test("a refused save refetches and rejects with the refusal", async () => {
   store.commit("setMbCharacter", { id: 3, name: "A", hp: 5 });
   reply = (c) => {
-    if (c.method === "patch") throw new Error("500");
+    if (c.method === "patch")
+      throw Object.assign(new Error("400"), {
+        response: { status: 400, data: { hp: ["Too high."] } },
+      });
     return { id: 3, name: "A", hp: 5 };
   };
-  const ok = await store.dispatch("saveMbCharacter", { hp: 4 });
-  assert.equal(ok, false);
+  await assert.rejects(
+    store.dispatch("saveMbCharacter", { hp: 4 }),
+    (e) => e.response.data.hp[0] === "Too high."
+  );
   assert.deepEqual(
     calls.map((c) => [c.method, c.url, c.auth]),
     [
@@ -206,13 +210,15 @@ test("a failed save refetches and returns false", async () => {
   assert.deepEqual(g("mbCharacter"), { id: 3, name: "A", hp: 5 });
 });
 
-test("a failed save whose refetch also fails still returns false", async () => {
+test("a failed save whose refetch also fails still rejects with the first error", async () => {
   store.commit("setMbCharacter", { id: 3, hp: 5 });
   reply = () => {
     throw new Error("offline");
   };
-  const ok = await store.dispatch("saveMbCharacter", { hp: 4 });
-  assert.equal(ok, false);
+  await assert.rejects(
+    store.dispatch("saveMbCharacter", { hp: 4 }),
+    (e) => !e.response && e.message === "offline"
+  );
   // pins current behavior: the unsaved edit stays on screen when the refetch fails
   assert.deepEqual(g("mbCharacter"), { id: 3, hp: 4 });
 });

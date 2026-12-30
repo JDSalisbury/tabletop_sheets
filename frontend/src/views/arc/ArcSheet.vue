@@ -746,8 +746,9 @@ export default {
     signed,
     int: (v) => Number(v) || 0,
     async save(patch) {
-      const ok = await this.saveArcCharacter(patch);
-      if (!ok) this.problem("", "Couldn't save that change.");
+      await this.saveArcCharacter(patch).catch(() =>
+        this.problem("", "Couldn't save that change.")
+      );
     },
     // a failure shows on the page only, never in the saved log
     problem(section, text) {
