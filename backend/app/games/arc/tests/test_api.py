@@ -1,7 +1,11 @@
 """ARC API tests (shared bases in kernel/tests/base.py)."""
 
+from django.forms.models import model_to_dict
+
+from kernel.domain.dice import Dice
 from kernel.tests.base import ApiCase, CharacterContract, PatchOnlySentFields
 from games.arc import models
+from games.arc.domain import rules
 
 
 class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
@@ -38,6 +42,45 @@ class ArcApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
             "/api/arc/item/",
         ):
             self.assertEqual(self.as_(self.owner).get(url).status_code, 404, url)
+
+
+class ArcFixtureTests(ApiCase):
+    """The loaded fixtures hold the book's data."""
+
+    def test_book_data(self):
+        powers = models.Power.objects
+        self.assertEqual(len(rules.SKILLS), 18)
+        # 20 Spells and 20 Techniques (p.58-59); 18 per item list
+        self.assertEqual(powers.filter(kind="spell").count(), 20)
+        self.assertEqual(powers.filter(kind="technique").count(), 20)
+        for n in (1, 2, 3):
+            self.assertEqual(models.Item.objects.filter(list_no=n).count(), 18, n)
+        self.assertFalse(powers.exclude(complexity__in=(1, 2, 3, 4)).exists())
+        # enhanced-only powers have no base effect, and Dispel no enhanced one
+        self.assertEqual(powers.get(name="True Miracle").effect, "")
+        self.assertEqual(powers.get(name="Dispel").enhanced, "")
+
+    def test_rules_read_the_fixtures(self):
+        dagger = model_to_dict(models.Item.objects.get(name="Dagger and a toga"))
+        self.assertEqual(rules.best_bonus([dagger], "blood", "defense"), 1)
+        self.assertEqual(rules.best_bonus([dagger], "guts", "damage"), 0)
+
+        def dice(*faces):
+            floats = iter((f - 1) / 6 for f in faces)
+            return Dice(lambda: next(floats))
+
+        list1 = [model_to_dict(i) for i in models.Item.objects.filter(list_no=1)]
+        self.assertEqual(
+            rules.roll_on_list(list1, 3, [], dice=dice(6, 6, 1))["name"], "Sturdy sword")
+        # a repeat Guts item rerolls: owned Critical thinking (12) -> next roll 7
+        crit = next(i for i in list1 if i["points"] == 12)
+        self.assertEqual(
+            rules.roll_on_list(list1, 2, [crit], dice=dice(6, 6, 6, 1))["points"], 7)
+
+        # instances of the same power stack (p.57)
+        bw = model_to_dict(models.Power.objects.get(name="Bind Weapon"))
+        self.assertEqual(rules.add_power(rules.add_power([], bw), bw),
+                         [{"name": "Bind Weapon", "kind": "spell", "have": 2, "max": 2}])
 
 
 class ArcLimitTests(ApiCase):
