@@ -3690,7 +3690,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Reads state from the request until RF-111 stores it. After RF-148 only to sequence services.py edits. RF-132 depends on this."
     },
     {

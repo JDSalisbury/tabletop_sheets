@@ -5,7 +5,9 @@ import json
 from django.core.exceptions import ValidationError
 
 from games.gamma_world import models, services
+from games.gamma_world.domain import encounter
 from games.gamma_world.domain.tests.test_encounter import DIVERGES, VECTORS, resolve
+from kernel.models import PlayLog
 from kernel.tests.base import ApiCase
 
 URL = "/api/gamma-world/characters/"
@@ -187,6 +189,98 @@ class PreviewTests(DerivedCase):
 
     def test_needs_a_token(self):
         self.assertEqual(self.client.post(PREVIEW, DRAFT, format="json").status_code, 401)
+
+
+class EncounterDerivedTests(DerivedCase):
+    def post(self, hero, body=None, user=None):
+        return self.as_(user or self.owner).post(
+            f"{URL}{hero.pk}/encounter-derived/", body or {}, format="json")
+
+    def hero(self, **more):
+        return models.Character.objects.create(**{
+            "user": self.owner, "lvl": 1, "constitution": 14, "strength": 16,
+            "dexterity": 10, "intelligence": 10, "wisdom": 14, "charisma": 10,
+            "ac": 10, "fort": 10, "ref": 10, "will": 10, "hp": 20, **more})
+
+    def test_numbers_match_encounter_js_for_the_same_state(self):
+        ran = dict.fromkeys(("defenses", "speedOf", "attackEffects"), 0)
+        for i, v in enumerate(VECTORS):
+            fn = v["fn"]
+            if fn not in ran or i in DIVERGES:
+                continue
+            args = [resolve(a) for a in v["args"]] + [None, None]
+            if fn == "speedOf":
+                sheet, body = args[0], {"conditions": args[1], "situations": args[2]}
+            else:
+                body = dict(args[1] or {})
+                if fn == "attackEffects":
+                    sheet = body.pop("char", None)
+                    body["conditions"] = args[0]
+                else:
+                    sheet = args[0]
+            body = {k: x for k, x in body.items() if x is not None}
+            if "secondWind" in body:
+                body["second_wind_active"] = body.pop("secondWind")
+            penalty = body.pop("healPenalty", None)
+            # no sheet, a condition or situation the API refuses, or no level
+            if (not sheet or "lvl" not in sheet
+                    or not set(body.get("conditions", [])) <= set(encounter.CONDITIONS)
+                    or not set(body.get("situations", [])) <= set(encounter.SITUATIONS)):
+                continue
+            if penalty is not None:  # the server takes the amount from the traits
+                if encounter.trait_rules(sheet).get("healPenalty") != penalty:
+                    continue
+                body["heal_penalty"] = True
+            hero = self.build(sheet)
+            if hero is None:
+                continue
+            # a sheet with no HP is dying to the server, so unconscious
+            models.Character.objects.filter(pk=hero.pk).update(hp=sheet.get("hp") or 1)
+            with self.subTest(i=i, fn=fn):
+                r = self.post(hero, body)
+                self.assertEqual(r.status_code, 200, r.data)
+                key = {"defenses": "defenses", "speedOf": "speed", "attackEffects": "effects"}[fn]
+                self.assertEqual(r.json()[key], v["out"])
+            ran[fn] += 1
+            hero.delete()
+        self.assertTrue(all(n >= 10 for n in ran.values()), ran)
+
+    def test_second_wind_and_heal_penalty(self):
+        hero = self.hero(defense_ability1=(
+            "Whenever you regain hit points, you take a -2 penalty to all defenses."))
+        rest = self.post(hero).json()
+        half = self.derived(hero)["bloodied"]
+        self.assertEqual(rest["second_wind"], {"available": True, "heal": half})
+        self.assertEqual(rest["defenses"], self.derived(hero)["defenses"])
+        active = self.post(hero, {"second_wind_active": True, "second_wind_used": True}).json()
+        self.assertFalse(active["second_wind"]["available"])
+        self.assertEqual(active["defenses"]["AC"], rest["defenses"]["AC"] + 2)  # p.22
+        hurt = self.post(hero, {"heal_penalty": True}).json()
+        self.assertEqual(hurt["defenses"]["AC"], rest["defenses"]["AC"] - 2)
+
+    def test_dying_is_unconscious_and_dead_has_no_second_wind(self):
+        dying = self.post(self.hero(hp=0)).json()
+        self.assertEqual(dying["conditions"], ["unconscious"])  # p.23
+        self.assertTrue(dying["effects"]["noActions"])
+        self.assertFalse(self.post(self.hero(death_fails=3)).json()["second_wind"]["available"])
+        unset = self.post(self.hero(constitution=None)).json()["second_wind"]
+        self.assertEqual(unset, {"available": False, "heal": None})
+
+    def test_saves_and_logs_nothing(self):
+        hero = self.hero(hp=0)
+        before = models.Character.objects.filter(pk=hero.pk).values().get()
+        self.post(hero, {"conditions": ["slowed"], "running": True})
+        self.assertEqual(models.Character.objects.filter(pk=hero.pk).values().get(), before)
+        self.assertEqual(PlayLog.objects.count(), 0)
+
+    def test_unknown_state_is_refused(self):
+        hero = self.hero()
+        for bad in ({"conditions": ["sleepy"]}, {"situations": ["on the moon"]},
+                    {"conditions": ["prone"] * 21}, {"running": "maybe"}):
+            self.assertEqual(self.post(hero, bad).status_code, 400, bad)
+
+    def test_another_users_sheet_is_a_404(self):
+        self.assertEqual(self.post(self.hero(), user=self.other).status_code, 404)
 
 
 class RulesTests(ApiCase):

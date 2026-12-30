@@ -111,6 +111,31 @@ def derived(c):
     }
 
 
+def encounter_derived(c, conditions, situations, running, second_wind_active,
+                      second_wind_used, heal_penalty):
+    """The sheet's numbers under the page's encounter state; saves nothing. The
+    page only says what holds, the amounts come from the sheet."""
+    sheet = _fighter(c)
+    conditions = _conditions(sheet, conditions)  # dying is unconscious (p.23)
+    bloodied = rules.bloodied(sheet)
+    penalty = encounter.trait_rules(sheet).get("healPenalty", 0) if heal_penalty else 0
+    return {
+        "conditions": sorted(set(conditions)),
+        "defenses": encounter.defenses(
+            sheet, second_wind=second_wind_active, conditions=conditions,
+            situations=situations, heal_penalty=penalty),
+        "speed": encounter.speed_of(sheet, conditions, situations),
+        "second_wind": {  # once per encounter; an ally can trigger it (p.22)
+            "available": bloodied is not None and not second_wind_used
+            and not _is_dead(c, bloodied),
+            "heal": bloodied,
+        },
+        "effects": _effects(sheet, conditions, situations, running),
+        "conditional": encounter.active_conditional(
+            sheet, conditions=conditions, situations=situations),
+    }
+
+
 def _is_dead(character, bloodied):
     """Three failed death saves, or HP down to minus the bloodied value (p.23)."""
     return character.death_fails >= 3 or (
