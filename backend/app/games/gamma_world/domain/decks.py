@@ -114,15 +114,19 @@ def omega_check(*, dice: Dice):
     return {"roll": roll, "ownDeckAllowed": roll >= 10}
 
 
-def draw_from_gm(catalog, discarded=(), *, dice: Dice):
-    """A card from the GM's deck (p.68-69). `discarded` is gm_discards["omega"]:
-    those stay out until the rebuild (p.69).
+def draw_from_gm(catalog, *, gm_discards=None, dice: Dice):
+    """A card from the GM's deck (p.68-69). Cards in gm_discards["omega"] stay out
+    until the rebuild (p.69). A GM deck that runs out mid-session is reshuffled
+    and "omega" comes back empty (p.15).
 
-    A GM deck that runs out mid-session is reshuffled (p.15): the draw then comes
-    from the whole catalog. That is the case exactly when the returned card's id
-    is in `discarded`, and the caller (RF-136) then runs rebuild_gm_omega."""
-    pool = [c for c in catalog if _get(c, "id") not in discarded] or catalog
-    return dice.pick(pool) if len(pool) else None
+    Returns the card or None; given gm_discards, {"card", "gm_discards"}."""
+    out = (gm_discards or {}).get("omega") or []
+    pool = [c for c in catalog if _get(c, "id") not in out]
+    if not pool and out:
+        gm_discards = rebuild_gm_omega(gm_discards)
+        pool = catalog
+    card = dice.pick(pool) if len(pool) else None
+    return card if gm_discards is None else _with_discards({"card": card}, gm_discards)
 
 
 def rebuild_gm_omega(gm_discards):

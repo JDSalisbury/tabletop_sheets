@@ -297,8 +297,11 @@ class GmDeckStateTest(unittest.TestCase):
 
     def test_omega_discards_and_rebuild_p69(self):  # p.69
         deck = [omega(1, "A"), omega(2, "B")]
-        self.assertEqual(d.draw_from_gm(deck, [1], dice=zero())["id"], 2)
-        self.assertEqual(d.draw_from_gm(deck, [1, 2], dice=zero())["id"], 1)
+        gone = {"alpha": [3], "omega": [1]}
+        got = d.draw_from_gm(deck, gm_discards=gone, dice=zero())
+        self.assertEqual((got["card"]["id"], got["gm_discards"]), (2, gone))
+        got = d.draw_from_gm(deck, gm_discards={"alpha": [3], "omega": [1, 2]}, dice=zero())  # p.15
+        self.assertEqual((got["card"]["id"], got["gm_discards"]), (1, {"alpha": [3], "omega": []}))
         self.assertEqual(d.rebuild_gm_omega({"alpha": [3], "omega": [1]}),
                          {"alpha": [3], "omega": []})
         self.assertEqual(d.rebuild_gm_omega(None), {"omega": []})
