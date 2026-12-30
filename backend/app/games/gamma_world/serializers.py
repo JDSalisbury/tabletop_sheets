@@ -8,6 +8,7 @@ from games.gamma_world.domain import encounter, powers
 from games.gamma_world.models import (
     AlphaCard, Character, Gear, InventoryItem, OmegaCard, Origin, Weapon,
 )
+from kernel.serializers import ModelSerializer
 
 
 class OriginsSerializer(serializers.ModelSerializer):
@@ -141,7 +142,7 @@ class _DiscardsField(serializers.DictField):
         return dictionary.get(self.field_name, serializers.empty)
 
 
-class CharacterSerializer(serializers.ModelSerializer):
+class CharacterSerializer(ModelSerializer):
     gm_alpha_boosters = _card_ids()
     gm_discards = _DiscardsField(child=_card_ids(), required=False)
     gear = GearSerializer(many=True, read_only=True,)

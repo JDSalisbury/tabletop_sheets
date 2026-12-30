@@ -4,9 +4,10 @@ from games.arc import services
 from games.arc.domain import rules
 from games.arc.models import Character
 from kernel.models import PlayLog
+from kernel.serializers import ModelSerializer
 
 
-class CharacterSerializer(serializers.ModelSerializer):
+class CharacterSerializer(ModelSerializer):
     derived = serializers.SerializerMethodField()
 
     def get_derived(self, character):

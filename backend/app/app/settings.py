@@ -181,5 +181,11 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
-    ]
+    ],
+    # DRF's defaults, with a JSON parser that refuses lone surrogates
+    'DEFAULT_PARSER_CLASSES': [
+        'kernel.parsers.StrictTextJSONParser',
+        'rest_framework.parsers.FormParser',
+        'rest_framework.parsers.MultiPartParser',
+    ],
 }

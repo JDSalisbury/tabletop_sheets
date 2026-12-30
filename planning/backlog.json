@@ -3164,7 +3164,7 @@
       "risk": "low",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "The brief says 'at the serializer'; the parser is the boundary every serializer shares, so one guard covers all three games and every command."
     },
     {
