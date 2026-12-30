@@ -91,7 +91,12 @@ class CharacterViewSet(OwnedViewSet):
 
     @action(detail=True, methods=["post"], url_path="omega-salvages")
     def omega_salvages(self, request, **kwargs):
-        return self._command(request, services.omega_salvage, serializers.ReadiedOmegaSerializer)
+        return self._command(request, services.omega_salvage, serializers.OmegaSalvageSerializer)
+
+    @action(detail=True, methods=["post"], url_path="omega-charge-checks")
+    def omega_charge_checks(self, request, **kwargs):
+        return self._command(
+            request, services.omega_charge_check, serializers.ReadiedOmegaSerializer)
 
     @action(detail=True, methods=["post"], url_path="alpha-draws")
     def alpha_draws(self, request, **kwargs):
