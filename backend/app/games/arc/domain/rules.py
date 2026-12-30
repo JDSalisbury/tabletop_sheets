@@ -1,4 +1,4 @@
-"""ARC: Doom Tabletop RPG rules, ported from frontend/src/config/arc.js.
+"""ARC: Doom Tabletop RPG rules, first ported from the old browser arc.js.
 
 Pure Python, no Django. Page numbers are the book's. Anything the JS took a
 `random` for takes a `dice: Dice` here (always the last argument).

@@ -1,4 +1,8 @@
-"""ARC rules: golden-vector replay plus one test per branch (arc.check.mjs)."""
+"""ARC rules: golden-vector replay plus one test per branch.
+
+vectors.json is a frozen fixture: it was exported from the old browser rules,
+which are deleted, so there is nothing to regenerate it from.
+"""
 import inspect
 import json
 import re

@@ -2515,7 +2515,7 @@
       "risk": "low",
       "size": "S",
       "owner": "frontend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Starts only once RF-122 is done (ArcSheet's last config/arc.js import, bestBonus, goes there). The stale `budget` after a failed recheck (ArcCreate.vue) and the unhandled fetchArcRef rejection (ArcList.vue) are RF-153, kept apart because this task is a pure deletion."
     },
     {
