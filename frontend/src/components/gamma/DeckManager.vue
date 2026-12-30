@@ -77,7 +77,7 @@
       <v-btn
         small
         flat
-        :disabled="!owned.length || noRebuild || busy()"
+        :disabled="!owned.length || busy()"
         @click="$emit('rebuild')"
       >
         Rebuild deck
@@ -99,7 +99,6 @@ export default {
     catalog: { type: Array, default: () => [] },
     page: { type: Number, default: 68 },
     facts: { type: Function, required: true },
-    noRebuild: { type: Boolean, default: false },
     // catalog card -> owned card
     toOwned: { type: Function, required: true },
   },

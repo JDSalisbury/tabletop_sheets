@@ -135,15 +135,14 @@
       </div>
     </div>
 
-    <!-- The player's own Alpha deck (p.67) -->
+    <!-- The player's own Alpha deck (p.66) -->
     <DeckManager
       v-if="manage"
       :owned="owned"
       :catalog="alphaCatalog"
-      :page="67"
+      :page="66"
       :facts="facts"
       :to-owned="ownedAlpha"
-      :no-rebuild="!!offer"
       @change="setOwned"
       @rebuild="rebuild"
     />
