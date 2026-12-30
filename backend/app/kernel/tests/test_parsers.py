@@ -64,6 +64,35 @@ class LoneSurrogateTests(ApiCase):
                     self.assertEqual(row.get()[field], good)
                     row.update(**{field: before[field]})
 
+    def test_nesting_past_100_is_400(self):
+        hero = ArcCharacter.objects.create(user=self.owner, name="Ash")
+        url = f"/api/arc/characters/{hero.pk}/"
+        row = ArcCharacter.objects.filter(pk=hero.pk).values()
+        send = self.as_(self.owner).patch
+
+        def nested(n):  # lists and dicts in turn, n containers in all
+            text = "1"
+            for i in range(n):
+                text = f"[{text}]" if i % 2 else f'{{"a":{text}}}'
+            return text
+
+        # the limit is on the JSON document: a body's own object is one level
+        bodies = {
+            "json": lambda n: send(url, '{"answers":%s}' % nested(n - 1),
+                                   content_type="application/json"),
+            "multipart": lambda n: send(url, {"answers": nested(n)}, format="multipart"),
+        }
+        for kind, patch in bodies.items():
+            with self.subTest(kind=kind):
+                self.assertEqual(patch(100).status_code, 200)
+                before = row.get()
+                for n in (101, 1500, 100_000):
+                    r = patch(n)
+                    self.assertEqual(r.status_code, 400, n)
+                    self.assertIn("JSON is nested too deeply.", str(r.data))
+                self.assertEqual(row.get(), before)
+                self.assertEqual(self.as_(self.owner).get(url).status_code, 200)
+
     def test_surrogate_pair_still_saves(self):
         for url, model, text, field, wrap in self.SHEETS:
             with self.subTest(url=url):

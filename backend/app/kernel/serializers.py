@@ -2,7 +2,7 @@ from django.db import models
 from rest_framework import serializers
 
 from kernel.models import PlayLog
-from kernel.parsers import BAD_TEXT, has_bad_text
+from kernel.parsers import TOO_DEEP, json_problem
 
 
 class _JSONField(serializers.JSONField):
@@ -10,9 +10,13 @@ class _JSONField(serializers.JSONField):
     the parser has had its look."""
 
     def to_internal_value(self, data):
-        value = super().to_internal_value(data)
-        if has_bad_text(value):
-            raise serializers.ValidationError(BAD_TEXT)
+        try:
+            value = super().to_internal_value(data)
+        except RecursionError:
+            raise serializers.ValidationError(TOO_DEEP)
+        problem = json_problem(value)
+        if problem:
+            raise serializers.ValidationError(problem)
         return value
 
 
