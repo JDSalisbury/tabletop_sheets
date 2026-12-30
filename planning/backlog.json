@@ -2981,7 +2981,7 @@
       "risk": "low",
       "size": "S",
       "owner": "sheet-builder",
-      "status": "todo",
+      "status": "done",
       "notes": "components/gamma/ is also in RF-128/129/130/132; starts after RF-128 so the sheet draws through commands. A Doppelganger pick-one control for RF-150 may ride here."
     },
     {
@@ -3356,7 +3356,8 @@
         "backend/app/games/gamma_world/services.py",
         "backend/app/games/gamma_world/serializers.py",
         "backend/app/games/gamma_world/views.py",
-        "backend/app/games/gamma_world/tests/test_commands.py"
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "frontend/src/components/gamma/AlphaMutations.vue"
       ],
       "depends_on": [
         "RF-149",
@@ -3373,8 +3374,8 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo",
-      "notes": "The page's pick-one control rides with RF-137 or a follow-up once RF-128 lands."
+      "status": "done",
+      "notes": "The page's pick-one control is in AlphaMutations.vue and reads derived.alpha_offer, so it survives a reload."
     },
     {
       "id": "RF-151",
@@ -3447,6 +3448,37 @@
       "risk": "low",
       "size": "S",
       "owner": "frontend-engineer",
+      "status": "done"
+    },
+    {
+      "id": "RF-161",
+      "epic": "E5",
+      "title": "Fix unreadable and clipped spots on the Gamma sheet",
+      "why": "In the Mörk Borg and ARC looks the Level up dialog's power names and text were dark on dark, and the Add a weapon form had light fields on a white box. QA also found clipped skill totals at level 10 and a Suggest button that posts twice on a double click.",
+      "scope": "frontend. Level up dialog and unpicked power choices (--gw-* variables), Add a weapon form through the look CSS only, SkillsCard grid, the Details tab's Suggest button.",
+      "files": [
+        "frontend/src/components/gamma/PowerCard.vue",
+        "frontend/src/components/gamma/LevelUp.vue",
+        "frontend/src/components/gamma/PowersTab.vue",
+        "frontend/src/components/gamma/SkillsCard.vue",
+        "frontend/src/components/gamma/RoleplayDetails.vue",
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Level up dialog power names and text read in all four looks.",
+        "The Add a weapon form's labels and typed values read in all four looks.",
+        "At level 10 no skill total is clipped or overflows the Skills card, in all four looks; the grid uses minmax(0, …fr).",
+        "Suggest is disabled while the sheet is busy, so a double click posts personality-rolls once; it still works on the create page."
+      ],
+      "tests": [
+        "Browser walk in all four looks at 1348px and 900px",
+        "frontend/src/assets/css/looks.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
       "status": "done"
     },
     {
@@ -3645,37 +3677,6 @@
       "risk": "low",
       "size": "S",
       "owner": "frontend-engineer",
-      "status": "todo"
-    },
-    {
-      "id": "RF-161",
-      "epic": "E5",
-      "title": "Fix unreadable and clipped spots on the Gamma sheet",
-      "why": "In the Mörk Borg and ARC looks the Level up dialog's power names and text were dark on dark, and the Add a weapon form had light fields on a white box. QA also found clipped skill totals at level 10 and a Suggest button that posts twice on a double click.",
-      "scope": "frontend. Level up dialog and unpicked power choices (--gw-* variables), Add a weapon form through the look CSS only, SkillsCard grid, the Details tab's Suggest button.",
-      "files": [
-        "frontend/src/components/gamma/PowerCard.vue",
-        "frontend/src/components/gamma/LevelUp.vue",
-        "frontend/src/components/gamma/PowersTab.vue",
-        "frontend/src/components/gamma/SkillsCard.vue",
-        "frontend/src/components/gamma/RoleplayDetails.vue",
-        "frontend/src/assets/css/mork-theme.css",
-        "frontend/src/assets/css/arc-theme.css"
-      ],
-      "depends_on": [],
-      "acceptance": [
-        "Level up dialog power names and text read in all four looks.",
-        "The Add a weapon form's labels and typed values read in all four looks.",
-        "At level 10 no skill total is clipped or overflows the Skills card, in all four looks; the grid uses minmax(0, …fr).",
-        "Suggest is disabled while the sheet is busy, so a double click posts personality-rolls once; it still works on the create page."
-      ],
-      "tests": [
-        "Browser walk in all four looks at 1348px and 900px",
-        "frontend/src/assets/css/looks.test.mjs"
-      ],
-      "risk": "low",
-      "size": "S",
-      "owner": "look-designer",
       "status": "done"
     }
   ]

@@ -105,6 +105,8 @@ def derived(c):
         "bloodied": rules.bloodied(sheet),
         "skills": rules.skill_totals(sheet),
         "powers": rules.unlocked_powers(sheet),
+        # so the page can show a waiting pick, also after a reload (p.38)
+        "alpha_offer": _open_offer(c, _slots(c)) if _doppelganger(c) else None,
         **_encounter_numbers(c, sheet),
     }
 
@@ -431,14 +433,99 @@ def _alpha_patch(cards, owned, gm_discards):
     return {"alpha_mutations": cards, "alpha_cards": owned, "gm_discards": gm_discards}
 
 
+# A Doppelganger draws two and keeps one (p.38). The candidates live in the
+# log entry's server-only `data` until alpha-keeps; no other draw or flux starts
+# first. A refresh redraws every slot, so it just replaces the offer.
+
+def _doppelganger(character):
+    return "Doppelganger" in (character.origin1_first, character.origin2_second)
+
+
+def _waiting(cards):
+    """The first slot waiting for a draw (p.67), or None."""
+    return next((i for i, c in enumerate(cards)
+                 if not (c.get("name") or c.get("discarded"))), None)
+
+
+def _open_offer(character, cards):
+    """The offer still waiting for its pick; void once its slot holds a card or
+    is gone."""
+    row = PlayLog.objects.filter(
+        game="gamma-world", character_id=character.pk, data__has_key="alpha_offer").first()
+    offer = row and row.data["alpha_offer"]
+    if offer and offer["slot"] < len(cards) and not cards[offer["slot"]].get("name"):
+        return offer
+    return None
+
+
+def _no_open_offer(character, cards):
+    if _doppelganger(character) and _open_offer(character, cards):
+        _refuse("Keep one of the offered Alpha cards first (p.38).")
+
+
+def _draw_two(character, dice, cards, slot, owned, gm_discards, *, gm_only=False,
+              fill=False):
+    """(offer or None, gm_discards). `fill`: alpha-keeps goes on to offer the
+    next waiting slot, from the same choice of deck."""
+    drew = decks.draw_alpha(
+        owned, _catalog_of(models.AlphaCard), cards, gm_only, boosters=_boosters(character),
+        gm_discards=gm_discards, two=True, dice=dice)
+    offer = {"slot": slot, "cards": drew["cards"], "fill": fill, "gm_only": gm_only}
+    return (offer if drew["cards"] else None), drew["gm_discards"]
+
+
+def _offer_text(offer):
+    return f"Choose: {' or '.join(c['name'] for c in offer['cards'])} (p.38)."
+
+
+def _offered(cards, gm_discards, offer, prefix="", kind="heal"):
+    return ({"offer": offer}, {"alpha_mutations": cards, "gm_discards": gm_discards},
+            {**_alpha_entry(prefix + _offer_text(offer), kind),
+             "data": {"alpha_offer": offer}})
+
+
+def alpha_keep(character, dice, slot, pick):
+    """Ready one of the offered cards; the other goes to the bottom of your
+    deck, or back to the GM's (p.38)."""
+    cards = _slots(character)
+    offer = _open_offer(character, cards)
+    if not offer or offer["slot"] != slot:
+        _refuse("No Alpha card offer is waiting for that slot (p.38).")
+    picks = offer["cards"]
+    if pick >= len(picks):
+        _refuse("Only one card was offered (p.38).")
+    other = picks[1 - pick] if len(picks) == 2 else None
+    # before the next draw, or the same card could be offered twice
+    kept = decks.keep_alpha(_owned(character.alpha_cards, 66), picks[pick], other)
+    cards[slot] = kept["card"]
+    patch = {"alpha_mutations": cards, "alpha_cards": kept["owned"]}
+    text, following = f"Kept {kept['card']['name']}.", None
+    if offer["fill"] and _waiting(cards) is not None:
+        following, patch["gm_discards"] = _draw_two(
+            character, dice, cards, _waiting(cards), kept["owned"], _gm_discards(character),
+            gm_only=offer["gm_only"], fill=True)
+        if following:
+            text += f" {_offer_text(following)}"
+    return ({"card": kept["card"], "offer": following}, patch,
+            {**_alpha_entry(text), "data": {"alpha_offer": following or {}}})
+
+
 def alpha_draw(character, dice, index):
     """Draw into one empty slot: your deck if it can, else the GM's (p.67)."""
     cards = _slots(character)
+    _no_open_offer(character, cards)
     if _slot(cards, index).get("name"):
         _refuse("That slot already holds a card.")
     if cards[index].get("discarded"):
         _refuse("A discard opens no new draw; wait for the next refresh (p.67).")
     catalog, boosters = _catalog_of(models.AlphaCard), _boosters(character)
+    if _doppelganger(character):
+        offer, gm_discards = _draw_two(
+            character, dice, cards, index, _owned(character.alpha_cards, 66),
+            _gm_discards(character))
+        if not offer:
+            _refuse_gm_draw(decks.gm_deck(catalog, boosters))
+        return _offered(cards, gm_discards, offer)
     drew = decks.draw_alpha(
         _owned(character.alpha_cards, 66), catalog, cards, boosters=boosters,
         gm_discards=_gm_discards(character), dice=dice)
@@ -453,9 +540,17 @@ def alpha_draw(character, dice, index):
 def alpha_fill(character, dice):
     """Draw into every empty slot (p.67, step 1)."""
     cards = _slots(character)
-    if all(c.get("name") or c.get("discarded") for c in cards):
+    _no_open_offer(character, cards)
+    if _waiting(cards) is None:
         _refuse("No Alpha card slot is waiting for a draw (p.67).")
     catalog, boosters = _catalog_of(models.AlphaCard), _boosters(character)
+    if _doppelganger(character):
+        offer, gm_discards = _draw_two(
+            character, dice, cards, _waiting(cards), _owned(character.alpha_cards, 66),
+            _gm_discards(character), fill=True)
+        if not offer:
+            _refuse_gm_draw(decks.gm_deck(catalog, boosters))
+        return _offered(cards, gm_discards, offer)
     filled = decks.fill_alpha(
         cards, _owned(character.alpha_cards, 66), catalog, boosters=boosters,
         gm_discards=_gm_discards(character), dice=dice)
@@ -469,6 +564,7 @@ def alpha_flux(character, dice, index):
     """Swap one readied card for a GM draw (p.67, step 5). The natural 1 is
     the player's word; encounter rolls are still made on the page."""
     cards = _real_cards(_slots(character))
+    _no_open_offer(character, cards)
     old = _slot(cards, index).get("name")
     if not old:
         _refuse("There is no card in that slot.")
@@ -480,6 +576,15 @@ def alpha_flux(character, dice, index):
     held = {c.get("name") for c in cards if c.get("source") == "gm"}
     if all(g["name"] in held for g in deck):
         _refuse_gm_draw(deck)
+    if _doppelganger(character):
+        spent = decks.discard_gm_alpha(_gm_discards(character), [cards[index]])
+        # "discarded": if the offer is voided, no draw from your deck opens up
+        cards[index] = {**decks.blank_alpha(), "discarded": True}
+        offer, gm_discards = _draw_two(
+            character, dice, cards, index, owned, spent, gm_only=True)
+        if not offer:
+            _refuse_gm_draw(deck)
+        return _offered(cards, gm_discards, offer, f"Alpha flux: discarded {old}. ", "flux")
     drew = decks.flux_alpha(cards, index, owned, catalog, boosters=boosters,
                             gm_discards=_gm_discards(character), dice=dice)
     new = drew["cards"][index]["name"]
@@ -491,6 +596,7 @@ def alpha_flux(character, dice, index):
 def alpha_refresh(character, dice, rebuild=False, gm_only=False):
     """End of an encounter, or with `rebuild` an extended rest or session end:
     discard the readied cards and draw again (p.67, steps 4 and 6)."""
+    doppelganger = _doppelganger(character)
     level = _level(character)
     sheet = {
         "lvl": level,
@@ -502,9 +608,19 @@ def alpha_refresh(character, dice, rebuild=False, gm_only=False):
         "gm_discards": _gm_discards(character),
     }
     patch = decks.refresh_alpha(
-        sheet, _catalog_of(models.AlphaCard), rebuild, gm_only=gm_only, dice=dice)
-    return patch, patch, _alpha_entry(
-        f"Alpha cards refreshed: {_names(patch['alpha_mutations'])}.")
+        sheet, _catalog_of(models.AlphaCard), rebuild, gm_only=gm_only,
+        fill=not doppelganger, dice=dice)
+    if not doppelganger:
+        return patch, patch, _alpha_entry(
+            f"Alpha cards refreshed: {_names(patch['alpha_mutations'])}.")
+    cards, offer = patch["alpha_mutations"], None
+    if _waiting(cards) is not None:
+        offer, patch["gm_discards"] = _draw_two(
+            character, dice, cards, _waiting(cards), patch["alpha_cards"],
+            patch["gm_discards"], gm_only=gm_only and not rebuild, fill=True)
+    text = "Alpha cards discarded." + (f" {_offer_text(offer)}" if offer else "")
+    return ({**patch, "offer": offer}, patch,
+            {**_alpha_entry(text), "data": {"alpha_offer": offer or {}}})
 
 
 def alpha_discard(character, dice, index):
@@ -515,10 +631,16 @@ def alpha_discard(character, dice, index):
     old = _slot(cards, index)
     if not old.get("name"):
         _refuse("There is no card in that slot.")
+    # logged again so an offer voided by this slot's name stays void once it's
+    # blank; one open on another slot carries over
+    offer = _doppelganger(character) and _open_offer(character, cards)
     cards[index] = {**decks.blank_alpha(), "discarded": True}
     patch = {"alpha_mutations": cards,
              "gm_discards": decks.discard_gm_alpha(_gm_discards(character), [old])}
-    return patch, patch, _alpha_entry(f"Discarded {old['name']}.", "")
+    entry = _alpha_entry(f"Discarded {old['name']}.", "")
+    if _doppelganger(character):
+        entry["data"] = {"alpha_offer": offer or {}}
+    return patch, patch, entry
 
 
 # ---------------------------------------------------------------- roleplay

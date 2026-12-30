@@ -340,6 +340,12 @@ class TwoPossibilitiesTest(unittest.TestCase):
         got = d.draw_alpha(owned, ALPHA, gm_discards=gone, two=True, dice=zero())
         self.assertEqual(got["gm_discards"], gone)
 
+    def test_refresh_without_fill_only_discards_p38(self):
+        char = {"lvl": 1, "alpha_mutations": [{"name": "x"}], "alpha_cards": alpha_deck()}
+        got = d.refresh_alpha(char, ALPHA, fill=False, dice=fixed())
+        self.assertEqual(got, {"alpha_mutations": [d.blank_alpha()],
+                               "alpha_cards": alpha_deck()})
+
     def test_keep_readies_one_and_bottoms_the_other_p38(self):
         owned = alpha_deck()
         first, second = d.draw_alpha(owned, ALPHA, two=True, dice=zero())["cards"]

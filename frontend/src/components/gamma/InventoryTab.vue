@@ -1,6 +1,8 @@
 <template>
   <div>
     <CatalogPicker :kinds="['gear', 'kit', 'junk']" junk @add="fromCatalog" />
+    <!-- a failed catalog add, or a card the server no longer has -->
+    <p v-if="listError" class="form-error" role="alert">{{ listError }}</p>
     <!-- Carrying, lifting, dragging (p.77) -->
     <div class="load" :class="load.status">
       <div class="load__bar">
@@ -80,8 +82,8 @@
               hide-details
             ></v-text-field>
           </div>
-          <p v-if="cardError.id === item.id" class="form-error" role="alert">
-            {{ cardError.text }}
+          <p v-if="cardErrors[item.id]" class="form-error" role="alert">
+            {{ cardErrors[item.id] }}
           </p>
           <div class="item-card__actions">
             <v-btn flat small color="red" @click="deleteItem(item.id)">
@@ -208,7 +210,9 @@ export default {
       cost: "",
       weight: null,
       error: "",
-      cardError: {},
+      // item id -> why its last change failed
+      cardErrors: {},
+      listError: "",
     };
   },
   computed: {
@@ -224,7 +228,7 @@ export default {
   methods: {
     ...mapActions(["addInventory", "deleteInventory", "updateInventory"]),
     // kits unpack into their contents (p.76)
-    fromCatalog(item, note) {
+    async fromCatalog(item, note) {
       const entries =
         item.kind === "kit"
           ? item.contents.map((name) => {
@@ -242,12 +246,19 @@ export default {
                 quantity: item.quantity || 1,
               },
             ];
-      entries.forEach((e) =>
-        this.addInventory({
-          key: this.getKey.key,
-          data: { ...e, cost: "", gammaCharacterSheet: this.char.id },
-        })
-      );
+      this.listError = "";
+      try {
+        await Promise.all(
+          entries.map((e) =>
+            this.addInventory({
+              key: this.getKey.key,
+              data: { ...e, cost: "", gammaCharacterSheet: this.char.id },
+            })
+          )
+        );
+      } catch (e) {
+        this.listError = errorMessage(e);
+      }
     },
     reset() {
       this.$refs.form.reset();
@@ -273,15 +284,26 @@ export default {
         this.error = errorMessage(e);
       }
     },
-    deleteItem(id) {
-      const info = {
-        key: this.getKey.key,
-        id: id,
-      };
-      this.deleteInventory(info);
+    clearError(id) {
+      this.listError = "";
+      this.$delete(this.cardErrors, id);
+    },
+    // an item the server no longer has leaves the list, so say it above
+    showError(id, e) {
+      if (this.char.inventory_items.some((i) => i.id === id))
+        this.$set(this.cardErrors, id, errorMessage(e));
+      else this.listError = errorMessage(e);
+    },
+    async deleteItem(id) {
+      this.clearError(id);
+      try {
+        await this.deleteInventory({ key: this.getKey.key, id });
+      } catch (e) {
+        this.showError(id, e);
+      }
     },
     async editItem(item) {
-      this.cardError = {};
+      this.clearError(item.id);
       try {
         await this.updateInventory({
           key: this.getKey.key,
@@ -296,7 +318,7 @@ export default {
           },
         });
       } catch (e) {
-        this.cardError = { id: item.id, text: errorMessage(e) };
+        this.showError(item.id, e);
       }
     },
   },

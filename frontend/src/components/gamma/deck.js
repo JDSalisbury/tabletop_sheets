@@ -17,6 +17,13 @@ export function deckBlocker(owned, name, page) {
   return "";
 }
 
+// The GM's deck is the core starter cards plus the boosters picked here (p.66):
+// the ones in it, and the ones that can still be added.
+export const boosterCards = (catalog, ids = []) =>
+  catalog.filter((c) => ids.includes(c.id));
+export const boosterChoices = (catalog, ids = []) =>
+  catalog.filter((c) => c.set !== "Core starter" && !ids.includes(c.id));
+
 const owned = (card, inDeck, facts) => ({
   uid: `${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(
     36

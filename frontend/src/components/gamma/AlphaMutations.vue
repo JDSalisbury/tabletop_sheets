@@ -4,8 +4,8 @@
       <v-btn
         small
         color="deep-purple darken-1"
-        :dark="hasEmpty && !busy()"
-        :disabled="!hasEmpty || busy()"
+        :dark="hasEmpty && !offer && !busy()"
+        :disabled="!hasEmpty || !!offer || busy()"
         @click="drawAll"
       >
         <v-icon left small>style</v-icon>Draw readied cards
@@ -17,6 +17,32 @@
             : "Drawing from the GM's deck"
         }}
       </span>
+    </div>
+    <!-- a Doppelganger's two cards, waiting for the pick (p.38) -->
+    <div v-if="offer" class="alpha-offer">
+      <p class="alpha-offer__title">
+        Alpha {{ offer.slot + 1 }}: keep one of these cards (p.38).
+      </p>
+      <div class="alpha-cards">
+        <div v-for="(card, pick) in offer.cards" :key="pick" class="alpha-card">
+          <span class="caption">
+            {{ card.source === "deck" ? "Your deck" : "GM's deck" }}
+          </span>
+          <strong>{{ card.name }}</strong>
+          <div class="alpha-card__facts">{{ facts(card) }}</div>
+          <div class="alpha-card__foot">
+            <button
+              type="button"
+              class="overcharge"
+              :disabled="busy()"
+              :aria-label="`Keep ${card.name}`"
+              @click="keepOffered(pick)"
+            >
+              Keep
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="alpha-cards">
       <div
@@ -59,7 +85,7 @@
             v-else-if="!card.name"
             type="button"
             class="overcharge"
-            :disabled="busy()"
+            :disabled="!!offer || busy()"
             @click="drawOne(i)"
           >
             Draw
@@ -69,7 +95,7 @@
             type="button"
             class="overcharge"
             title="Rolled a natural 1? Discard this card and draw a new one from the GM's deck (p.68)"
-            :disabled="busy()"
+            :disabled="!!offer || busy()"
             @click="flux(i)"
           >
             Alpha flux
@@ -109,12 +135,12 @@
       </div>
     </div>
 
-    <!-- The player's own Alpha deck (p.67) -->
+    <!-- The player's own Alpha deck (p.66) -->
     <DeckManager
       v-if="manage"
       :owned="owned"
       :catalog="alphaCatalog"
-      :page="67"
+      :page="66"
       :facts="facts"
       :to-owned="ownedAlpha"
       @change="setOwned"
@@ -143,6 +169,9 @@ export default {
   },
   computed: {
     ...mapGetters(["alphaCatalog", "gammaRules"]),
+    offer() {
+      return (this.char.derived || {}).alpha_offer;
+    },
     hasEmpty() {
       return this.cards.some((c) => !c.name && !c.discarded);
     },
@@ -198,6 +227,10 @@ export default {
     },
     flux(i) {
       return this.command("alpha-fluxes", { index: i });
+    },
+    // the reply's character carries the next offer, if any
+    keepOffered(pick) {
+      return this.command("alpha-keeps", { slot: this.offer.slot, pick });
     },
     // the server rebuilds only as part of a refresh (p.67, step 6)
     rebuild() {
@@ -261,6 +294,22 @@ export default {
 <style>
 .alpha {
   text-align: left;
+}
+.alpha-offer {
+  margin: 8px 0 16px;
+  padding: 10px;
+  border: 2px dashed currentColor;
+  border-radius: 10px;
+}
+.alpha-offer__title {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.alpha-offer .alpha-card {
+  min-height: 0;
+}
+.alpha-offer strong {
+  font-size: 18px;
 }
 .alpha-cards {
   display: grid;

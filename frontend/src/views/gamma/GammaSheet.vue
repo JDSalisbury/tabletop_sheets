@@ -320,7 +320,15 @@ export default {
   mixins: [rollLog("gamma-world")],
   provide() {
     // `busy` is a function so the children's renders track it
-    return { run: this.run, busy: () => this.busy };
+    return {
+      run: this.run,
+      busy: () => this.busy,
+      // the Alpha deck editor's list of boosters in the GM's deck (p.66)
+      gmBoosters: {
+        ids: () => this.char.gm_alpha_boosters || [],
+        save: (ids) => this.save({ gm_alpha_boosters: ids }, "alpha"),
+      },
+    };
   },
   data() {
     return {

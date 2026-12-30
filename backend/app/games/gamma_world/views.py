@@ -102,6 +102,10 @@ class CharacterViewSet(OwnedViewSet):
     def alpha_draws(self, request, **kwargs):
         return self._command(request, services.alpha_draw, serializers.AlphaSlotSerializer)
 
+    @action(detail=True, methods=["post"], url_path="alpha-keeps")
+    def alpha_keeps(self, request, **kwargs):
+        return self._command(request, services.alpha_keep, serializers.AlphaKeepSerializer)
+
     @action(detail=True, methods=["post"], url_path="alpha-fills")
     def alpha_fills(self, request, **kwargs):
         return self._command(request, services.alpha_fill)

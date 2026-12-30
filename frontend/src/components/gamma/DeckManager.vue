@@ -83,17 +83,74 @@
         Rebuild deck
       </v-btn>
     </div>
+
+    <template v-if="isGmDeck">
+      <h4 class="omega__heading">GM's deck boosters</h4>
+      <p class="caption">
+        The GM's deck is the core starter plus these cards (p.66).
+      </p>
+      <div class="owned-list">
+        <div v-for="c in boosterList" :key="c.id" class="owned">
+          <div>
+            <b>{{ c.name }}</b>
+            <div class="caption">{{ facts(c) }}</div>
+          </div>
+          <div class="owned__actions">
+            <v-btn
+              small
+              flat
+              color="red"
+              :disabled="busy()"
+              @click="removeBooster(c)"
+            >
+              Remove
+            </v-btn>
+          </div>
+        </div>
+        <div v-if="!boosterList.length" class="caption">
+          No booster cards: just the core starter.
+        </div>
+      </div>
+      <div class="owned-add">
+        <v-autocomplete
+          v-model="boosterPick"
+          :items="boosterOptions"
+          item-text="name"
+          return-object
+          clearable
+          hide-details
+          label="Add a booster card to the GM's deck"
+        ></v-autocomplete>
+        <v-btn
+          small
+          color="teal darken-2"
+          :dark="!!boosterPick && !busy()"
+          :disabled="!boosterPick || busy()"
+          @click="addBooster"
+        >
+          Add booster
+        </v-btn>
+      </div>
+    </template>
   </div>
 </template>
 
 <script>
-import { DECK_SIZE, deckOf, collectionOf, deckBlocker } from "./deck.js";
+import {
+  DECK_SIZE,
+  deckOf,
+  collectionOf,
+  deckBlocker,
+  boosterCards,
+  boosterChoices,
+} from "./deck.js";
 
 // The player's own deck and collection, shared by Omega Tech and Alpha
 // Mutations. Emits the whole owned list on every change, and "rebuild" for the
-// parent to run as a server command.
+// parent to run as a server command. On the Alpha deck it also lists the GM's
+// booster cards, saved by the sheet's `gmBoosters`.
 export default {
-  inject: ["busy"],
+  inject: ["busy", "gmBoosters"],
   props: {
     owned: { type: Array, required: true },
     catalog: { type: Array, default: () => [] },
@@ -103,7 +160,7 @@ export default {
     toOwned: { type: Function, required: true },
   },
   data() {
-    return { pick: null, deckSize: DECK_SIZE };
+    return { pick: null, boosterPick: null, deckSize: DECK_SIZE };
   },
   computed: {
     deck() {
@@ -111,6 +168,16 @@ export default {
     },
     collection() {
       return collectionOf(this.owned);
+    },
+    // Omega Tech shares this component; only Alpha has boosters (p.66)
+    isGmDeck() {
+      return this.catalog === this.$store.getters.alphaCatalog;
+    },
+    boosterList() {
+      return boosterCards(this.catalog, this.gmBoosters.ids());
+    },
+    boosterOptions() {
+      return boosterChoices(this.catalog, this.gmBoosters.ids());
     },
   },
   methods: {
@@ -145,6 +212,16 @@ export default {
         ),
       ]);
       this.pick = null;
+    },
+    saveBoosters(cards) {
+      this.gmBoosters.save(cards.map((c) => c.id));
+    },
+    addBooster() {
+      this.saveBoosters([...this.boosterList, this.boosterPick]);
+      this.boosterPick = null;
+    },
+    removeBooster(card) {
+      this.saveBoosters(this.boosterList.filter((c) => c.id !== card.id));
     },
   },
 };
