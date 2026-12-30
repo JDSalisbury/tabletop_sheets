@@ -16,7 +16,7 @@
             class="sheet-name"
             :value="c.name"
             placeholder="Nameless"
-            @change="(e) => save({ name: e.target.value })"
+            @change="(e) => save({ name: e.target.value }, 'who')"
           />
           <div class="sheet-class">
             {{ cls ? cls.name : "Classless" }}
@@ -26,8 +26,9 @@
           <PictureInput
             :value="c.image || ''"
             label="Picture URL"
-            @input="(image) => save({ image })"
+            @input="(image) => save({ image }, 'who')"
           />
+          <RollResult :entry="latest.who" />
         </div>
       </header>
 
@@ -54,7 +55,10 @@
                 max="6"
                 class="ability-row__val"
                 :value="c[a]"
-                @change="(e) => save({ [a]: clamp(e.target.value, -3, 6) })"
+                @change="
+                  (e) =>
+                    save({ [a]: clamp(e.target.value, -3, 6) }, 'abilities')
+                "
               />
               <div class="ability-row__name">
                 <b>{{ a }}</b>
@@ -82,7 +86,9 @@
                 class="big-num big-num--max"
                 min="1"
                 :value="c.max_hp"
-                @change="(e) => save({ max_hp: clamp(e.target.value, 1, 999) })"
+                @change="
+                  (e) => save({ max_hp: clamp(e.target.value, 1, 999) }, 'hp')
+                "
               />
             </div>
             <div class="row-btns">
@@ -123,7 +129,7 @@
               <input
                 type="checkbox"
                 :checked="c.infected"
-                @change="(e) => save({ infected: e.target.checked })"
+                @change="(e) => save({ infected: e.target.checked }, 'hp')"
               />
               Infected: rest heals nothing, lose d6 HP a day
             </label>
@@ -168,12 +174,14 @@
 
           <section class="mb-panel silver">
             <h3>Silver</h3>
+            <RollResult :entry="latest.silver" />
             <input
               type="number"
               class="big-num"
               :value="c.silver"
               @change="
-                (e) => save({ silver: clamp(e.target.value, 0, 999999) })
+                (e) =>
+                  save({ silver: clamp(e.target.value, 0, 999999) }, 'silver')
               "
             />
           </section>
@@ -292,12 +300,15 @@
                 <select
                   @change="
                     (e) =>
-                      save({
-                        armor: {
-                          ...c.armor,
-                          current_tier: Number(e.target.value),
+                      save(
+                        {
+                          armor: {
+                            ...c.armor,
+                            current_tier: Number(e.target.value),
+                          },
                         },
-                      })
+                        'violence'
+                      )
                   "
                 >
                   <option
@@ -314,7 +325,9 @@
                 <input
                   type="checkbox"
                   :checked="c.shield"
-                  @change="(e) => save({ shield: e.target.checked })"
+                  @change="
+                    (e) => save({ shield: e.target.checked }, 'violence')
+                  "
                 />
                 Shield
               </label>
@@ -403,6 +416,7 @@
                 }}
               </span>
             </div>
+            <RollResult :entry="latest.gear" />
             <ul class="gear-list">
               <li v-for="(e, i) in c.equipment" :key="i">
                 <span
@@ -480,6 +494,7 @@
               auto-grow
               hide-details
             ></v-textarea>
+            <RollResult :entry="latest.words" />
             <div class="row-btns save-row">
               <button
                 type="button"
@@ -524,6 +539,7 @@ import RollResult from "../../components/RollResult";
 import api from "../../lib/api.js";
 import rollLog from "../../lib/rolllog.js";
 import { portraitPrompt } from "./portrait.js";
+import { errorMessage } from "../../modules/user.js";
 
 export default {
   name: "MorkSheet",
@@ -653,13 +669,16 @@ export default {
       "saveMbCharacter",
       "mbCommand",
     ]),
-    async save(patch) {
-      if (!(await this.saveMbCharacter(patch)))
-        this.note(
-          "",
-          "Couldn't save that change; the sheet was reloaded.",
-          "bad"
-        );
+    // a refusal shows the server's reason in the section saved from (`at`)
+    async save(patch, at) {
+      this.log = this.log.filter((e) => !e.local);
+      try {
+        await this.saveMbCharacter(patch);
+        return true;
+      } catch (e) {
+        this.tell(at, errorMessage(e));
+        return false;
+      }
     },
     clamp(v, lo, hi) {
       return Math.max(lo, Math.min(hi, Number(v) || 0));
@@ -723,7 +742,10 @@ export default {
     },
     setArmor(tier) {
       const a = this.armorItems.find((i) => i.tier === tier);
-      this.save({ armor: { name: a.name, tier, current_tier: tier } });
+      this.save(
+        { armor: { name: a.name, tier, current_tier: tier } },
+        "violence"
+      );
     },
     breakShield() {
       this.run("violence", "shield-breaks");
@@ -732,30 +754,29 @@ export default {
       this.run("powers", "scroll-readings", { scroll });
     },
     async saveWords() {
-      await this.save({ ...this.draft });
-      this.wordsSaved = !this.dirty;
+      // offline the sheet keeps the unsaved words, so !dirty isn't enough
+      const ok = await this.save({ ...this.draft }, "words");
+      this.wordsSaved = ok && !this.dirty;
     },
     removeFrom(list, i) {
-      this.save({ [list]: this.c[list].filter((_, j) => j !== i) });
+      const at = { weapons: "violence", scrolls: "powers", equipment: "gear" };
+      this.save({ [list]: this.c[list].filter((_, j) => j !== i) }, at[list]);
     },
     addWeapon() {
       const w = this.pickWeapon;
-      this.save({
-        weapons: [
-          ...this.c.weapons,
-          { name: w.name, damage: w.damage, ranged: w.ranged, notes: w.notes },
-        ],
-      });
+      const row = {
+        name: w.name,
+        damage: w.damage,
+        ranged: w.ranged,
+        notes: w.notes,
+      };
+      this.save({ weapons: [...this.c.weapons, row] }, "violence");
       this.pickWeapon = null;
     },
     addScroll() {
       const s = this.pickScroll;
-      this.save({
-        scrolls: [
-          ...this.c.scrolls,
-          { name: s.name, kind: s.kind, effect: s.effect },
-        ],
-      });
+      const row = { name: s.name, kind: s.kind, effect: s.effect };
+      this.save({ scrolls: [...this.c.scrolls, row] }, "powers");
       this.pickScroll = null;
     },
     addGear() {
@@ -764,7 +785,7 @@ export default {
         typeof g === "string"
           ? { name: g, notes: "" }
           : { name: g.name, notes: g.notes || "" };
-      this.save({ equipment: [...this.c.equipment, item] });
+      this.save({ equipment: [...this.c.equipment, item] }, "gear");
       this.pickGear = null;
     },
     async better() {

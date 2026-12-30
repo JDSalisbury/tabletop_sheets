@@ -3590,6 +3590,62 @@
       "size": "S",
       "owner": "frontend-engineer",
       "status": "done"
+    },
+    {
+      "id": "RF-159",
+      "epic": "E5",
+      "title": "Show why a Mörk Borg save was refused",
+      "why": "Since RF-140 the server refuses bad edits with field messages, but MorkSheet save() showed only a generic \"Couldn't save that change; the sheet was reloaded.\"",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/lib/gameStore.js",
+        "frontend/src/modules/morkborg.test.mjs",
+        "frontend/src/modules/arc.test.mjs",
+        "frontend/src/views/mork/MorkSheet.vue",
+        "frontend/src/views/arc/ArcSheet.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "A refused Mörk Borg save shows the server's message where the player saved (RollResult), readable in all four looks.",
+        "The sheet reloads the saved character; offline shows \"Can't reach the server…\" and keeps the typed text.",
+        "A node:test covers the store action's error path and fails without the fix."
+      ],
+      "tests": [
+        "src/modules/morkborg.test.mjs",
+        "src/modules/arc.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "done"
+    },
+    {
+      "id": "RF-160",
+      "epic": "E5",
+      "title": "Show errors from Gamma item calls",
+      "why": "After RF-158 the Gamma item calls still fail silently.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/gamma/WeaponsTab.vue",
+        "frontend/src/components/gamma/GearTab.vue",
+        "frontend/src/components/gamma/InventoryTab.vue"
+      ],
+      "depends_on": [
+        "RF-128"
+      ],
+      "acceptance": [
+        "A failed weapon update, remove or add-from-catalog in WeaponsTab.vue shows the server's message (errorMessage) where the player acted.",
+        "A failed delete or catalog add in GearTab.vue and InventoryTab.vue shows the same.",
+        "Offline shows \"Can't reach the server…\" and keeps the typed text.",
+        "Readable in all four looks."
+      ],
+      "tests": [
+        "a node:test for any logic the task moves or pins"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
     }
   ]
 }

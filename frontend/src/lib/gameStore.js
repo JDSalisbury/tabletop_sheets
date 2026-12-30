@@ -52,17 +52,16 @@ export default function gameStore({ path, name, ref, logKey }) {
       return r.data;
     },
     // saves only the changed fields; the sheet updates right away and goes
-    // back to the server's copy if the save fails
+    // back to the server's copy if the save fails, then rejects with the error
     async [`save${name}Character`]({ commit, dispatch, state }, patch) {
       const id = state[One].id;
       commit(`patch${name}Character`, patch);
       try {
         const r = await api.patch(`${API}/characters/${id}/`, patch);
         commit(`patch${name}Character`, r.data);
-        return true;
       } catch (e) {
         await dispatch(`fetch${name}Character`, id).catch(() => {});
-        return false;
+        throw e;
       }
     },
     // one server command (the server rolls, applies and logs it). With an id
