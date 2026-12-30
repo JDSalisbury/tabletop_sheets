@@ -4,8 +4,8 @@
       <v-btn
         small
         color="deep-purple darken-1"
-        :dark="hasEmpty"
-        :disabled="!hasEmpty"
+        :dark="hasEmpty && !busy()"
+        :disabled="!hasEmpty || busy()"
         @click="drawAll"
       >
         <v-icon left small>style</v-icon>Draw readied cards
@@ -35,12 +35,14 @@
         </div>
         <input
           v-model="card.name"
+          :readonly="busy()"
           class="alpha-card__name"
           placeholder="Card name"
           @change="save"
         />
         <textarea
           v-model="card.text"
+          :readonly="busy()"
           class="alpha-card__text"
           rows="4"
           placeholder="Paste the card's power (optional) to add it to your actions"
@@ -57,6 +59,7 @@
             v-else-if="!card.name"
             type="button"
             class="overcharge"
+            :disabled="busy()"
             @click="drawOne(i)"
           >
             Draw
@@ -66,12 +69,18 @@
             type="button"
             class="overcharge"
             title="Rolled a natural 1? Discard this card and draw a new one from the GM's deck (p.68)"
+            :disabled="busy()"
             @click="flux(i)"
           >
             Alpha flux
           </button>
           <label v-if="card.name">
-            <input v-model="card.used" type="checkbox" @change="save" />
+            <input
+              v-model="card.used"
+              type="checkbox"
+              :disabled="busy()"
+              @change="save"
+            />
             Power used
           </label>
           <button
@@ -81,13 +90,19 @@
             :title="`d20${
               overcharge(card) ? ' +2 (primary origin source)' : ''
             }; you can overcharge a power only once (p.68)`"
+            :disabled="busy()"
             @click="overchargeRoll(card)"
           >
             Overcharge{{ overcharge(card) ? " +2" : "" }}
           </button>
           <span v-else-if="card.overcharged" class="caption">Overcharged</span>
           <label v-if="canKeep && card.name">
-            <input v-model="card.keep" type="checkbox" @change="keepOnly(i)" />
+            <input
+              v-model="card.keep"
+              type="checkbox"
+              :disabled="busy()"
+              @change="keepOnly(i)"
+            />
             Keep (Uber)
           </label>
         </div>
@@ -117,7 +132,7 @@ import { d20, describePower, overchargeBonus } from "../../config/encounter.js";
 
 export default {
   components: { DeckManager },
-  inject: ["run"],
+  inject: ["run", "busy"],
   props: {
     char: { type: [Object, Array], required: true },
     // the sheet's tab manages the deck; the encounter only draws and uses

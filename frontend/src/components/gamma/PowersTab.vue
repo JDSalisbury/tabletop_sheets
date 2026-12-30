@@ -62,7 +62,8 @@
           v-if="choices[slot.key]"
           small
           color="light-blue darken-3"
-          dark
+          :dark="!busy()"
+          :disabled="busy()"
           @click="choose(slot)"
         >
           Save choice
@@ -106,7 +107,8 @@
           v-if="uber"
           small
           color="light-blue darken-3"
-          dark
+          :dark="!busy()"
+          :disabled="busy()"
           @click="$emit('save', { uber_feature: uber })"
         >
           Save choice
@@ -127,6 +129,7 @@ import { basicAttacks } from "../../config/encounter.js";
 
 export default {
   props: ["char"],
+  inject: ["busy"],
   components: { PowerCard, AttackRoller },
   data() {
     return { choices: {}, uber: null, uberFeatures: UBER_FEATURES };

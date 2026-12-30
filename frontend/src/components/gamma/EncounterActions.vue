@@ -61,8 +61,8 @@
                 ? 'red darken-2'
                 : 'light-blue darken-3'
             "
-            :dark="!reason(item)"
-            :disabled="!!reason(item)"
+            :dark="!reason(item) && !busy()"
+            :disabled="!!reason(item) || busy()"
             @click="activate(item)"
           >
             {{ item.attackBonus !== undefined ? "Roll" : "Use" }}
@@ -113,6 +113,7 @@ const GROUPS = [
 
 export default {
   props: ["char", "state", "effects", "advantage"],
+  inject: ["busy"],
   components: { PowerCard, AttackRoller },
   computed: {
     rules() {

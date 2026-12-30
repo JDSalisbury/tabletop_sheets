@@ -110,8 +110,8 @@
           <v-btn flat @click="dialog = false">Cancel</v-btn>
           <v-btn
             color="light-blue darken-3"
-            :dark="ready"
-            :disabled="!ready"
+            :dark="ready && !busy()"
+            :disabled="!ready || busy()"
             @click="confirm"
           >
             Become level {{ next.level }}
@@ -131,7 +131,7 @@ import PowerCard from "./PowerCard";
 export default {
   props: ["char"],
   components: { PowerCard },
-  inject: ["run"],
+  inject: ["run", "busy"],
   data() {
     return {
       dialog: false,

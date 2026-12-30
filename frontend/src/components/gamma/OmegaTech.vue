@@ -2,12 +2,18 @@
   <div class="omega">
     <!-- Found a cache (p.70) -->
     <div class="omega__bar">
-      <v-btn small color="teal darken-2" dark @click="foundCache">
+      <v-btn
+        small
+        color="teal darken-2"
+        :dark="!busy()"
+        :disabled="busy()"
+        @click="foundCache"
+      >
         <v-icon left small>casino</v-icon>Found a cache: Omega check
       </v-btn>
       <span class="caption">
-        Deck {{ deck.length }}/{{ deckSize
-        }}{{ deckReadyNow ? " · ready" : "" }}
+        Deck {{ deck.length }} (minimum {{ deckSize }})
+        {{ deckReadyNow ? " · ready" : "" }}
       </span>
     </div>
 
@@ -25,12 +31,20 @@
       >
         <div class="omega-card__head">
           <span class="caption">{{ card.origin || "Omega Tech" }}</span>
-          <v-btn icon small dark title="Discard" @click="discard(i)">
+          <v-btn
+            icon
+            small
+            dark
+            title="Discard"
+            :disabled="busy()"
+            @click="discard(i)"
+          >
             <v-icon small>close</v-icon>
           </v-btn>
         </div>
         <input
           v-model="card.name"
+          :readonly="busy()"
           class="omega-card__name"
           placeholder="Card name"
           @change="save"
@@ -47,22 +61,45 @@
         </div>
         <textarea
           v-model="card.text"
+          :readonly="busy()"
           rows="3"
           placeholder="Type the card's power from your card to add it to your encounter actions"
           @change="save"
         ></textarea>
         <div class="omega-card__foot">
           <label>
-            <input v-model="card.used" type="checkbox" @change="save" />
+            <input
+              v-model="card.used"
+              type="checkbox"
+              :disabled="busy()"
+              @change="save"
+            />
             Used this encounter
           </label>
-          <span v-if="card.salvaged">Salvaged</span>
+          <!-- a hand card isn't in the catalog, so the server can't salvage
+               it: the player's own toggle -->
+          <template v-if="!card.card_id">
+            <span v-if="card.discharged">Discharged</span>
+            <label
+              title="Salvaged items need no more Omega Charge checks (p.69)"
+            >
+              <input
+                type="checkbox"
+                :checked="card.salvaged"
+                :disabled="busy()"
+                @change="toggleSalvaged(card)"
+              />
+              Salvaged
+            </label>
+          </template>
+          <span v-else-if="card.salvaged">Salvaged</span>
           <template v-else-if="card.discharged">
             <span>Discharged</span>
             <button
               type="button"
               class="salvage"
               title="With a short rest, if your level reaches its salvage level (p.69)"
+              :disabled="busy()"
               @click="salvage(i)"
             >
               Salvage
@@ -70,7 +107,12 @@
           </template>
         </div>
       </div>
-      <button type="button" class="omega-card add" @click="addBlank">
+      <button
+        type="button"
+        class="omega-card add"
+        :disabled="busy()"
+        @click="addBlank"
+      >
         + Ready a card by hand
       </button>
     </div>
@@ -108,14 +150,19 @@
               <v-btn
                 v-if="!check || check.ownDeckAllowed"
                 color="teal darken-2"
-                :dark="canBlindDraw"
-                :disabled="!canBlindDraw"
+                :dark="canBlindDraw && !busy()"
+                :disabled="!canBlindDraw || busy()"
                 :title="blindTitle"
                 @click="draw('omega-blind-draws')"
               >
                 Blind draw from my deck
               </v-btn>
-              <v-btn color="teal darken-2" dark @click="draw('omega-draws')">
+              <v-btn
+                color="teal darken-2"
+                :dark="!busy()"
+                :disabled="busy()"
+                @click="draw('omega-draws')"
+              >
                 Draw from the GM's deck
               </v-btn>
             </div>
@@ -157,7 +204,7 @@ import DeckManager from "./DeckManager";
 
 export default {
   components: { DeckManager },
-  inject: ["run"],
+  inject: ["run", "busy"],
   props: {
     char: { type: [Object, Array], required: true },
     // the sheet's Omega Tech tab manages the deck; the encounter only readies
@@ -186,7 +233,8 @@ export default {
       return this.deckReadyNow && this.deck.some((c) => !c.drawn);
     },
     blindTitle() {
-      if (!this.deckReadyNow) return `Your deck needs ${DECK_SIZE} cards first`;
+      if (!this.deckReadyNow)
+        return `Your deck needs at least ${DECK_SIZE} cards first`;
       if (!this.canBlindDraw)
         return "Every card has been drawn; rebuild at an extended rest";
       return "Draw a random card from your own deck";
@@ -227,6 +275,8 @@ export default {
     async foundCache() {
       const r = await this.command("omega-checks", {});
       // refused because an earlier check has no card yet: offer the draw
+      // ponytail: matches the server's wording (refusals carry no code); if
+      // it changes, the draw isn't offered again. Give refusals a code then.
       if (!r.ok && !/^Draw the card/.test(r.problems[0])) return;
       this.check = r.ok ? r.result : null;
       this.drawn = null;
@@ -242,7 +292,21 @@ export default {
         this.command("omega-salvages", { index: i, rested: true });
     },
     rebuild() {
-      this.command("omega-rebuilds", {});
+      if (
+        confirm(
+          "Rebuild your deck? As at an extended rest: discharged cards you haven't salvaged are discarded (p.69)."
+        )
+      )
+        this.command("omega-rebuilds", {});
+    },
+    toggleSalvaged(card) {
+      const salvaged = !card.salvaged;
+      // as the server's salvage, it clears `discharged`; unticking a mistake
+      // puts it back
+      if (salvaged) card.was_discharged = !!card.discharged;
+      card.discharged = !salvaged && !!card.was_discharged;
+      card.salvaged = salvaged;
+      this.save();
     },
     ownedOmega,
     facts(c) {

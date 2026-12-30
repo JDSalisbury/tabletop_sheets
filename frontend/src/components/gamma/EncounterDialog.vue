@@ -29,7 +29,7 @@
             {{ char.name }} · Round {{ state.round }}
           </v-toolbar-title>
           <v-spacer></v-spacer>
-          <v-btn flat @click="openEnd">End encounter</v-btn>
+          <v-btn flat :disabled="busy()" @click="openEnd">End encounter</v-btn>
         </v-toolbar>
         <RollResult :entry="saveError" />
 
@@ -91,7 +91,7 @@
                     block
                     color="red darken-2"
                     dark
-                    :disabled="busy"
+                    :disabled="busy()"
                     @click="endTurn"
                   >
                     End turn
@@ -136,7 +136,8 @@
                   <v-btn
                     block
                     color="light-blue darken-3"
-                    dark
+                    :dark="!busy()"
+                    :disabled="busy()"
                     @click="startTurn"
                   >
                     Start my turn
@@ -226,8 +227,8 @@
                   <v-btn
                     small
                     color="red darken-2"
-                    :dark="!!amount"
-                    :disabled="!amount"
+                    :dark="!!amount && !busy()"
+                    :disabled="!amount || busy()"
                     @click="damage"
                   >
                     Damage
@@ -235,13 +236,17 @@
                   <v-btn
                     small
                     color="green darken-2"
-                    :dark="!!amount"
-                    :disabled="!amount"
+                    :dark="!!amount && !busy()"
+                    :disabled="!amount || busy()"
                     @click="healBy"
                   >
                     Heal
                   </v-btn>
-                  <v-btn small flat :disabled="!amount" @click="setTemp"
+                  <v-btn
+                    small
+                    flat
+                    :disabled="!amount || busy()"
+                    @click="setTemp"
                     >Temp</v-btn
                   >
                 </div>
@@ -447,10 +452,10 @@
                 />
                 <p class="caption">
                   {{ alphaSlots }} card{{ alphaSlots > 1 ? "s" : "" }}, drawn
-                  from your own deck if it's full, otherwise the GM's. Each
-                  power works once this encounter; the cards are discarded and
-                  redrawn when it ends. On a natural 1, press Alpha flux on one
-                  card to swap it for a GM draw (p.68).
+                  from your own deck if it has at least 7, otherwise the GM's.
+                  Each power works once this encounter; the cards are discarded
+                  and redrawn when it ends. On a natural 1, press Alpha flux on
+                  one card to swap it for a GM draw (p.68).
                 </p>
                 <AlphaMutations :char="char" @save="emitSave" @log="log" />
               </section>
@@ -533,7 +538,7 @@
             <v-btn
               v-if="unchecked.length"
               small
-              :disabled="busy"
+              :disabled="busy()"
               @click="rollCharges"
             >
               <v-icon left small>casino</v-icon>Roll charge checks
@@ -550,14 +555,14 @@
           <v-spacer></v-spacer>
           <v-btn
             flat
-            :disabled="busy || !!unchecked.length"
+            :disabled="busy() || !!unchecked.length"
             @click="endEncounter(false)"
             >End</v-btn
           >
           <v-btn
             color="green darken-2"
             :dark="!unchecked.length"
-            :disabled="busy || !!unchecked.length"
+            :disabled="busy() || !!unchecked.length"
             @click="endEncounter(true)"
           >
             End + short rest
@@ -622,7 +627,7 @@ const uid = () => Date.now() + Math.random();
 
 export default {
   props: ["char", "saveError"],
-  inject: { sheetRun: { from: "run" } },
+  inject: { sheetRun: { from: "run" }, busy: { from: "busy" } },
   // what the cards and buttons in here refuse shows in the dialog
   provide() {
     return { run: this.run };
@@ -634,7 +639,6 @@ export default {
       confirmEnd: false,
       charges: [],
       uberPick: null, // the card the Uber feature keeps without a roll
-      busy: false,
       ended: null, // the Alpha redraw after the last encounter
       amount: null,
       damageType: "",
@@ -921,16 +925,11 @@ export default {
           end: () => this.removeOngoing(o.id),
         })),
       ];
-      this.busy = true;
-      try {
-        if (effects.length && !s.savesRolled) {
-          if (!(await this.rollSaves(effects))) return;
-          s.savesRolled = true;
-        }
-        if (this.hpState === "dying" && !(await this.deathSave())) return;
-      } finally {
-        this.busy = false;
+      if (effects.length && !s.savesRolled) {
+        if (!(await this.rollSaves(effects))) return;
+        s.savesRolled = true;
       }
+      if (this.hpState === "dying" && !(await this.deathSave())) return;
       // effects that last until the end of your next turn
       s.conditions = s.conditions.filter((c) => c.duration !== "endMine");
       if (s.healPenaltyUntil === s.turnsTaken) s.healPenaltyUntil = -1;
@@ -1143,7 +1142,6 @@ export default {
       this.confirmEnd = true;
     },
     async rollCharges() {
-      this.busy = true;
       for (const charge of this.unchecked) {
         const r = await this.run("omega-charge-checks", {
           index: charge.index,
@@ -1152,7 +1150,6 @@ export default {
         charge.result = r.result;
         this.log(r.log.text, r.log.kind);
       }
-      this.busy = false;
     },
     async endEncounter(shortRest) {
       const omega = (this.char.omega_tech || []).map((c) => ({

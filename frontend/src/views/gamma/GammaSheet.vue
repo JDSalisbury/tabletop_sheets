@@ -88,6 +88,7 @@
                           <v-btn
                             small
                             flat
+                            :disabled="busy"
                             title="About 5 minutes: all HP back, encounter powers renew, Alpha cards refresh, death saves reset (p.24)"
                             @click="rest(false)"
                             >Short rest</v-btn
@@ -95,6 +96,7 @@
                           <v-btn
                             small
                             flat
+                            :disabled="busy"
                             title="6 hours, once a day: as a short rest, and Omega Tech untaps. Needed before you level up (p.24)"
                             @click="rest(true)"
                             >Extended rest</v-btn
@@ -304,6 +306,7 @@ import PictureInput from "@/components/PictureInput";
 import PortraitPrompt from "@/components/PortraitPrompt";
 import RollResult from "@/components/RollResult";
 import rollLog from "../../lib/rolllog.js";
+import serialQueue from "../../lib/serialQueue.js";
 import { errorMessage } from "../../modules/user.js";
 import { sheetPortraitPrompt } from "../../config/roleplay.js";
 import AbilityCard from "@/components/gamma/AbilityCard";
@@ -316,13 +319,17 @@ import WeaponTab from "@/components/gamma/WeaponsTab";
 export default {
   mixins: [rollLog("gamma-world")],
   provide() {
-    return { run: this.run };
+    // `busy` is a function so the children's renders track it
+    return { run: this.run, busy: () => this.busy };
   },
   data() {
     return {
       id: this.$route.params.id,
       changePicture: false,
       active: 0,
+      // a save or command is queued or running: command buttons and card
+      // inputs are off, so nothing runs twice or saves over a command's reply
+      busy: false,
       saveError: null, // { id, kind, text, at }: why the last save was refused
       // per tab: keys inputs that would keep showing refused text
       refusals: { weapons: 0, details: 0 },
@@ -408,12 +415,6 @@ export default {
     errorAt(at) {
       return this.saveError && this.saveError.at === at ? this.saveError : null;
     },
-    // saves and commands go one at a time, so neither undoes the other
-    enqueue(job) {
-      const done = this.queue.then(job);
-      this.queue = done.catch(() => {});
-      return done;
-    },
     // Saves the editable fields plus any extra changes (rest, power picks).
     // A refusal shows where the player saved (`at`). True if it saved.
     save(patch = {}, at = "submit") {
@@ -466,7 +467,8 @@ export default {
     },
   },
   created() {
-    this.queue = Promise.resolve();
+    // saves and commands go one at a time, so neither undoes the other
+    this.enqueue = serialQueue((busy) => (this.busy = busy));
     const info = {
       key: this.getKey.key,
       id: this.id,
