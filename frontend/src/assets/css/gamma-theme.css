@@ -452,6 +452,26 @@ html.theme-gamma-page body {
   margin-bottom: 8px !important;
 }
 
+/* Vuetify's #757575 fallback is 3.39:1 on paper */
+.theme-gamma .level-dialog {
+  --gw-muted: #5d564b;
+}
+/* the sheet's Level up sits on a dark plate: Vuetify's disabled black vanishes */
+.theme-gamma .level-up .v-btn.v-btn--disabled {
+  border: 1px solid var(--paper-dark);
+  color: var(--paper) !important;
+  opacity: 0.6;
+}
+/* a disabled Draw / Alpha flux must not look live, in any look */
+.theme-gamma .alpha-card .overcharge:disabled,
+.theme-mork .alpha-card .overcharge:disabled,
+.theme-arc .alpha-card .overcharge:disabled,
+.theme-clean .alpha-card .overcharge:disabled {
+  filter: grayscale(1);
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* paper text on the encounter's rusted buttons: 3.5:1 on the lighter rust */
 .theme-gamma .encounter-body {
   --rust-light: #9a4718;

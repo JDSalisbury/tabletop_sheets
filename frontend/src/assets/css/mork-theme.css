@@ -187,9 +187,20 @@ html.theme-mork-page body {
   filter: invert(0.92);
 }
 
-/* a disabled ARC button: Vuetify's 12%-white fill and 30%-white text vanish on black */
-.theme-mork .arc-page .v-btn.v-btn--disabled {
-  background: var(--arc-line) !important;
+/* Vuetify's disabled black-on-black vanishes: a dimmed outline instead */
+.theme-mork .v-btn.v-btn--disabled {
+  background: transparent !important;
+  border: 1px solid var(--arc-line);
+  color: var(--mb-bone) !important;
+  opacity: 0.65;
+}
+/* inactive sheet tabs: bone at full strength, the active one stays pink */
+.theme-mork .tabs .v-tabs__item:not(.v-tabs__item--active) {
+  color: var(--mb-bone) !important;
+  opacity: 1;
+}
+/* an off switch's black track vanishes on black */
+.theme-mork .v-input--switch:not(.v-input--is-label-active) .v-input--switch__track {
   color: var(--mb-bone) !important;
 }
 
@@ -205,12 +216,6 @@ html.theme-mork-page body {
 .theme-mork .level-dialog .v-radio .v-icon,
 .theme-mork .powers-tab .v-radio .v-icon {
   color: var(--mb-bone) !important;
-}
-.theme-mork .level-dialog .v-btn.v-btn--disabled,
-.theme-mork .encounter-end .v-btn.v-btn--disabled,
-.theme-mork .weapon-form .v-btn.v-btn--disabled {
-  color: var(--mb-bone) !important;
-  opacity: 0.5;
 }
 /* Gamma's "Add a weapon" box is pale by default; our fields are light */
 .theme-mork .weapon-form {
