@@ -12,7 +12,8 @@
         :key="cls.id"
         type="button"
         class="class-pick"
-        :class="{ picked: cls.id === clsId }"
+        :class="{ picked: draft && cls.id === draft.mb_class }"
+        :disabled="busy"
         @click="choose(cls.id)"
       >
         <span class="class-pick__num">{{ cls.number || "—" }}</span>
@@ -21,10 +22,16 @@
           HP Toughness+{{ cls.hp_die }} · {{ cls.omens_die }} Omens
         </span>
       </button>
-      <button type="button" class="class-pick roll" @click="rollClass">
+      <button
+        type="button"
+        class="class-pick roll"
+        :disabled="busy"
+        @click="rollClass"
+      >
         <v-icon>casino</v-icon><b>Roll d6</b>
       </button>
     </div>
+    <RollResult :entry="noteAt('class')" />
 
     <template v-if="draft">
       <div class="draft">
@@ -35,12 +42,13 @@
               label="Name (if you wish)"
               hide-details
               append-outer-icon="casino"
-              @click:append-outer="draft.name = randomName()"
+              @click:append-outer="rollName"
             ></v-text-field>
-            <v-btn class="mb-btn--pink mb-btn" @click="reroll">
+            <v-btn class="mb-btn--pink mb-btn" :disabled="busy" @click="reroll">
               <v-icon left>refresh</v-icon>Reroll everything
             </v-btn>
           </div>
+          <RollResult :entry="noteAt('draft')" />
 
           <div class="draft__abilities">
             <div v-for="a in abilities" :key="a" class="ability-box">
@@ -87,7 +95,7 @@
           <section v-if="draft.scrolls.length">
             <h4>Scrolls</h4>
             <ul>
-              <li v-for="s in draft.scrolls" :key="s.name">
+              <li v-for="(s, i) in draft.scrolls" :key="i">
                 <b>{{ s.name }}</b> ({{ s.kind }}): {{ s.effect }}
               </li>
             </ul>
@@ -124,10 +132,15 @@
           <h4>Picture</h4>
           <PictureInput v-model="draft.image" label="Picture URL (optional)" />
           <PortraitPrompt :prompt="prompt" />
-          <v-alert :value="!!error" type="error" color="red">{{
-            error
-          }}</v-alert>
-          <v-btn class="mb-btn" large block :loading="saving" @click="create">
+          <RollResult :entry="noteAt('create')" />
+          <v-btn
+            class="mb-btn"
+            large
+            block
+            :loading="saving"
+            :disabled="busy"
+            @click="create"
+          >
             Into the dark
           </v-btn>
         </div>
@@ -138,75 +151,120 @@
 
 <script>
 import { mapActions } from "vuex";
-import {
-  ABILITIES,
-  createCharacter,
-  portraitPrompt,
-  randomName,
-  signed,
-} from "../../config/morkborg.js";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
+import RollResult from "../../components/RollResult";
+import api from "../../lib/api.js";
+import { signed } from "../../lib/format.js";
+import { portraitPrompt } from "./portrait.js";
 
 export default {
   name: "MorkCreate",
-  components: { PictureInput, PortraitPrompt },
+  components: { PictureInput, PortraitPrompt, RollResult },
   data() {
     return {
       ref: null,
-      clsId: null,
-      draft: null,
+      draft: null, // the server's roll, plus what the player typed
+      abilities: [],
+      busy: false, // one request at a time
       saving: false,
-      error: "",
-      abilities: ABILITIES,
+      note: null, // { at, id, kind, text }: a roll or a refusal, where you acted
     };
   },
   computed: {
     cls() {
-      return this.ref && this.ref.classes.find((c) => c.id === this.clsId);
+      return (
+        this.draft && this.ref.classes.find((c) => c.id === this.draft.mb_class)
+      );
     },
     prompt() {
       return portraitPrompt(this.draft, this.cls && this.cls.name);
     },
   },
   async created() {
-    this.ref = await this.fetchMbRef();
+    try {
+      const [ref, rules] = await Promise.all([
+        this.fetchMbRef(),
+        api.get("/api/mork-borg/rules/", { public: true }),
+      ]);
+      this.abilities = rules.data.ABILITIES;
+      this.ref = ref;
+    } catch (e) {
+      this.tell("class", "Couldn't reach the server. Is the backend running?");
+    }
   },
   methods: {
-    ...mapActions(["fetchMbRef", "createMbCharacter"]),
+    ...mapActions(["fetchMbRef", "mbCommand", "createMbCharacter"]),
     signed,
-    randomName,
-    choose(id) {
-      this.clsId = id;
-      this.reroll();
+    noteAt(at) {
+      return this.note && this.note.at === at ? this.note : null;
     },
-    // optional classes are a d6 (p.46)
-    rollClass() {
-      const n = Math.floor(Math.random() * 6) + 1;
-      this.choose(this.ref.classes.find((c) => c.number === n).id);
+    tell(at, text, kind = "bad") {
+      this.note = { at, id: Date.now(), kind, text };
     },
-    reroll() {
+    // the server's roll, or null with the reason shown under `at`
+    async roll(at, body) {
+      this.busy = true;
+      this.note = null;
+      const r = await this.mbCommand({ command: "rolls", body });
+      this.busy = false;
+      if (r.ok) return r.result;
+      this.tell(
+        at,
+        r.problems.join(" ") || "The roll didn't go through. Try again."
+      );
+      return null;
+    },
+    // a new draft keeps the name, description and picture already there
+    take(draft) {
       const keep = this.draft || {};
       this.draft = {
-        ...createCharacter(this.ref, this.cls),
-        name: keep.name || randomName(),
+        ...draft,
+        name: keep.name || draft.name,
         description: keep.description || "",
         image: keep.image || "",
       };
     },
+    async choose(id, at = "class") {
+      const draft = await this.roll(at, { kind: "character", mb_class: id });
+      if (draft) this.take(draft);
+    },
+    async rollClass() {
+      const draft = await this.roll("class", { kind: "class" });
+      if (!draft) return;
+      this.take(draft);
+      this.tell("class", `d6 ${this.cls.number}: ${this.cls.name}`, "");
+    },
+    reroll() {
+      return this.choose(this.draft.mb_class, "draft");
+    },
+    async rollName(at = "draft") {
+      // the icon passes its click event
+      if (typeof at !== "string") at = "draft";
+      if (this.busy) return false;
+      const r = await this.roll(at, { kind: "name" });
+      if (!r) return false;
+      this.draft.name = r.name;
+      this.tell(at, `Name d6 ${r.d6}, d8 ${r.d8}: ${r.name}`, "");
+      return true;
+    },
     async create() {
-      this.saving = true;
-      this.error = "";
+      // a blank name gets one from the book's table
+      if (!this.draft.name.trim() && !(await this.rollName("create"))) return;
+      this.busy = this.saving = true;
       try {
         const c = await this.createMbCharacter(this.draft);
         this.$router.push(`/mork-borg/characters/${c.id}`);
       } catch (e) {
         const data = e.response && e.response.data;
-        this.error = data
-          ? `Couldn't save: ${JSON.stringify(data).slice(0, 300)}`
-          : "Couldn't reach the server. Is the backend running?";
+        this.tell(
+          "create",
+          data
+            ? `Couldn't save: ${JSON.stringify(data).slice(0, 300)}`
+            : "Couldn't reach the server. Is the backend running?"
+        );
       } finally {
-        this.saving = false;
+        this.busy = this.saving = false;
       }
     },
   },
