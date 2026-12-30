@@ -2981,7 +2981,7 @@
       "risk": "low",
       "size": "S",
       "owner": "sheet-builder",
-      "status": "todo",
+      "status": "done",
       "notes": "components/gamma/ is also in RF-128/129/130/132; starts after RF-128 so the sheet draws through commands. A Doppelganger pick-one control for RF-150 may ride here."
     },
     {
