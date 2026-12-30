@@ -54,8 +54,10 @@ const actions = {
     });
   },
 
-  async fetchCharacter({ commit }, info) {
+  async fetchCharacter({ commit, state }, info) {
     await api.get(`${API}/characters/${info.id}/`, ACCEPT).then((response) => {
+      // a late reload must not replace a sheet opened in the meantime
+      if (info.reload && state.character.id !== Number(info.id)) return;
       commit("setCharacter", response.data);
       let totalAc = 0;
       response.data.gear.forEach((gear) => {
@@ -70,7 +72,9 @@ const actions = {
     commit("removeCharacter", info.id);
   },
 
-  async updateCharacter({ commit }, info) {
+  // a refused save reloads the saved character, then rejects so the sheet can
+  // show why
+  async updateCharacter({ commit, dispatch, state }, info) {
     commit("updateSuccess", { status: false, id: false });
 
     let callBack;
@@ -87,6 +91,13 @@ const actions = {
         setTimeout(function () {
           commit("updateSuccess", { status: false, id: false });
         }, 2000);
+      })
+      .catch(async (e) => {
+        if (state.character.id === Number(info.id))
+          await dispatch("fetchCharacter", { ...info, reload: true }).catch(
+            () => {}
+          );
+        throw e;
       });
     return callBack;
   },
