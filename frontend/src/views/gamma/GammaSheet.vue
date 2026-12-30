@@ -97,7 +97,7 @@
                             small
                             flat
                             :disabled="busy"
-                            title="6 hours, once a day: as a short rest, and Omega Tech untaps. Needed before you level up (p.24)"
+                            title="6 hours, once a day: as a short rest, Omega Tech untaps, and discharged Omega cards you haven't salvaged are discarded. Needed before you level up (p.24, p.69)"
                             @click="rest(true)"
                             >Extended rest</v-btn
                           >
@@ -384,6 +384,18 @@ export default {
     // Rests (p.24): both restore all HP and reset death saves; Alpha cards
     // are refreshed. An extended rest also untaps readied Omega Tech.
     async rest(extended) {
+      // the deck rebuild below discards these, and they can't be salvaged after
+      const lost = (this.char.omega_tech || []).some(
+        (c) => c.discharged && !c.salvaged
+      );
+      if (
+        extended &&
+        lost &&
+        !confirm(
+          "Take an extended rest? Discharged cards you haven't salvaged are discarded (p.69)."
+        )
+      )
+        return;
       this.rested = null;
       const patch = {
         hp: this.numbers.max_hp || this.char.hp,
