@@ -1,4 +1,4 @@
-"""MÖRK BORG character creation, ported from frontend/src/config/morkborg.js.
+"""MÖRK BORG character creation, first ported from the old browser morkborg.js.
 
 Pure Python, no Django. Page numbers are the book's. Reference data is plain
 lists/dicts (what /api/mork-borg/ serves): `ref` = {classes, items, scrolls,

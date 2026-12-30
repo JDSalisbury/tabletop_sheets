@@ -1,4 +1,8 @@
-"""Mörk Borg play rules: golden-vector replay (RF-074 scope) plus branch tests."""
+"""Mörk Borg play rules: golden-vector replay (RF-074 scope) plus branch tests.
+
+vectors.json is a frozen fixture: it was exported from the old browser rules,
+which are deleted, so there is nothing to regenerate it from.
+"""
 import inspect
 import json
 import re
@@ -121,6 +125,27 @@ class ViolenceTest(unittest.TestCase):
         self.assertIn("Lost eye", rules.broken(dice=fixed(0.3, 0.99, 0.0, 0.0))["text"])
         self.assertIn("Hemorrhage", rules.broken(dice=fixed(0.6, 0.0))["text"])
         self.assertEqual(rules.broken(dice=fixed(0.99)), {"r": 4, "text": "Dead.", "dead": True})
+
+
+class FixtureClassRulesTest(unittest.TestCase):
+    """The rules match on words in the class text, so check the real fixture rows."""
+
+    classes = {r["fields"]["name"]: r["fields"]["rules"] for r in json.loads(
+        (Path(__file__).parents[2] / "fixtures" / "classes.json").read_text())}
+
+    def of(self, name, **kw):
+        return char(classRules=self.classes[name], **kw)
+
+    def test_dr_modifiers_p47_48(self):
+        scum, deserter = self.of("Gutterborn Scum"), self.of("Fanged Deserter")
+        self.assertEqual(rules.test(scum, "presence", 12, dice=fixed(0.5))["dr"], 10)
+        self.assertEqual(rules.test(deserter, "agility", 12, dice=fixed(0.5))["dr"], 14)
+        self.assertEqual(rules.test(deserter, "agility", 12, {"defence": True}, dice=fixed(0.5))["dr"], 12)
+
+    def test_powers_p47_55(self):
+        armor = {"tier": 2}
+        self.assertEqual(rules.can_use_powers(self.of("Heretical Priest", armor=armor)), "")
+        self.assertIn("Illiterate", rules.can_use_powers(self.of("Fanged Deserter")))
 
 
 class CommandRulesTest(unittest.TestCase):

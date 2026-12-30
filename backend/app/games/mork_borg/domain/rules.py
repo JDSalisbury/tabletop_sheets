@@ -1,4 +1,4 @@
-"""MÖRK BORG play rules, ported from frontend/src/config/morkborg.js.
+"""MÖRK BORG play rules, first ported from the old browser morkborg.js.
 
 Pure Python, no Django. Page numbers are the book's. Anything the JS took a
 `random` for takes a keyword-only `dice: Dice` here. Character creation is
