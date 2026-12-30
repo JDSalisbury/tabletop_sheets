@@ -30,7 +30,7 @@ class CharacterViewSet(OwnedViewSet):
 
     def perform_create(self, serializer):
         """Check the draft, then roll the first day's Blood & Guts (p.45)."""
-        draft = services.infer_rolls(_validated(serializers.DraftSerializer, self.request))
+        draft = _validated(serializers.DraftSerializer, self.request)
         check = services.check_draft(draft)
         if not check["valid"]:
             raise ValidationError({"problems": check["problems"]})

@@ -24,7 +24,13 @@
       <header>
         <span class="arc-step__n">step 1</span>
         <h3>Approach scores</h3>
-        <v-btn small flat class="arc-ghost" @click="rollApproaches">
+        <v-btn
+          small
+          flat
+          class="arc-ghost"
+          :disabled="busy"
+          @click="rollApproaches"
+        >
           <v-icon left small>casino</v-icon>Roll 1d6 points
         </v-btn>
       </header>
@@ -34,10 +40,11 @@
         </template>
         <template v-else>
           Rolled {{ approachPool }} point{{ approachPool === 1 ? "" : "s" }}:
-          spread them, up to +3 each.
+          spread them, up to +{{ maxRank }} each.
           <a href="#" @click.prevent="approachPool = null">Assign instead</a>
         </template>
       </p>
+      <p v-if="failed.step === 1" class="arc-check">{{ failed.text }}</p>
       <div class="arc-create__rings">
         <div v-for="a in approaches" :key="a" class="arc-create__ring">
           <div class="arc-ring">{{ signed(draft.approaches[a]) }}</div>
@@ -52,8 +59,8 @@
           </div>
         </div>
       </div>
-      <p class="arc-check" :class="{ ok: approachesOk }">
-        {{ approachesOk ? "✓ Done" : approachHint }}
+      <p class="arc-check" :class="{ ok: stepOk(1) }">
+        {{ stepNote(1) }}
       </p>
     </section>
 
@@ -62,7 +69,7 @@
       <header>
         <span class="arc-step__n">step 2</span>
         <h3>Blood &amp; Guts modifiers</h3>
-        <v-btn small flat class="arc-ghost" @click="rollMods">
+        <v-btn small flat class="arc-ghost" :disabled="busy" @click="rollMods">
           <v-icon left small>casino</v-icon>Roll 1d6 each
         </v-btn>
       </header>
@@ -74,6 +81,7 @@
           <a href="#" @click.prevent="modsRolled = false">Assign instead</a>
         </template>
       </p>
+      <p v-if="failed.step === 2" class="arc-check">{{ failed.text }}</p>
       <div class="arc-create__mods">
         <label v-for="m in ['blood_mod', 'guts_mod']" :key="m">
           <b>{{ m === "blood_mod" ? "Blood" : "Guts" }}</b> 2d6 +
@@ -87,8 +95,8 @@
           />
         </label>
       </div>
-      <p class="arc-check" :class="{ ok: modsOk }">
-        {{ modsOk ? "✓ Done" : "The two must add up to 6." }}
+      <p class="arc-check" :class="{ ok: stepOk(2) }">
+        {{ stepNote(2) }}
       </p>
     </section>
 
@@ -97,7 +105,13 @@
       <header>
         <span class="arc-step__n">step 3</span>
         <h3>Skill ranks</h3>
-        <v-btn small flat class="arc-ghost" @click="rollSkills">
+        <v-btn
+          small
+          flat
+          class="arc-ghost"
+          :disabled="busy"
+          @click="rollSkills"
+        >
           <v-icon left small>casino</v-icon>Roll 2d6 on the table
         </v-btn>
       </header>
@@ -107,10 +121,11 @@
         </template>
         <template v-else>
           Rolled {{ skillPool }} ranks (p.51); move them around if you like, up
-          to +3 each.
+          to +{{ maxRank }} each.
           <a href="#" @click.prevent="skillPool = null">Assign instead</a>
         </template>
       </p>
+      <p v-if="failed.step === 3" class="arc-check">{{ failed.text }}</p>
       <div class="arc-skills">
         <div v-for="(list, g) in groups" :key="g" class="arc-skills__group">
           <h4>{{ g }}</h4>
@@ -130,8 +145,8 @@
           </div>
         </div>
       </div>
-      <p class="arc-check" :class="{ ok: skillsOk }">
-        {{ skillsOk ? "✓ Done" : skillHint }}
+      <p class="arc-check" :class="{ ok: stepOk(3) }">
+        {{ stepNote(3) }}
       </p>
     </section>
 
@@ -144,6 +159,7 @@
           <button
             type="button"
             :class="{ on: invMode === 'points' }"
+            :disabled="busy"
             @click="setInvMode('points')"
           >
             Spend points
@@ -151,6 +167,7 @@
           <button
             type="button"
             :class="{ on: invMode === 'dice' }"
+            :disabled="busy"
             @click="setInvMode('dice')"
           >
             Roll dice
@@ -170,6 +187,7 @@
           modest hero (p.53).
         </span>
       </p>
+      <p v-if="failed.step === 4" class="arc-check">{{ failed.text }}</p>
       <div class="arc-inv">
         <div class="arc-inv__lists">
           <div class="arc-inv__tabs">
@@ -189,7 +207,7 @@
               :key="n"
               small
               class="arc-btn"
-              :disabled="left < n"
+              :disabled="busy || left < n"
               @click="rollList(n)"
             >
               Roll {{ n }}d6
@@ -202,9 +220,7 @@
                 type="button"
                 class="arc-inv__add"
                 :disabled="!canBuy(e)"
-                :title="
-                  canBuy(e) ? 'Take it' : 'Not enough points, or one only'
-                "
+                :title="canBuy(e) ? 'Take it' : 'Not enough points'"
                 @click="pick(e, e.points)"
               >
                 +
@@ -242,8 +258,8 @@
           </ul>
         </div>
       </div>
-      <p class="arc-check" :class="{ ok: left >= 0 }">
-        {{ left >= 0 ? "✓ Within budget" : "Over budget." }}
+      <p class="arc-check" :class="{ ok: stepOk(4) && left >= 0 }">
+        {{ stepNote(4, "✓ Within budget") }}
       </p>
     </section>
 
@@ -268,7 +284,7 @@
       <header>
         <span class="arc-step__n">step 6</span>
         <h3>Bonds</h3>
-        <v-btn small flat class="arc-ghost" @click="rollBonds">
+        <v-btn small flat class="arc-ghost" :disabled="busy" @click="rollBonds">
           <v-icon left small>casino</v-icon>Roll 3d6
         </v-btn>
       </header>
@@ -281,9 +297,11 @@
         </template>
         Four minor levels fill a box, a major level.
       </p>
+      <p v-if="failed.step === 6" class="arc-check">{{ failed.text }}</p>
       <div v-for="(b, i) in draft.bonds" :key="i" class="arc-bond-row">
         <input
           v-model="b.name"
+          maxlength="120"
           class="arc-bond-row__name"
           placeholder="Another hero"
         />
@@ -324,7 +342,7 @@
           class="arc-btn"
           large
           block
-          :disabled="problems.length > 0"
+          :disabled="!check || problems.length > 0"
           :loading="saving"
           @click="create"
         >
@@ -336,19 +354,31 @@
 </template>
 
 <script>
-import { mapActions } from "vuex";
-import * as arc from "../../config/arc.js";
+import { mapActions, mapGetters } from "vuex";
 import BondBoxes from "./BondBoxes.vue";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
+import { signed } from "../../lib/format.js";
+import { portraitPrompt } from "./portrait.js";
 
 export default {
   name: "ArcCreate",
   components: { BondBoxes, PictureInput, PortraitPrompt },
   data() {
     return {
-      ref: null,
-      draft: { ...arc.blankHero(), xp_total: 0 },
+      draft: {
+        name: "",
+        pronouns: "",
+        approaches: { creative: 0, careful: 0, concerted: 0 },
+        blood_mod: 3,
+        guts_mod: 3,
+        skills: {},
+        bonds: [],
+        answers: { different: "", rumors: "", lesson: "" },
+        notes: "",
+        image: "",
+        xp_total: 0,
+      },
       approachPool: null, // null = assign +0/+1/+2; a number = rolled points
       modsRolled: false,
       skillPool: null,
@@ -356,11 +386,12 @@ export default {
       invMode: "points",
       list: 1,
       picks: [], // [{ entry, cost, rolled }]
+      check: null, // the server's answer on the draft as it stands
+      checkSeq: 0,
+      busy: false, // a roll is in flight
+      failed: {}, // { step, text } of the last roll that didn't go through
       saving: false,
       error: "",
-      approaches: arc.APPROACHES,
-      groups: arc.SKILL_GROUPS,
-      questions: arc.QUESTIONS,
       listNames: [
         "Damage & Defense",
         "Supplies & Sundries",
@@ -371,95 +402,150 @@ export default {
     };
   },
   computed: {
-    approachTotal() {
-      return Object.values(this.draft.approaches).reduce((a, b) => a + b, 0);
+    ...mapGetters(["arcRef"]),
+    rules() {
+      return this.arcRef ? this.arcRef.rules : {};
     },
-    approachesOk() {
-      return this.approachPool === null
-        ? arc.approachesValid(this.draft.approaches)
-        : this.approachTotal === this.approachPool;
+    approaches() {
+      return this.rules.APPROACHES || [];
     },
-    approachHint() {
-      return this.approachPool === null
-        ? "Use +0, +1 and +2 once each."
-        : `${this.approachPool - this.approachTotal} point(s) left to place.`;
+    groups() {
+      return this.rules.SKILL_GROUPS || {};
     },
-    modsOk() {
-      return (
-        this.modsRolled ||
-        arc.modsValid(this.draft.blood_mod, this.draft.guts_mod)
-      );
+    questions() {
+      return this.rules.QUESTIONS || [];
     },
-    skillTotal() {
-      return Object.values(this.draft.skills).reduce((a, b) => a + b, 0);
-    },
-    skillsOk() {
-      return this.skillPool === null
-        ? arc.skillsValid(this.draft.skills)
-        : this.skillTotal === this.skillPool;
-    },
-    skillHint() {
-      return this.skillPool === null
-        ? "Two skills at +2 and three at +1, the rest +0."
-        : `${this.skillPool - this.skillTotal} rank(s) left to place.`;
+    maxRank() {
+      return this.rules.MAX_RANK;
     },
     extras() {
-      return arc.extraShares(this.draft);
+      return this.check ? this.check.extra_shares : 0;
     },
     budget() {
-      return this.invMode === "points"
-        ? arc.pointBudget(this.draft)
-        : arc.diceBudget(this.draft);
+      if (!this.check) return 0;
+      const { point_budget = 0, dice_budget = 0 } = this.check;
+      return this.invMode === "points" ? point_budget : dice_budget;
+    },
+    spent() {
+      return this.picks.reduce((a, p) => a + p.cost, 0);
     },
     left() {
-      return this.budget - this.picks.reduce((a, p) => a + p.cost, 0);
+      return this.budget - this.spent;
     },
     entries() {
-      if (!this.ref) return [];
+      if (!this.arcRef) return [];
       if (this.list <= 3)
-        return this.ref.items.filter((i) => i.list_no === this.list);
+        return this.arcRef.items.filter((i) => i.list_no === this.list);
       const kind = this.list === 4 ? "spell" : "technique";
-      return this.ref.powers.filter((p) => p.kind === kind);
+      return this.arcRef.powers.filter((p) => p.kind === kind);
     },
+    // what Create sends; the server checks it and rolls the rest
     hero() {
       const inventory = [];
-      let powers = [];
+      const powers = {};
       for (const { entry } of this.picks) {
-        if (entry.kind) powers = arc.addPower(powers, entry);
-        else inventory.push({ name: entry.name, bonuses: entry.bonuses });
+        const { name, kind, bonuses } = entry;
+        if (!kind) inventory.push({ name, bonuses });
+        else if (powers[name]) {
+          powers[name].have++;
+          powers[name].max++;
+        } else powers[name] = { name, kind, have: 1, max: 1 };
       }
-      return { ...this.draft, inventory, powers };
+      const hero = {
+        ...this.draft,
+        inventory,
+        powers: Object.values(powers),
+        mods_rolled: this.modsRolled,
+        inv_mode: this.invMode,
+      };
+      if (this.approachPool !== null) hero.approach_pool = this.approachPool;
+      if (this.skillPool !== null) hero.skill_pool = this.skillPool;
+      if (this.invMode === "dice") hero.dice_spent = this.spent;
+      return hero;
+    },
+    // the parts of the hero the server checks: a change asks again
+    checked() {
+      // eslint-disable-next-line no-unused-vars
+      const { name, pronouns, answers, notes, image, bonds, ...rules } =
+        this.hero;
+      return JSON.stringify(rules);
     },
     problems() {
-      const out = [];
-      if (!this.approachesOk) out.push("Step 1: " + this.approachHint);
-      if (!this.modsOk) out.push("Step 2: modifiers must add up to 6.");
-      if (!this.skillsOk) out.push("Step 3: " + this.skillHint);
-      if (this.left < 0) out.push("Step 4: over budget.");
-      return out;
+      return this.check ? this.check.problems : [];
     },
     prompt() {
-      return arc.portraitPrompt(this.hero);
+      return portraitPrompt(this.hero);
     },
+  },
+  watch: {
+    checked: "recheck",
   },
   async created() {
-    this.ref = await this.fetchArcRef();
+    await this.fetchArcRef();
+    await this.recheck();
   },
   methods: {
-    ...mapActions(["fetchArcRef", "createArcCharacter"]),
-    signed: arc.signed,
-    bump(obj, key, by) {
-      obj[key] = Math.max(0, Math.min(arc.MAX_RANK, obj[key] + by));
+    ...mapActions(["fetchArcRef", "arcCommand", "createArcCharacter"]),
+    signed,
+    async recheck() {
+      const seq = ++this.checkSeq;
+      const r = await this.arcCommand({ command: "drafts", body: this.hero });
+      if (seq !== this.checkSeq) return; // a newer draft is being checked
+      this.check = r.ok
+        ? r
+        : {
+            ...this.check,
+            valid: false,
+            unchecked: true,
+            problems: r.problems.length
+              ? r.problems
+              : ["Couldn't check the hero. Is the backend running?"],
+          };
     },
-    rollApproaches() {
-      this.draft.approaches = arc.rollApproaches();
-      this.approachPool = this.approachTotal;
+    stepProblems(n) {
+      return this.problems.filter((p) => p.startsWith(`Step ${n}:`));
+    },
+    stepOk(n) {
+      const c = this.check;
+      return !!c && !c.unchecked && !this.stepProblems(n).length;
+    },
+    stepNote(n, done = "✓ Done") {
+      if (!this.check) return "Checking…";
+      if (this.check.unchecked) return "Not checked";
+      return this.stepProblems(n).join(" ") || done;
+    },
+    // the server's roll, or null with the reason shown under `step`
+    async roll(step, body) {
+      this.busy = true;
+      this.failed = {};
+      const r = await this.arcCommand({ command: "rolls", body });
+      this.busy = false;
+      if (r.ok) return r.result;
+      this.failed = {
+        step,
+        text: r.problems.join(" ") || "The roll didn't go through.",
+      };
+      return null;
+    },
+    total(o) {
+      return Object.values(o).reduce((a, b) => a + b, 0);
+    },
+    bump(obj, key, by) {
+      obj[key] = Math.max(0, Math.min(this.maxRank, obj[key] + by));
+    },
+    async rollApproaches() {
+      const result = await this.roll(1, { kind: "approaches" });
+      if (!result) return;
+      this.draft.approaches = result;
+      this.approachPool = this.total(result);
     },
     setMod(m, v) {
       this.draft[m] = Math.max(0, Number(v) || 0);
     },
-    rollMods() {
-      Object.assign(this.draft, arc.rollMods());
+    async rollMods() {
+      const result = await this.roll(2, { kind: "mods" });
+      if (!result) return;
+      Object.assign(this.draft, result);
       this.modsRolled = true;
     },
     // clicking the top lit pip turns it off
@@ -467,9 +553,11 @@ export default {
       const v = (this.draft.skills[s] || 0) === n ? n - 1 : n;
       this.$set(this.draft.skills, s, v);
     },
-    rollSkills() {
-      this.draft.skills = arc.rollSkills();
-      this.skillPool = this.skillTotal;
+    async rollSkills() {
+      const result = await this.roll(3, { kind: "skills" });
+      if (!result) return;
+      this.draft.skills = result;
+      this.skillPool = this.total(result);
     },
     setInvMode(mode) {
       if (mode === this.invMode) return;
@@ -483,39 +571,45 @@ export default {
         .map((b) => `+${b.bonus} ${b.track} ${b.kind}`)
         .join(", ");
     },
-    hasGutsDup(e) {
-      return (
-        arc.isGutsItem(e) && this.picks.some((p) => p.entry.name === e.name)
-      );
-    },
+    // a second Guts item is for the server to refuse (p.54)
     canBuy(e) {
-      return e.points <= this.left && !this.hasGutsDup(e);
+      return e.points <= this.left;
     },
     pick(entry, cost, rolled) {
       this.picks.push({ entry, cost, rolled });
     },
-    rollList(dice) {
-      const owned = this.picks.map((p) => p.entry);
-      const e = arc.rollOnList(this.entries, dice, owned);
+    async rollList(dice) {
+      const e = await this.roll(4, {
+        kind: "list",
+        list: this.list,
+        dice,
+        owned: this.picks.map((p) => p.entry.name),
+      });
       if (e) this.pick(e, dice, e.points);
     },
     addBond() {
       this.draft.bonds.push({ name: "", minor: 0 });
     },
-    rollBonds() {
-      this.bondPool = arc.nd6(3);
+    async rollBonds() {
+      const result = await this.roll(6, { kind: "bonds" });
+      if (!result) return;
+      this.bondPool = result;
       if (!this.draft.bonds.length) this.addBond();
     },
     async create() {
       this.saving = true;
       this.error = "";
       try {
-        const c = await this.createArcCharacter(arc.finishHero(this.hero));
+        const c = await this.createArcCharacter(this.hero);
         this.$router.push(`/arc/characters/${c.id}`);
       } catch (e) {
         const data = e.response && e.response.data;
+        const why =
+          data && data.problems
+            ? data.problems.join(" ")
+            : JSON.stringify(data || "").slice(0, 300);
         this.error = data
-          ? `Couldn't save: ${JSON.stringify(data).slice(0, 300)}`
+          ? `Couldn't save: ${why}`
           : "Couldn't reach the server. Is the backend running?";
       } finally {
         this.saving = false;

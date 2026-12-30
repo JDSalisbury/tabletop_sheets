@@ -17,7 +17,13 @@ let loggedIn = true;
 globalThis.localStorage = {
   // the logged-in user, kept out of `mem` so key listings stay the same
   getItem: (k) =>
-    k === "userKey" ? (loggedIn ? '{"key":"abc123"}' : null) : mem.has(k) ? mem.get(k) : null,
+    k === "userKey"
+      ? loggedIn
+        ? '{"key":"abc123"}'
+        : null
+      : mem.has(k)
+      ? mem.get(k)
+      : null,
   setItem: (k, v) => mem.set(k, String(v)),
   removeItem: (k) => mem.delete(k),
 };
@@ -64,6 +70,7 @@ test("fetchArcRef fires one GET per reference kind", async () => {
   assert.deepEqual(calls.map((c) => [c.method, c.url]).sort(), [
     ["get", `${API}/items/`],
     ["get", `${API}/powers/`],
+    ["get", `${API}/rules/`],
   ]);
 });
 
@@ -73,6 +80,7 @@ test("fetchArcRef stores powers and items under arcRef", async () => {
   assert.deepEqual(g("arcRef"), {
     powers: [`${API}/powers/`],
     items: [`${API}/items/`],
+    rules: [`${API}/rules/`],
   });
   assert.equal(ref, store.getters.arcRef);
 });
@@ -88,7 +96,7 @@ test("reference GETs send no auth header", async () => {
   await store.dispatch("fetchArcRef");
   assert.deepEqual(
     calls.map((c) => c.auth),
-    [undefined, undefined]
+    [undefined, undefined, undefined]
   );
 });
 

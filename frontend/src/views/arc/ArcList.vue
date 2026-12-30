@@ -49,20 +49,26 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { APPROACHES, signed } from "../../config/arc.js";
+import { signed } from "../../lib/format.js";
 
 export default {
   name: "ArcList",
   data() {
-    return { loaded: false, approaches: APPROACHES };
+    return { loaded: false };
   },
-  computed: mapGetters(["arcCharacters"]),
+  computed: {
+    ...mapGetters(["arcCharacters", "arcRef"]),
+    approaches() {
+      return this.arcRef ? this.arcRef.rules.APPROACHES : [];
+    },
+  },
   async created() {
+    this.fetchArcRef(); // only names the card stats: don't hold the list on it
     await this.fetchArcCharacters();
     this.loaded = true;
   },
   methods: {
-    ...mapActions(["fetchArcCharacters", "deleteArcCharacter"]),
+    ...mapActions(["fetchArcRef", "fetchArcCharacters", "deleteArcCharacter"]),
     signed,
     remove(c) {
       if (confirm(`Delete ${c.name || "this hero"} forever?`))
