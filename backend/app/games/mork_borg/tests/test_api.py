@@ -23,8 +23,8 @@ class MorkBorgApiTests(CharacterContract, PatchOnlySentFields, ApiCase):
     def test_scrolls_are_public_with_20_rows(self):
         self.assertReference(self.scrolls, 20, {"id", "effect", "kind", "name", "roll"})
 
-    def test_tables_are_public_with_123_rows(self):
-        self.assertReference(self.tables, 123, {"id", "high", "low", "table", "text"})
+    def test_tables_are_public_with_171_rows(self):
+        self.assertReference(self.tables, 171, {"id", "high", "low", "table", "text"})
 
     def test_reference_data_is_read_only(self):
         for url in (self.classes, self.items, self.scrolls, self.tables):

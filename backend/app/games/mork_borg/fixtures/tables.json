@@ -1228,5 +1228,485 @@
       "high": 20,
       "text": "Your flesh heals twice as fast, but your companions twice as slow. You see a many-eyed \"guardian angel.\""
     }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 124,
+    "fields": {
+      "table": "names",
+      "low": 1,
+      "high": 1,
+      "text": "Aerg-Tval"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 125,
+    "fields": {
+      "table": "names",
+      "low": 2,
+      "high": 2,
+      "text": "Agn"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 126,
+    "fields": {
+      "table": "names",
+      "low": 3,
+      "high": 3,
+      "text": "Arvant"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 127,
+    "fields": {
+      "table": "names",
+      "low": 4,
+      "high": 4,
+      "text": "Belsum"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 128,
+    "fields": {
+      "table": "names",
+      "low": 5,
+      "high": 5,
+      "text": "Belum"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 129,
+    "fields": {
+      "table": "names",
+      "low": 6,
+      "high": 6,
+      "text": "Brint"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 130,
+    "fields": {
+      "table": "names",
+      "low": 7,
+      "high": 7,
+      "text": "Börda"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 131,
+    "fields": {
+      "table": "names",
+      "low": 8,
+      "high": 8,
+      "text": "Daeru"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 132,
+    "fields": {
+      "table": "names",
+      "low": 9,
+      "high": 9,
+      "text": "Eldar"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 133,
+    "fields": {
+      "table": "names",
+      "low": 10,
+      "high": 10,
+      "text": "Felban"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 134,
+    "fields": {
+      "table": "names",
+      "low": 11,
+      "high": 11,
+      "text": "Gotven"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 135,
+    "fields": {
+      "table": "names",
+      "low": 12,
+      "high": 12,
+      "text": "Graft"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 136,
+    "fields": {
+      "table": "names",
+      "low": 13,
+      "high": 13,
+      "text": "Grin"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 137,
+    "fields": {
+      "table": "names",
+      "low": 14,
+      "high": 14,
+      "text": "Grittr"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 138,
+    "fields": {
+      "table": "names",
+      "low": 15,
+      "high": 15,
+      "text": "Haerü"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 139,
+    "fields": {
+      "table": "names",
+      "low": 16,
+      "high": 16,
+      "text": "Hargha"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 140,
+    "fields": {
+      "table": "names",
+      "low": 17,
+      "high": 17,
+      "text": "Harmug"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 141,
+    "fields": {
+      "table": "names",
+      "low": 18,
+      "high": 18,
+      "text": "Jotna"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 142,
+    "fields": {
+      "table": "names",
+      "low": 19,
+      "high": 19,
+      "text": "Karg"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 143,
+    "fields": {
+      "table": "names",
+      "low": 20,
+      "high": 20,
+      "text": "Karva"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 144,
+    "fields": {
+      "table": "names",
+      "low": 21,
+      "high": 21,
+      "text": "Katla"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 145,
+    "fields": {
+      "table": "names",
+      "low": 22,
+      "high": 22,
+      "text": "Keftar"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 146,
+    "fields": {
+      "table": "names",
+      "low": 23,
+      "high": 23,
+      "text": "Klort"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 147,
+    "fields": {
+      "table": "names",
+      "low": 24,
+      "high": 24,
+      "text": "Kratar"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 148,
+    "fields": {
+      "table": "names",
+      "low": 25,
+      "high": 25,
+      "text": "Kutz"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 149,
+    "fields": {
+      "table": "names",
+      "low": 26,
+      "high": 26,
+      "text": "Kvetin"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 150,
+    "fields": {
+      "table": "names",
+      "low": 27,
+      "high": 27,
+      "text": "Lygan"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 151,
+    "fields": {
+      "table": "names",
+      "low": 28,
+      "high": 28,
+      "text": "Margar"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 152,
+    "fields": {
+      "table": "names",
+      "low": 29,
+      "high": 29,
+      "text": "Merkari"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 153,
+    "fields": {
+      "table": "names",
+      "low": 30,
+      "high": 30,
+      "text": "Nagl"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 154,
+    "fields": {
+      "table": "names",
+      "low": 31,
+      "high": 31,
+      "text": "Niduk"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 155,
+    "fields": {
+      "table": "names",
+      "low": 32,
+      "high": 32,
+      "text": "Nifehl"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 156,
+    "fields": {
+      "table": "names",
+      "low": 33,
+      "high": 33,
+      "text": "Prügl"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 157,
+    "fields": {
+      "table": "names",
+      "low": 34,
+      "high": 34,
+      "text": "Qillnach"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 158,
+    "fields": {
+      "table": "names",
+      "low": 35,
+      "high": 35,
+      "text": "Risten"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 159,
+    "fields": {
+      "table": "names",
+      "low": 36,
+      "high": 36,
+      "text": "Svind"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 160,
+    "fields": {
+      "table": "names",
+      "low": 37,
+      "high": 37,
+      "text": "Theras"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 161,
+    "fields": {
+      "table": "names",
+      "low": 38,
+      "high": 38,
+      "text": "Therg"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 162,
+    "fields": {
+      "table": "names",
+      "low": 39,
+      "high": 39,
+      "text": "Torvul"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 163,
+    "fields": {
+      "table": "names",
+      "low": 40,
+      "high": 40,
+      "text": "Törn"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 164,
+    "fields": {
+      "table": "names",
+      "low": 41,
+      "high": 41,
+      "text": "Urm"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 165,
+    "fields": {
+      "table": "names",
+      "low": 42,
+      "high": 42,
+      "text": "Urvarg"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 166,
+    "fields": {
+      "table": "names",
+      "low": 43,
+      "high": 43,
+      "text": "Vagal"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 167,
+    "fields": {
+      "table": "names",
+      "low": 44,
+      "high": 44,
+      "text": "Vatan"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 168,
+    "fields": {
+      "table": "names",
+      "low": 45,
+      "high": 45,
+      "text": "Von"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 169,
+    "fields": {
+      "table": "names",
+      "low": 46,
+      "high": 46,
+      "text": "Vrakh"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 170,
+    "fields": {
+      "table": "names",
+      "low": 47,
+      "high": 47,
+      "text": "Vresi"
+    }
+  },
+  {
+    "model": "mork_borg.tableentry",
+    "pk": 171,
+    "fields": {
+      "table": "names",
+      "low": 48,
+      "high": 48,
+      "text": "Wemut"
+    }
   }
 ]

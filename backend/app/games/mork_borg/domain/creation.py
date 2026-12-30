@@ -18,13 +18,6 @@ from .rules import ABILITIES
 # p.26: 3d6 score -> ability; (highest score in the band, ability)
 ABILITY_BANDS = ((4, -3), (6, -2), (8, -1), (12, 0), (14, 1), (16, 2))
 
-# A grim name, if the player wants one (the book leaves naming to you)
-FIRST = ("Agn", "Bru", "Dro", "Eld", "Fel", "Grim", "Hag", "Isk", "Jor", "Kar",
-         "Lus", "Mor", "Nek", "Orm", "Pyr", "Rot", "Sk", "Thol", "Ulv", "Vor",
-         "Wer", "Yr")
-LAST = ("a", "ek", "ga", "ild", "ka", "mar", "nus", "ok", "rik", "sa", "th",
-        "ulf", "vig", "yx")
-
 BITE = {  # p.46
     "name": "Bite", "damage": "d6", "ranged": False,
     "notes": "DR10 to attack, must be close; 1-2 on d6 the enemy gets a free attack",
@@ -241,6 +234,9 @@ def roll_specialties(cls, keep, count=2, *, dice):
     return [*keep, *_pick_distinct(pool, count - len(keep), dice)]
 
 
-def random_name(*, dice):
-    """A grim name, if the player wants one (the book leaves naming to you)."""
-    return _pick(FIRST, dice) + _pick(LAST, dice)
+def random_name(names, *, dice):
+    """A name off the d6 x d8 table (Frontpapers I). `names` is the rows of
+    table "names", where low = (d6 - 1) * 8 + d8."""
+    d6, d8 = dice.die(6), dice.die(8)
+    low = (d6 - 1) * 8 + d8
+    return {"name": next(r["text"] for r in names if r["low"] == low), "d6": d6, "d8": d8}

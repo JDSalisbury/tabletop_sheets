@@ -49,7 +49,7 @@ class RerollSerializer(serializers.Serializer):
 
 # Creation (saves nothing). The text fields are the player's, handed back untouched.
 class RollSerializer(serializers.Serializer):
-    kind = serializers.ChoiceField(["class", "character"])
+    kind = serializers.ChoiceField(["class", "character", "name"])
     mb_class = serializers.IntegerField(min_value=1, max_value=999, required=False)
     name = serializers.CharField(max_length=120, allow_blank=True, default="")
     description = serializers.CharField(
