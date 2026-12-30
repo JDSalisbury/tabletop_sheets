@@ -3027,7 +3027,6 @@
       ],
       "depends_on": [
         "RF-109",
-        "RF-131",
         "RF-134",
         "RF-136"
       ],
@@ -3593,9 +3592,11 @@
         "frontend/src/components/gamma/AlphaMutations.vue",
         "frontend/src/components/gamma/EncounterDialog.vue"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "RF-139"
+      ],
       "acceptance": [
-        "The Gamma rules endpoint serves the Uber features as short paraphrased catalog facts, and no frontend file imports them from src/config.",
+        "LevelUp, PowersTab, AlphaMutations and EncounterDialog read the Uber features from /api/gamma-world/rules/ (served by RF-139 as paraphrases) and no frontend file imports them from src/config.",
         "omega_charge_check applies the Uber automatic success (p.33), with a test."
       ],
       "tests": [
