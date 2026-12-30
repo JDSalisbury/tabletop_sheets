@@ -138,7 +138,7 @@
     {
       "id": "Q15",
       "question": "Should the server hold character stats to the book's limits on create and on edit?",
-      "decision": "Yes, a new task, for all three games (RF-140, RF-141, RF-142).",
+      "decision": "Yes, a new task, for all three games (RF-140, RF-141, RF-142). Confirmed by the user 2026-12-29.",
       "why": "Yes, new task (Recommended)"
     },
     {
@@ -152,44 +152,27 @@
       "question": "Gamma encounter command input caps (20 dice, d100, trait numbers 100, accuracy and bonus ±10, damage 1000, temp HP 999); the book sets none. OK?",
       "decision": "Keep the caps as built.",
       "why": "Fine as is (Recommended)"
-    }
-  ],
-  "open_questions": [
+    },
     {
       "id": "Q18",
-      "question": "Gamma decks, book silent: when every GM card is discarded or readied, what does a GM draw do? Today (RF-135 default) Alpha repeats a card, and Omega does the same.",
-      "options": [
-        "Keep it: repeat a card",
-        "Refuse the draw: 'The Game Master's deck is empty.'",
-        "Rebuild the GM's deck from its discards first"
-      ],
-      "recommendation": "Keep it: repeat a card. Nobody is left without a card mid-encounter, and nothing new is built.",
-      "blocks": []
+      "question": "Gamma decks, book silent: when every GM card is discarded or readied, what does a GM draw do?",
+      "decision": "Refuse the draw, for both Alpha and Omega. Applied in PR #77 (RF-135). The book is silent; an exhausted deck still reshuffles per p.15.",
+      "why": "User ruling 2026-12-29: refuse the draw."
     },
     {
       "id": "Q19",
       "question": "ARC lock (RF-146): which fields does a player's PATCH stop changing once commands cover them?",
-      "options": [
-        "The numbers: xp_total, xp_unspent, each power's have/max, each bond's minor; names, adding and removing stay plain edits",
-        "All of xp, powers and bonds (adding or removing a power or bond then needs commands too)"
-      ],
-      "recommendation": "The first: lock the numbers the commands own; adding, removing and naming stay plain edits.",
-      "blocks": [
-        "RF-146"
-      ]
+      "decision": "RF-146 locks only the ARC numbers commands own: XP (xp_total, xp_unspent), a power's uses and a bond's level. Names, and adding or removing powers and bonds, stay plain edits.",
+      "why": "User ruling 2026-12-29: only command-owned numbers."
     },
     {
       "id": "Q20",
-      "question": "RF-112 refuses Gamma saves outside caps the book doesn't set: stored AC, Fort, Ref and Will 0-14, speed 0-20, armor bonus ±10, weight 0-100000 lb, quantity 9999. Keep them?",
-      "options": [
-        "Keep as built",
-        "Widen them",
-        "Drop them"
-      ],
-      "recommendation": "Keep as built: they only stop typos and abuse, and RF-142 reuses them.",
-      "blocks": []
+      "question": "RF-112 refuses Gamma saves outside caps the book doesn't set. Keep them?",
+      "decision": "Keep RF-112's Gamma caps: AC, Fort, Ref and Will 0-14; speed 0-20; armor bonus ±10; weight 0-100000 lb; quantity 9999. RF-142 reuses them.",
+      "why": "User ruling 2026-12-29: keep as built."
     }
   ],
+  "open_questions": [],
   "future": [
     {
       "id": "F1",
@@ -2318,7 +2301,7 @@
       "size": "M",
       "owner": "backend-engineer",
       "status": "todo",
-      "notes": "Clamps stored AC/Fort/Ref/Will 0-14, speed 0-20, armor bonus ±10, weight 0-100000 lb, quantity 9999 (refused on save outside); the book sets none, pending Q20."
+      "notes": "Clamps stored AC/Fort/Ref/Will 0-14, speed 0-20, armor bonus ±10, weight 0-100000 lb, quantity 9999 (refused on save outside); the book sets none; kept per Q20 (decided 2026-12-29)."
     },
     {
       "id": "RF-015",
@@ -2924,7 +2907,7 @@
         "A GM-sourced Alpha card that is discarded by refresh (p.67 step 4) or flux (p.67 step 5) is added to gm_discards.alpha, and later GM Alpha draws skip ids in that list; the functions return the new gm_discards beside their other results.",
         "A rebuild (extended rest or new session, p.67 step 6) empties gm_discards.alpha.",
         "draw_from_gm(catalog, discarded=()) skips Omega ids in gm_discards.omega (p.69); omega rebuild (p.69 step 5) empties that list via a small helper. Recording an Omega discard is the command's job (RF-136).",
-        "Item 24 stays: GM Alpha draws still skip names already readied. If every GM card is discarded or readied, draws fall back as today (repeat) rather than return nothing; a comment says the book is silent.",
+        "Item 24 stays: GM Alpha draws still skip names already readied. If every GM card is discarded or readied, the draw is refused (Q18, decided 2026-12-29); a comment says the book is silent (an exhausted deck still reshuffles, p.15).",
         "Pure Python, no Django; page cites in comments. Default arguments keep every current caller and the golden vector replays green."
       ],
       "tests": [
@@ -2934,7 +2917,7 @@
       "size": "M",
       "owner": "rules-engineer",
       "status": "todo",
-      "notes": "Field names are fixed by RF-134, so the two can run in parallel. decks.py is in no cleared task. The fallback-to-repeat default is Q18 (open, for the user); build it as stated."
+      "notes": "Field names are fixed by RF-134, so the two can run in parallel. decks.py is in no cleared task. Refuse-draw ruling is Q18 (decided 2026-12-29); build it as stated."
     },
     {
       "id": "RF-136",
@@ -2968,7 +2951,7 @@
       "size": "M",
       "owner": "backend-engineer",
       "status": "todo",
-      "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences. Book-silent default from RF-135 (every GM card discarded or readied: Alpha repeats a card, Omega too) is open question Q18; keep it until the user rules."
+      "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences. Book-silent case from RF-135 (every GM card discarded or readied: the draw is refused, Q18 decided 2026-12-29)."
     },
     {
       "id": "RF-137",
@@ -3140,7 +3123,7 @@
       ],
       "acceptance": [
         "POST and PATCH answer 400 for: lvl outside 1..10 (p.33), xp below 0, an ability score outside the book's range (3d6, 16 or 18 at creation, p.30, plus level-up increases; the builder cites the top), death_fails outside 0..3 (p.23), hp above max HP (no hp floor: damage stores down to -2×max HP, past the p.23 death line), temp outside 0..999 (Q17).",
-        "Reuses RF-112's existing caps (AC/Fort/Ref/Will 0-14, speed 0-20, armor bonus ±10, weight, quantity; Q20) in the same place rather than a second set.",
+        "Reuses RF-112's existing caps (AC/Fort/Ref/Will 0-14, speed 0-20, armor bonus ±10, weight 0-100000 lb, quantity 9999; Q20, decided: keep) in the same place rather than a second set.",
         "Partial PATCH reads saved values; test_commands.py and test_encounter.py stay green.",
         "Stored values already outside a limit still load and still work in commands (clamp on read, or a data migration): a command never 500s on a previously saved bad value, even in a field it patches.",
         "Only a new write outside a limit gets a 400 (the client's write is not clamped).",
@@ -3257,9 +3240,9 @@
         "RF-141"
       ],
       "acceptance": [
-        "Per Q19: a player PATCH that changes a locked field answers 400 (\"Use the … command.\"); commands still change them (kernel run() saves through the serializer with a context flag that allows it).",
+        "Per Q19 (decided 2026-12-29): a player PATCH that changes xp_total, xp_unspent, a power's uses or a bond's level answers 400 (\"Use the … command.\"); names, and adding or removing powers and bonds, stay plain edits. Commands still change the locked fields (kernel run() saves through the serializer with a context flag that allows it).",
         "Creation (POST) still sets them from the draft.",
-        "Tests: PATCH xp_unspent is 400; xp-awards still works; a name edit still saves."
+        "Tests: PATCH xp_unspent is 400; PATCH of a power's uses or a bond's level is 400; xp-awards still works; a name edit and adding a power still save."
       ],
       "tests": [
         "backend/app/games/arc/tests/test_api.py"
@@ -3268,7 +3251,7 @@
       "size": "S",
       "owner": "backend-engineer",
       "status": "todo",
-      "notes": "Proposed for the user; blocked on Q19's scope."
+      "notes": "Scope per Q19 (decided 2026-12-29)."
     },
     {
       "id": "RF-147",
