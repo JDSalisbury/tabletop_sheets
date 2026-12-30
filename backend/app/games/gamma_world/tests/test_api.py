@@ -180,6 +180,130 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
                     sheet.refresh_from_db()
                     self.assertEqual(sheet.gm_discards, kept)
 
+    # the book's limits on what a player writes (Q15, Q20)
+
+    def hero(self, **fields):
+        # level 2, Constitution 14: max HP 31
+        sheet = self.make(self.owner, "Sheet")
+        scores = dict.fromkeys(("strength", "dexterity", "intelligence", "wisdom", "charisma"), 10)
+        models.Character.objects.filter(pk=sheet.pk).update(
+            **{**scores, "lvl": 2, "constitution": 14, "hp": 31, **fields})
+        return f"{self.url}{sheet.pk}/"
+
+    OUT = {
+        "lvl": (0, 11, None), "xp": (-1,), "death_fails": (-1, 4), "hp": (32,),
+        **dict.fromkeys(("strength", "constitution", "dexterity", "intelligence",
+                         "wisdom", "charisma"), (0, 2, 21)),
+        **dict.fromkeys(("ac", "fort", "ref", "will"), (-1, 15)),
+        "speed": (-1, 21), "temp": ("-1", "1000", "lots"),
+        "alpha_mutations": ({}, "x", 1, [1]), "omega_tech": ({"a": 1},),
+        "omega_cards": ([[]],), "alpha_cards": (["x"],), "roleplay": ([], "x", 1),
+    }
+
+    def test_a_write_outside_a_limit_is_400(self):
+        url, client = self.hero(), self.as_(self.owner)
+        before = models.Character.objects.values().get()
+        for field, values in self.OUT.items():
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    r = client.patch(url, {field: value}, format="json")
+                    self.assertEqual((r.status_code, list(r.data)), (400, [field]), r.data)
+                    body = {"name": "New", "constitution": 14, "lvl": 2, field: value}
+                    r = client.post(self.url, body, format="json")
+                    self.assertEqual((r.status_code, list(r.data)), (400, [field]), r.data)
+        self.assertEqual(models.Character.objects.values().get(), before)
+
+    def test_the_limits_themselves_save(self):
+        url, client = self.hero(), self.as_(self.owner)
+        for body in ({"lvl": 10, "hp": 71, "xp": 0, "death_fails": 3, "temp": "999"},
+                     {"strength": 3, "wisdom": 20, "ac": 14, "speed": 0, "temp": ""},
+                     {"hp": -999, "roleplay": {}, "omega_tech": [{}]}):
+            r = client.patch(url, body, format="json")
+            self.assertEqual(r.status_code, 200, r.data)
+        r = client.post(self.url, {"name": "New"}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+
+    def test_lowering_max_hp_below_hp_is_400(self):
+        url, client = self.hero(), self.as_(self.owner)
+        for body in ({"lvl": 1}, {"constitution": 10}):
+            r = client.patch(url, body, format="json")
+            self.assertEqual((r.status_code, list(r.data)), (400, ["hp"]), body)
+
+    def test_a_set_ability_cannot_be_cleared(self):
+        url, client = self.hero(), self.as_(self.owner)
+        r = client.patch(url, {"constitution": None, "hp": 5000}, format="json")
+        self.assertEqual((r.status_code, list(r.data)), (400, ["constitution"]), r.data)
+        r = client.patch(url, {"wisdom": None}, format="json")
+        self.assertEqual((r.status_code, list(r.data)), (400, ["wisdom"]), r.data)
+
+    def test_a_rest_saves_a_damaged_old_sheet_at_the_servers_max(self):
+        url = self.hero(constitution=25, hp=5)
+        client = self.as_(self.owner)
+        top = client.get(url).data["derived"]["max_hp"]
+        self.assertEqual(top, 37)
+        # the sheet's rest PUT: the stored level, and HP at derived.max_hp
+        rest = {"name": "Sheet", "lvl": 2, "temp": "", "hp": top, "xp": 0, "death_fails": 0}
+        r = client.put(url, rest, format="json")
+        self.assertEqual((r.status_code, r.data.get("hp")), (200, 37), r.data)
+        # and its level-up: the next level, 5 more HP (p.32)
+        r = client.put(url, {**rest, "lvl": 3, "hp": top + 5}, format="json")
+        self.assertEqual((r.status_code, r.data.get("hp")), (200, 42), r.data)
+
+    def test_an_old_bad_value_may_stay_or_move_toward_the_limit(self):
+        url = self.hero(strength=99, lvl=15, hp=500, temp="soon", xp=-5,
+                        omega_tech=["x"], roleplay=[1])
+        client = self.as_(self.owner)
+        saved = client.get(url).data
+        same = {k: saved[k] for k in (
+            "strength", "lvl", "hp", "temp", "xp", "omega_tech", "roleplay")}
+        for body in (same, {"name": "New"}, {"strength": 50, "lvl": 12, "hp": 100, "xp": -1},
+                     {"omega_tech": [{}, "x"]}):
+            r = client.patch(url, body, format="json")
+            self.assertEqual(r.status_code, 200, (body, r.data))
+        for body, field in (({"strength": 60}, "strength"), ({"hp": 101}, "hp"),
+                            ({"omega_tech": ["x", "x"]}, "omega_tech")):
+            r = client.patch(url, body, format="json")
+            self.assertEqual((r.status_code, list(r.data)), (400, [field]), body)
+
+    def test_a_command_patches_a_saved_bad_field(self):
+        # a rest is what clears these; level-up writes lvl, hp and death_fails
+        url = self.hero(lvl=1, xp=500, death_fails=-4, hp=500, strength=99,
+                        utility_1="a", critical1="bites", critical2="claws")
+        r = self.as_(self.owner).post(
+            f"{url}level-ups/",
+            {"rested": True, "pick": "Critical hit benefit", "choice": "critical1"},
+            format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual((r.data["character"]["death_fails"], r.data["character"]["hp"]), (0, 31))
+        r = self.as_(self.owner).post(
+            f"{url}heals/", {"amount": 1, "temporary": True}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_item_limits(self):
+        client = self.as_(self.owner)
+        for url, field, bad, worse, better in (
+                ("gear", "ac_bonus", 11, 60, 40), ("gear", "weight", -1, -9, -2),
+                ("weapons", "weight", "nan", 100_002, 100_001),
+                ("inventory-items", "quantity", -1, -9, -2),
+                ("inventory-items", "weight", 100_001, "inf", 100_000)):
+            with self.subTest(url=url, field=field):
+                url = f"/api/gamma-world/{url}/"
+                sheet = self.make(self.owner, "Sheet")
+                body = {"gammaCharacterSheet": sheet.id, "name": "Rope"}
+                r = client.post(url, {**body, field: bad}, format="json")
+                self.assertEqual((r.status_code, list(r.data)), (400, [field]), r.data)
+                pk = client.post(url, body, format="json").data["id"]
+                r = client.patch(f"{url}{pk}/", {field: bad}, format="json")
+                self.assertEqual((r.status_code, list(r.data)), (400, [field]), r.data)
+                if bad == "nan":
+                    continue
+                model = self.ITEMS[url][1]
+                old = {11: 50, -1: -5, 100_001: 100_003}[bad]
+                model.objects.filter(pk=pk).update(**{field: old})
+                for value, status in ((old, 200), (worse, 400), (better, 200)):
+                    r = client.patch(f"{url}{pk}/", {field: value}, format="json")
+                    self.assertEqual(r.status_code, status, (value, r.data))
+
     # gear, weapons and inventory rows
 
     ITEMS = {

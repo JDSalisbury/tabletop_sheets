@@ -34,36 +34,84 @@ class OriginsSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', ]
 
 
+# Limits on what a player writes; printed pages. No book limit on AC, defenses,
+# speed, armor bonus, weight or quantity: those are the app's caps (Q20).
+_DEFENSE = (0, services.MAX_DEFENSE_BASE)
+_ARMOR = (-services._MAX_ARMOR_BONUS, services._MAX_ARMOR_BONUS)
+_CHARACTER_LIMITS = {
+    # 3d6 to 20 (p.30, 59); no level gives an ability increase (p.32)
+    **dict.fromkeys(services.ABILITIES, (services.MIN_ABILITY, services.MAX_ABILITY)),
+    "lvl": (1, services.MAX_LEVEL),  # p.32
+    "xp": (0, float("inf")),
+    "death_fails": (0, 3),  # p.23
+    **dict.fromkeys(("ac", "fort", "ref", "will"), _DEFENSE),
+    "speed": (0, services.MAX_BASE_SPEED),
+}
 # a weight past a float's range would break the JSON of the whole sheet
-_WEIGHT = {"min_value": 0, "max_value": services.MAX_WEIGHT}
+_WEIGHT = (0, services.MAX_WEIGHT)
 
 
-class GearSerializer(serializers.ModelSerializer):
+def _outside(value, old, low, high):
+    """Is `value` a new break of the limits? A saved value already past one may
+    be moved toward it, so old sheets stay editable."""
+    if value is None:  # unset
+        return False
+    if old is not None:
+        low, high = min(low, old), max(high, old)
+    return not low <= value <= high
+
+
+def _limit_errors(data, saved, limits):
+    """{field: problem}; `saved` is None for a new row."""
+    errors = {}
+    for name, (low, high) in limits.items():
+        old = getattr(saved, name, None)
+        if name not in data or data[name] == old:  # resent as saved
+            continue
+        if name in services.ABILITIES and not old:
+            old = None  # 0 is unset, not a score to move from
+        if _outside(data[name], old, low, high):
+            top = "" if high == float("inf") else f" to {high}"
+            errors[name] = [f"Must be {low}{top or ' or more'}."]
+    return errors
+
+
+class _LimitedItemSerializer(serializers.ModelSerializer):
+    limits = {"weight": _WEIGHT}
+
+    def validate(self, data):
+        errors = _limit_errors(data, self.instance, self.limits)
+        if errors:
+            raise serializers.ValidationError(errors)
+        return data
+
+
+class GearSerializer(_LimitedItemSerializer):
+    limits = {"weight": _WEIGHT, "ac_bonus": _ARMOR}
 
     class Meta:
         model = Gear
         fields = "__all__"
-        extra_kwargs = {"weight": _WEIGHT, "name": {
+        extra_kwargs = {"name": {
             "required": True, "allow_null": False, "allow_blank": False,
             "error_messages": dict.fromkeys(
                 ("required", "null", "blank"), "Name is required."),
         }}
 
 
-class WeaponSerializer(serializers.ModelSerializer):
+class WeaponSerializer(_LimitedItemSerializer):
 
     class Meta:
         model = Weapon
         fields = "__all__"
-        extra_kwargs = {"weight": _WEIGHT}
 
 
-class InventoryItemSerializer(serializers.ModelSerializer):
+class InventoryItemSerializer(_LimitedItemSerializer):
+    limits = {"weight": _WEIGHT, "quantity": (0, services._MAX_QUANTITY)}
 
     class Meta:
         model = InventoryItem
         fields = "__all__"
-        extra_kwargs = {"weight": _WEIGHT}
 
     def to_internal_value(self, data):
         # an empty quantity, or none on a new row, means one of it
@@ -122,10 +170,84 @@ class CharacterSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(f"Known {key} card ids only, each one once.")
         return value
 
+    def validate(self, data):
+        """Player writes only: a command's patch is the server's own, and may
+        carry an old bad value along."""
+        if getattr(self.context.get("view"), "action", None) in (
+                "create", "update", "partial_update"):
+            errors = _over_limit(data, self.instance)
+            if errors:
+                raise serializers.ValidationError(errors)
+        return data
+
     class Meta:
         model = Character
         fields = '__all__'
         read_only_fields = ['id', 'user']
+
+
+def _number(text):
+    """The number in the `temp` text field, or None."""
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _max_hp(lvl, con):
+    """Max HP (p.31, 32) from a level and Constitution held to their limits, as
+    the sheet shows it; None while Constitution is unset."""
+    if not con:
+        return None
+    return rules.max_hp({
+        "lvl": max(1, min(lvl or 1, services.MAX_LEVEL)),
+        "constitution": max(services.MIN_ABILITY, min(con, services.MAX_ABILITY))})
+
+
+def _over_limit(data, saved):
+    """{field: problem} for what `data` newly puts out of bounds on a character;
+    `saved` is None on create."""
+    errors = _limit_errors(data, saved, _CHARACTER_LIMITS)
+    old = saved or Character()
+    if "lvl" in data and data["lvl"] is None and (saved is None or saved.lvl is not None):
+        errors["lvl"] = [f"Must be 1 to {services.MAX_LEVEL}."]
+    for name in services.ABILITIES:  # clearing CON would lift the HP limit
+        if name in data and data[name] is None and getattr(old, name):
+            errors[name] = [f"Must be {services.MIN_ABILITY} to {services.MAX_ABILITY}."]
+
+    # no floor: damage stores HP below the death line (p.23)
+    hp = data.get("hp", old.hp)
+    top = _max_hp(data.get("lvl", old.lvl), data.get("constitution", old.constitution))
+    bad_top = "lvl" in errors or "constitution" in errors  # no max to check against
+    if not bad_top and hp is not None and top is not None and hp > top:
+        was = _max_hp(old.lvl, old.constitution)
+        excused = 0 if saved is None or was is None else max(0, (saved.hp or 0) - was)
+        if hp - top > excused:  # as in ARC: an old excess may stay or shrink
+            errors["hp"] = [f"Can't be above max HP ({top})."]
+
+    temp = data.get("temp")
+    if temp not in (None, "", old.temp):  # Q17
+        number = _number(temp)
+        if number is None or _outside(number, _number(old.temp), 0, services._MAX_TEMP):
+            errors["temp"] = [f"Must be blank or 0 to {services._MAX_TEMP}."]
+
+    for name in ("alpha_mutations", "omega_tech", "omega_cards", "alpha_cards"):
+        new, was = data.get(name), getattr(old, name)
+        if name not in data or new == was:
+            continue
+        # each saved bad row excuses one resent
+        bad = [r for r in was if not isinstance(r, dict)] if isinstance(was, list) else []
+        for row in new if isinstance(new, list) else [new]:
+            if isinstance(new, list) and isinstance(row, dict):
+                continue
+            if isinstance(new, list) and row in bad:
+                bad.remove(row)
+            else:
+                errors[name] = ["Expected a list of objects."]
+    if ("roleplay" in data and data["roleplay"] != old.roleplay
+            and not isinstance(data["roleplay"], dict)):
+        errors["roleplay"] = ["Expected an object."]
+    return errors
 
 
 # Bounds on everything a client sends to the commands and rolls.

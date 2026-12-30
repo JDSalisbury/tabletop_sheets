@@ -135,9 +135,9 @@ class LevelUpTests(ApiCase):
         self.assertEqual(PlayLog.objects.count(), 0)
 
     def test_derived_bounds_a_patched_sheet(self):
-        self.as_(self.owner).patch(
-            self.url, {"lvl": 10**9, "constitution": 10**9, "skill1": "stealth",
-                       "skill1_mod": 10**9, "dexterity": 1, "derived": {"max_hp": 1}}, format="json")
+        # stored before the limits (RF-142); the API refuses these now
+        models.Character.objects.filter(pk=self.hero.pk).update(
+            lvl=10**9, constitution=10**9, skill1="stealth", skill1_mod=10**9, dexterity=1)
         derived = self.as_(self.owner).get(self.url).data["derived"]
         self.assertEqual((derived["max_hp"], derived["bloodied"]), (77, 38))
         self.assertEqual(derived["ability_mods"]["constitution"], 5)
