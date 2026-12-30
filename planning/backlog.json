@@ -3498,7 +3498,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "After RF-144 only because both edit mork_borg/services.py and serializers.py. RF-127 depends on this."
     },
     {

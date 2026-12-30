@@ -61,6 +61,22 @@ class CharacterViewSet(OwnedViewSet):
     def hits(self, request, **kwargs):
         return self._command(request, services.take_hit, serializers.HitSerializer)
 
+    @action(detail=True, methods=["post"], url_path="hp-losses")
+    def hp_losses(self, request, **kwargs):
+        return self._command(request, services.lose_hp, serializers.HpAmountSerializer)
+
+    @action(detail=True, methods=["post"])
+    def heals(self, request, **kwargs):
+        return self._command(request, services.heal, serializers.HpAmountSerializer)
+
+    @action(detail=True, methods=["post"], url_path="hp-sets")
+    def hp_sets(self, request, **kwargs):
+        return self._command(request, services.set_hp, serializers.HpSetSerializer)
+
+    @action(detail=True, methods=["post"], url_path="shield-breaks")
+    def shield_breaks(self, request, **kwargs):
+        return self._command(request, services.break_shield)
+
     @action(detail=True, methods=["post"])
     def rests(self, request, **kwargs):
         return self._command(request, services.rest, serializers.RestSerializer)

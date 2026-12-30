@@ -13,7 +13,8 @@ COMMANDS = {
     "initiatives": {}, "hits": {"damage": 1}, "rests": {"kind": "breath"},
     "omen-uses": {"use": "Lower one test's DR by 4"}, "omen-regains": {},
     "improvements": {}, "scroll-readings": {"scroll": 0},
-    "specialty-rerolls": {},
+    "specialty-rerolls": {}, "hp-losses": {"amount": 1}, "heals": {"amount": 1},
+    "hp-sets": {"hp": 1}, "shield-breaks": {},
 }
 
 
@@ -173,6 +174,71 @@ class CommandTests(Base):
         self.run_command("rests", {"kind": "breath"}, [(1, 4)], "hp", "good",
                          "Caught your breath: Healed 1 HP.")
         self.assertEqual(self.hero.hp, 999)
+
+    def test_night_rest_of_the_dead_rolls_no_powers(self):
+        self.patch(infected=True, hp=1)
+        for faces, tail in (([(2, 6)], "lost 2 HP. Below zero HP: dead."),
+                            ([(1, 6), (4, 4)], "lost 1 HP. Broken (d4 4): Dead.")):
+            self.patch(hp=1)
+            self.run_command("rests", {"kind": "night"}, faces, "hp", "bad",
+                             f"A night's sleep: Infected: no healing, {tail}")
+            self.assertEqual((self.hero.hp, self.hero.powers_today), (-1, None))
+
+    def quiet(self, command, body):
+        """A command that rolls and logs nothing."""
+        before = PlayLog.objects.count()
+        r = self.post(command, body)
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual((r.data["log"], r.data["dice"], PlayLog.objects.count()),
+                         (None, [], before))
+        self.hero.refresh_from_db()
+        self.assertEqual(r.data["result"]["hp"], self.hero.hp)
+        return self.hero.hp
+
+    def test_lose_hp_and_heal(self):
+        self.assertEqual(self.quiet("hp-losses", {"amount": 3}), 2)
+        self.assertEqual(self.quiet("heals", {"amount": 999}), 6)  # capped at max HP
+        self.patch(infected=True, hp=0)  # only rest is blocked by infection (p.31)
+        self.assertEqual(self.quiet("heals", {"amount": 2}), 2)
+
+    def test_lose_hp_to_zero_is_broken(self):
+        r = self.run_command("hp-losses", {"amount": 5}, [(1, 4), (2, 4), (3, 4)], "hp", "bad",
+                             "Broken (d4 1): Unconscious for 2 rounds, then awaken with 3 HP.")
+        self.assertEqual((r["hp"], r["broken"]["r"], self.hero.hp), (0, 1, 0))
+        self.run_command("hp-losses", {"amount": 1}, [], "hp", "bad", "Below zero HP: dead.")
+        self.assertEqual(self.hero.hp, -1)
+        self.patch(shield=True)  # so shield-breaks is refused for being dead, not shieldless
+        for command in ("hp-losses", "heals", "shield-breaks"):
+            self.assertEqual(self.post(command, COMMANDS[command]).status_code, 400, command)
+
+    def test_typed_hp(self):
+        self.assertEqual(self.quiet("hp-sets", {"hp": 999}), 6)  # capped at max HP
+        self.run_command("hp-sets", {"hp": 0}, [(4, 4)], "hp", "bad", "Broken (d4 4): Dead.")
+        self.assertEqual(self.hero.hp, -1)
+        self.run_command("hp-sets", {"hp": -7}, [], "hp", "bad", "Below zero HP: dead.")
+        self.assertEqual(self.quiet("hp-sets", {"hp": 3}), 3)  # a typo can be taken back
+        self.patch(hp=0)
+        self.assertEqual(self.quiet("hp-sets", {"hp": 0}), 0)  # staying at zero rolls nothing
+
+    def test_hp_bounds(self):
+        for command in ("hp-losses", "heals"):
+            for body in ({}, {"amount": 0}, {"amount": 1000}, {"amount": "lots"}):
+                self.assertRefused(command, body)
+        for body in ({}, {"hp": 1000}, {"hp": -1000}, {"hp": 10 ** 30}, {"hp": None}):
+            self.assertRefused("hp-sets", body)
+
+    def test_hp_commands_on_wild_sheet_values(self):
+        self.patch(hp=-10 ** 12, max_hp=-5)
+        self.assertEqual(self.post("hp-losses", {"amount": 1}).status_code, 400)
+        self.patch(hp=10 ** 12, max_hp=10 ** 12)
+        self.assertEqual(self.quiet("hp-losses", {"amount": 1}), 998)
+
+    def test_break_shield(self):
+        self.assertRefused("shield-breaks")
+        self.patch(shield=True)
+        self.run_command("shield-breaks", {}, [], "violence", "good",
+                         "The shield breaks, but you ignore all damage from that attack.")
+        self.assertEqual((self.hero.shield, self.hero.hp), (False, 5))
 
     def test_spend_omen(self):
         self.patch(omens=999999)  # classless: d2, so at most 2
