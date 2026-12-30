@@ -3051,7 +3051,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "rules-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Until RF-131 deletes config.js, the JS keeps the old Uber text and the DIVERGES entries cover the gap; once RF-131 deletes it, the paraphrase lives only on the server. test_commands.py is a cleared RF-109 file, so this starts after RF-109; migration after RF-134's 0003. RF-136 also edits test_commands.py, so this starts after it. views.py is also in RF-112 (todo). RF-131 (todo) deletes config.js; once it does, the paraphrase lives only on the server. config.js:221 cites p.34, but the list is on printed p.33 (checked in the PDF); that cite is left for RF-131 to remove."
     },
     {

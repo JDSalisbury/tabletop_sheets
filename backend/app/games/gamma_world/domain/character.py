@@ -281,11 +281,12 @@ def advancement_for(level):
     return next((dict(a) for a in ADVANCEMENT if a["level"] == n), None)
 
 
-# Uber features (p.33). Characters store the whole string, so it must match the JS.
+# Uber features, paraphrased (p.33). Characters store the whole string; config.js
+# keeps the old wording until RF-131 deletes it. Same order.
 UBER_FEATURES = (
-    "Choose one of your origin expert powers. You can use that power one additional time each encounter.",
-    "At the end of each encounter, you can automatically succeed on one Omega Charge check.",
-    "At the end of each encounter, you can choose one of your readied Alpha Mutation cards. You don't discard that card, and it remains readied for your next encounter.",
+    "Pick one origin expert power: use it 1 extra time per encounter.",
+    "When an encounter ends, 1 Omega Charge check succeeds automatically.",
+    "When an encounter ends, 1 readied Alpha Mutation card you pick stays readied.",
 )
 
 # Pick one of the two origins' options at `first` level, get the other one at

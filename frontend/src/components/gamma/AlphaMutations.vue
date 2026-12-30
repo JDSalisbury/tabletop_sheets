@@ -152,7 +152,6 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { UBER_FEATURES } from "../../config/config.js";
 import { deckOf, deckReady, ownedAlpha } from "./deck.js";
 import DeckManager from "./DeckManager";
 import { d20, describePower, overchargeBonus } from "../../config/encounter.js";
@@ -189,7 +188,8 @@ export default {
     },
     // Uber feature 3: keep one readied card at the end of an encounter
     canKeep() {
-      return this.char.uber_feature === UBER_FEATURES[2];
+      const keep = ((this.gammaRules || {}).UBER_FEATURES || [])[2];
+      return !!keep && this.char.uber_feature === keep;
     },
   },
   watch: {

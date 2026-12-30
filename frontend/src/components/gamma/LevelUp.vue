@@ -124,8 +124,6 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { UBER_FEATURES } from "../../config/config.js";
-
 import PowerCard from "./PowerCard";
 
 export default {
@@ -137,11 +135,13 @@ export default {
       dialog: false,
       choice: null,
       uber: null,
-      uberFeatures: UBER_FEATURES,
     };
   },
   computed: {
     ...mapGetters(["gammaRules"]),
+    uberFeatures() {
+      return (this.gammaRules || {}).UBER_FEATURES || [];
+    },
     current() {
       return this.row(Number(this.char.lvl));
     },
