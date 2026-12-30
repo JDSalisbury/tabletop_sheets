@@ -229,6 +229,35 @@ def _catalog_of(model):
     return [model_to_dict(card) for card in model.objects.order_by("pk")]
 
 
+def _real_ids(model, ids):
+    """The ids among `ids` that are cards of the catalog, each once."""
+    ids = [i for i in ids if type(i) is int and 0 < i < 2**31] if isinstance(ids, list) else []
+    found = set(model.objects.filter(pk__in=ids).values_list("pk", flat=True))
+    return list(dict.fromkeys(i for i in ids if i in found))
+
+
+def _gm_discards(character):
+    """The stored discards as the domain and the serializer accept them."""
+    stored = character.gm_discards if isinstance(character.gm_discards, dict) else {}
+    return {"alpha": _real_ids(models.AlphaCard, stored.get("alpha")),
+            "omega": _real_ids(models.OmegaCard, stored.get("omega"))}
+
+
+def _boosters(character):
+    return _real_ids(models.AlphaCard, character.gm_alpha_boosters)
+
+
+def _real_cards(value):
+    """Readied Alpha cards whose card_id may be copied into gm_discards: a
+    PATCHed id that is no card is dropped."""
+    cards = _cards(value)
+    real = set(_real_ids(models.AlphaCard, [c.get("card_id") for c in cards]))
+    for card in cards:
+        if type(card.get("card_id")) is not int or card["card_id"] not in real:
+            card.pop("card_id", None)
+    return cards
+
+
 def _level(character):
     return _clamp(character.lvl, 1, MAX_LEVEL)
 
@@ -277,12 +306,13 @@ def omega_draw(character, dice):
     if _open_check(character) is None:
         _refuse("Make an Omega check first (p.69).")
     deck = decks.gm_deck(_catalog_of(models.OmegaCard))
-    drawn = decks.draw_from_gm(deck, _cards(character.omega_tech), dice=dice)
-    if not drawn:
+    drew = decks.draw_from_gm(
+        deck, _cards(character.omega_tech), gm_discards=_gm_discards(character), dice=dice)
+    if not drew["card"]:
         _refuse_gm_draw(deck)
-    card = decks.readied_from(drawn, "gm")
-    return {"card": card}, _ready(character, card), _omega_entry(
-        f"{card['name']}: readied.", "heal")
+    card = decks.readied_from(drew["card"], "gm")
+    patch = {**_ready(character, card), "gm_discards": drew["gm_discards"]}
+    return {"card": card}, patch, _omega_entry(f"{card['name']}: readied.", "heal")
 
 
 def omega_blind_draw(character, dice):
@@ -305,12 +335,50 @@ def omega_blind_draw(character, dice):
 
 
 def omega_rebuild(character, dice):
-    """Discarded cards return to your deck; readied ones stay out (p.69). That
+    """Discarded cards return to their decks, yours and the GM's; readied ones
+    stay out (p.69, step 5). A card that failed its charge check and was not
+    salvaged is discarded (step 4), so it leaves the readied area here. That
     this is an extended rest or session end is the player's word."""
-    owned = decks.rebuild_deck(_cards(character.omega_cards), _cards(character.omega_tech))
-    patch = {"omega_cards": owned}
+    readied = [c for c in _cards(character.omega_tech)
+               if c.get("discharged") is not True or c.get("salvaged")]
+    owned = decks.rebuild_deck(_cards(character.omega_cards), readied)
+    patch = {"omega_cards": owned, "omega_tech": readied,
+             "gm_discards": decks.rebuild_gm_omega(_gm_discards(character))}
     # no "omega" key: a check still waiting for its card stays open
     return patch, patch, {"section": "omega", "text": "Rebuilt your Omega Tech deck."}
+
+
+def omega_charge_check(character, dice, index):
+    """At the end of an encounter, a d20 for a used card: 10 or more keeps it and
+    untaps it, else it is discharged and discarded; an origin's bonus or penalty
+    to Omega Charge checks counts (p.69, step 4). Until the rebuild a discharged
+    card stays on the sheet so it can be salvaged (p.69). The encounter's end is
+    the player's word; the Uber feature's automatic success is not applied."""
+    readied = _cards(character.omega_tech)
+    if index >= len(readied) or not readied[index]["name"]:
+        _refuse("There is no readied card there.")
+    card = readied[index]
+    if card.get("salvaged"):
+        _refuse("A salvaged item needs no charge check (p.69).")
+    if card.get("discharged") is True:
+        _refuse("That item is already discharged.")
+    if card.get("used") is not True:
+        _refuse("Only a used card is checked (p.69).")
+    bonus = encounter.trait_rules(model_to_dict(character)).get("omegaCharge", 0)
+    die = dice.die(20)
+    total, kept = die + bonus, die + bonus >= 10
+    readied[index] = {**card, "used": False, "discharged": not kept}
+    patch = {"omega_tech": readied}
+    if not kept and card.get("source") == "gm":
+        discards = _gm_discards(character)
+        gone = _real_ids(models.OmegaCard, [*discards["omega"], card.get("card_id")])
+        patch["gm_discards"] = {**discards, "omega": gone}
+    result = {"card": readied[index], "roll": die, "total": total, "kept": kept}
+    detail = f" (d20 {die} {bonus:+})" if bonus else ""
+    return result, patch, {
+        "section": "omega", "kind": "heal" if kept else "crit",
+        "text": f"{card['name']}: charge check {total}{detail}, "
+                f"{'it keeps its charge' if kept else 'discharged'}."}
 
 
 def omega_salvage(character, dice, index, rested):
@@ -359,8 +427,8 @@ def _slot(cards, index):
     return cards[index]
 
 
-def _alpha_patch(cards, owned):
-    return {"alpha_mutations": cards, "alpha_cards": owned}
+def _alpha_patch(cards, owned, gm_discards):
+    return {"alpha_mutations": cards, "alpha_cards": owned, "gm_discards": gm_discards}
 
 
 def alpha_draw(character, dice, index):
@@ -370,12 +438,15 @@ def alpha_draw(character, dice, index):
         _refuse("That slot already holds a card.")
     if cards[index].get("discarded"):
         _refuse("A discard opens no new draw; wait for the next refresh (p.67).")
-    catalog = _catalog_of(models.AlphaCard)
-    drew = decks.draw_alpha(_owned(character.alpha_cards, 66), catalog, cards, dice=dice)
+    catalog, boosters = _catalog_of(models.AlphaCard), _boosters(character)
+    drew = decks.draw_alpha(
+        _owned(character.alpha_cards, 66), catalog, cards, boosters=boosters,
+        gm_discards=_gm_discards(character), dice=dice)
     if not drew["card"]:
-        _refuse_gm_draw(decks.gm_deck(catalog))
+        _refuse_gm_draw(decks.gm_deck(catalog, boosters))
     cards[index] = drew["card"]
-    return ({"card": drew["card"]}, _alpha_patch(cards, drew["owned"]),
+    return ({"card": drew["card"]},
+            _alpha_patch(cards, drew["owned"], drew["gm_discards"]),
             _alpha_entry(f"Drew {drew['card']['name']}."))
 
 
@@ -384,30 +455,36 @@ def alpha_fill(character, dice):
     cards = _slots(character)
     if all(c.get("name") or c.get("discarded") for c in cards):
         _refuse("No Alpha card slot is waiting for a draw (p.67).")
-    catalog = _catalog_of(models.AlphaCard)
-    filled = decks.fill_alpha(cards, _owned(character.alpha_cards, 66), catalog, dice=dice)
+    catalog, boosters = _catalog_of(models.AlphaCard), _boosters(character)
+    filled = decks.fill_alpha(
+        cards, _owned(character.alpha_cards, 66), catalog, boosters=boosters,
+        gm_discards=_gm_discards(character), dice=dice)
     if filled["cards"] == cards:
-        _refuse_gm_draw(decks.gm_deck(catalog))
-    patch = _alpha_patch(filled["cards"], filled["owned"])
+        _refuse_gm_draw(decks.gm_deck(catalog, boosters))
+    patch = _alpha_patch(filled["cards"], filled["owned"], filled["gm_discards"])
     return patch, patch, _alpha_entry(f"Readied: {_names(filled['cards'])}.")
 
 
 def alpha_flux(character, dice, index):
     """Swap one readied card for a GM draw (p.67, step 5). The natural 1 is
     the player's word; encounter rolls are still made on the page."""
-    cards = _slots(character)
+    cards = _real_cards(_slots(character))
     old = _slot(cards, index).get("name")
     if not old:
         _refuse("There is no card in that slot.")
     owned = _cards(character.alpha_cards)  # untouched: the draw is the GM's
-    catalog = _catalog_of(models.AlphaCard)
-    deck = decks.gm_deck(catalog)
-    held = {c.get("name") for i, c in enumerate(cards) if i != index}
-    if all(g["name"] in held for g in deck):  # flux_alpha would keep the old card
+    catalog, boosters = _catalog_of(models.AlphaCard), _boosters(character)
+    deck = decks.gm_deck(catalog, boosters)
+    # the card being discarded counts too: with every GM card readied there is
+    # nothing new to draw, not even that one (Q18)
+    held = {c.get("name") for c in cards if c.get("source") == "gm"}
+    if all(g["name"] in held for g in deck):
         _refuse_gm_draw(deck)
-    cards = decks.flux_alpha(cards, index, owned, catalog, dice=dice)
-    new = cards[index]["name"]
-    return {"card": cards[index]}, {"alpha_mutations": cards}, _alpha_entry(
+    drew = decks.flux_alpha(cards, index, owned, catalog, boosters=boosters,
+                            gm_discards=_gm_discards(character), dice=dice)
+    new = drew["cards"][index]["name"]
+    patch = {"alpha_mutations": drew["cards"], "gm_discards": drew["gm_discards"]}
+    return {"card": drew["cards"][index]}, patch, _alpha_entry(
         f"Alpha flux: discarded {old}, drew {new} from the GM's deck.", "flux")
 
 
@@ -419,8 +496,10 @@ def alpha_refresh(character, dice, rebuild=False, gm_only=False):
         "lvl": level,
         # Uber features are 10th level only, so is keeping a card (p.33)
         "uber_feature": character.uber_feature if level == MAX_LEVEL else None,
-        "alpha_mutations": _cards(character.alpha_mutations),
+        "alpha_mutations": _real_cards(character.alpha_mutations),
         "alpha_cards": _owned(character.alpha_cards, 66),
+        "gm_alpha_boosters": _boosters(character),
+        "gm_discards": _gm_discards(character),
     }
     patch = decks.refresh_alpha(
         sheet, _catalog_of(models.AlphaCard), rebuild, gm_only=gm_only, dice=dice)
@@ -432,13 +511,14 @@ def alpha_discard(character, dice, index):
     """Empty one readied slot; a deck card stays out until the rebuild. The slot
     stays empty until the next refresh: the book only draws at the start, at an
     encounter's end, or with a flux (p.67, steps 1 and 4-6)."""
-    cards = _slots(character)
-    old = _slot(cards, index).get("name")
-    if not old:
+    cards = _real_cards(_slots(character))
+    old = _slot(cards, index)
+    if not old.get("name"):
         _refuse("There is no card in that slot.")
     cards[index] = {**decks.blank_alpha(), "discarded": True}
-    return ({"alpha_mutations": cards}, {"alpha_mutations": cards},
-            _alpha_entry(f"Discarded {old}.", ""))
+    patch = {"alpha_mutations": cards,
+             "gm_discards": decks.discard_gm_alpha(_gm_discards(character), [old])}
+    return patch, patch, _alpha_entry(f"Discarded {old['name']}.", "")
 
 
 # ---------------------------------------------------------------- roleplay
@@ -627,7 +707,8 @@ def _item(character, sheet, source, index):
         _refuse("There is no card in that slot.")
     text = item.get("text")
     text = text if isinstance(text, str) and text else item["name"]
-    return {**_from_text(sheet, text), "name": item["name"], "used": bool(item.get("used"))}
+    return {**_from_text(sheet, text), "name": item["name"], "used": bool(item.get("used")),
+            "discharged": item.get("discharged") is True}
 
 
 def attack(character, dice, source, index=0, targets=1, advantage=False,
@@ -641,6 +722,8 @@ def attack(character, dice, source, index=0, targets=1, advantage=False,
     _check_can_act(effects, item["action"])
     if "attackBonus" not in item:
         _refuse("That has no attack roll.")
+    if item.get("discharged"):
+        _refuse("That item is discharged (p.69).")
     if item.get("used"):
         _refuse("That card was already used this encounter (p.69).")
     if item.get("gun") and not character.has_ammo:

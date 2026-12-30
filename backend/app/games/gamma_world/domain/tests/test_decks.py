@@ -28,7 +28,10 @@ DIVERGES = {
     196: "a 7 card deck is not full, 7 is the minimum (p.66, 68)",
     197: "the Omega copy limit is on p.68",
     211: "an 8 card deck is ready (p.66, 68)",
-    240: "every GM card readied is refused, not repeated (user ruling Q18)",
+    **dict.fromkeys(
+        (238, 239, 254, 255, 256, 260, 261, 262, 263, 264, 265, *range(271, 278),
+         537, 543, 555, 561),
+        "only a readied GM card hides its name from the GM's deck (p.15)"),
 }
 
 
@@ -163,7 +166,7 @@ class AlphaTest(unittest.TestCase):
         self.assertEqual([c["id"] for c in d.gm_deck(ALPHA)], [1, 2])
 
     def test_gm_draw_skips_readied_p66(self):  # p.66
-        got = d.draw_alpha([], ALPHA, [{"name": "Carapace"}], dice=zero())["card"]
+        got = d.draw_alpha([], ALPHA, [{"name": "Carapace", "source": "gm"}], dice=zero())["card"]
         self.assertEqual((got["name"], got["source"]), ("Phasing", "gm"))
 
     def test_full_deck_draws_your_own_p67(self):  # p.67
@@ -237,7 +240,8 @@ class GmDeckStateTest(unittest.TestCase):
         back = {"alpha": [], "omega": [9]}
         got = d.draw_alpha([], ALPHA, gm_discards=gone, dice=zero())
         self.assertEqual((got["card"]["card_id"], got["gm_discards"]), (1, back))
-        got = d.draw_alpha([], ALPHA, [{"name": "Carapace"}], gm_discards=gone, dice=zero())
+        got = d.draw_alpha([], ALPHA, [{"name": "Carapace", "source": "gm"}], gm_discards=gone,
+                           dice=zero())
         self.assertEqual((got["card"]["card_id"], got["gm_discards"]), (2, back))
         got = d.fill_alpha([d.blank_alpha(), d.blank_alpha()], [], ALPHA, gm_discards=gone,
                            dice=zero())
@@ -249,11 +253,17 @@ class GmDeckStateTest(unittest.TestCase):
         self.assertEqual((got["alpha_mutations"][0]["card_id"], got["gm_discards"]), (1, back))
 
     def test_all_readied_is_refused(self):  # user ruling Q18
-        readied = [{"name": "Carapace"}, {"name": "Phasing"}]
+        readied = [{"name": n, "source": "gm"} for n in ("Carapace", "Phasing")]
         self.assertIsNone(d.draw_alpha([], ALPHA, readied, dice=zero())["card"])
         deck = [omega(1, "A"), omega(2, "B")]
-        self.assertEqual(d.draw_from_gm(deck, [{"name": "A"}], dice=zero())["id"], 2)
-        self.assertIsNone(d.draw_from_gm(deck, [{"name": "A"}, {"name": "B"}], dice=zero()))
+        held = [{"name": n, "source": "gm"} for n in "AB"]
+        self.assertEqual(d.draw_from_gm(deck, held[:1], dice=zero())["id"], 2)
+        self.assertIsNone(d.draw_from_gm(deck, held, dice=zero()))
+
+    def test_only_gm_copies_hide_a_name_p15(self):  # p.15: the decks are kept apart
+        mine = [{"name": "Carapace", "source": "deck"}, {"name": "A", "source": "collection"}]
+        self.assertEqual(d.draw_alpha([], ALPHA, mine, dice=zero())["card"]["name"], "Carapace")
+        self.assertEqual(d.draw_from_gm([omega(1, "A")], mine, dice=zero())["name"], "A")
 
     def test_only_gm_cards_are_recorded_p67(self):  # p.67
         cards = [{"source": "gm", "card_id": 1}, {"source": "deck", "card_id": 2},

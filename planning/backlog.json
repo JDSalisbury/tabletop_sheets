@@ -2929,7 +2929,10 @@
         "backend/app/games/gamma_world/services.py",
         "backend/app/games/gamma_world/serializers.py",
         "backend/app/games/gamma_world/views.py",
-        "backend/app/games/gamma_world/tests/test_commands.py"
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "backend/app/games/gamma_world/domain/decks.py",
+        "backend/app/games/gamma_world/domain/tests/test_decks.py",
+        "backend/app/games/gamma_world/tests/test_api.py"
       ],
       "depends_on": [
         "RF-109",
@@ -2950,7 +2953,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Same files as the cleared RF-109, so it starts after RF-109 merges. services.py is also in RF-110/111/112 (todo): atc sequences. Book-silent case from RF-135 (every GM card discarded or readied: the draw is refused, Q18 decided 2026-12-29). Readied-source follow-up lives in RF-135 notes."
     },
     {

@@ -352,8 +352,8 @@ class DeckTests(ApiCase):
         self.check(9)
         omega = self.starters(models.OmegaCard)
         self.refused("Every GM card is in play", "omega-draws",
-                     omega_tech=[{"name": c.name} for c in omega])
-        held = [{"name": c.name} for c in self.starters(models.AlphaCard)]
+                     omega_tech=[{"name": c.name, "source": "gm"} for c in omega])
+        held = [{"name": c.name, "source": "gm"} for c in self.starters(models.AlphaCard)]
         # level 10: three slots, the first two hold the whole GM deck
         models.AlphaCard.objects.exclude(name__in=[c["name"] for c in held[:2]]).delete()
         sheet = {"lvl": 10, "alpha_mutations": held[:2]}
@@ -414,6 +414,137 @@ class DeckTests(ApiCase):
         self.ok("alpha-refreshes", 0, 0, lvl=10, alpha_mutations=kept)
         self.assertEqual(self.hero.alpha_mutations[0]["name"], "Old")
 
+    def cards(self, model, *names):
+        return [model.objects.get(name=n) for n in names]
+
+    def test_a_booster_is_drawn_only_when_listed(self):  # p.66
+        booster = models.AlphaCard.objects.exclude(set="Core starter").order_by("pk").last()
+        card = self.ok("alpha-draws", 0.999, body={"index": 0})["result"]["card"]
+        self.assertNotEqual(card["card_id"], booster.pk)
+        # a catalog of one core card and one booster
+        core = self.starters(models.AlphaCard)[0]
+        models.AlphaCard.objects.exclude(pk__in=[core.pk, booster.pk]).delete()
+        for action, body in (("alpha-draws", {"index": 0}), ("alpha-fills", {}),
+                             ("alpha-fluxes", {"index": 0}), ("alpha-refreshes", {})):
+            with self.subTest(action=action):
+                start = [{"name": "Old"}] if action == "alpha-fluxes" else []
+                self.ok(action, 0.999, body=body, alpha_mutations=start,
+                        gm_alpha_boosters=[booster.pk], gm_discards={})
+                self.assertEqual(self.hero.alpha_mutations[0]["card_id"], booster.pk)
+                self.ok(action, 0.999, body=body, alpha_mutations=start,
+                        gm_alpha_boosters=[], gm_discards={})
+                self.assertEqual(self.hero.alpha_mutations[0]["card_id"], core.pk)
+
+    def test_a_discarded_alpha_card_waits_for_the_rebuild(self):  # p.67
+        first, second = self.starters(models.AlphaCard)[:2]
+        self.ok("alpha-draws", 0, body={"index": 0})
+        self.ok("alpha-discards", body={"index": 0})
+        self.assertEqual(self.hero.gm_discards["alpha"], [first.pk])
+        self.ok("alpha-refreshes", 0)
+        self.assertEqual(self.hero.alpha_mutations[0]["card_id"], second.pk)
+        self.ok("alpha-fluxes", 0, body={"index": 0})
+        self.assertNotIn(self.hero.alpha_mutations[0]["card_id"], (first.pk, second.pk))
+        self.assertEqual(self.hero.gm_discards["alpha"], [first.pk, second.pk])
+        self.ok("alpha-refreshes", 0, body={"rebuild": True})
+        self.assertEqual(self.hero.alpha_mutations[0]["card_id"], first.pk)
+        self.assertEqual(self.hero.gm_discards["alpha"], [])
+
+    def test_flux_never_returns_the_card_with_the_rest_readied(self):  # p.67, Q18
+        gm = self.starters(models.AlphaCard)[:2]
+        models.AlphaCard.objects.exclude(pk__in=[c.pk for c in gm]).delete()
+        held = [{"name": c.name, "card_id": c.pk, "source": "gm"} for c in gm]
+        self.refused("Every GM card is in play", "alpha-fluxes", body={"index": 0},
+                     lvl=4, alpha_mutations=held)
+        # your own copy of a card leaves the GM's in its deck (p.15)
+        self.ok("alpha-fluxes", 0, body={"index": 0},
+                alpha_mutations=[held[0], {**held[1], "source": "deck"}])
+        self.assertEqual(self.hero.alpha_mutations[0]["card_id"], gm[1].pk)
+
+    def used(self, card, source="gm", **extra):
+        return {"name": card.name, "card_id": card.pk, "source": source, "used": True, **extra}
+
+    def test_charge_check(self):  # p.69, step 4
+        one, two = self.starters(models.OmegaCard)[:2]
+        url, body = "omega-charge-checks", {"index": 0}
+        data = self.ok(url, *faces(20, 10), body=body, omega_tech=[self.used(one)])
+        self.assertEqual((data["result"]["kept"], data["dice"]), (True, [10]))
+        self.assertEqual(self.hero.omega_tech, [self.used(one, used=False, discharged=False)])
+        self.assertEqual(self.hero.gm_discards, {})
+        self.assertLogged("omega", f"{one.name}: charge check 10, it keeps its charge.")
+        self.refused("Only a used card", url, body=body)
+        self.ok(url, *faces(20, 9), body=body, omega_tech=[self.used(one)])
+        self.assertEqual(self.hero.omega_tech, [self.used(one, used=False, discharged=True)])
+        self.assertEqual(self.hero.gm_discards, {"alpha": [], "omega": [one.pk]})
+        self.assertLogged("omega", f"{one.name}: charge check 9, discharged.")
+        self.refused("already discharged", url, body=body)
+        zap = "Standard Action Ranged 5 Attack: Dexterity + your level vs. Reflex"
+        self.refused("discharged", "attacks", body={"source": "omega", "index": 0}, hp=10,
+                     constitution=10, omega_tech=[{**self.hero.omega_tech[0], "text": zap}])
+        # your own card is not the GM's discard
+        self.ok(url, 0, body=body, omega_tech=[self.used(two, "deck")])
+        self.assertEqual(self.hero.gm_discards["omega"], [one.pk])
+        self.refused("needs no charge check", url, body=body,
+                     omega_tech=[self.used(two, salvaged=True)])
+        for bad in ([], [{"used": True}], ["junk"]):
+            self.refused("no readied card", url, body=body, omega_tech=bad)
+        for bad in ({}, {"index": -1}, {"index": 1000}):
+            self.assertEqual(self.post(url, body=bad).status_code, 400)
+
+    def test_charge_check_adds_the_origin_bonus(self):
+        one = self.starters(models.OmegaCard)[0]
+        for trait, face, kept in (
+                ("You gain a +2 bonus to Omega Charge checks.", 8, True),
+                ("You take a -2 penalty to Omega Charge rolls.", 11, False)):
+            data = self.ok("omega-charge-checks", *faces(20, face), body={"index": 0},
+                           defense_ability1=trait, omega_tech=[self.used(one)])
+            self.assertEqual(data["result"]["kept"], kept)
+
+    def test_a_discarded_omega_card_waits_for_the_rebuild(self):  # p.69
+        one, two = self.starters(models.OmegaCard)[:2]
+        self.check(9)
+        self.ok("omega-draws", 0)
+        self.assertEqual(self.hero.omega_tech[0]["card_id"], one.pk)
+        self.ok("omega-charge-checks", 0, body={"index": 0},
+                omega_tech=[{**self.hero.omega_tech[0], "used": True}])
+        # off the sheet: only the discards keep it out now
+        self.check(9, omega_tech=[])
+        self.ok("omega-draws", 0)
+        self.assertEqual(self.hero.omega_tech[0]["card_id"], two.pk)
+        lost = self.used(one, used=False, discharged=True)
+        salvaged = self.used(two, discharged=False, salvaged=True)
+        self.ok("omega-rebuilds", omega_tech=[lost, salvaged])
+        self.assertEqual(self.hero.omega_tech, [salvaged])
+        self.assertEqual(self.hero.gm_discards["omega"], [])
+        self.check(9)
+        self.ok("omega-draws", 0)
+        self.assertEqual(self.hero.omega_tech[1]["card_id"], one.pk)
+
+    def test_rebuild_returns_a_discharged_deck_card(self):  # p.69, step 5
+        owned = [{**c, "drawn": True} for c in self.deck("A")]
+        self.ok("omega-rebuilds", omega_cards=owned,
+                omega_tech=[{"name": "A", "owned_uid": "u0", "discharged": True}])
+        self.assertEqual((self.hero.omega_tech, self.hero.omega_cards[0]["drawn"]), ([], False))
+
+    def test_junk_on_the_sheet_is_no_500(self):  # every card field is PATCHable
+        junk = [{"name": "x", "source": "gm", "card_id": bad, "used": True}
+                for bad in ([1], {"a": 1}, 10**30, -1, "7", True, 999999)]
+        # ids of cards since removed from the catalog
+        stored = {"alpha": [999999], "omega": [999999]}
+        for action, body in (("alpha-discards", {"index": 0}), ("alpha-fluxes", {"index": 0}),
+                             ("alpha-refreshes", {}), ("omega-rebuilds", {}),
+                             ("alpha-fills", {}), ("alpha-draws", {"index": 0})):
+            for card in junk:
+                with self.subTest(action=action, card=card["card_id"]):
+                    readied = action in ("alpha-discards", "alpha-fluxes", "alpha-refreshes")
+                    models.Character.objects.filter(pk=self.hero.pk).update(
+                        alpha_mutations=[card] if readied else [],
+                        gm_discards=stored, gm_alpha_boosters=[999999])
+                    self.ok(action, *[0] * 3, body=body)
+        for card in junk:
+            self.ok("omega-charge-checks", 0, body={"index": 0}, omega_tech=[card],
+                    gm_discards=stored)
+            self.assertEqual(self.hero.gm_discards["omega"], [])
+
     def test_personality_is_not_saved(self):
         data = self.ok("personality-rolls", *[0] * 20)
         answers = data["result"]["personality"]
@@ -424,7 +555,8 @@ class DeckTests(ApiCase):
     def test_owner_only(self):
         for action in ("omega-checks", "omega-draws", "omega-blind-draws", "omega-rebuilds",
                        "omega-salvages", "alpha-draws", "alpha-fills", "alpha-fluxes",
-                       "alpha-refreshes", "alpha-discards", "personality-rolls"):
+                       "alpha-refreshes", "alpha-discards", "personality-rolls",
+                       "omega-charge-checks"):
             with self.subTest(action=action):
                 self.assertEqual(self.post(action, user=self.other).status_code, 404)
                 self.assertEqual(APIClient().post(f"{self.url}{action}/").status_code, 401)
