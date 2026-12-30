@@ -45,3 +45,19 @@ class ScrollReadSerializer(serializers.Serializer):
 
 class RerollSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=120, required=False)  # none: reroll both
+
+
+# Creation (saves nothing). The text fields are the player's, handed back untouched.
+class RollSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(["class", "character"])
+    mb_class = serializers.IntegerField(min_value=1, max_value=999, required=False)
+    name = serializers.CharField(max_length=120, allow_blank=True, default="")
+    description = serializers.CharField(
+        max_length=10_000, allow_blank=True, trim_whitespace=False, default="")
+    # ponytail: a URL or a data: URL; 4 MB of text is our ceiling, not the book's
+    image = serializers.CharField(max_length=4_000_000, allow_blank=True, default="")
+
+    def validate(self, data):
+        if data["kind"] == "character" and "mb_class" not in data:
+            raise serializers.ValidationError({"mb_class": "This field is required."})
+        return data

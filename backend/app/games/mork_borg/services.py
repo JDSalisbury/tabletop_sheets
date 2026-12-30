@@ -274,3 +274,26 @@ def read_scroll(character, dice, scroll):
         text += (f" → it fails, you lose {r['hpLost']} HP and are dizzy for an hour "
                  f"(Powers fail in the worst way).{line}")
     return r, patch, _entry("powers", text, _good(r))
+
+
+# ---------------------------------------------------------------- creation; nothing is saved or logged
+
+def roll_draft(dice, kind, mb_class=None, name="", description="", image=""):
+    """A new wretch to look at before saving (p.18-28). "class" rolls the d6
+    for an optional class first (p.46); "character" takes the class picked."""
+    classes = list(models.CharacterClass.objects.values())
+    if kind == "class":
+        number = creation.roll_class(dice=dice)
+        cls = next(c for c in classes if c["number"] == number)
+    else:
+        cls = next((c for c in classes if c["id"] == mb_class), None)
+        if cls is None:
+            raise ValidationError({"mb_class": "No such class."})
+    ref = {"items": list(models.Item.objects.values()),
+           "scrolls": list(models.Scroll.objects.values()),
+           "tables": list(models.TableEntry.objects.values())}
+    draft = creation.create_character(ref, cls, dice=dice)
+    # p.19: name your character if you wish; a blank one gets a grim name
+    draft.update(name=name or creation.random_name(dice=dice),
+                 description=description, image=image)
+    return draft

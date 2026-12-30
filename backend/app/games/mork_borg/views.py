@@ -1,10 +1,14 @@
 from functools import partial
 
-from rest_framework.decorators import action
+from rest_framework import permissions
+from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
+from rest_framework.response import Response
 
 from games.mork_borg import models, serializers, services
+from games.mork_borg.domain import rules
 from kernel import commands
 from kernel.api import OwnedViewSet, reference
+from kernel.domain.dice import Dice
 
 # The book's reference data is read-only and public; characters belong to the
 # logged-in player.
@@ -30,6 +34,12 @@ class CharacterViewSet(OwnedViewSet):
         character = self.get_object()  # first: another user's is a 404
         data = _validated(serializer_class, request) if serializer_class else {}
         return commands.run(self, character, partial(handler, **data))
+
+    @action(detail=False, methods=["post"])
+    def rolls(self, request):
+        data = _validated(serializers.RollSerializer, request)
+        dice = Dice()
+        return Response({"result": services.roll_draft(dice, **data), "dice": dice.rolled})
 
     @action(detail=True, methods=["post"])
     def tests(self, request, **kwargs):
@@ -74,3 +84,12 @@ class CharacterViewSet(OwnedViewSet):
     @action(detail=True, methods=["post"], url_path="specialty-rerolls")
     def specialty_rerolls(self, request, **kwargs):
         return self._command(request, services.reroll_specialties, serializers.RerollSerializer)
+
+
+@api_view()
+@authentication_classes([])
+@permission_classes([permissions.AllowAny])
+def rules_tables(request):
+    """The rule tables the Mörk Borg pages show (Q7)."""
+    return Response({k: getattr(rules, k)
+                     for k in ("ABILITIES", "ABILITY_USE", "DRS", "OMEN_USES")})

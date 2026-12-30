@@ -11,5 +11,6 @@ router.register('tables', views.TableViewSet, basename='mork-borg-tables')
 router.register('characters', views.CharacterViewSet, basename='mork-borg-characters')
 
 urlpatterns = [
+    path('mork-borg/rules/', views.rules_tables),
     path('mork-borg/', include(router.urls)),
 ]
