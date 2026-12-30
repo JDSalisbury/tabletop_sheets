@@ -8,6 +8,7 @@ from rest_framework.response import Response
 
 from games.gamma_world import models, serializers, services
 from games.gamma_world.domain import character as rules
+from games.gamma_world.domain import encounter, powers
 from kernel import commands
 from kernel.api import OwnedViewSet, reference
 from kernel.domain.dice import Dice
@@ -55,6 +56,11 @@ class CharacterViewSet(OwnedViewSet):
         dice = Dice()
         result = services.roll(dice=dice, **data)
         return Response({"result": result, "dice": dice.rolled})
+
+    @action(detail=False, methods=["post"], url_path="rolls/derived")
+    def rolls_derived(self, request):
+        data = _validated(serializers.DraftSerializer, request)
+        return Response(services.draft_preview(data))
 
     @action(detail=True, methods=["post"], url_path="level-ups")
     def level_ups(self, request, **kwargs):
@@ -182,5 +188,9 @@ class GearViewSet(SheetItemViewSet):
 def rules_tables(request):
     """The character tables the Gamma World pages show (Q7). UBER_FEATURES is
     left out: its strings are still the book's text, not paraphrases."""
-    return Response({k: getattr(rules, k) for k in (
-        "SKILLS", "ADVANCEMENT", "POWER_PICKS")})
+    return Response({
+        **{k: getattr(rules, k) for k in ("SKILLS", "ADVANCEMENT", "POWER_PICKS")},
+        **{k: getattr(encounter, k) for k in (
+            "WEAPON_TABLE", "ARMOR_TABLE", "CONDITIONS", "SITUATIONS")},
+        "DAMAGE_TYPES": powers.DAMAGE_TYPES,
+    })
