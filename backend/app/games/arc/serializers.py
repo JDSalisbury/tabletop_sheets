@@ -124,8 +124,16 @@ class LongRestHealSerializer(serializers.Serializer):
         return data
 
 
-class BondGainSerializer(serializers.Serializer):
+class AmountSerializer(serializers.Serializer):
+    """Points healed, or XP awarded."""
+    amount = serializers.IntegerField(min_value=1, max_value=99)
+
+
+class BondSacrificeSerializer(serializers.Serializer):
     bond = serializers.IntegerField(min_value=0, max_value=99)  # its place in `bonds`
+
+
+class BondGainSerializer(BondSacrificeSerializer):
     gain = serializers.IntegerField(min_value=0, max_value=len(rules.BOND_GAINS) - 1)
 
 
@@ -141,6 +149,7 @@ class SpendXpSerializer(serializers.Serializer):
 
 
 class AddPowerSerializer(serializers.Serializer):
+    """Also the body of a base performance and a ritual."""
     name = serializers.CharField(max_length=60)
 
 
