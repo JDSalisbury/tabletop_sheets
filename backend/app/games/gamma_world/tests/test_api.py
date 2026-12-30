@@ -343,18 +343,23 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
                 (r.status_code, r.data.get("name")), (400, ["Name is required."]), extra)
         self.assertEqual(sheet.gear.count(), 0)
 
-    def test_inventory_blank_name_is_400_on_create_and_update(self):
+    def test_inventory_and_weapon_blank_name_is_400_on_create_and_update(self):
+        for path, other in (("inventory-items", "quantity"), ("weapons", "bonus")):
+            with self.subTest(path=path):
+                self.check_blank_name(f"/api/gamma-world/{path}/", other)
+
+    def check_blank_name(self, url, other):
+        rows, model = self.ITEMS[url]
         sheet = self.make(self.owner, "Sheet")
         client = self.as_(self.owner)
-        url = "/api/gamma-world/inventory-items/"
         body = {"gammaCharacterSheet": sheet.id}
         refused = (400, {"name": ["Name is required."]})
         for extra in ({}, {"name": ""}, {"name": None}, {"name": " \t\n "}):
             r = client.post(url, {**body, **extra}, format="json")
             self.assertEqual((r.status_code, r.data), refused, extra)
-        self.assertEqual(sheet.inventory_items.count(), 0)
+        self.assertEqual(getattr(sheet, rows).count(), 0)
 
-        item = self.row(models.InventoryItem)
+        item = self.row(model)
         url = f"{url}{item.id}/"
         body = {"gammaCharacterSheet": item.gammaCharacterSheet_id}
         for name in ("", None, "   "):
@@ -365,7 +370,7 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         self.assertEqual((r.status_code, r.data), refused)
         item.refresh_from_db()
         self.assertEqual(item.name, "Rope")
-        r = client.patch(url, {"quantity": 2}, format="json")
+        r = client.patch(url, {other: 2}, format="json")
         self.assertEqual((r.status_code, r.data["name"]), (200, "Rope"))
         for name in (["x"], {"a": 1}, "x" * 256, "a\x00"):
             r = client.patch(url, {"name": name}, format="json")
@@ -374,11 +379,12 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         r = client.patch(url, '{"name": "\\ud800"}', content_type="application/json")
         self.assertEqual(r.status_code, 400)
 
-    def test_inventory_non_object_body_is_400(self):
+    def test_inventory_and_weapon_non_object_body_is_400(self):
         client = self.as_(self.owner)
-        for body in ([], "x", 5):
-            r = client.post("/api/gamma-world/inventory-items/", body, format="json")
-            self.assertEqual(r.status_code, 400, body)
+        for path in ("inventory-items", "weapons"):
+            for body in ([], "x", 5):
+                r = client.post(f"/api/gamma-world/{path}/", body, format="json")
+                self.assertEqual(r.status_code, 400, (path, body))
 
     def test_gear_patch_without_name_keeps_it(self):
         item = self.row(models.Gear)

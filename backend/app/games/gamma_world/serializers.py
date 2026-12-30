@@ -109,6 +109,7 @@ class WeaponSerializer(_LimitedItemSerializer):
     class Meta:
         model = Weapon
         fields = "__all__"
+        extra_kwargs = {"name": _NAME_REQUIRED}
 
 
 class InventoryItemSerializer(_LimitedItemSerializer):
