@@ -175,7 +175,10 @@
         </span>
       </header>
       <p class="caption">
-        <template v-if="invMode === 'points'">
+        <template v-if="budget === null">
+          No budget until the hero is checked.
+        </template>
+        <template v-else-if="invMode === 'points'">
           Up to {{ budget }} points; an item costs its number (p.52).
         </template>
         <template v-else>
@@ -220,7 +223,7 @@
                 type="button"
                 class="arc-inv__add"
                 :disabled="!canBuy(e)"
-                :title="canBuy(e) ? 'Take it' : 'Not enough points'"
+                :title="buyTitle(e)"
                 @click="pick(e, e.points)"
               >
                 +
@@ -240,7 +243,12 @@
           </ul>
         </div>
         <div class="arc-inv__mine">
-          <h4>Taken · {{ left }} {{ invMode }} left</h4>
+          <h4>
+            Taken
+            <template v-if="budget !== null">
+              · {{ left }} {{ invMode }} left
+            </template>
+          </h4>
           <p v-if="!picks.length" class="caption">Nothing yet.</p>
           <ul>
             <li v-for="(p, i) in picks" :key="i">
@@ -337,6 +345,9 @@
         <ul v-if="problems.length" class="arc-problems">
           <li v-for="p in problems" :key="p">{{ p }}</li>
         </ul>
+        <p v-if="check && check.unchecked">
+          <a href="#" @click.prevent="recheck">Check again</a>
+        </p>
         <v-alert :value="!!error" type="error" color="red">{{ error }}</v-alert>
         <v-btn
           class="arc-btn"
@@ -360,6 +371,7 @@ import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import { signed } from "../../lib/format.js";
 import { portraitPrompt } from "./portrait.js";
+import { budgetOf, failedCheck } from "./check.js";
 
 export default {
   name: "ArcCreate",
@@ -422,15 +434,13 @@ export default {
       return this.check ? this.check.extra_shares : 0;
     },
     budget() {
-      if (!this.check) return 0;
-      const { point_budget = 0, dice_budget = 0 } = this.check;
-      return this.invMode === "points" ? point_budget : dice_budget;
+      return budgetOf(this.check, this.invMode);
     },
     spent() {
       return this.picks.reduce((a, p) => a + p.cost, 0);
     },
     left() {
-      return this.budget - this.spent;
+      return this.budget === null ? 0 : this.budget - this.spent;
     },
     entries() {
       if (!this.arcRef) return [];
@@ -480,27 +490,23 @@ export default {
   watch: {
     checked: "recheck",
   },
-  async created() {
-    await this.fetchArcRef();
-    await this.recheck();
+  created() {
+    this.recheck();
   },
   methods: {
     ...mapActions(["fetchArcRef", "arcCommand", "createArcCharacter"]),
     signed,
     async recheck() {
       const seq = ++this.checkSeq;
-      const r = await this.arcCommand({ command: "drafts", body: this.hero });
+      // the rules load first; "Check again" retries them too
+      const r = await this.fetchArcRef().then(
+        () => this.arcCommand({ command: "drafts", body: this.hero }),
+        () => ({
+          problems: ["Couldn't load the rules. Is the backend running?"],
+        })
+      );
       if (seq !== this.checkSeq) return; // a newer draft is being checked
-      this.check = r.ok
-        ? r
-        : {
-            ...this.check,
-            valid: false,
-            unchecked: true,
-            problems: r.problems.length
-              ? r.problems
-              : ["Couldn't check the hero. Is the backend running?"],
-          };
+      this.check = r.ok ? r : failedCheck(r.problems);
     },
     stepProblems(n) {
       return this.problems.filter((p) => p.startsWith(`Step ${n}:`));
@@ -574,6 +580,10 @@ export default {
     // a second Guts item is for the server to refuse (p.54)
     canBuy(e) {
       return e.points <= this.left;
+    },
+    buyTitle(e) {
+      if (this.budget === null) return "Not checked yet";
+      return this.canBuy(e) ? "Take it" : "Not enough points";
     },
     pick(entry, cost, rolled) {
       this.picks.push({ entry, cost, rolled });
