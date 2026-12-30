@@ -939,7 +939,7 @@ def end_turn_saves(character, dice, effects, situations=()):
     ended, lines = [], []
     for what in effects:
         ok, saved = _saving_throw(
-            dice, sheet, situations, what, extra=save_vs.get(what, 0))
+            dice, sheet, situations, what, extra=save_vs.get(what.strip().lower(), 0))
         ended.append(ok)
         lines += saved
     result = {"effects": [{"name": n, "ends": ok} for n, ok in zip(effects, ended)],

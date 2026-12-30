@@ -234,6 +234,13 @@ class SaveTests(EncounterCase):
         self.assertEqual((entry.section, entry.kind, entry.text),
                          ("turn", "flux", " ".join(self.texts(data))))
 
+    def test_trait_bonus_ignores_case_and_spaces(self):
+        trait = "You gain a +5 bonus to saving throws to end stunned or dazed."
+        data = self.ok("turn-end-saves", {"effects": [" Stunned"]},
+                       rolls=faces(20, 5), sheet={"defense1": trait})
+        self.assertEqual(self.texts(data)[0],
+                         "Saving throw vs Stunned: 10 (d20 5 +5), it ends.")
+
     def test_effect_bounds(self):
         for effects in ([], ["a"] * 21, ["a" * 101], [""], "stunned", [{}], None):
             with self.subTest(effects=effects):
