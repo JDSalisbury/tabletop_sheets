@@ -3564,6 +3564,32 @@
       "size": "S",
       "owner": "backend-engineer",
       "status": "done"
+    },
+    {
+      "id": "RF-158",
+      "epic": "E5",
+      "title": "Show why a Gamma save was refused and put the saved value back",
+      "why": "Batch 19 QA: a 400 from the Gamma serializer's caps or locks showed nothing and the sheet kept the unsaved value as if it saved. updateCharacter had no catch and GammaSheet save() ignored the result.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/modules/character.js",
+        "frontend/src/modules/character.test.mjs",
+        "frontend/src/views/gamma/GammaSheet.vue",
+        "frontend/src/components/gamma/EncounterDialog.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "A refused character save shows the server's message where the player saved (RollResult), readable in all four looks.",
+        "The sheet reloads the saved character; a network error also shows.",
+        "A node:test covers the store action's error path and fails without the fix."
+      ],
+      "tests": [
+        "src/modules/character.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "done"
     }
   ]
 }
