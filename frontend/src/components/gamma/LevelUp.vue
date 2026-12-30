@@ -42,7 +42,7 @@
           Level {{ next.level }}: {{ next.benefit }}
         </v-card-title>
         <v-card-text>
-          <p class="grey--text text--darken-1">
+          <p class="rest-note">
             You must take an extended rest before advancing.
           </p>
           <ul>
@@ -222,6 +222,9 @@ export default {
 </script>
 
 <style>
+.rest-note {
+  color: var(--gw-muted, #757575);
+}
 .level-up {
   padding: 8px 12px 12px;
   color: white;
@@ -252,6 +255,6 @@ export default {
 }
 .power {
   white-space: pre-wrap;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--gw-ink, rgba(0, 0, 0, 0.87));
 }
 </style>

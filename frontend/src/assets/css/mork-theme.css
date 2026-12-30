@@ -192,3 +192,31 @@ html.theme-mork-page body {
   background: var(--arc-line) !important;
   color: var(--mb-bone) !important;
 }
+
+/* Gamma's power text on a dark card: Level up dialog and Powers tab */
+.theme-mork .level-dialog,
+.theme-mork .powers-tab {
+  --gw-ink: var(--mb-bone);
+  --gw-title: var(--mb-yellow);
+  --gw-muted: #b3ada0;
+  --gw-label: var(--mb-pink);
+  --gw-line: #3a3a3a;
+}
+.theme-mork .level-dialog .v-radio .v-icon,
+.theme-mork .powers-tab .v-radio .v-icon {
+  color: var(--mb-bone) !important;
+}
+.theme-mork .level-dialog .v-btn.v-btn--disabled,
+.theme-mork .weapon-form .v-btn.v-btn--disabled {
+  color: var(--mb-bone) !important;
+  opacity: 0.5;
+}
+/* Gamma's "Add a weapon" box is pale by default; our fields are light */
+.theme-mork .weapon-form {
+  background: #111;
+  border-color: #333;
+  color: var(--mb-bone);
+}
+.theme-mork .weapon-form h4 {
+  color: var(--mb-pink);
+}

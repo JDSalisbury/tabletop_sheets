@@ -46,7 +46,7 @@ export default {
 }
 .skill-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 16px;
   text-align: left;
 }
@@ -55,7 +55,6 @@ export default {
   justify-content: space-between;
   padding: 2px 0;
   font-size: 13px;
-  white-space: nowrap;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   opacity: 0.8;
 }
@@ -70,12 +69,13 @@ export default {
 }
 @media (max-width: 400px) {
   .skill-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
 <style>
 .skill .total {
+  flex: none; /* a long name wraps, the number never clips */
   margin-left: 6px;
 }
 </style>

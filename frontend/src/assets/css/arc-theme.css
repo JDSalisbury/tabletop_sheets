@@ -299,3 +299,31 @@ html.theme-arc-page body {
 .theme-arc .encounter-launch .v-btn {
   letter-spacing: 1px;
 }
+
+/* Gamma's power text on a dark card: Level up dialog and Powers tab */
+.theme-arc .level-dialog,
+.theme-arc .powers-tab {
+  --gw-ink: var(--arc-ink);
+  --gw-title: var(--arc-pale);
+  --gw-muted: #bcc6bf;
+  --gw-label: var(--arc-teal);
+  --gw-line: var(--arc-line);
+}
+.theme-arc .level-dialog .v-radio .v-icon,
+.theme-arc .powers-tab .v-radio .v-icon {
+  color: var(--arc-ink) !important;
+}
+.theme-arc .level-dialog .v-btn.v-btn--disabled,
+.theme-arc .weapon-form .v-btn.v-btn--disabled {
+  color: var(--arc-ink) !important;
+  opacity: 0.5;
+}
+/* Gamma's "Add a weapon" box is pale by default; our fields are light */
+.theme-arc .weapon-form {
+  background: var(--arc-box);
+  border-color: var(--arc-line);
+  color: var(--arc-ink);
+}
+.theme-arc .weapon-form h4 {
+  color: var(--arc-gold);
+}

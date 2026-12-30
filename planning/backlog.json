@@ -2719,7 +2719,10 @@
       "depends_on": [
         "RF-129",
         "RF-130",
-        "RF-132"
+        "RF-132",
+        "RF-167",
+        "RF-168",
+        "RF-169"
       ],
       "acceptance": [
         "Grep shows no import of src/config/ (createGWC.js included; RF-129 removed its last page import); rules files, checks and exporters deleted; roleplay portrait prompts move to views/gamma/portrait.js unchanged (Q7); src/config/ is empty and removed.",
@@ -3020,15 +3023,19 @@
         "backend/app/games/gamma_world/migrations/0004_paraphrase_uber.py",
         "backend/app/games/gamma_world/views.py",
         "backend/app/games/gamma_world/tests/test_commands.py",
-        "backend/app/games/gamma_world/domain/tests/test_character.py"
+        "backend/app/games/gamma_world/domain/tests/test_character.py",
+        "frontend/src/components/gamma/LevelUp.vue",
+        "frontend/src/components/gamma/PowersTab.vue",
+        "frontend/src/components/gamma/AlphaMutations.vue",
+        "frontend/src/components/gamma/EncounterDialog.vue"
       ],
       "depends_on": [
         "RF-109",
-        "RF-131",
         "RF-134",
         "RF-136"
       ],
       "acceptance": [
+        "LevelUp, PowersTab, AlphaMutations and EncounterDialog read the paraphrased Uber features from /api/gamma-world/rules/ and no frontend file imports them from src/config.",
         "The three Uber features are short paraphrases with the same mechanics (p.33): extra use of one origin expert power per encounter; one automatic Omega Charge success per encounter; keep one readied Alpha card past the end of the encounter.",
         "Same strings, same order, in character.py; frontend config.js is frozen and not edited. All index-based uses keep working.",
         "A RunPython migration rewrites every saved uber_feature to its paraphrase, matched by a distinguishing phrase (\"expert power\", \"Omega Charge\", \"Alpha Mutation\") so the migration file holds no book text; reverse is a no-op. Characters with no or other values are untouched. User count unchanged.",
@@ -3449,6 +3456,212 @@
       "size": "S",
       "owner": "frontend-engineer",
       "status": "done"
+    },
+    {
+      "id": "RF-161",
+      "epic": "E5",
+      "title": "Fix unreadable and clipped spots on the Gamma sheet",
+      "why": "In the Mörk Borg and ARC looks the Level up dialog's power names and text were dark on dark, and the Add a weapon form had light fields on a white box. QA also found clipped skill totals at level 10 and a Suggest button that posts twice on a double click.",
+      "scope": "frontend. Level up dialog and unpicked power choices (--gw-* variables), Add a weapon form through the look CSS only, SkillsCard grid, the Details tab's Suggest button.",
+      "files": [
+        "frontend/src/components/gamma/PowerCard.vue",
+        "frontend/src/components/gamma/LevelUp.vue",
+        "frontend/src/components/gamma/PowersTab.vue",
+        "frontend/src/components/gamma/SkillsCard.vue",
+        "frontend/src/components/gamma/RoleplayDetails.vue",
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Level up dialog power names and text read in all four looks.",
+        "The Add a weapon form's labels and typed values read in all four looks.",
+        "At level 10 no skill total is clipped or overflows the Skills card, in all four looks; the grid uses minmax(0, …fr).",
+        "Suggest is disabled while the sheet is busy, so a double click posts personality-rolls once; it still works on the create page."
+      ],
+      "tests": [
+        "Browser walk in all four looks at 1348px and 900px",
+        "frontend/src/assets/css/looks.test.mjs"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
+      "status": "done"
+    },
+    {
+      "id": "RF-163",
+      "epic": "E5",
+      "title": "Hold ARC Blood numbers to the book's limits on player writes",
+      "why": "Batch 22 QA: a player PATCH accepted blood_mod 999999 and blood_max 999 with 200; the RF-141 caps don't cover them.",
+      "scope": "backend",
+      "files": [
+        "backend/app/games/arc/serializers.py",
+        "backend/app/games/arc/tests/test_api.py"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "A player create or PATCH with blood_mod or blood_max outside the rulebook's range gets a 400 that names the field; cite the page.",
+        "Follows the RF-141 pattern: only player writes are checked, a value resent unchanged passes, a saved bad value may stay or move toward the limit.",
+        "No input gives a 500."
+      ],
+      "tests": [
+        "Django API tests for each limit, the resend case and junk types"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-164",
+      "epic": "E5",
+      "title": "Make the Gamma Encounter dialog and catalog Add readable in every look",
+      "why": "RF-161 leftovers: the Encounter dialog keeps pale boxes with small text near 3:1 in every look, Reroll and I'm surprised are barely visible in mork, and the disabled catalog Add button is near invisible in mork and arc.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/gamma/EncounterDialog.vue",
+        "frontend/src/components/gamma/CatalogPicker.vue",
+        "frontend/src/assets/css/mork-theme.css",
+        "frontend/src/assets/css/arc-theme.css"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Small text in the Encounter dialog reaches 4.5:1 in gamma, mork, arc and clean.",
+        "Reroll, I'm surprised and the disabled catalog Add read in every look.",
+        "Colors come from theme variables, rules are scoped under .theme-<look>, and a pale box sets its own text color."
+      ],
+      "tests": [
+        "screenshots of the dialog and catalog picker in all four looks, before and after"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "look-designer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-165",
+      "epic": "E5",
+      "title": "Tell DeckManager it is the Alpha deck with a prop",
+      "why": "PR #108 nit: DeckManager.vue detects the Alpha deck by catalog array identity, so a copied or filtered catalog silently hides the GM boosters section.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/components/gamma/DeckManager.vue",
+        "frontend/src/components/gamma/AlphaMutations.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "AlphaMutations.vue passes a boolean prop and DeckManager.vue shows the GM boosters section from it, not from array identity.",
+        "The Omega deck still shows no boosters section."
+      ],
+      "tests": [
+        "a node:test if any logic moves"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "sheet-builder",
+      "status": "todo"
+    },
+    {
+      "id": "RF-166",
+      "epic": "E5",
+      "title": "Show an error when the ARC character list fails to load",
+      "why": "RF-153 leftover: a failing fetchArcCharacters in ArcList.vue is uncaught and leaves Loading on screen.",
+      "scope": "frontend",
+      "files": [
+        "frontend/src/views/arc/ArcList.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "A failed list load shows the server's message or Can't reach the server and clears Loading.",
+        "No unhandled promise rejection."
+      ],
+      "tests": [
+        "a node:test if any logic moves"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "frontend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-167",
+      "epic": "E10",
+      "title": "Apply the Uber automatic Omega charge success",
+      "why": "RF-128 gap: omega_charge_check doesn't apply the Uber automatic success (p.33). Reading the Uber features from the server moved to RF-139.",
+      "scope": "backend+frontend",
+      "files": [
+        "backend/app/games/gamma_world/services.py"
+      ],
+      "depends_on": [
+        "RF-139"
+      ],
+      "acceptance": [
+        "omega_charge_check applies the Uber automatic success (p.33), with a test."
+      ],
+      "tests": [
+        "Django tests for the served features and the charge check"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-168",
+      "epic": "E9",
+      "title": "Add Gamma commands for Alpha overcharge, initiative and picking a skipped power",
+      "why": "RF-128 gaps: there is no server command for the Alpha overcharge d20, the initiative d20, or choosing a skipped power on the Powers tab (pickPatch), so the page still rolls or patches them itself (Q12).",
+      "scope": "backend+frontend",
+      "files": [
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/views.py",
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "frontend/src/components/gamma/AlphaMutations.vue",
+        "frontend/src/components/gamma/PowersTab.vue",
+        "frontend/src/components/gamma/EncounterDialog.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Each of the three goes through a server command with server dice and one PlayLog entry, owner scoping, and no 500 on any input.",
+        "The page shows the result and no longer rolls or patches these itself.",
+        "Rules cite printed pages."
+      ],
+      "tests": [
+        "Django command tests patching kernel.commands.Dice"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
+    },
+    {
+      "id": "RF-169",
+      "epic": "E9",
+      "title": "Take Gamma short and extended rests through a server command",
+      "why": "RF-128 gap: rests still set hp, temp, death_fails and Omega used from the frontend (Q12).",
+      "scope": "backend+frontend",
+      "files": [
+        "backend/app/games/gamma_world/services.py",
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/views.py",
+        "backend/app/games/gamma_world/tests/test_commands.py",
+        "frontend/src/views/gamma/GammaSheet.vue",
+        "frontend/src/components/gamma/EncounterDialog.vue"
+      ],
+      "depends_on": [],
+      "acceptance": [
+        "Short and extended rests run on the server per the book (p.23) and log one PlayLog entry.",
+        "The page sends no hp, temp, death_fails or Omega used patch for a rest.",
+        "Extended rest still confirms before discarding discharged, unsalvaged Omega cards."
+      ],
+      "tests": [
+        "Django command tests for both rests"
+      ],
+      "risk": "medium",
+      "size": "M",
+      "owner": "backend-engineer",
+      "status": "todo"
     },
     {
       "id": "RF-154",

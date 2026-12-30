@@ -3,7 +3,13 @@
     <section>
       <div class="roleplay__head">
         <h4>Personality</h4>
-        <v-btn small flat color="light-blue darken-3" @click="randomize">
+        <v-btn
+          small
+          flat
+          color="light-blue darken-3"
+          :disabled="busy()"
+          @click="randomize"
+        >
           <v-icon left small>casino</v-icon>Suggest
         </v-btn>
       </div>
@@ -79,7 +85,7 @@ import {
 
 export default {
   // the sheet's command runner; the create page has no character to run it on
-  inject: { run: { default: null } },
+  inject: { run: { default: null }, busy: { default: () => () => false } },
   props: {
     value: { type: Object, default: () => ({}) },
     origins: { type: String, default: "" },
