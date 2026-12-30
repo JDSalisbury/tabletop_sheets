@@ -49,7 +49,8 @@
           class="item-card"
         >
           <v-textarea
-            v-model="item.name"
+            :value="shown(item).name"
+            @input="(v) => edit(item, { name: v })"
             class="item-card__name"
             label="Name"
             rows="1"
@@ -57,7 +58,8 @@
             hide-details
           ></v-textarea>
           <v-textarea
-            v-model="item.note"
+            :value="shown(item).note"
+            @input="(v) => edit(item, { note: v })"
             label="Notes"
             rows="2"
             auto-grow
@@ -65,19 +67,22 @@
           ></v-textarea>
           <div class="item-card__stats">
             <v-text-field
-              v-model="item.quantity"
+              :value="shown(item).quantity"
+              @input="(v) => edit(item, { quantity: v })"
               label="Quantity"
               hide-details
             ></v-text-field>
             <v-text-field
-              v-model.number="item.weight"
+              :value="shown(item).weight"
+              @input="(v) => edit(item, { weight: v })"
               type="number"
               min="0"
               label="Weight (lb)"
               hide-details
             ></v-text-field>
             <v-text-field
-              v-model="item.cost"
+              :value="shown(item).cost"
+              @input="(v) => edit(item, { cost: v })"
               label="Cost"
               hide-details
             ></v-text-field>
@@ -213,6 +218,8 @@ export default {
       // item id -> why its last change failed
       cardErrors: {},
       listError: "",
+      // item id -> changes not saved yet; kept on screen while offline
+      unsaved: {},
     };
   },
   computed: {
@@ -294,6 +301,12 @@ export default {
         this.$set(this.cardErrors, id, errorMessage(e));
       else this.listError = errorMessage(e);
     },
+    shown(item) {
+      return { ...item, ...this.unsaved[item.id] };
+    },
+    edit(item, patch) {
+      this.$set(this.unsaved, item.id, { ...this.unsaved[item.id], ...patch });
+    },
     async deleteItem(id) {
       this.clearError(id);
       try {
@@ -304,20 +317,32 @@ export default {
     },
     async editItem(item) {
       this.clearError(item.id);
+      const changes = this.unsaved[item.id];
+      const data = this.shown(item);
       try {
         await this.updateInventory({
           key: this.getKey.key,
           id: item.id,
           data: {
             gammaCharacterSheet: this.char.id,
-            name: item.name,
-            note: item.note,
-            quantity: item.quantity,
-            cost: item.cost,
-            weight: item.weight === "" ? null : item.weight,
+            name: data.name,
+            note: data.note,
+            quantity: data.quantity,
+            cost: data.cost,
+            weight: data.weight === "" ? null : data.weight,
           },
         });
+        // typed again while saving: keep that
+        if (this.unsaved[item.id] === changes)
+          this.$delete(this.unsaved, item.id);
       } catch (e) {
+        // refused fields go back to the saved values; keep the rest typed
+        const typed = this.unsaved[item.id];
+        if (typed && changes && e.response && e.response.status === 400)
+          Object.keys(e.response.data).forEach((k) => {
+            // retyped while saving: keep that too
+            if (typed[k] === changes[k]) this.$delete(typed, k);
+          });
         this.showError(item.id, e);
       }
     },

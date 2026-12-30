@@ -3589,6 +3589,33 @@
       "status": "done"
     },
     {
+      "id": "RF-173",
+      "epic": "E5",
+      "title": "Refuse blank Gamma inventory names and revert a refused inventory edit",
+      "why": "Batch 22 QA: PUT inventory-items with name \"\" saves a blank name (200); after a refused quantity the field keeps the bad value while weapons revert.",
+      "scope": "fullstack",
+      "files": [
+        "backend/app/games/gamma_world/serializers.py",
+        "backend/app/games/gamma_world/tests/test_api.py",
+        "frontend/src/components/gamma/InventoryTab.vue"
+      ],
+      "depends_on": [
+        "RF-160"
+      ],
+      "acceptance": [
+        "A blank or whitespace-only inventory item name gets a 400 naming the field on create and update.",
+        "After a refused inventory save the field shows the saved value again, as weapons do.",
+        "No input gives a 500."
+      ],
+      "tests": [
+        "Django API tests for blank and whitespace names"
+      ],
+      "risk": "low",
+      "size": "S",
+      "owner": "backend-engineer",
+      "status": "done"
+    },
+    {
       "id": "RF-166",
       "epic": "E5",
       "title": "Show an error when the ARC character list fails to load",
