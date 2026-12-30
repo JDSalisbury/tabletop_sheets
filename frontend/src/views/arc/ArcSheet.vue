@@ -481,10 +481,11 @@
           <section class="arc-panel">
             <h3>Inventory</h3>
             <p class="caption">
-              Best bonuses: Blood {{ signed(bonus("blood", "damage")) }} dmg /
-              {{ signed(bonus("blood", "defense")) }} def · Guts
-              {{ signed(bonus("guts", "damage")) }} dmg /
-              {{ signed(bonus("guts", "defense")) }} def
+              Best bonuses: Blood
+              {{ signed(c.derived.best_bonuses.blood.damage) }} dmg /
+              {{ signed(c.derived.best_bonuses.blood.defense) }} def · Guts
+              {{ signed(c.derived.best_bonuses.guts.damage) }} dmg /
+              {{ signed(c.derived.best_bonuses.guts.defense) }} def
             </p>
             <ul class="arc-sheet__items">
               <li v-for="(item, i) in c.inventory" :key="i">
@@ -649,8 +650,6 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-// ponytail: the one frozen import left; `derived` has no best item bonuses yet
-import { bestBonus } from "../../config/arc.js";
 import BondBoxes from "./BondBoxes.vue";
 import { portraitPrompt } from "./portrait.js";
 import PictureInput from "../../components/PictureInput";
@@ -745,7 +744,17 @@ export default {
     int: (v) => Number(v) || 0,
     async save(patch) {
       const ok = await this.saveArcCharacter(patch);
-      if (!ok) this.note("", "Couldn't save that change.", "fail");
+      if (!ok) this.problem("", "Couldn't save that change.");
+    },
+    // a failure shows on the page only, never in the saved log
+    problem(section, text) {
+      this.mergeLog({
+        id: `problem-${Date.now()}`,
+        local: true,
+        section,
+        kind: "fail",
+        text,
+      });
     },
     // the server rolls, applies and logs. A refusal shows in the section
     // clicked and isn't saved to the log. Resolves to the reply, or null.
@@ -759,13 +768,10 @@ export default {
         this.mergeLog(r.log);
         return r;
       }
-      this.mergeLog({
-        id: `problem-${Date.now()}`,
-        local: true,
+      this.problem(
         section,
-        kind: "fail",
-        text: r.problems.join(" ") || "That didn't go through. Try again.",
-      });
+        r.problems.join(" ") || "That didn't go through. Try again."
+      );
       return null;
     },
     verbs(g) {
@@ -783,9 +789,6 @@ export default {
         this.difficulty +
         (this.assist || 0);
       return this.attacking ? t - (this.defense || 0) : t;
-    },
-    bonus(track, kind) {
-      return bestBonus(this.c.inventory, track, kind);
     },
 
     // ---- skill checks and attacks (p.68-75)
@@ -812,15 +815,10 @@ export default {
       this.pendingHarm += r.result.toApproaches;
       this.amount = null;
     },
-    heal() {
-      const n = this.amount || 0;
-      if (n <= 0) return;
-      this.save({
-        blood: Math.min(this.c.blood_max, this.c.blood + n),
-        guts: Math.min(this.c.guts_max, this.c.guts + n),
-      });
-      this.note("health", `Healed ${n} Blood and ${n} Guts.`, "success");
-      this.amount = null;
+    async heal() {
+      const amount = this.amount || 0;
+      if (amount <= 0) return;
+      if (await this.run("health", "heals", { amount })) this.amount = null;
     },
     shortRest() {
       this.run("health", "short-rests");
@@ -853,7 +851,7 @@ export default {
           "Your hero dies. Each ally gains XP equal to 3× their minor bond levels with you."
         )
       )
-        this.save({ dead: true });
+        this.run("health", "deaths");
     },
 
     // ---- XP (p.81)
@@ -873,11 +871,8 @@ export default {
     raiseMod(t) {
       this.run("xp", "advancements", { kind: "mod", name: t });
     },
-    award(n) {
-      this.save({
-        xp_total: this.c.xp_total + n,
-        xp_unspent: this.c.xp_unspent + n,
-      });
+    award(amount) {
+      this.run("xp", "xp-awards", { amount });
     },
 
     // ---- the Doomsday Clock and Omens (p.30-33)
@@ -926,13 +921,8 @@ export default {
     powerSkill(p) {
       return p.kind === "spell" ? "Arcana" : "Focus";
     },
-    setPowers(fn) {
-      this.save({ powers: this.c.powers.map((p) => fn(p) || p) });
-    },
-    castBase(p) {
-      this.setPowers((q) => q.name === p.name && { ...q, have: q.have - 1 });
-      this.hits = 0;
-      this.note("powers", `${p.name}: performed.`, "success");
+    async castBase({ name }) {
+      if (await this.run("powers", "power-performs", { name })) this.hits = 0;
     },
     async castEnhanced(p) {
       const r = await this.run("powers", "power-rests", {
@@ -944,13 +934,8 @@ export default {
       this.now = Date.now();
       this.hits = 0;
     },
-    ritual(p) {
-      this.setPowers((q) => q.name === p.name && { ...q, have: q.max });
-      this.note(
-        "powers",
-        `${p.name}: ritual done, all ${p.max} restored.`,
-        "success"
-      );
+    ritual({ name }) {
+      this.run("powers", "power-rituals", { name });
     },
     removePower(p) {
       if (confirm(`Remove ${p.name}?`))
@@ -991,12 +976,7 @@ export default {
       this.run("bonds", "bond-gains", { bond: i, gain });
     },
     sacrifice(i) {
-      const b = this.c.bonds[i];
-      this.setBond(i, { minor: b.minor - 1 });
-      this.note(
-        "bonds",
-        `Sacrificed a bond level with ${b.name || "an ally"}: reroll.`
-      );
+      this.run("bonds", "bond-sacrifices", { bond: i });
     },
   },
 };
