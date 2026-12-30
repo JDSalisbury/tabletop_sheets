@@ -118,6 +118,42 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
         s.refresh_from_db()
         self.assertEqual(s.user, self.owner)
 
+    # the GM's decks (pp.66-69)
+
+    def test_gm_fields_start_empty_and_save(self):
+        url = f"{self.url}{self.make(self.owner, 'Sheet').id}/"
+        client = self.as_(self.owner)
+        r = client.get(url)
+        self.assertEqual((r.data["gm_alpha_boosters"], r.data["gm_discards"]), ([], {}))
+        booster = models.AlphaCard.objects.exclude(set="Core starter").first().pk
+        body = {"gm_alpha_boosters": [booster],
+                "gm_discards": {"alpha": [booster],
+                                "omega": [models.OmegaCard.objects.first().pk]}}
+        for send, data in ((client.patch, body), (client.put, {"name": "Sheet", **body})):
+            self.assertEqual(send(url, data, format="json").status_code, 200)
+            r = client.get(url)
+            self.assertEqual({k: r.data[k] for k in body}, body)
+        # one deck alone, and emptying both, are fine
+        for data in ({"gm_discards": {"alpha": []}}, {"gm_discards": {}},
+                     {"gm_alpha_boosters": []}):
+            self.assertEqual(client.patch(url, data, format="json").status_code, 200, data)
+
+    def test_bad_gm_fields_are_400(self):
+        sheet = self.make(self.owner, "Sheet")
+        client = self.as_(self.owner)
+        core = models.AlphaCard.objects.filter(set="Core starter").first().pk
+        booster = models.AlphaCard.objects.exclude(set="Core starter").first().pk
+        junk = (None, 1, "x", [None], ["x"], [[]], [{}], [True], [0], [-1], [10**30],
+                [999999], [1] * 501)
+        bad = [("gm_alpha_boosters", v) for v in (*junk, {}, [core], [booster, booster])]
+        bad += [("gm_discards", v) for v in (None, 1, "x", [], {"beta": []})]
+        bad += [("gm_discards", {k: v}) for k in ("alpha", "omega") for v in junk]
+        for field, value in bad:
+            r = client.patch(f"{self.url}{sheet.id}/", {field: value}, format="json")
+            self.assertEqual((r.status_code, list(r.data)), (400, [field]), (field, value))
+        sheet.refresh_from_db()
+        self.assertEqual((sheet.gm_alpha_boosters, sheet.gm_discards), ([], {}))
+
     # gear, weapons and inventory rows
 
     ITEMS = {

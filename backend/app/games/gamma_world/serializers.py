@@ -5,7 +5,9 @@ from rest_framework import serializers
 from games.gamma_world import services
 from games.gamma_world.domain import character as rules
 from games.gamma_world.domain import encounter, powers
-from games.gamma_world.models import Character, Gear, InventoryItem, Origin, Weapon
+from games.gamma_world.models import (
+    AlphaCard, Character, Gear, InventoryItem, OmegaCard, Origin, Weapon,
+)
 
 
 class OriginsSerializer(serializers.ModelSerializer):
@@ -72,7 +74,20 @@ class InventoryItemSerializer(serializers.ModelSerializer):
         return super().to_internal_value(data)
 
 
+# well above either GM deck's size, so a list can't grow without limit
+MAX_CARD_IDS = 500
+
+
+def _card_ids():
+    return serializers.ListField(
+        # bounded: an id past SQLite's integers would be a 500
+        child=serializers.IntegerField(min_value=1, max_value=1_000_000),
+        max_length=MAX_CARD_IDS, required=False)
+
+
 class CharacterSerializer(serializers.ModelSerializer):
+    gm_alpha_boosters = _card_ids()
+    gm_discards = serializers.DictField(child=_card_ids(), required=False)
     gear = GearSerializer(many=True, read_only=True,)
     weapons = WeaponSerializer(many=True, read_only=True,)
     inventory_items = InventoryItemSerializer(many=True, read_only=True,)
@@ -80,6 +95,23 @@ class CharacterSerializer(serializers.ModelSerializer):
 
     def get_derived(self, character):
         return services.derived(character)
+
+    def validate_gm_alpha_boosters(self, ids):
+        # an unknown, core or repeated id leaves the count short (p.66)
+        boosters = AlphaCard.objects.exclude(set="Core starter").filter(pk__in=ids)
+        if boosters.count() != len(ids):
+            raise serializers.ValidationError(
+                "Booster Alpha card ids only, each one once (p.66).")
+        return ids
+
+    def validate_gm_discards(self, value):
+        decks = {"alpha": AlphaCard, "omega": OmegaCard}
+        if set(value) - set(decks):
+            raise serializers.ValidationError('Only "alpha" and "omega".')
+        for key, ids in value.items():
+            if decks[key].objects.filter(pk__in=ids).count() != len(set(ids)):
+                raise serializers.ValidationError(f"Unknown {key} card id.")
+        return value
 
     class Meta:
         model = Character
