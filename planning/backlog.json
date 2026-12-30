@@ -3238,7 +3238,9 @@
       "scope": "backend",
       "files": [
         "backend/app/games/arc/serializers.py",
-        "backend/app/games/arc/tests/test_api.py"
+        "backend/app/games/arc/tests/test_api.py",
+        "frontend/src/views/arc/ArcSheet.vue",
+        "frontend/src/views/arc/BondBoxes.vue"
       ],
       "depends_on": [
         "RF-122",

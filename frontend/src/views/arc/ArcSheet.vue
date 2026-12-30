@@ -534,10 +534,7 @@
                   placeholder="Another hero"
                   @change="(e) => setBond(i, { name: e.target.value })"
                 />
-                <BondBoxes
-                  :value="b.minor"
-                  @input="(minor) => setBond(i, { minor })"
-                />
+                <BondBoxes :value="b.minor" readonly />
                 <button type="button" class="arc-x" @click="removeBond(i)">
                   ×
                 </button>
@@ -575,24 +572,12 @@
             <h3>XP</h3>
             <div class="arc-roll"><RollResult :entry="latest.xp" /></div>
             <div class="arc-sheet__row">
-              <label>
-                Total
-                <input
-                  type="number"
-                  class="arc-num"
-                  :value="c.xp_total"
-                  @change="(e) => save({ xp_total: int(e.target.value) })"
-                />
-              </label>
-              <label>
-                Unspent
-                <input
-                  type="number"
-                  class="arc-num"
-                  :value="c.xp_unspent"
-                  @change="(e) => save({ xp_unspent: int(e.target.value) })"
-                />
-              </label>
+              <span
+                >Total <b>{{ c.xp_total }}</b></span
+              >
+              <span
+                >Unspent <b>{{ c.xp_unspent }}</b></span
+              >
               <v-btn small flat class="arc-ghost" @click="award(3)">+3</v-btn>
               <v-btn small flat class="arc-ghost" @click="award(12)">+12</v-btn>
             </div>

@@ -1,22 +1,28 @@
 <template>
   <!-- three boxes of four quadrants: a quadrant is a minor level, a full
        box a major level (p.60) -->
-  <span class="bond-boxes" :title="`${value} minor, ${major} major`">
+  <span
+    class="bond-boxes"
+    :title="`${value} minor, ${major} major`"
+    :role="readonly ? 'img' : null"
+    :aria-label="readonly ? `${value} minor, ${major} major` : null"
+  >
     <span
       v-for="box in 3"
       :key="box"
       class="bond-box"
       :class="{ full: value >= box * 4, locked: box > maxBox }"
     >
-      <button
+      <component
+        :is="readonly ? 'span' : 'button'"
         v-for="q in 4"
         :key="q"
-        type="button"
+        :type="readonly ? null : 'button'"
         class="bond-q"
         :class="{ on: value >= (box - 1) * 4 + q }"
-        :disabled="box > maxBox"
+        :disabled="!readonly && box > maxBox"
         @click="set((box - 1) * 4 + q)"
-      ></button>
+      />
     </span>
   </span>
 </template>
@@ -28,6 +34,8 @@ export default {
     value: { type: Number, default: 0 },
     // the 3rd box only fills through a likely-fatal sacrifice (p.61)
     maxBox: { type: Number, default: 3 },
+    // display only: a saved bond's level changes by command
+    readonly: Boolean,
   },
   computed: {
     major() {
@@ -70,6 +78,9 @@ export default {
 }
 .bond-q.on {
   background: var(--arc-pale);
+}
+span.bond-q {
+  cursor: default;
 }
 .bond-q:disabled {
   cursor: not-allowed;
