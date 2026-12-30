@@ -15,11 +15,12 @@ Run from the main checkout at /Users/jeffsalisbury/Documents/Code/mono_app/table
 1. **Land.** Only if `git status --short` is empty and the branch is `main`
    (otherwise skip landing and say why):
    - Run `git pull --ff-only`.
-   - **Worktrees first** (git won't delete a branch checked out in one). For each
-     worktree under `.claude/worktrees/` or `/tmp/` that `git worktree list`
-     shows on a branch whose PR is `MERGED`: if `git -C <path> status --porcelain`
-     is empty, run `git worktree remove <path>`; otherwise keep it and list it.
-     Then run `git worktree prune`.
+   - **Worktrees first** (git won't delete a branch checked out in one). Remove
+     with `git worktree remove <path>` each worktree whose
+     `git -C <path> status --porcelain` is empty and that is either
+     - under `.claude/worktrees/` (finished agent worktrees, any branch), or
+     - under `/tmp/` on a branch whose PR is `MERGED` (per `git worktree list`).
+     Keep and list any dirty one. Then run `git worktree prune`.
    - **Local branches.** For each local branch other than `main` whose
      `gh pr view <branch> --json state -q .state` says `MERGED`, and each leftover
      `worktree-agent-*` branch: run `git branch -d <branch>` (never `-D`). If it
