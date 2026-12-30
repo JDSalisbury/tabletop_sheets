@@ -3255,7 +3255,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "RF-141 tells player writes from command patches by view.action in CharacterSerializer.validate; reuse that, no kernel context flag needed. Scope per Q19 (decided 2026-12-29)."
     },
     {
