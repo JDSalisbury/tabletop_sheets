@@ -74,7 +74,7 @@
                 type="number"
                 class="big-num"
                 :value="c.hp"
-                @change="(e) => setHp(Number(e.target.value))"
+                @change="(e) => setHp(e.target)"
               />
               <span class="big-sep">/</span>
               <input
@@ -96,10 +96,22 @@
               <button type="button" class="roll-btn" @click="takeHit">
                 Take a hit
               </button>
-              <button type="button" class="roll-btn" @click="loseHp">
+              <button
+                type="button"
+                class="roll-btn"
+                :disabled="!amount"
+                @click="loseHp"
+              >
                 Lose HP
               </button>
-              <button type="button" class="roll-btn" @click="heal">Heal</button>
+              <button
+                type="button"
+                class="roll-btn"
+                :disabled="!amount"
+                @click="heal"
+              >
+                Heal
+              </button>
             </div>
             <p class="caption">
               "Take a hit" lets your armor ({{ armorDie || "none" }}){{
@@ -695,8 +707,10 @@ export default {
     heal() {
       this.run("hp", "heals", { amount: this.amount || 0 });
     },
-    setHp(hp) {
-      this.run("hp", "hp-sets", { hp });
+    setHp(input) {
+      // a cleared box is not 0 HP, which would roll Broken
+      if (input.value === "") input.value = this.c.hp;
+      else this.run("hp", "hp-sets", { hp: Number(input.value) });
     },
     doRest(kind) {
       this.run("hp", "rests", { kind });
