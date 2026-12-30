@@ -3139,7 +3139,7 @@
       "risk": "medium",
       "size": "S",
       "owner": "backend-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "serializers.py is in RF-112 and RF-134 (todo): starts after both."
     },
     {
