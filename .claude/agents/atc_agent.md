@@ -19,7 +19,8 @@ Run from the main checkout at /Users/jeffsalisbury/Documents/Code/mono_app/table
      with `git worktree remove <path>` each worktree whose
      `git -C <path> status --porcelain` is empty and that is either
      - under `.claude/worktrees/` (finished agent worktrees, any branch), or
-     - under `/tmp/` on a branch whose PR is `MERGED` (per `git worktree list`).
+     - under `/tmp/` or `/private/tmp/` (macOS prints the latter) on a branch
+       whose PR is `MERGED` (per `git worktree list`).
      Keep and list any dirty one. Then run `git worktree prune`.
    - **Local branches.** For each local branch other than `main` whose
      `gh pr view <branch> --json state -q .state` says `MERGED`, and each leftover
