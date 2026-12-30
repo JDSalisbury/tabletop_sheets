@@ -482,7 +482,7 @@ class SheetCommandTests(HeroCase):
             self.assertRefused("bond-sacrifices", {"bond": bond})
 
     DIED = ("Your hero dies. Each ally gains XP equal to 3x their minor bond "
-            "levels with you (p.80).")
+            "levels with you (p.81).")
 
     def test_death(self):
         self.assertRefused("deaths")  # still standing

@@ -281,15 +281,15 @@ def _fallen(character):
 def death(character, dice):
     """A fallen hero who is let die: the Doomsday Clock consumes one Moment.
     Each ally's XP comes from their own bond levels with this hero, which this
-    sheet doesn't hold (bonds can be uneven, p.60), so it is only told (p.80)."""
+    sheet doesn't hold (bonds can be uneven, p.60), so it is only told (p.81)."""
     if character.dead or not _fallen(character):
         _refuse("Only a fallen, living hero can die.")
     patch = {"dead": True}
     text = ("Your hero dies. Each ally gains XP equal to 3x their minor bond "
-            "levels with you (p.80).")
+            "levels with you (p.81).")
     doom = _doom(character.doom)
     moment = doom["used"] < doom["moments"]  # none to take: no clock, or all gone
-    if moment:  # p.80; no Omens passed, so no Omen dice (those are an advance's, p.33)
+    if moment:  # p.81; no Omens passed, so no Omen dice (those are an advance's, p.33)
         r = rules.advance_clock({**doom, "omens": []}, dice)
         patch["doom"] = {**doom, "used": r["used"]}
         tail = ("Every moment is gone: the Doom arrives." if r["doomed"]
