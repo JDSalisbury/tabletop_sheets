@@ -238,6 +238,22 @@ class ArcLockTests(ApiCase):
         self.assertEqual(r.status_code, 400, r.data)
         self.assertEqual(models.Character.objects.values().get(pk=self.hero.pk), before)
 
+    def test_a_row_cannot_take_a_saved_powers_name(self):
+        a = {**self.A, "have": 0}
+        b = {"name": "B", "kind": "spell", "have": 1, "max": 1}
+        models.Character.objects.filter(pk=self.hero.pk).update(powers=[a, b])
+        twin = {**a, "have": 1, "max": 1}
+        for powers in (
+            [twin, a, b],  # added ahead of the spent one
+            [a, b, twin],
+            [{**b, "name": "A"}, a],  # another row renamed onto it
+        ):
+            with self.subTest(powers=powers):
+                r = self.patch({"powers": powers})
+                self.assertEqual(r.status_code, 400, r.data)
+        self.hero.refresh_from_db()
+        self.assertEqual(self.hero.powers, [a, b])
+
     def test_names_adding_and_removing_stay_plain_edits(self):
         bo, cy, a = self.BO, self.CY, self.A
         new = {"name": "New", "kind": "spell", "have": 1, "max": 1}

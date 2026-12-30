@@ -550,7 +550,7 @@
                   +{{ n }}
                 </button>
                 <button
-                  v-if="b.gained && b.minor"
+                  v-if="c.derived.bond_undos[i]"
                   type="button"
                   title="Take back a gained level (no reroll)"
                   @click="undoGain(i)"

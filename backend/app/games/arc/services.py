@@ -148,12 +148,13 @@ def derived(c):
     approaches, healthy = _map(c.approaches), _map(c.healthy_approaches)
     skills = _map(c.skills)
     carried = _carried(c.inventory)
+    bonds = c.bonds if isinstance(c.bonds, list) else []
     return {
         "fallen": rules.fallen({a: _num(approaches.get(a)) for a in rules.APPROACHES}),
         "best_bonuses": {t: {k: rules.best_bonus(carried, t, k) for k in ("damage", "defense")}
                          for t in ("blood", "guts")},
-        "major_levels": [rules.major_levels(_num(_map(b).get("minor")))
-                         for b in (c.bonds if isinstance(c.bonds, list) else [])],
+        "major_levels": [rules.major_levels(_num(_map(b).get("minor"))) for b in bonds],
+        "bond_undos": [_undoable(_map(b)) for b in bonds],
         "costs": {
             # on the healthy score, not a damaged one (p.80-81)
             "approach": {a: rules.approach_cost(_clamp(healthy.get(a), rules.MAX_RANK)) for a in rules.APPROACHES},
@@ -374,6 +375,10 @@ def _gained(row):
     return _clamp(row.get("gained"), rules.MAX_MINOR)
 
 
+def _undoable(row):
+    return bool(_gained(row) and _clamp(row.get("minor"), rules.MAX_MINOR))
+
+
 def bond_gain(character, dice, bond, gain):
     """One of the three ways a bond grows in play (p.61)."""
     bonds, have, name = _bond(character, bond)
@@ -402,9 +407,9 @@ def bond_sacrifice(character, dice, bond):
 def bond_gain_undo(character, dice, bond):
     """Take back one level a gain added: a misclick, so no reroll."""
     bonds, have, name = _bond(character, bond)
-    gained = _gained(bonds[bond])
-    if not have or not gained:
+    if not _undoable(bonds[bond]):
         _refuse("No bond gain to undo.")
+    gained = _gained(bonds[bond])
     return ({"bond": bond, "minor": have - 1},
             {"bonds": _with_minor(bonds, bond, have - 1, gained - 1)},
             _entry("bonds", "", f"Undid a bond level with {name} (now {have - 1})."))

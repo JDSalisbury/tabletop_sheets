@@ -21,7 +21,7 @@
         class="bond-q"
         :class="{ on: value >= (box - 1) * 4 + q }"
         :disabled="!readonly && box > maxBox"
-        @click="set((box - 1) * 4 + q)"
+        @click="!readonly && set((box - 1) * 4 + q)"
       />
     </span>
   </span>

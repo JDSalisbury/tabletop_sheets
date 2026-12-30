@@ -584,6 +584,8 @@ class UndoTests(HeroCase):
         self.ok("xp-awards", {"amount": 3})
         models.Character.objects.filter(pk=self.hero.pk).update(xp_unspent=2)
         self.refused("xp-award-undos")
+        r = self.as_(self.owner).get(f"/api/arc/characters/{self.hero.pk}/")
+        self.assertEqual(r.data["derived"]["xp_undo"], 0)  # no Undo to offer
 
     def test_a_deleted_or_edited_log_entry_does_not_crash(self):
         log = PlayLog.objects.filter(game="arc", character_id=self.hero.pk)
@@ -604,10 +606,13 @@ class UndoTests(HeroCase):
         self.ok("bond-gains", {"bond": 0, "gain": 1})  # +2
         self.refused("bond-gain-undos", {"bond": 1})
         data = self.ok("bond-gain-undos", body)
+        self.assertEqual(data["character"]["derived"]["bond_undos"], [True, False])
         self.assertEqual(data["log"]["text"], "Undid a bond level with Bo (now 2).")
         self.ok("bond-sacrifices", body)  # spends the other gained level
         self.assertEqual(self.hero.bonds[0], {"name": "Bo", "minor": 1, "gained": 0})
         self.refused("bond-gain-undos", body)
+        r = self.as_(self.owner).get(f"/api/arc/characters/{self.hero.pk}/")
+        self.assertEqual(r.data["derived"]["bond_undos"], [False, False])
         self.refused("bond-gain-undos", {"bond": 9})
         for bad in ({}, {"bond": -1}, {"bond": 100}, {"bond": "x"}):
             self.refused("bond-gain-undos", bad)
