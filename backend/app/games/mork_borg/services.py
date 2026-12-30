@@ -169,11 +169,49 @@ def rest(character, dice, kind):
     hp, broken, line = _reach(s, r["hp"], dice)
     label = "A night's sleep" if kind == "night" else "Caught your breath"
     patch, text = {"hp": hp}, f"{label}: {r['text']}{line}"
-    if kind == "night":  # p.34: every morning; infection only stops the healing (p.31)
+    # p.34: every morning; infection only stops the healing (p.31). The dead get no morning.
+    if kind == "night" and hp >= 0:
         n = patch["powers_today"] = rules.daily_powers(s, dice=dice)
         text += f" Presence+d4 → {n} Power use{'' if n == 1 else 's'} today."
     return ({**r, **patch, "broken": broken}, patch,
             _entry("hp", text, "bad" if line else "good"))
+
+
+def _hp_reply(s, hp, dice):
+    """A bare HP change: only Broken or death (p.28-29) is worth a log line."""
+    hp, broken, line = _reach(s, hp, dice)
+    entry = _entry("hp", line.strip(), "bad") if line else None
+    return {"hp": hp, "broken": broken}, {"hp": hp}, entry
+
+
+def lose_hp(character, dice, amount):
+    s = sheet(character)
+    _alive(s)
+    return _hp_reply(s, max(-999, s["hp"] - amount), dice)
+
+
+def heal(character, dice, amount):
+    s = sheet(character)
+    _alive(s)
+    # infection only stops healing from rest (p.31), not from elixirs and the like
+    return _hp_reply(s, min(s["max_hp"], s["hp"] + amount), dice)
+
+
+def set_hp(character, dice, hp):
+    """A typed edit, so it may also correct a dead character."""
+    s = sheet(character)
+    return _hp_reply(s, min(hp, s["max_hp"]), dice)
+
+
+def break_shield(character, dice):
+    s = sheet(character)
+    _alive(s)
+    if not s["shield"]:
+        raise ValidationError({"detail": "No shield to break."})
+    # p.24: ignore all damage from one attack, but the shield breaks
+    return ({"shield": False}, {"shield": False},
+            _entry("violence", "The shield breaks, but you ignore all damage from that attack.",
+                   "good"))
 
 
 def spend_omen(character, dice, use):

@@ -31,6 +31,14 @@ class HitSerializer(serializers.Serializer):
     damage = serializers.IntegerField(min_value=0, max_value=999)
 
 
+class HpAmountSerializer(serializers.Serializer):
+    amount = serializers.IntegerField(min_value=1, max_value=999)  # lost or healed
+
+
+class HpSetSerializer(serializers.Serializer):
+    hp = serializers.IntegerField(min_value=-999, max_value=999)
+
+
 class RestSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(["breath", "night"])
 
