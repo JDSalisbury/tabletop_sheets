@@ -102,4 +102,12 @@ export default {
 .catalog-picker .v-btn {
   margin: 0;
 }
+/* Vuetify's faded disabled button vanishes on the dark looks' boxes */
+.catalog-picker
+  .v-btn.v-btn--disabled:not(.v-btn--icon):not(.v-btn--flat):not(
+    .v-btn--outline
+  ) {
+  background: var(--arc-line) !important;
+  color: var(--arc-ink) !important;
+}
 </style>

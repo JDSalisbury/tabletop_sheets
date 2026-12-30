@@ -451,3 +451,14 @@ html.theme-gamma-page body {
 .theme-gamma .encounter-main h3 {
   margin-bottom: 8px !important;
 }
+
+/* paper text on the encounter's rusted buttons: 3.5:1 on the lighter rust */
+.theme-gamma .encounter-body {
+  --rust-light: #9a4718;
+}
+/* the usual warn red and good green are under 4.5:1 on paper */
+.theme-gamma .encounter-body,
+.theme-gamma .encounter-end {
+  --enc-warn: #a31515;
+  --enc-good: #1b5e20;
+}
