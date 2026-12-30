@@ -376,7 +376,9 @@ export default {
 }
 .omega-card__foot {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   font-size: 12px;
 }
 .owned-list {

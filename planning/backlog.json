@@ -2641,7 +2641,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "sheet-builder",
-      "status": "todo",
+      "status": "done",
       "notes": "2026-12-29: review notes added (p.69 blind draw, discharged, opportunity reset, Q14 temp HP); depends on RF-147 so end-of-turn and death saves call commands; on RF-136 for the charge-check command."
     },
     {
