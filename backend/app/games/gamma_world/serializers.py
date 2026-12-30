@@ -352,6 +352,16 @@ class OngoingSerializer(serializers.Serializer):
     situations = _choices(encounter.SITUATIONS)
 
 
+class DeathSaveSerializer(serializers.Serializer):
+    situations = _choices(encounter.SITUATIONS)
+
+
+class TurnEndSaveSerializer(DeathSaveSerializer):
+    # what each "save ends" effect is, e.g. "stunned" or "ongoing 5 fire"
+    effects = serializers.ListField(
+        child=serializers.CharField(max_length=100), min_length=1, max_length=20)
+
+
 class SpentSerializer(serializers.Serializer):
     standard = serializers.BooleanField(default=False)
     move = serializers.BooleanField(default=False)

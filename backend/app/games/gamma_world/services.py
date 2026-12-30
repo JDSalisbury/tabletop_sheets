@@ -799,11 +799,15 @@ def damage(character, dice, source, index=0, crit=False, surprise_round=False,
 
 # ---- hit points
 
-def _saving_throw(dice, sheet, situations, what):
-    """10 or higher ends it (p.17)."""
-    bonus = encounter.traits(sheet)["saves"] + sum(
+def _save_bonus(sheet, situations):
+    return encounter.traits(sheet)["saves"] + sum(
         c.get("saves", 0)
         for c in encounter.active_conditional(sheet, situations=situations))
+
+
+def _saving_throw(dice, sheet, situations, what, extra=0):
+    """10 or higher ends it (p.17)."""
+    bonus = _save_bonus(sheet, situations) + extra
     die = encounter.d20(dice=dice)
     total, ok = die + bonus, die + bonus >= 10
     detail = f" (d20 {die} +{bonus})" if bonus else ""
@@ -925,6 +929,52 @@ def start_turn(character, dice, ongoing=(), chosen="", situations=()):
     patch = _hp_patch(sheet)
     result = {**patch, "state": encounter.hp_state(sheet), "add_condition": condition,
               "heal_penalty": penalty, "lines": lines}
+    return result, patch, _combat_entry("turn", lines)
+
+
+def end_turn_saves(character, dice, effects, situations=()):
+    """One saving throw per "save ends" effect at the end of your turn (pp.17, 27)."""
+    sheet = _living(character)
+    save_vs = encounter.trait_rules(sheet).get("saveVs", {})
+    ended, lines = [], []
+    for what in effects:
+        ok, saved = _saving_throw(
+            dice, sheet, situations, what, extra=save_vs.get(what, 0))
+        ended.append(ok)
+        lines += saved
+    result = {"effects": [{"name": n, "ends": ok} for n, ok in zip(effects, ended)],
+              "lines": lines}
+    return result, {}, _combat_entry("turn", lines)
+
+
+def death_save(character, dice, situations=()):
+    """The dying hero's save at the end of their turn: 10 or higher changes
+    nothing, the third failure before a rest is death (p.23)."""
+    sheet = _living(character)
+    _max_hp_of(sheet)
+    if sheet["hp"] > 0:
+        _refuse("Only a dying hero makes death saves (p.23).")
+    die = encounter.d20(dice=dice)
+    total = die + _save_bonus(sheet, situations)
+    passed = total >= 10
+    patch, penalty, healed = {}, 0, []
+    if passed:
+        outcome = "No change."
+        if encounter.trait_rules(sheet).get("deathSaveHeal"):  # "level"
+            healed, penalty = _mend(sheet, sheet["lvl"], "passed death save")
+            patch = {"hp": sheet["hp"]}
+    else:
+        sheet["death_fails"] += 1
+        patch = {"death_fails": sheet["death_fails"]}
+        outcome = ("Third failure: your character dies." if sheet["death_fails"] >= 3
+                   else f"Failed ({sheet['death_fails']}/3).")
+    lines = [_line(f"Death saving throw: {total}. {outcome}", "" if passed else "crit")]
+    if die == 1:  # any d20 in an encounter (p.67)
+        lines.append(_line(_FLUX, "flux"))
+    lines += healed
+    result = {"passed": passed, "total": total, "death_fails": sheet["death_fails"],
+              "hp": sheet["hp"], "state": "dead" if sheet["death_fails"] >= 3
+              else encounter.hp_state(sheet), "heal_penalty": penalty, "lines": lines}
     return result, patch, _combat_entry("turn", lines)
 
 

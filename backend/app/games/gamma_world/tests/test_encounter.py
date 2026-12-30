@@ -7,7 +7,7 @@ from kernel.tests.base import ApiCase
 
 DICE = "kernel.commands.Dice"
 ENDPOINTS = ("attacks", "damage-rolls", "damage-taken", "heals", "ongoing-damage",
-             "action-payments")
+             "action-payments", "turn-end-saves", "death-saves")
 BODIES = {
     "attacks": {"source": "basic"},
     "damage-rolls": {"source": "basic"},
@@ -15,6 +15,8 @@ BODIES = {
     "heals": {"amount": 3},
     "ongoing-damage": {},
     "action-payments": {"action": "minor", "spent": {}},
+    "turn-end-saves": {"effects": ["stunned"]},
+    "death-saves": {},
 }
 FLARE = ("Flare - Encounter Fire Standard Action Close burst 2 "
          "Attack: WIS vs. REF Hit: 2d8 + WIS-MOD fire damage. Miss: Half damage.")
@@ -211,6 +213,65 @@ class HitPointTests(EncounterCase):
         self.assertEqual(self.hero.hp, 17)
 
 
+class SaveTests(EncounterCase):
+    def test_each_effect_gets_a_d20_and_the_trait_bonuses(self):
+        trait = ("You gain a +5 bonus to saving throws to end stunned or dazed. "
+                 "You gain a +2 bonus to stealth, perception, and saving throws "
+                 "when you are outdoors.")
+        data = self.ok("turn-end-saves",
+                       {"effects": ["stunned", "ongoing 5 fire", "slowed"],
+                        "situations": ["outdoors"]},
+                       rolls=faces(20, 3, 7, 1), sheet={"defense1": trait})
+        self.assertEqual([e["ends"] for e in data["result"]["effects"]],
+                         [True, False, False])
+        self.assertEqual(self.texts(data)[:3], [
+            "Saving throw vs stunned: 10 (d20 3 +7), it ends.",
+            "Saving throw vs ongoing 5 fire: 9 (d20 7 +2), it continues.",
+            "Saving throw vs slowed: 3 (d20 1 +2), it continues."])
+        self.assertIn("Alpha flux", self.texts(data)[3])
+        self.assertEqual(data["dice"], [3, 7, 1])
+        entry = PlayLog.objects.get()
+        self.assertEqual((entry.section, entry.kind, entry.text),
+                         ("turn", "flux", " ".join(self.texts(data))))
+
+    def test_effect_bounds(self):
+        for effects in ([], ["a"] * 21, ["a" * 101], [""], "stunned", [{}], None):
+            with self.subTest(effects=effects):
+                self.refused("turn-end-saves", {"effects": effects})
+        self.refused("turn-end-saves", {"effects": ["a"], "situations": ["nope"]})
+
+    def test_a_failed_death_save_counts_and_the_third_kills(self):
+        dying = {"hp": 0}
+        data = self.ok("death-saves", rolls=faces(20, 9), sheet=dying)
+        self.assertEqual(self.texts(data), ["Death saving throw: 9. Failed (1/3)."])
+        self.assertEqual((self.hero.death_fails, PlayLog.objects.get().kind), (1, "crit"))
+        data = self.ok("death-saves", rolls=faces(20, 10))
+        self.assertEqual(self.texts(data), ["Death saving throw: 10. No change."])
+        self.assertEqual((self.hero.death_fails, self.hero.hp), (1, 0))
+        data = self.ok("death-saves", rolls=faces(20, 1), sheet={"death_fails": 2})
+        self.assertEqual(self.texts(data)[0],
+                         "Death saving throw: 1. Third failure: your character dies.")
+        self.assertIn("Alpha flux", self.texts(data)[1])
+        self.assertEqual((self.hero.death_fails, data["result"]["state"]), (3, "dead"))
+        self.assertEqual(self.post("death-saves").status_code, 400)
+
+    def test_a_passed_death_save_heals_level_with_the_trait(self):
+        trait = "When you pass a death save, you regain hit points equal to your level."
+        data = self.ok("death-saves", rolls=faces(20, 15),
+                       sheet={"hp": -4, "lvl": 3, "defense1": trait})
+        self.assertEqual(self.texts(data), [
+            "Death saving throw: 15. No change.",
+            "Healed 3 (passed death save): 3 HP."])
+        self.assertEqual(self.hero.hp, 3)
+
+    def test_only_the_dying_and_the_living(self):
+        self.refused("death-saves")  # 20 HP
+        for sheet in ({"hp": -13}, {"hp": 0, "death_fails": 3}):
+            with self.subTest(sheet=sheet):
+                self.refused("death-saves", sheet=sheet)
+                self.refused("turn-end-saves", {"effects": ["dazed"]}, sheet=sheet)
+
+
 class ActionTests(EncounterCase):
     def test_trading_down_and_dazed(self):
         data = self.ok("action-payments", {
@@ -283,10 +344,12 @@ class GuardTests(EncounterCase):
             ("attacks", {"source": "alpha"}),
             ("attacks", {"source": "omega"}),
             ("damage-taken", {"amount": 1000, "type": "fire"}),
+            ("turn-end-saves", {"effects": ["stunned"] * 20}),
         ]
         for path, body in bodies:
             with self.subTest(path=path, body=body):
-                models.Character.objects.filter(pk=self.hero.pk).update(hp=10**15)
+                hp = 0 if path == "death-saves" else 10**15
+                models.Character.objects.filter(pk=self.hero.pk).update(hp=hp)
                 url = f"/api/gamma-world/characters/{self.hero.pk}/{path}/"
                 r = self.as_(self.owner).post(url, body, format="json")
                 self.assertIn(r.status_code, (200, 400), r.data)
