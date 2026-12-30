@@ -516,6 +516,7 @@ import { mapActions, mapGetters } from "vuex";
 import PictureInput from "../../components/PictureInput";
 import PortraitPrompt from "../../components/PortraitPrompt";
 import RollResult from "../../components/RollResult";
+import { broken } from "../../config/morkborg.js";
 import api from "../../lib/api.js";
 import rollLog from "../../lib/rolllog.js";
 import { portraitPrompt } from "./portrait.js";
@@ -684,15 +685,16 @@ export default {
     takeHit() {
       this.run("hp", "hits", { damage: this.amount || 0 });
     },
-    // a hand edit of HP. ponytail: no command rolls the Broken table for it,
-    // so the player is told to; add one server-side to roll it here too.
+    // a hand edit of HP: no command rolls for it yet
+    // ponytail: kept client-side until an HP command lands (follow-up task)
     setHp(hp) {
-      const was = this.c.hp;
-      this.log = this.log.filter((e) => !e.local);
       this.save({ hp });
-      if (hp < 0) this.note("hp", "Below zero HP: dead.", "bad");
-      else if (hp === 0 && was !== 0)
-        this.tell("hp", "Broken: roll d4 on the Broken table (p.29).");
+      if (hp === 0) {
+        const b = broken();
+        this.note("hp", `Broken (d4 ${b.r}): ${b.text}`, "bad");
+        // a 4 on the Broken table is death (p.29)
+        if (b.dead) this.save({ hp: -1 });
+      } else if (hp < 0) this.note("hp", "Below zero HP: dead.", "bad");
     },
     doRest(kind) {
       this.run("hp", "rests", { kind });
