@@ -91,9 +91,10 @@ export default {
 </script>
 
 <style>
+/* --gw-* colors: the dark looks set them where this sits on a dark card */
 .power-card {
   text-align: left;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--gw-ink, rgba(0, 0, 0, 0.87));
   font-size: 14px;
   line-height: 1.45;
 }
@@ -110,7 +111,7 @@ export default {
   font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.3px;
-  color: #1a237e;
+  color: var(--gw-title, #1a237e);
 }
 .compact .power-card__name {
   font-size: 15px;
@@ -141,7 +142,7 @@ export default {
   color: #01579b;
 }
 .power-card__meta {
-  color: #546e7a;
+  color: var(--gw-muted, #546e7a);
   font-size: 13px;
   margin: 2px 0 4px;
 }
@@ -161,13 +162,13 @@ export default {
   grid-template-columns: 82px 1fr;
   gap: 8px;
   padding: 3px 0;
-  border-top: 1px solid #eceff1;
+  border-top: 1px solid var(--gw-line, #eceff1);
 }
 .pc-section dt {
   font-size: 11px;
   font-weight: bold;
   text-transform: uppercase;
-  color: #0277bd;
+  color: var(--gw-label, #0277bd);
   padding-top: 2px;
 }
 .pc-section dd {

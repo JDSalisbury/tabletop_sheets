@@ -42,7 +42,7 @@
           Level {{ next.level }}: {{ next.benefit }}
         </v-card-title>
         <v-card-text>
-          <p class="grey--text text--darken-1">
+          <p class="caption">
             You must take an extended rest before advancing.
           </p>
           <ul>
@@ -252,6 +252,6 @@ export default {
 }
 .power {
   white-space: pre-wrap;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--gw-ink, rgba(0, 0, 0, 0.87));
 }
 </style>

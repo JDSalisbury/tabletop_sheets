@@ -195,7 +195,7 @@ export default {
 }
 .powers-tab h4 {
   margin-bottom: 6px;
-  color: #0277bd;
+  color: var(--gw-label, #0277bd);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -207,6 +207,12 @@ export default {
   padding: 10px 12px;
   margin-bottom: 8px;
   color: #263238;
+  /* a pale box: the cards inside keep their dark colors */
+  --gw-ink: initial;
+  --gw-title: initial;
+  --gw-muted: initial;
+  --gw-label: initial;
+  --gw-line: initial;
 }
 .powers-tab .v-radio {
   align-items: flex-start;
