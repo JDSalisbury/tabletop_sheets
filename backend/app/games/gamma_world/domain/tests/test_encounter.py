@@ -26,6 +26,8 @@ IN_SCOPE = (
 DIVERGES = {
     **dict.fromkeys((8, 203), "the same trait from both origins stacks"),
     **dict.fromkeys((1390, 1391, 1424, 1477, 1478, 1511), "fast healing 3 is regeneration 3"),
+    **dict.fromkeys((1369, 1370, 1456, 1457),
+                    "Reanimated's level heal is its own key so regeneration adds"),
 }
 CONSTANTS = ("WEAPON_TABLE", "ARMOR_TABLE", "CONDITIONS", "SITUATIONS")
 
@@ -459,7 +461,7 @@ class TraitTest(unittest.TestCase):
              "until the end of your first turn.", "startCA", True),
             ("You have regeneration 1.", "startHeal", 1),
             ("Whenever you start your turn and have at least 1 hit point, you regain hit "
-             "points equal to your LVL.", "startHeal", "level"),
+             "points equal to your LVL.", "startHealLevel", True),
             ("Whenever you regain hit points, you take a -2 penalty to all defenses.",
              "healPenalty", 2),
             ("Whenever you take fire, radiation, or radiant damage, make a saving throw. If "
@@ -528,6 +530,18 @@ class SheetTextLimitTests(unittest.TestCase):
         self.assertEqual(e.trait_rules({"defense1": text})["salvageLevel"], 0)
 
     def test_start_heal(self):
-        self.assertEqual(e.start_heal({"startHeal": "level"}, 4), 4)
+        self.assertEqual(e.start_heal({"startHealLevel": True}, 4), 4)
         self.assertEqual(e.start_heal({"startHeal": 3}, 4), 3)
         self.assertEqual(e.start_heal({}, 4), 0)
+
+    def test_level_heal_and_regeneration_add(self):  # RF-138, pp.35-57
+        undead = ORIGINS["Reanimated"]["defense"]
+        for other, alone, both in (("Vampire", 1, 5), ("Hemokinetic", 3, 7)):
+            with self.subTest(other):
+                o = ORIGINS[other]
+                text = {"defense_ability1": o["defense"], "defense_ability2": o["lvl_1"]}
+                self.assertEqual(e.start_heal(e.trait_rules(text), 4), alone)
+                rules = e.trait_rules(text | {"defense1": undead})
+                self.assertEqual(rules["startHeal"], alone)
+                self.assertEqual(e.start_heal(rules, 4), both)
+        self.assertEqual(e.start_heal(e.trait_rules({"defense1": undead}), 4), 4)

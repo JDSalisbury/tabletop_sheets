@@ -297,7 +297,8 @@ _TRAIT_RULES = tuple(
         ("start-heal-level",
          r"start your turn and have at least 1 hit point, "
          r"you regain hit points equal to your LVL",
-         lambda: {"startHeal": "level"}),
+         # its own key, so a regeneration source adds to it (RF-138)
+         lambda: {"startHealLevel": True}),
         # Hemokinetic's "fast healing 3" is regeneration 3 (user ruling)
         ("regeneration", r"(?:regeneration|fast healing) (\d+)", lambda n: {"startHeal": n}),
         ("heal-penalty",
@@ -343,8 +344,8 @@ _TRAIT_RULES = tuple(
 )
 
 _RULE_KEYS = (
-    "opportunity", "vsBloodied", "stunnedStandard", "saveVs", "startHeal", "healPenalty",
-    "deathSaveHeal", "dyingConscious", "dazeOn", "startCA", "startInvisible", "runSpeed",
+    "opportunity", "vsBloodied", "stunnedStandard", "saveVs", "startHeal", "startHealLevel",
+    "healPenalty", "deathSaveHeal", "dyingConscious", "dazeOn", "startCA", "startInvisible", "runSpeed",
     "surpriseMove", "surpriseDice", "omegaCharge", "salvageLevel",
 )
 
@@ -385,9 +386,9 @@ def trait_rules(char):
 
 def start_heal(rules, level):
     """Hit points regained at the start of a turn with at least 1 HP
-    (Reanimated, Vampire, Hemokinetic traits, pp.35-57)."""
-    amount = rules.get("startHeal", 0)
-    return level if amount == "level" else amount
+    (Reanimated, Vampire, Hemokinetic traits, pp.35-57). Reanimated's level
+    heal and regeneration are separate heals, so they add."""
+    return rules.get("startHeal", 0) + (level if rules.get("startHealLevel") else 0)
 
 
 _SENTENCE = re.compile(r"(?<=\.)\s+|\.\s*\Z")
