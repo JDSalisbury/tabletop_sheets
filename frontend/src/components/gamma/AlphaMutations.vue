@@ -4,8 +4,8 @@
       <v-btn
         small
         color="deep-purple darken-1"
-        :dark="hasEmpty && !busy()"
-        :disabled="!hasEmpty || busy()"
+        :dark="hasEmpty && !offer && !busy()"
+        :disabled="!hasEmpty || !!offer || busy()"
         @click="drawAll"
       >
         <v-icon left small>style</v-icon>Draw readied cards
@@ -85,7 +85,7 @@
             v-else-if="!card.name"
             type="button"
             class="overcharge"
-            :disabled="busy()"
+            :disabled="!!offer || busy()"
             @click="drawOne(i)"
           >
             Draw
@@ -95,7 +95,7 @@
             type="button"
             class="overcharge"
             title="Rolled a natural 1? Discard this card and draw a new one from the GM's deck (p.68)"
-            :disabled="busy()"
+            :disabled="!!offer || busy()"
             @click="flux(i)"
           >
             Alpha flux
@@ -143,6 +143,7 @@
       :page="67"
       :facts="facts"
       :to-owned="ownedAlpha"
+      :no-rebuild="!!offer"
       @change="setOwned"
       @rebuild="rebuild"
     />

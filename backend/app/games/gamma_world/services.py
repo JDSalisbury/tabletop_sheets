@@ -434,7 +434,8 @@ def _alpha_patch(cards, owned, gm_discards):
 
 
 # A Doppelganger draws two and keeps one (p.38). The candidates live in the
-# log entry's server-only `data` until alpha-keeps; no other draw starts first.
+# log entry's server-only `data` until alpha-keeps; no other draw or flux starts
+# first. A refresh redraws every slot, so it just replaces the offer.
 
 def _doppelganger(character):
     return "Doppelganger" in (character.origin1_first, character.origin2_second)
@@ -595,7 +596,6 @@ def alpha_flux(character, dice, index):
 def alpha_refresh(character, dice, rebuild=False, gm_only=False):
     """End of an encounter, or with `rebuild` an extended rest or session end:
     discard the readied cards and draw again (p.67, steps 4 and 6)."""
-    _no_open_offer(character, _slots(character))
     doppelganger = _doppelganger(character)
     level = _level(character)
     sheet = {
@@ -631,10 +631,16 @@ def alpha_discard(character, dice, index):
     old = _slot(cards, index)
     if not old.get("name"):
         _refuse("There is no card in that slot.")
+    # logged again so an offer voided by this slot's name stays void once it's
+    # blank; one open on another slot carries over
+    offer = _doppelganger(character) and _open_offer(character, cards)
     cards[index] = {**decks.blank_alpha(), "discarded": True}
     patch = {"alpha_mutations": cards,
              "gm_discards": decks.discard_gm_alpha(_gm_discards(character), [old])}
-    return patch, patch, _alpha_entry(f"Discarded {old['name']}.", "")
+    entry = _alpha_entry(f"Discarded {old['name']}.", "")
+    if _doppelganger(character):
+        entry["data"] = {"alpha_offer": offer or {}}
+    return patch, patch, entry
 
 
 # ---------------------------------------------------------------- roleplay

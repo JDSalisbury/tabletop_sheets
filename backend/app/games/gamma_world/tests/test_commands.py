@@ -578,8 +578,7 @@ class DeckTests(ApiCase):
         self.assertEqual(self.names(), [""])
         self.assertFalse(any(c["drawn"] for c in self.hero.alpha_cards))
         # no second offer while this one waits
-        for action, sent in (("alpha-draws", {"index": 0}), ("alpha-fills", {}),
-                             ("alpha-refreshes", {}), ("alpha-refreshes", {"rebuild": True})):
+        for action, sent in (("alpha-draws", {"index": 0}), ("alpha-fills", {})):
             self.refused("offered Alpha cards first", action, body=sent)
         self.refused("No Alpha card offer", "alpha-keeps", body={"slot": 1, "pick": 0})
         for bad in ({}, {"slot": 0}, {"pick": 0}, {"slot": 0, "pick": 2},
@@ -603,6 +602,27 @@ class DeckTests(ApiCase):
         # emptied by a PATCH, the slot doesn't bring the used offer back
         self.twin(alpha_mutations=[])
         self.refused("No Alpha card offer", "alpha-keeps", body=body)
+
+    def test_doppelganger_refresh_replaces_an_open_offer(self):  # p.67, steps 4 and 6
+        self.twin(alpha_cards=self.deck(*self.SEVEN))
+        self.ok("alpha-draws", 0, 0, body={"index": 0})
+        for body in ({}, {"rebuild": True}):
+            self.assertEqual(self.offered(self.ok("alpha-refreshes", 0, 0, body=body))[0], 0)
+
+    def test_doppelganger_discard_keeps_a_voided_offer_void(self):  # p.67
+        self.twin(alpha_cards=self.deck(*self.SEVEN))
+        self.ok("alpha-draws", 0, 0, body={"index": 0})
+        self.as_(self.owner).patch(self.url, {"alpha_mutations": [{"name": "X"}]}, format="json")
+        data = self.ok("alpha-discards", body={"index": 0})
+        self.assertIsNone(data["character"]["derived"]["alpha_offer"])
+        self.refused("No Alpha card offer", "alpha-keeps", body={"slot": 0, "pick": 0})
+
+    def test_doppelganger_discard_leaves_another_slots_offer_open(self):  # p.38
+        self.twin(lvl=4, alpha_cards=self.deck(*self.SEVEN),
+                  alpha_mutations=[{"name": ""}, {"name": "X"}])
+        offer = self.ok("alpha-draws", 0, 0, body={"index": 0})["result"]["offer"]
+        data = self.ok("alpha-discards", body={"index": 1})
+        self.assertEqual(data["character"]["derived"]["alpha_offer"], offer)
 
     def test_doppelganger_fill_offers_slot_by_slot(self):  # p.38, 67
         self.twin(lvl=4, alpha_cards=self.deck(*self.SEVEN))
