@@ -93,6 +93,19 @@ class LoneSurrogateTests(ApiCase):
                 self.assertEqual(row.get(), before)
                 self.assertEqual(self.as_(self.owner).get(url).status_code, 200)
 
+    def test_token_signup_and_log_bodies(self):
+        hero = ArcCharacter.objects.create(user=self.owner, name="Ash")
+        deep = "[" * 100_000 + "]" * 100_000
+        lone = json.dumps({"email": LONE, "password": LONE, "text": LONE})
+        for url in ("/api/user/token/", "/api/user/create/",
+                    f"/api/arc/characters/{hero.pk}/log/"):
+            for body, detail in ((deep, "JSON is nested too deeply."),
+                                 (lone, "Text contains an invalid character.")):
+                with self.subTest(url=url, detail=detail):
+                    r = self.as_(self.owner).post(url, body, content_type="application/json")
+                    self.assertEqual(r.status_code, 400)
+                    self.assertEqual(r.data, {"detail": detail})
+
     def test_surrogate_pair_still_saves(self):
         for url, model, text, field, wrap in self.SHEETS:
             with self.subTest(url=url):
