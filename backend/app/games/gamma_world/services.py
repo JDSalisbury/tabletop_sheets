@@ -701,14 +701,15 @@ def take_damage(character, dice, amount, type="", attack_kind="", chosen="", sit
 
 def heal(character, dice, amount=None, temporary=False, second_wind=False,
          second_wind_used=False, by_ally=False, conditions=()):
-    """Healing, temporary hit points (the higher of the two is kept) or your
+    """Healing, temporary hit points (they stack) or your
     second wind: your bloodied value, once per encounter. An ally can trigger it
     when you can't take actions (p.22)."""
     sheet = _living(character)
     _max_hp_of(sheet)
     penalty = 0
     if temporary:
-        sheet["temp"] = max(sheet["temp"], amount)
+        # user ruling 2026-12-29: temp HP stacks (book silent, p.22)
+        sheet["temp"] = min(sheet["temp"] + amount, _MAX_TEMP)
         lines = [_line(f"Temporary hit points: {sheet['temp']}.", "heal")]
         patch = {"temp": str(sheet["temp"])}
     else:

@@ -169,11 +169,20 @@ class HitPointTests(EncounterCase):
         data = self.ok("heals", {"amount": 50}, sheet={"hp": -5})
         self.assertEqual(self.texts(data), ["Healed 50: 26 HP."])
         data = self.ok("heals", {"amount": 6, "temporary": True}, sheet={"temp": "9"})
-        self.assertEqual(self.texts(data), ["Temporary hit points: 9."])
+        self.assertEqual(self.texts(data), ["Temporary hit points: 15."])
         data = self.ok("heals", {"second_wind": True}, sheet={"hp": 2})
         self.assertEqual(self.texts(data),
                          ["Healed 13 (second wind, +2 to all defenses): 15 HP."])
         self.assertEqual(self.hero.hp, 15)
+
+    def test_temporary_hit_points_stack_up_to_the_cap(self):
+        body = {"amount": 6, "temporary": True}
+        self.ok("heals", body, sheet={"temp": ""})
+        self.ok("heals", body)
+        self.assertEqual(self.hero.temp, "12")
+        data = self.ok("heals", body, sheet={"temp": "995"})
+        self.assertEqual(self.texts(data), ["Temporary hit points: 999."])
+        self.assertEqual(self.hero.temp, "999")
 
     def test_an_ally_triggers_second_wind_on_a_dying_hero(self):
         body = {"second_wind": True, "by_ally": True}
