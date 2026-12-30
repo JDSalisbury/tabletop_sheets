@@ -129,7 +129,6 @@ class ArcLimitTests(ApiCase):
 
     def test_cross_field_checks_read_the_saved_value(self):
         self.assertEqual(self.patch({"blood_max": 4}).status_code, 400)  # blood is 5
-        self.assertEqual(self.patch({"xp_total": 3}).status_code, 400)  # 4 unspent
         self.assertEqual(self.patch({"blood_max": 12, "blood": 12}).status_code, 200)
 
     def test_a_saved_bad_row_excuses_only_itself(self):
@@ -145,14 +144,6 @@ class ArcLimitTests(ApiCase):
         r = self.patch({"bonds": [bo]})  # an earlier bond removed
         self.assertEqual(r.status_code, 200, r.data)
 
-    def test_an_old_xp_excess_may_stay_or_shrink(self):
-        models.Character.objects.filter(pk=self.hero.pk).update(xp_total=1, xp_unspent=5)
-        for total, unspent, status in ((4, 9, 400), (4, 8, 200), (19, 23, 200), (19, 19, 200),
-                                       (19, 20, 400)):
-            with self.subTest(total=total, unspent=unspent):
-                r = self.patch({"xp_total": total, "xp_unspent": unspent})
-                self.assertEqual(r.status_code, status, r.data)
-
     def test_negative_blood_and_guts_may_only_heal(self):
         """p.80: they sit at zero or less, so a write toward 0 passes."""
         for track in ("blood", "guts"):
@@ -164,8 +155,7 @@ class ArcLimitTests(ApiCase):
 
     def test_the_limits_themselves_are_allowed(self):
         r = self.patch({"approaches": {"creative": 3, "careful": 0}, "skills": {"focus": 3},
-                        "bonds": [{"name": "Bo", "minor": 12}], "blood": 0, "guts": 8,
-                        "xp_unspent": 10, **self.power(2)})
+                        "blood": 0, "guts": 8})
         self.assertEqual(r.status_code, 200, r.data)
 
     def test_post_out_of_range_is_400(self):
@@ -193,7 +183,7 @@ class ArcLimitTests(ApiCase):
         self.assertEqual(self.as_(self.owner).get(self.url).status_code, 200)
         # resent as saved, beside a good edit
         r = self.patch({"skills": {"focus": 9, "guile": 1}, "blood": -7, "blood_max": 11,
-                        "bonds": [{"name": "Bo", "minor": 99}, {"name": "Cyn", "minor": 2}],
+                        "bonds": [{"name": "Bo", "minor": 99}, {"name": "Cyn", "minor": 1}],
                         "powers": [bad]})
         self.assertEqual(r.status_code, 200, r.data)
         # each command patches the field that holds the bad value
@@ -204,3 +194,72 @@ class ArcLimitTests(ApiCase):
             with self.subTest(command=command):
                 r = self.as_(self.owner).post(f"{self.url}{command}/", body, format="json")
                 self.assertEqual(r.status_code, 200, r.data)
+
+
+class ArcLockTests(ApiCase):
+    """RF-146: XP, power instances and bond levels change only by command (Q19)."""
+
+    BO = {"name": "Bo", "minor": 3}
+    CY = {"name": "Cy", "minor": 1}
+    A = {"name": "A", "kind": "spell", "have": 1, "max": 2}
+
+    def setUp(self):
+        super().setUp()
+        self.hero = models.Character.objects.create(
+            user=self.owner, name="Ash", xp_total=10, xp_unspent=4,
+            bonds=[self.BO, self.CY], powers=[self.A])
+        self.url = f"/api/arc/characters/{self.hero.pk}/"
+
+    def patch(self, body):
+        return self.as_(self.owner).patch(self.url, body, format="json")
+
+    def test_changing_a_locked_number_is_400_and_saves_nothing(self):
+        bo, cy, a = self.BO, self.CY, self.A
+        new = {"name": "New", "kind": "spell", "have": 1, "max": 1}
+        before = models.Character.objects.values().get(pk=self.hero.pk)
+        for name, value in (
+            ("xp_unspent", 5), ("xp_unspent", 0), ("xp_total", 13),
+            ("bonds", [{**bo, "minor": 4}, cy]),
+            ("bonds", [{**bo, "minor": 0}, cy]),
+            ("bonds", [{"name": "Bob", "minor": 4}, cy]),  # renamed and raised
+            ("bonds", [bo, cy, {"name": "New", "minor": 2}]),  # added with levels
+            ("bonds", [bo, cy, bo]),
+            ("powers", [{**a, "have": 2}]),
+            ("powers", [{**a, "max": 3}]),
+            ("powers", [{"name": "A", "kind": "spell"}]),
+            ("powers", [a, {**new, "have": 2, "max": 2}]),
+        ):
+            with self.subTest(name=name, value=value):
+                r = self.patch({name: value})
+                self.assertEqual(r.status_code, 400, r.data)
+                self.assertIn(name, r.data)
+                self.assertIn("command.", r.data[name][0])
+        r = self.as_(self.owner).put(self.url, {"name": "Ash", "xp_unspent": 9}, format="json")
+        self.assertEqual(r.status_code, 400, r.data)
+        self.assertEqual(models.Character.objects.values().get(pk=self.hero.pk), before)
+
+    def test_names_adding_and_removing_stay_plain_edits(self):
+        bo, cy, a = self.BO, self.CY, self.A
+        new = {"name": "New", "kind": "spell", "have": 1, "max": 1}
+        for body in (
+            {"name": "Ashe", "xp_total": 10, "xp_unspent": 4},  # resent as saved
+            {"bonds": [{**bo, "name": "Cy"}, cy], "powers": [{**a, "name": "B"}]},  # renamed
+            {"bonds": [bo, cy, {"name": "", "minor": 0}], "powers": [a, new]},  # added
+            {"bonds": [cy], "powers": []},  # removed
+        ):
+            models.Character.objects.filter(pk=self.hero.pk).update(bonds=[bo, cy], powers=[a])
+            with self.subTest(body=body):
+                r = self.patch(body)
+                self.assertEqual(r.status_code, 200, r.data)
+
+    def test_commands_still_change_the_locked_numbers(self):
+        for command, body in (("xp-awards", {"amount": 3}),
+                              ("bond-sacrifices", {"bond": 0}),
+                              ("power-rituals", {"name": "A"})):
+            with self.subTest(command=command):
+                r = self.as_(self.owner).post(f"{self.url}{command}/", body, format="json")
+                self.assertEqual(r.status_code, 200, r.data)
+        self.hero.refresh_from_db()
+        self.assertEqual(
+            (self.hero.xp_total, self.hero.xp_unspent, self.hero.bonds[0]["minor"],
+             self.hero.powers[0]["have"]), (13, 7, 2, 2))
