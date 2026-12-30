@@ -169,7 +169,7 @@ def rest(character, dice, kind):
     hp, broken, line = _reach(s, r["hp"], dice)
     label = "A night's sleep" if kind == "night" else "Caught your breath"
     patch, text = {"hp": hp}, f"{label}: {r['text']}{line}"
-    if kind == "night" and not s["infected"]:  # p.34: every morning; the infected can't rest
+    if kind == "night":  # p.34: every morning; infection only stops the healing (p.31)
         n = patch["powers_today"] = rules.daily_powers(s, dice=dice)
         text += f" Presence+d4 → {n} Power use{'' if n == 1 else 's'} today."
     return ({**r, **patch, "broken": broken}, patch,

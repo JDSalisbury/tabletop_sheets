@@ -155,9 +155,11 @@ class CommandTests(Base):
                          "A night's sleep: Healed 6 HP. Presence+d4 → 3 Power uses today.")
         self.assertEqual((self.hero.hp, self.hero.powers_today), (6, 3))  # HP capped at max
         self.patch(infected=True)
-        self.run_command("rests", {"kind": "night"}, [(2, 6)], "hp", "good",
-                         "A night's sleep: Infected: no healing, lost 2 HP.")
-        self.assertEqual((self.hero.hp, self.hero.powers_today), (4, 3))  # no refill
+        # p.34: the uses reroll every morning; infection only stops the healing (p.31)
+        self.run_command("rests", {"kind": "night"}, [(2, 6), (1, 4)], "hp", "good",
+                         "A night's sleep: Infected: no healing, lost 2 HP. "
+                         "Presence+d4 → 1 Power use today.")
+        self.assertEqual((self.hero.hp, self.hero.powers_today), (4, 1))
         self.assertEqual(self.post("rests", {"kind": "week"}).status_code, 400)
 
     def test_infected_breath_heals_nothing(self):
