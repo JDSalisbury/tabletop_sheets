@@ -76,7 +76,7 @@
                 v-model.number="amount"
                 type="number"
                 min="1"
-                max="100"
+                max="99"
                 class="arc-num"
                 placeholder="dmg"
               />
@@ -851,7 +851,7 @@ export default {
           "Your hero dies. Each ally gains XP equal to 3× their minor bond levels with you."
         )
       )
-        this.run("health", "deaths");
+        this.run("approaches", "deaths");
     },
 
     // ---- XP (p.81)

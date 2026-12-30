@@ -2454,7 +2454,7 @@
       "size": "M",
       "owner": "sheet-builder",
       "status": "done",
-      "notes": "2026-12-29: the builder could not finish (bestBonus import, plain .../log/ posts left); stays todo. The rest lands in PR rf-122-arc-sheet-rules once RF-145 merges. RF-124 waits for RF-122 done."
+      "notes": "Part 1 landed in PR #78; part 2 (commands, derived.best_bonuses, no sheet log posts) in PR #89 after RF-145. RF-124 is unblocked once this merges."
     },
     {
       "id": "RF-123",
