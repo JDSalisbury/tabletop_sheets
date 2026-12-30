@@ -7,6 +7,7 @@
       </v-btn>
     </div>
     <p v-if="!loaded" class="caption">Loading…</p>
+    <p v-else-if="error" class="form-error" role="alert">{{ error }}</p>
     <p v-else-if="!arcCharacters.length" class="arc-empty">
       No heroes yet. The Doomsday Clock is already ticking.
     </p>
@@ -50,11 +51,12 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { signed } from "../../lib/format.js";
+import { errorMessage } from "../../modules/user.js";
 
 export default {
   name: "ArcList",
   data() {
-    return { loaded: false };
+    return { loaded: false, error: "" };
   },
   computed: {
     ...mapGetters(["arcCharacters", "arcRef"]),
@@ -65,7 +67,11 @@ export default {
   async created() {
     // only names the card stats: don't hold the list on it, or fail with it
     this.fetchArcRef().catch(() => {});
-    await this.fetchArcCharacters();
+    try {
+      await this.fetchArcCharacters();
+    } catch (e) {
+      this.error = errorMessage(e);
+    }
     this.loaded = true;
   },
   methods: {
