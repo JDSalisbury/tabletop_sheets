@@ -55,8 +55,8 @@
             hide-details
           ></v-text-field>
         </div>
-        <p v-if="cardError.id === item.id" class="form-error" role="alert">
-          {{ cardError.text }}
+        <p v-if="cardErrors[item.id]" class="form-error" role="alert">
+          {{ cardErrors[item.id] }}
         </p>
         <div class="item-card__actions">
           <v-switch
@@ -166,15 +166,13 @@ export default {
         })),
       ],
       error: "",
-      cardError: {},
+      // gear id -> why its last change failed
+      cardErrors: {},
+      listError: "",
     };
   },
   computed: {
     ...mapGetters(["getKey", "editStatus"]),
-    listError() {
-      const { id, text } = this.cardError;
-      return (this.char.gear || []).some((i) => i.id === id) ? "" : text;
-    },
   },
 
   components: { CatalogPicker },
@@ -191,11 +189,11 @@ export default {
         : book;
     },
     async add(info) {
-      this.cardError = {};
+      this.listError = "";
       try {
         await this.addGear(info);
       } catch (e) {
-        this.cardError = { text: errorMessage(e) };
+        this.listError = errorMessage(e);
       }
     },
     fromCatalog(item) {
@@ -238,16 +236,26 @@ export default {
         this.error = errorMessage(e);
       }
     },
+    clearError(id) {
+      this.listError = "";
+      this.$delete(this.cardErrors, id);
+    },
+    // gear the server no longer has leaves the list, so say it above
+    showError(id, e) {
+      if (this.char.gear.some((i) => i.id === id))
+        this.$set(this.cardErrors, id, errorMessage(e));
+      else this.listError = errorMessage(e);
+    },
     async deleteItem(id) {
-      this.cardError = {};
+      this.clearError(id);
       try {
         await this.deleteGear({ key: this.getKey.key, id });
       } catch (e) {
-        this.cardError = { id, text: errorMessage(e) };
+        this.showError(id, e);
       }
     },
     async editItem(item) {
-      this.cardError = {};
+      this.clearError(item.id);
       try {
         await this.updateGear({
           key: this.getKey.key,
@@ -263,7 +271,7 @@ export default {
           },
         });
       } catch (e) {
-        this.cardError = { id: item.id, text: errorMessage(e) };
+        this.showError(item.id, e);
       }
     },
   },

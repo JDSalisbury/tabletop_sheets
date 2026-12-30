@@ -82,8 +82,8 @@
               hide-details
             ></v-text-field>
           </div>
-          <p v-if="cardError.id === item.id" class="form-error" role="alert">
-            {{ cardError.text }}
+          <p v-if="cardErrors[item.id]" class="form-error" role="alert">
+            {{ cardErrors[item.id] }}
           </p>
           <div class="item-card__actions">
             <v-btn flat small color="red" @click="deleteItem(item.id)">
@@ -210,16 +210,13 @@ export default {
       cost: "",
       weight: null,
       error: "",
-      cardError: {},
+      // item id -> why its last change failed
+      cardErrors: {},
+      listError: "",
     };
   },
   computed: {
     ...mapGetters(["getKey", "editStatus", "catalog"]),
-    listError() {
-      const { id, text } = this.cardError;
-      const items = this.char.inventory_items || [];
-      return items.some((i) => i.id === id) ? "" : text;
-    },
     load() {
       return carrying(this.char);
     },
@@ -249,7 +246,7 @@ export default {
                 quantity: item.quantity || 1,
               },
             ];
-      this.cardError = {};
+      this.listError = "";
       try {
         await Promise.all(
           entries.map((e) =>
@@ -260,7 +257,7 @@ export default {
           )
         );
       } catch (e) {
-        this.cardError = { text: errorMessage(e) };
+        this.listError = errorMessage(e);
       }
     },
     reset() {
@@ -287,16 +284,26 @@ export default {
         this.error = errorMessage(e);
       }
     },
+    clearError(id) {
+      this.listError = "";
+      this.$delete(this.cardErrors, id);
+    },
+    // an item the server no longer has leaves the list, so say it above
+    showError(id, e) {
+      if (this.char.inventory_items.some((i) => i.id === id))
+        this.$set(this.cardErrors, id, errorMessage(e));
+      else this.listError = errorMessage(e);
+    },
     async deleteItem(id) {
-      this.cardError = {};
+      this.clearError(id);
       try {
         await this.deleteInventory({ key: this.getKey.key, id });
       } catch (e) {
-        this.cardError = { id, text: errorMessage(e) };
+        this.showError(id, e);
       }
     },
     async editItem(item) {
-      this.cardError = {};
+      this.clearError(item.id);
       try {
         await this.updateInventory({
           key: this.getKey.key,
@@ -311,7 +318,7 @@ export default {
           },
         });
       } catch (e) {
-        this.cardError = { id: item.id, text: errorMessage(e) };
+        this.showError(item.id, e);
       }
     },
   },
