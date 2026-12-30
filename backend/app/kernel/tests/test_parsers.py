@@ -1,4 +1,5 @@
 import json
+from urllib.parse import urlencode
 
 from games.arc.models import Character as ArcCharacter
 from games.gamma_world.models import Character as GammaCharacter
@@ -37,6 +38,31 @@ class LoneSurrogateTests(ApiCase):
                     self.assertEqual(r.status_code, 400)
                     self.assertEqual(r.data, {"detail": "Text contains an invalid character."})
                     self.assertEqual(row.get(), before)
+
+    def test_json_string_in_a_form_or_multipart_field(self):
+        # decoded by the serializer field, so the parser never sees the escape
+        for url, model, _, field, wrap in self.SHEETS:
+            hero = model.objects.create(user=self.owner, name="Ash")
+            row = model.objects.filter(pk=hero.pk).values()
+            before = row.get()
+            send = self.as_(self.owner).patch
+            forms = {
+                "form": lambda v: send(f"{url}{hero.pk}/", urlencode({field: v}),
+                                       content_type="application/x-www-form-urlencoded"),
+                "multipart": lambda v: send(f"{url}{hero.pk}/", {field: v},
+                                            format="multipart"),
+            }
+            for kind, patch in forms.items():
+                with self.subTest(url=url, kind=kind):
+                    for bad in (wrap(LONE), [[{LONE: 1}]]):
+                        r = patch(json.dumps(bad))
+                        self.assertEqual(r.status_code, 400)
+                        self.assertEqual(r.data, {field: ["Text contains an invalid character."]})
+                        self.assertEqual(row.get(), before)
+                    good = wrap("\U0001F409")
+                    self.assertEqual(patch(json.dumps(good)).status_code, 200)
+                    self.assertEqual(row.get()[field], good)
+                    row.update(**{field: before[field]})
 
     def test_surrogate_pair_still_saves(self):
         for url, model, text, field, wrap in self.SHEETS:

@@ -3,9 +3,10 @@ from rest_framework import serializers
 from games.mork_borg import services
 from games.mork_borg.domain import rules
 from games.mork_borg.models import Character
+from kernel.serializers import ModelSerializer
 
 
-class CharacterSerializer(serializers.ModelSerializer):
+class CharacterSerializer(ModelSerializer):
     derived = serializers.SerializerMethodField()
 
     def get_derived(self, character):
