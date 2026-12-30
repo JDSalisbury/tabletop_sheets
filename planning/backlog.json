@@ -2852,7 +2852,7 @@
       "risk": "medium",
       "size": "M",
       "owner": "rules-engineer",
-      "status": "todo",
+      "status": "done",
       "notes": "Field names are fixed by RF-134, so the two can run in parallel. decks.py is in no cleared task."
     },
     {
