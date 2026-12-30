@@ -2906,7 +2906,7 @@
         "gm_deck(catalog, boosters=()) is the core starter cards plus the catalog cards whose ids are in boosters (p.66). The deck functions that take `char` read `gm_alpha_boosters` (list of AlphaCard ids) from it; the others take it as an argument.",
         "A GM-sourced Alpha card that is discarded by refresh (p.67 step 4) or flux (p.67 step 5) is added to gm_discards.alpha, and later GM Alpha draws skip ids in that list; the functions return the new gm_discards beside their other results.",
         "A rebuild (extended rest or new session, p.67 step 6) empties gm_discards.alpha.",
-        "draw_from_gm(catalog, discarded=()) skips Omega ids in gm_discards.omega (p.69); omega rebuild (p.69 step 5) empties that list via a small helper. Recording an Omega discard is the command's job (RF-136).",
+        "draw_from_gm(catalog, readied_now=(), *, gm_discards=None) skips Omega ids in gm_discards.omega (p.69); omega rebuild (p.69 step 5) empties that list via a small helper. Recording an Omega discard is the command's job (RF-136).",
         "Item 24 stays: GM Alpha and Omega draws both skip names already readied (draw_alpha and draw_from_gm take readied_now; p.15: a drawn card stays in play until used up). If every GM card (Alpha or Omega) is discarded or readied, the draw is refused (Q18, decided 2026-12-29); a comment says the book is silent (an exhausted deck still reshuffles, p.15).",
         "Pure Python, no Django; page cites in comments. Default arguments keep every current caller and the golden vector replays green."
       ],
