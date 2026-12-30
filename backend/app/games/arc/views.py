@@ -91,6 +91,10 @@ class CharacterViewSet(OwnedViewSet):
         data = _validated(serializers.AmountSerializer, request)
         return commands.run(self, character, partial(services.award_xp, **data))
 
+    @action(detail=True, methods=["post"], url_path="xp-award-undos")
+    def xp_award_undos(self, request, **kwargs):
+        return commands.run(self, self.get_object(), services.xp_award_undo)
+
     @action(detail=True, methods=["post"], url_path="power-performs")
     def power_performs(self, request, **kwargs):
         character = self.get_object()
@@ -122,6 +126,12 @@ class CharacterViewSet(OwnedViewSet):
         character = self.get_object()
         data = _validated(serializers.BondGainSerializer, request)
         return commands.run(self, character, partial(services.bond_gain, **data))
+
+    @action(detail=True, methods=["post"], url_path="bond-gain-undos")
+    def bond_gain_undos(self, request, **kwargs):
+        character = self.get_object()
+        data = _validated(serializers.BondSacrificeSerializer, request)
+        return commands.run(self, character, partial(services.bond_gain_undo, **data))
 
     @action(detail=True, methods=["post"])
     def advancements(self, request, **kwargs):

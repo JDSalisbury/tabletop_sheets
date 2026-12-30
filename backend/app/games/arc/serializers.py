@@ -13,7 +13,9 @@ class CharacterSerializer(ModelSerializer):
     def get_derived(self, character):
         last = PlayLog.objects.filter(  # the entry `services.upgrade` acts on
             game="arc", character_id=character.pk, data__has_key="check").first()
+        award = services.last_award(character.pk)
         return {**services.derived(character),
+                "xp_undo": award[1] if award else 0,
                 "can_upgrade": rules.can_upgrade(last.data["check"] if last else None)}
 
     class Meta:
@@ -105,7 +107,8 @@ def _locked(data, saved):
     errors = {name: ["Use the XP award or advancement command."]
               for name in ("xp_total", "xp_unspent")
               if name in data and data[name] != getattr(saved, name)}
-    if "bonds" in data and _renumbered(data["bonds"], saved.bonds, {"minor": 0}, {"minor": 0}):
+    level = {"minor": 0, "gained": 0}  # `gained`: what a command may undo
+    if "bonds" in data and _renumbered(data["bonds"], saved.bonds, level, level):
         errors["bonds"] = ["Use the bond gain or sacrifice command."]
     if "powers" in data and _renumbered(
             data["powers"], saved.powers, {"have": 0, "max": None}, {"have": 1, "max": 1}):

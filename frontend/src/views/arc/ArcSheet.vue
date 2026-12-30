@@ -550,6 +550,14 @@
                   +{{ n }}
                 </button>
                 <button
+                  v-if="b.gained && b.minor"
+                  type="button"
+                  title="Take back a gained level (no reroll)"
+                  @click="undoGain(i)"
+                >
+                  Undo
+                </button>
+                <button
                   type="button"
                   title="Sacrifice a minor level for a reroll (p.70)"
                   :disabled="!b.minor"
@@ -580,6 +588,16 @@
               >
               <v-btn small flat class="arc-ghost" @click="award(3)">+3</v-btn>
               <v-btn small flat class="arc-ghost" @click="award(12)">+12</v-btn>
+              <v-btn
+                v-if="c.derived.xp_undo"
+                small
+                flat
+                class="arc-ghost"
+                :title="`Take back the last ${c.derived.xp_undo} XP award`"
+                @click="undoAward"
+              >
+                Undo
+              </v-btn>
             </div>
             <p class="caption">
               {{ rules.XP_AWARDS }} Spend with the + buttons on Approaches and
@@ -859,6 +877,9 @@ export default {
     award(amount) {
       this.run("xp", "xp-awards", { amount });
     },
+    undoAward() {
+      this.run("xp", "xp-award-undos");
+    },
 
     // ---- the Doomsday Clock and Omens (p.30-33)
     saveDoom(patch) {
@@ -959,6 +980,9 @@ export default {
     },
     gain(i, gain) {
       this.run("bonds", "bond-gains", { bond: i, gain });
+    },
+    undoGain(i) {
+      this.run("bonds", "bond-gain-undos", { bond: i });
     },
     sacrifice(i) {
       this.run("bonds", "bond-sacrifices", { bond: i });
