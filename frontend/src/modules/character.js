@@ -21,6 +21,11 @@ const dropIfGone = (commit, mutation, id) => (e) => {
   throw e;
 };
 
+// deleting what is already gone is what was asked
+const ignoreGone = (e) => {
+  if (!e.response || e.response.status !== 404) throw e;
+};
+
 const state = {
   character: [],
   characters: [],
@@ -155,7 +160,7 @@ const actions = {
   async deleteInventory({ commit }, info) {
     await api
       .delete(`${API}/inventory-items/${info.id}/`, ACCEPT)
-      .catch(dropIfGone(commit, "removeFromInventory", info.id));
+      .catch(ignoreGone);
     commit("removeFromInventory", info.id);
   },
 
@@ -191,9 +196,7 @@ const actions = {
   },
 
   async deleteGear({ commit }, info) {
-    await api
-      .delete(`${API}/gear/${info.id}/`, ACCEPT)
-      .catch(dropIfGone(commit, "removeFromGear", info.id));
+    await api.delete(`${API}/gear/${info.id}/`, ACCEPT).catch(ignoreGone);
     commit("removeFromGear", info.id);
   },
 
@@ -212,9 +215,7 @@ const actions = {
   },
 
   async deleteWeapon({ commit }, info) {
-    await api
-      .delete(`${API}/weapons/${info.id}/`)
-      .catch(dropIfGone(commit, "removeFromWeapons", info.id));
+    await api.delete(`${API}/weapons/${info.id}/`).catch(ignoreGone);
     commit("removeFromWeapons", info.id);
   },
 

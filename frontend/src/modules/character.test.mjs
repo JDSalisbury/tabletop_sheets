@@ -391,7 +391,7 @@ test("a refused gammaCommand returns the server's reason and reloads", async () 
 });
 
 // RF-160: the item tabs show the refusal; an item the server no longer has
-// also leaves the list
+// also leaves the list, and deleting one counts as done
 for (const [action, list, id] of [
   ["deleteWeapon", "weapons", 30],
   ["updateWeapon", "weapons", 30],
@@ -404,14 +404,16 @@ for (const [action, list, id] of [
     [404, 0],
     [400, 1],
   ]) {
-    test(`${action} refused with ${status} rejects and leaves ${left} item`, async () => {
+    test(`${action} refused with ${status} leaves ${left} item`, async () => {
       sheet();
       reply = () => {
         throw Object.assign(new Error(`${status}`), {
           response: { status, data: { detail: "No." } },
         });
       };
-      await assert.rejects(store.dispatch(action, { key, id, data: {} }));
+      const sent = store.dispatch(action, { key, id, data: {} });
+      if (status === 404 && action.startsWith("delete")) await sent;
+      else await assert.rejects(sent);
       assert.equal(g("char")[list].length, left);
     });
   }

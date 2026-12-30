@@ -71,8 +71,8 @@
             lb
           </label>
         </div>
-        <p v-if="cardError.id === weapon.id" class="form-error" role="alert">
-          {{ cardError.text }}
+        <p v-if="cardErrors[weapon.id]" class="form-error" role="alert">
+          {{ cardErrors[weapon.id] }}
         </p>
         <div class="item-card__actions">
           <v-switch
@@ -171,7 +171,9 @@ export default {
     return {
       form: blank(),
       error: "",
-      cardError: {},
+      // weapon id -> why its last change failed
+      cardErrors: {},
+      listError: "",
       // weapon id -> changes not saved yet; kept on screen while offline
       unsaved: {},
       categories: WEAPON_TABLE.map((w) => ({
@@ -182,10 +184,6 @@ export default {
   },
   computed: {
     ...mapGetters(["getKey"]),
-    listError() {
-      const { id, text } = this.cardError;
-      return (this.char.weapons || []).some((w) => w.id === id) ? "" : text;
-    },
   },
   methods: {
     ...mapActions(["addWeapon", "updateWeapon", "deleteWeapon"]),
@@ -225,11 +223,11 @@ export default {
           equipped: false,
         },
       };
-      this.cardError = {};
+      this.listError = "";
       try {
         await this.addWeapon(info);
       } catch (e) {
-        this.cardError = { text: errorMessage(e) };
+        this.listError = errorMessage(e);
       }
     },
     async add() {
@@ -248,10 +246,20 @@ export default {
         this.error = errorMessage(e);
       }
     },
+    clearError(id) {
+      this.listError = "";
+      this.$delete(this.cardErrors, id);
+    },
+    // a weapon the server no longer has leaves the list, so say it above
+    showError(id, e) {
+      if (this.char.weapons.some((w) => w.id === id))
+        this.$set(this.cardErrors, id, errorMessage(e));
+      else this.listError = errorMessage(e);
+    },
     async update(weapon, patch) {
       const changes = { ...this.unsaved[weapon.id], ...patch };
       this.$set(this.unsaved, weapon.id, changes);
-      this.cardError = {};
+      this.clearError(weapon.id);
       try {
         await this.updateWeapon({
           key: this.getKey.key,
@@ -262,16 +270,16 @@ export default {
       } catch (e) {
         // refused: back to the saved values
         if (e.response) this.$delete(this.unsaved, weapon.id);
-        this.cardError = { id: weapon.id, text: errorMessage(e) };
+        this.showError(weapon.id, e);
       }
     },
     async remove(weapon) {
       if (!confirm(`Remove ${weapon.name}?`)) return;
-      this.cardError = {};
+      this.clearError(weapon.id);
       try {
         await this.deleteWeapon({ key: this.getKey.key, id: weapon.id });
       } catch (e) {
-        this.cardError = { id: weapon.id, text: errorMessage(e) };
+        this.showError(weapon.id, e);
       }
     },
   },
