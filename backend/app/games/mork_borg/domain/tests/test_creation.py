@@ -54,7 +54,8 @@ def resolve(fn, args):
 
 NAMES = [r for r in REF["tables"] if r["table"] == "names"]
 # user ruling Q16: names come off the book's table, not the JS syllables
-DIVERGES = {"randomName": "user ruling Q16"}
+# user ruling 2026-12-29 (p.34): a new PC rolls Presence+d4 Power uses
+DIVERGES = {"randomName": "user ruling Q16", "createCharacter": "user ruling 2026-12-29"}
 
 
 class VectorTest(unittest.TestCase):
@@ -65,18 +66,24 @@ class VectorTest(unittest.TestCase):
                 continue
             n += 1
             with self.subTest(i=i, fn=v["fn"]):
-                floats = iter(v["random"])
+                # createCharacter rolls one die more than the JS: the Power uses
+                floats = iter(v["random"] + [0] * (v["fn"] == "createCharacter"))
                 dice = Dice(lambda: next(floats))
                 fn = getattr(creation, snake(v["fn"]))
                 args = resolve(v["fn"], json.loads(json.dumps(v["args"])))
-                if v["fn"] in DIVERGES:
+                if v["fn"] == "randomName":
                     args = [NAMES]
                 if "dice" in inspect.signature(fn).parameters:
                     out = fn(*args, dice=dice)
                 else:
                     out = fn(*args)
-                if v["fn"] in DIVERGES:
+                if v["fn"] == "randomName":
                     self.assertNotEqual(out["name"], v["out"], "stale allowlist entry")
+                elif v["fn"] in DIVERGES:
+                    out = json.loads(json.dumps(out))
+                    self.assertNotEqual(out, v["out"], "stale allowlist entry")
+                    # the extra die (a 1) is the only difference
+                    self.assertEqual(out, {**v["out"], "powers_today": max(0, out["presence"] + 1)})
                 else:
                     self.assertEqual(json.loads(json.dumps(out)), v["out"])
                 self.assertEqual(list(floats), [], "unconsumed floats")
@@ -174,6 +181,14 @@ class CreateTest(unittest.TestCase):
     def test_herbmaster_carries_laboratory(self):  # p.56
         c = creation.create_character(REF, cls("Occult Herbmaster"), dice=Dice())
         self.assertIn("Portable laboratory", [e["name"] for e in c["equipment"]])
+
+    def test_power_uses_are_presence_plus_d4_p34(self):  # p.34
+        for k in REF["classes"]:
+            for _ in range(60):
+                d = Dice()
+                c = creation.create_character(REF, k, dice=d)
+                self.assertIn(d.rolled[-1], (1, 2, 3, 4))
+                self.assertEqual(c["powers_today"], max(0, c["presence"] + d.rolled[-1]))
 
     def test_legal_sheet_for_every_class(self):  # p.26, 28
         for k in REF["classes"]:

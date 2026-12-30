@@ -45,6 +45,14 @@ class CreationTests(ApiCase):
                     self.assertTrue(all(-3 <= draft[a] <= 3 for a in rules.ABILITIES))
         self.assertEqual((models.Character.objects.count(), PlayLog.objects.count()), counts)
 
+    def test_new_character_has_power_uses_p34(self):  # p.34: Presence+d4
+        with fixed():
+            got = self.roll(kind="character", mb_class=1, name="Vera")
+        draft = got["result"]
+        self.assertEqual(draft["powers_today"], max(0, draft["presence"] + got["dice"][-1]))
+        r = self.post(CHARACTERS, draft)
+        self.assertEqual(r.data["powers_today"], draft["powers_today"])
+
     def test_class_roll_is_a_d6(self):
         for face in range(1, 7):
             with self.subTest(face), fixed((face - 1) / 6):

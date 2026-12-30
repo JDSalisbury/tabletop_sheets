@@ -13,7 +13,7 @@ import re
 
 from kernel.domain.dice import Dice  # noqa: F401  (documents the dice= type)
 
-from .rules import ABILITIES
+from .rules import ABILITIES, daily_powers
 
 # p.26: 3d6 score -> ability; (highest score in the band, ability)
 ABILITY_BANDS = ((4, -3), (6, -2), (8, -1), (12, 0), (14, 1), (16, 2))
@@ -202,7 +202,7 @@ def create_character(ref, cls, *, dice):
         "max_hp": max_hp,
         "omens": dice.roll(cls.get("omens_die")),  # p.38
         "silver": dice.roll(cls.get("silver")),  # p.18
-        "powers_today": None,
+        "powers_today": None,  # rolled last, below
         "infected": False,
         "weapons": weapons,
         "armor": {"name": armor_text, "tier": tier, "current_tier": tier},
@@ -218,6 +218,9 @@ def create_character(ref, cls, *, dice):
         "habit": text("bad_habits"),
         "tale": text("troubling_tales"),
     }
+    # p.34: Presence + d4 Power uses; a new PC has the first day's already.
+    # Rolled after everything else, so the earlier rolls match the JS vectors.
+    out["powers_today"] = daily_powers(out, dice=dice)
     return out
 
 
