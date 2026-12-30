@@ -38,9 +38,64 @@ def _sheet(c):
     return sheet
 
 
+# the fields whose text a PowerCard shows, and the trait text fields
+_POWER_FIELDS = ("novice_1", "novice_2", "utility_1", "utility_2", "expert_1", "expert_2",
+                 "critical1", "critical2")
+_TRAIT_FIELDS = ("defense1", "defense2", "defense_ability1", "defense_ability2")
+_MAX_CARDS = 50  # readied card texts described per list; a level gives a handful
+
+
+def _trait_tag(text):
+    """Does the app apply this trait by itself, and does it wait on a situation?"""
+    traits = encounter.traits({"defense1": text})
+    found = traits["rules"]
+    situation = next((encounter.SITUATIONS[c["when"]] for c in found["conditional"]
+                      if c["when"] in encounter.SITUATIONS), "")
+    applied = bool(
+        any(found[k] for k in ("conditional", "noCA", "immune"))
+        or set(found) - {"situations", "noCA", "immune", "notes", "conditional"}
+        or any(traits[k] for k in ("resist", "vulnerable", "saves", "initiative", "speed"))
+        or re.match(r"(AC|Fort|Ref|Will)\b", text, re.IGNORECASE))
+    return {"applied": applied, "situation": situation}
+
+
+def _described(sheet, text):
+    """A power's text with the hero's numbers in it, or None where there is none."""
+    return powers.describe_power(sheet, text) if isinstance(text, str) and text else None
+
+
+def _encounter_numbers(c, sheet):
+    """Defenses, speed, traits, power text and carrying (pp.31, 72, 77)."""
+    text = {f: _described(sheet, sheet[f]) for f in _POWER_FIELDS}
+    for field in _CARD_LISTS.values():  # by position, as the commands' `index`
+        text[field] = [_described(sheet, card.get("text"))
+                       for card in _cards(getattr(c, field))[:_MAX_CARDS]]
+    return {
+        "defenses": encounter.defenses(sheet),
+        "defense_breakdown": encounter.defense_breakdown(sheet),
+        "initiative": encounter.initiative_mod(sheet),
+        "speed": encounter.speed_of(sheet),
+        "armor": encounter.armor_of(sheet),
+        "traits": encounter.traits(sheet),
+        "trait_tags": {f: _trait_tag(sheet[f]) for f in _TRAIT_FIELDS if sheet[f]},
+        "power_text": text,
+        "basic_attacks": powers.basic_attacks(sheet),
+        "carrying": encounter.carrying(sheet),
+    }
+
+
+def draft_preview(draft):
+    """Defenses and initiative for a level 1 sheet not yet saved; the serializer
+    has bounded every number."""
+    sheet = {**draft, "lvl": 1,
+             "gear": [{**g, "equipped": True} for g in draft["gear"]]}
+    return {"defenses": encounter.defenses(sheet),
+            "initiative": encounter.initiative_mod(sheet)}
+
+
 def derived(c):
     """What the domain says about a sheet; never stored."""
-    sheet = _sheet(c)
+    sheet = _fighter(c)
     mods = {a: rules.ability_mod(sheet[a]) for a in ABILITIES}
     for n in (1, 2, 3):
         sheet[f"skill{n}_mod"] = _clamp(sheet[f"skill{n}_mod"], 0, MAX_SKILL_BONUS)
@@ -50,6 +105,7 @@ def derived(c):
         "bloodied": rules.bloodied(sheet),
         "skills": rules.skill_totals(sheet),
         "powers": rules.unlocked_powers(sheet),
+        **_encounter_numbers(c, sheet),
     }
 
 
@@ -386,8 +442,12 @@ def personality_roll(character, dice):
 # the page until RF-111, so those are the player's word. Each log line is the
 # old dialog's; one command's lines make one entry.
 
-# the Weapons table stops at accuracy 4 (p.74); Omega gear may add to it
-_MAX_ACCURACY = _MAX_WEAPON_BONUS = 10
+# the Weapons table stops at accuracy 4 (p.74) and armor at +7 (p.72); Omega
+# gear may add to them
+_MAX_ACCURACY = _MAX_WEAPON_BONUS = _MAX_ARMOR_BONUS = 10
+MAX_DEFENSE_BASE = 14  # 10 + at most +2 from each origin (p.31)
+MAX_BASE_SPEED = 20  # the book's base is 6 (p.31)
+MAX_WEIGHT, _MAX_QUANTITY = 100_000, 9999  # lb; no book limit (p.77)
 _MAX_TEMP = 999  # the book sets no limit on temporary hit points (p.22)
 _FLUX = ("Natural 1: Alpha flux! After this action, press Alpha flux on one readied "
          "card to swap it for a GM draw (p.67).")
@@ -403,15 +463,34 @@ def _combat_entry(section, lines):
             "text": " ".join(line["text"] for line in lines), "data": {"lines": lines}}
 
 
+def _weight(value):
+    return max(0, min(value, MAX_WEIGHT)) if value is not None else None  # NaN stays 0
+
+
+def _rows(related):
+    rows = [model_to_dict(row) for row in related.order_by("pk")]
+    for row in rows:
+        row["weight"] = _weight(row["weight"])
+    return rows
+
+
 def _fighter(character):
     """The sheet for the encounter domain, with every number it reads bounded."""
     sheet = _sheet(character)
-    weapons = [model_to_dict(w) for w in character.weapons.order_by("pk")]
+    for stat in ("ac", "fort", "ref", "will"):
+        sheet[stat] = _clamp(sheet[stat] or 0, 0, MAX_DEFENSE_BASE)
+    sheet["speed"] = _clamp(sheet["speed"] or 0, 0, MAX_BASE_SPEED)
+    weapons = _rows(character.weapons)
     for w in weapons:
         w["accuracy"] = _clamp(w["accuracy"], 0, _MAX_ACCURACY)
         w["bonus"] = _clamp(w["bonus"] or 0, -_MAX_WEAPON_BONUS, _MAX_WEAPON_BONUS)
     sheet["weapons"] = weapons
-    sheet["gear"] = [model_to_dict(g) for g in character.gear.order_by("pk")]
+    sheet["gear"] = _rows(character.gear)
+    for g in sheet["gear"]:
+        g["ac_bonus"] = _clamp(g["ac_bonus"] or 0, -_MAX_ARMOR_BONUS, _MAX_ARMOR_BONUS)
+    sheet["inventory_items"] = _rows(character.inventory_items)
+    for item in sheet["inventory_items"]:
+        item["quantity"] = _clamp(item["quantity"] or 0, 0, _MAX_QUANTITY)
 
     top = rules.max_hp(sheet)  # None while Constitution is unset
     hp = sheet["hp"] or 0
