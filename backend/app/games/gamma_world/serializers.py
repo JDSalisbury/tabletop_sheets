@@ -87,17 +87,21 @@ class _LimitedItemSerializer(serializers.ModelSerializer):
         return data
 
 
+# a blank or whitespace-only name is refused (CharField trims first)
+_NAME_REQUIRED = {
+    "required": True, "allow_null": False, "allow_blank": False,
+    "error_messages": dict.fromkeys(
+        ("required", "null", "blank"), "Name is required."),
+}
+
+
 class GearSerializer(_LimitedItemSerializer):
     limits = {"weight": _WEIGHT, "ac_bonus": _ARMOR}
 
     class Meta:
         model = Gear
         fields = "__all__"
-        extra_kwargs = {"name": {
-            "required": True, "allow_null": False, "allow_blank": False,
-            "error_messages": dict.fromkeys(
-                ("required", "null", "blank"), "Name is required."),
-        }}
+        extra_kwargs = {"name": _NAME_REQUIRED}
 
 
 class WeaponSerializer(_LimitedItemSerializer):
@@ -113,6 +117,7 @@ class InventoryItemSerializer(_LimitedItemSerializer):
     class Meta:
         model = InventoryItem
         fields = "__all__"
+        extra_kwargs = {"name": _NAME_REQUIRED}
 
     def to_internal_value(self, data):
         # an empty quantity, or none on a new row, means one of it

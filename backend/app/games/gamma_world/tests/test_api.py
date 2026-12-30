@@ -343,6 +343,37 @@ class GammaWorldApiTests(CharacterContract, ApiCase):
                 (r.status_code, r.data.get("name")), (400, ["Name is required."]), extra)
         self.assertEqual(sheet.gear.count(), 0)
 
+    def test_inventory_blank_name_is_400_on_create_and_update(self):
+        sheet = self.make(self.owner, "Sheet")
+        client = self.as_(self.owner)
+        url = "/api/gamma-world/inventory-items/"
+        body = {"gammaCharacterSheet": sheet.id}
+        refused = (400, {"name": ["Name is required."]})
+        for extra in ({}, {"name": ""}, {"name": None}, {"name": " \t\n "}):
+            r = client.post(url, {**body, **extra}, format="json")
+            self.assertEqual((r.status_code, r.data), refused, extra)
+        self.assertEqual(sheet.inventory_items.count(), 0)
+
+        item = self.row(models.InventoryItem)
+        url = f"{url}{item.id}/"
+        body = {"gammaCharacterSheet": item.gammaCharacterSheet_id}
+        for name in ("", None, "   "):
+            for method in (client.put, client.patch):
+                r = method(url, {**body, "name": name}, format="json")
+                self.assertEqual((r.status_code, r.data), refused, name)
+        r = client.put(url, body, format="json")  # a PUT that leaves it out
+        self.assertEqual((r.status_code, r.data), refused)
+        item.refresh_from_db()
+        self.assertEqual(item.name, "Rope")
+        r = client.patch(url, {"quantity": 2}, format="json")
+        self.assertEqual((r.status_code, r.data["name"]), (200, "Rope"))
+        for name in (["x"], {"a": 1}, "x" * 256, "a\x00"):
+            r = client.patch(url, {"name": name}, format="json")
+            self.assertEqual((r.status_code, list(r.data)), (400, ["name"]), repr(name))
+        # a lone surrogate can only arrive escaped
+        r = client.patch(url, '{"name": "\\ud800"}', content_type="application/json")
+        self.assertEqual(r.status_code, 400)
+
     def test_inventory_non_object_body_is_400(self):
         client = self.as_(self.owner)
         for body in ([], "x", 5):
