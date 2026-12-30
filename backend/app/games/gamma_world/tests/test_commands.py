@@ -1,6 +1,13 @@
 """Gamma World level-up and deck commands and creation rolls, with replayed dice."""
+import json
+from importlib import import_module
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
+from django.apps import apps
+from django.contrib.auth import get_user_model
+from django.db import connection
 from rest_framework.test import APIClient
 
 from games.gamma_world import models
@@ -212,10 +219,24 @@ class RollTests(ApiCase):
         r = APIClient().get("/api/gamma-world/rules/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(set(r.data), {
-            "SKILLS", "ADVANCEMENT", "POWER_PICKS", "WEAPON_TABLE", "ARMOR_TABLE",
-            "CONDITIONS", "SITUATIONS", "DAMAGE_TYPES"})
-        for text in rules.UBER_FEATURES:
-            self.assertNotIn(text, r.content.decode())
+            "SKILLS", "ADVANCEMENT", "POWER_PICKS", "UBER_FEATURES", "WEAPON_TABLE",
+            "ARMOR_TABLE", "CONDITIONS", "SITUATIONS", "DAMAGE_TYPES"})
+        self.assertEqual(r.data["UBER_FEATURES"], rules.UBER_FEATURES)
+
+    def test_uber_migration_rewrites_saved_text(self):  # p.33
+        migration = import_module("games.gamma_world.migrations.0004_paraphrase_uber")
+        vectors = Path(rules.__file__).parent / "tests" / "vectors.json"
+        old = next(v["out"] for v in json.loads(vectors.read_text())
+                   if v["fn"] == "constants")["UBER_FEATURES"]
+        saved = [*old, None, "", "fly forever"]
+        pks = [models.Character.objects.create(
+            user=self.owner, name="U", uber_feature=text).pk for text in saved]
+        users = get_user_model().objects.count()
+        migration.paraphrase(apps, SimpleNamespace(connection=connection))
+        self.assertEqual(
+            [models.Character.objects.get(pk=pk).uber_feature for pk in pks],
+            [*rules.UBER_FEATURES, None, "", "fly forever"])
+        self.assertEqual(get_user_model().objects.count(), users)
 
 
 class DeckTests(ApiCase):

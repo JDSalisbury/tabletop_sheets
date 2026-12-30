@@ -9,7 +9,8 @@ from unittest import mock
 
 from games.gamma_world.domain import decks as d
 from games.gamma_world.domain import roleplay as r
-from games.gamma_world.domain.tests.test_character import VECTORS, fixed, load, rolls, snake
+from games.gamma_world.domain.tests.test_character import (
+    VECTORS, fixed, load, paraphrased, rolls, snake)
 from kernel.domain.dice import Dice
 
 CARDS = {"$alpha": load("alpha_cards.json"), "$omega": load("omega_cards.json")}
@@ -42,7 +43,7 @@ def frozen_clock():
 
 
 def resolve(fn, args):
-    args = json.loads(json.dumps(args))
+    args = paraphrased(args)
     args = [CARDS.get(a, a) if isinstance(a, str) else a for a in args]
     if fn in BY_NAME:
         i = 1 if fn == "canSalvage" else 0
@@ -75,10 +76,11 @@ class VectorTest(unittest.TestCase):
                 with frozen_clock():
                     out = f(*args, **kw)
                 if i in DIVERGES:
-                    self.assertNotEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"],
-                                        "stale allowlist entry")
+                    self.assertNotEqual(json.loads(json.dumps(out, allow_nan=False)),
+                                        paraphrased(v["out"]), "stale allowlist entry")
                     continue
-                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)), v["out"])
+                self.assertEqual(json.loads(json.dumps(out, allow_nan=False)),
+                                 paraphrased(v["out"]))
                 self.assertEqual(list(floats), [], "unconsumed floats")
         self.assertEqual(seen, Counter(v["fn"] for v in VECTORS if v["fn"] in IN_SCOPE))
         self.assertEqual(set(seen), set(IN_SCOPE))

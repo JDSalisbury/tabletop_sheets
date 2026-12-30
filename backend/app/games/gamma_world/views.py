@@ -210,10 +210,10 @@ class GearViewSet(SheetItemViewSet):
 @authentication_classes([])
 @permission_classes([permissions.AllowAny])
 def rules_tables(request):
-    """The character tables the Gamma World pages show (Q7). UBER_FEATURES is
-    left out: its strings are still the book's text, not paraphrases."""
+    """The character tables the Gamma World pages show (Q7)."""
     return Response({
-        **{k: getattr(rules, k) for k in ("SKILLS", "ADVANCEMENT", "POWER_PICKS")},
+        **{k: getattr(rules, k) for k in (
+            "SKILLS", "ADVANCEMENT", "POWER_PICKS", "UBER_FEATURES")},
         **{k: getattr(encounter, k) for k in (
             "WEAPON_TABLE", "ARMOR_TABLE", "CONDITIONS", "SITUATIONS")},
         "DAMAGE_TYPES": powers.DAMAGE_TYPES,

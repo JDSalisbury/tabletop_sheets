@@ -38,6 +38,7 @@ DIVERGES = {
     60: "a string modifier is added, not joined (p.31)",
     194: "the same origin twice rerolls (user ruling, deviates from p.30)",
     579: "a 20 rolls twice more with no cap on results (p.75)",
+    **dict.fromkeys(c.UBER_FEATURES, "user-approved paraphrase, p.33"),  # keyed by string
 }
 CONSTANTS = ("SKILLS", "ADVANCEMENT", "UBER_FEATURES", "POWER_PICKS")
 
@@ -51,6 +52,15 @@ CATALOG = load("catalog.json")
 # Engineered Human (p.56) has its own file: the frozen JS vector exporters walk
 # every row of origins.json
 ORIGINS = {o["origin"]: o for o in load("origins.json") + load("engineered_human.json")}
+
+
+def paraphrased(value):
+    """The frozen vectors hold the JS wording of the Uber features; swap in ours."""
+    text = json.dumps(value)
+    js = next(v["out"] for v in VECTORS if v["fn"] == "constants")["UBER_FEATURES"]
+    for old, new in zip(js, c.UBER_FEATURES):
+        text = text.replace(json.dumps(old), json.dumps(new))
+    return json.loads(text)
 
 
 def snake(name):
@@ -77,7 +87,7 @@ class VectorTest(unittest.TestCase):
             seen[fn] += 1
             with self.subTest(i=i, fn=fn):
                 floats = iter(v["random"])
-                args = json.loads(json.dumps(v["args"]))
+                args = paraphrased(v["args"])
                 if fn == "createCharacter":
                     args = [ORIGINS[a] for a in args] + [list(ORIGINS.values())]
                 elif fn == "itemsForRolls":
@@ -91,7 +101,7 @@ class VectorTest(unittest.TestCase):
                     spare = (0.5,) if i in DIVERGES else ()
                     kw["dice"] = Dice(lambda: next(floats, *spare))
                 out = f(*args, **kw)
-                got, want = json.loads(json.dumps(out, allow_nan=False)), v["out"]
+                got, want = json.loads(json.dumps(out, allow_nan=False)), paraphrased(v["out"])
                 if i in DIVERGES:
                     self.assertNotEqual(got, want, "stale allowlist entry")
                     continue
@@ -111,7 +121,14 @@ class VectorTest(unittest.TestCase):
         js = next(v["out"] for v in VECTORS if v["fn"] == "constants")
         for name in CONSTANTS:
             with self.subTest(name):
-                self.assertEqual(json.loads(json.dumps(getattr(c, name))), js[name])
+                got = json.loads(json.dumps(getattr(c, name)))
+                if name == "UBER_FEATURES":
+                    self.assertEqual(len(got), len(js[name]))
+                    for new, old in zip(got, js[name]):
+                        self.assertIn(new, DIVERGES)
+                        self.assertNotEqual(new, old, "stale allowlist entry")
+                    continue
+                self.assertEqual(got, js[name])
 
 
 class RollsTest(unittest.TestCase):
