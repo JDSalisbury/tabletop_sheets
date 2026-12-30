@@ -105,9 +105,25 @@ class AttackTests(EncounterCase):
         data = self.ok("attacks", body, rolls=faces(20, 11))
         self.assertEqual(data["result"]["attacks"][0]["total"], 17)  # Str 3 + 1 + 2 + 11
         PlayLog.objects.all().delete()
-        models.Weapon.objects.filter(name="Pipe").delete()
-        self.refused("attacks", body)
-        self.refused("damage-rolls", body)
+
+    def test_an_opportunity_attack_needs_an_equipped_melee_weapon(self):
+        club = models.Weapon.objects.filter(name="Club")
+        cases = (
+            ("unequipped", {"equipped": False}),
+            ("ranged only", {"equipped": True, "category": "light-ranged-2h-gun"}),
+            ("hand-made with a range", {"category": "", "range": "10 squares"}),
+            ("no weapon", None),
+        )
+        for case, change in cases:
+            if change is None:
+                club.delete()
+            else:
+                club.update(**change)
+            for path in ("attacks", "damage-rolls"):
+                with self.subTest(case=case, path=path):
+                    data = self.refused(path, {"source": "opportunity"})
+                    self.assertEqual(data["detail"],
+                                     "An opportunity attack needs a melee weapon (p.17).")
 
     def test_a_card_is_marked_used_and_works_once(self):
         cards = {"omega_tech": [{"name": "Laser", "text": FLARE}]}
